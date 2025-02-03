@@ -1,5 +1,28 @@
 const verify = require('../../services/common/verify-otp');
+const ajvMethod = require('../../services/common/ajv-validation');
 
+const properties = {
+  'token':{
+    'title':'Token',
+    'type':'string',
+    'examples':['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJVU0VSMDE0IiwidXNlclZlcmlmaWNhdGlvblN0YXR1cyI6Ik5vdCB2ZXJpZmllZCIsIm90cCI6IiQyYSQwNiRWR3V0dU0zelBHNkpLZGhobWxNazN1Tnl3R2tZYlZvZ2xudVFnSGlFN3psUWs2ME1PY1dLNiIsImlhdCI6MTY5MjE1OTU1MX0.-VbNI_9dJ4yX_NPFdJG0yGn2ncIBFGFscrI1EYO6fAQ']
+  },
+  'otp':{
+    'title':'Otp',
+    'type':'integer',
+    'minLength':4,
+    'maxLength':4,
+    'examples':[1245]
+  }
+};
+
+const bodyJSONSchema = {
+  'title':'Root',
+  'type':'object',
+  'required':['otp', 'token'],
+  'properties':properties,
+  'additionalProperties':false
+};
 
 /**
  * Verify the emailId API
@@ -10,6 +33,9 @@ const verify = require('../../services/common/verify-otp');
 const emailVerificationAPI = async (req, res) => {
   try {
     const {otp, token} = req.body;
+
+    // Ajv validation to prevent XSS attack and spam
+    ajvMethod.ajvValidation(req.body, bodyJSONSchema);
 
     // Function call for verify the emailId
     const response = await verify.verifyEmailId(otp, token);
