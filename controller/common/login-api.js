@@ -9,7 +9,6 @@ const handyman = require('../../services/common/login');
 const loginAPI = async (req, res) => {
   try {
     const {email_Id, password} = req.body;
-    console.log(typeof password);
 
     const response = await handyman.login(email_Id, password);
 

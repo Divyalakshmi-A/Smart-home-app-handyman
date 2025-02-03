@@ -32,13 +32,8 @@ const login = async (email_id, password) => {
     // Return if the user is not found
     if (!handymanDetails) throw {'message':'Handyman not found. Please enter a registered email Id.', 'status':404};
 
-    console.log(handymanDetails,32);
-    console.log(password,32);
-
     // Verify the provided password matches the stored hashed password
     const isPasswordValid = await bcrypt.compare(password, handymanDetails?.password);
-
-    console.log(isPasswordValid);
 
     if (!isPasswordValid) throw {'message':'Invalid password', 'status':401};
 
