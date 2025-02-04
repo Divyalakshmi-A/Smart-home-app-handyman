@@ -1,5 +1,5 @@
 const handyman = require('../../services/handyman/login');
-const ajvMethod = require('../../services/handyman/ajv-validation');
+const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
   'email_Id':{

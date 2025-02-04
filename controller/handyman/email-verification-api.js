@@ -1,5 +1,5 @@
 const verify = require('../../services/handyman/verify-otp');
-const ajvMethod = require('../../services/handyman/ajv-validation');
+const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
   'token':{
