@@ -5,7 +5,7 @@ const model = require('../../models/db-connection');
 const sendOtp = require('./send-otp');
 
 /**
- * Logs in a user by validating their credentials and generating a JWT token.
+ * Logs in a handyman by validating their credentials and generating a JWT token.
  *
  * @async
  * @function login
@@ -29,7 +29,7 @@ const login = async (email_id, password) => {
       }
     });
 
-    // Return if the user is not found
+    // Return if the handymanInfo is not found
     if (!handymanDetails) throw {'message':'Handyman not found. Please enter a registered email Id.', 'status':404};
 
     // Verify the provided password matches the stored hashed password

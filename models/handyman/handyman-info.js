@@ -1,8 +1,8 @@
 /**
- * Defines the UserInfo model using Sequelize.
+ * Defines the HandymanInfo model using Sequelize.
  * @param {object} sequelize - The Sequelize instance.
  * @param {object} DataTypes - The Sequelize DataTypes.
- * @returns {object} - The defined Sequelize model for user details.
+ * @returns {object} - The defined Sequelize model for Handyman details.
  */
 const handymanInfoModel = (sequelize, DataTypes) => {
   const handymanInfo = sequelize.define('handymanInfo', {
