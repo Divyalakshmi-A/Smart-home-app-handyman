@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 
 const mail = require('../mail/send-mail');
 const mailContent = require('../mail/mail-content');
-const hashOTP = require('../../utils/handyman/hash-password');
+const hashOTP = require('../../utils/common/hash-password');
 
 /**
  * Function to generate and send OTP through mail
