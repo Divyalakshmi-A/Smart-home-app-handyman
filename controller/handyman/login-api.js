@@ -1,5 +1,5 @@
-const handyman = require('../../services/common/login');
-const ajvMethod = require('../../services/common/ajv-validation');
+const handyman = require('../../services/handyman/login');
+const ajvMethod = require('../../services/handyman/ajv-validation');
 
 const properties = {
   'email_Id':{
@@ -53,7 +53,7 @@ const loginAPI = async (req, res) => {
 
     const response = await handyman.login(email_Id, password);
 
-    res.status(200).json(response);
+    res.status(200).json({...response});
   } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});
     else if (error?.message) return res.status(500).json({'error':error.message});

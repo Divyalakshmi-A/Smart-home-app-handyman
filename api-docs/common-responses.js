@@ -11,22 +11,6 @@ const internalServerResponse = {
   }
 };
 
-const unauthorizedErrorResponse = {
-  'description':'Unauthorized',
-  'schema':{
-    'type':'string',
-    'example':'Unauthorized'
-  }
-};
-
-const forbiddenErrorResponse = {
-  'description':'Forbidden',
-  'schema':{
-    'type':'string',
-    'example':'Forbidden'
-  }
-};
-
 const validationErrorResponse = {
   'description':'Validation Error',
   'schema':{
@@ -52,7 +36,5 @@ const validationErrorResponse = {
 
 module.exports = {
   internalServerResponse,
-  unauthorizedErrorResponse,
-  forbiddenErrorResponse,
   validationErrorResponse
 };

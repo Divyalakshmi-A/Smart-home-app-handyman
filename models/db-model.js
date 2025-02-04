@@ -1,7 +1,6 @@
 const {Sequelize} = require('sequelize');
 
-const {handymanInfoModel} = require('../models/handyman-info');
-
+const {handymanInfoModel} = require('./handyman/handyman-info');
 
 /**
  * Initializes and syncs all database models with Sequelize.

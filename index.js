@@ -6,7 +6,7 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 
 // import required objects and functions
-const {routes} = require('./routes/appRoutes');
+const {routes} = require('./routes/app-routes');
 const {apiDocs} = require('./api-docs/api-docs');
 const {dbConnection} = require('./models/db-connection');
 

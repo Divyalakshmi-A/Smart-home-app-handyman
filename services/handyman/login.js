@@ -51,7 +51,6 @@ const login = async (email_id, password) => {
       return otpResponse;
     }
 
-
     // Prepare data for token generation
     const tokenData = {
       'user_id':handymanDetails.user_id,

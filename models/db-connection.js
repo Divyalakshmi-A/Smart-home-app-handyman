@@ -31,7 +31,6 @@ const initializeModels = async () => {
   return db;
 };
 
-
 /**
  * Establishes a connection to the postgreSQL database using Sequelize.
  *

@@ -19,7 +19,7 @@ const verifyEmailId = async (otp, token) => {
       // Retrieve the data models
       const db = await model.initializeModels();
 
-      // If the otp is correct then update the userVerificationStatus
+      // If the otp is correct then update the is_verified flag
       const updateVerificationStatus = await db.handymanInfo.update(
         {'is_verified':true},
         {'where':{'handyman_id':data.handyman_id, 'is_verified':false}}

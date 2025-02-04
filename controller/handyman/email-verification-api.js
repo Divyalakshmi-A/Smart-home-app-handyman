@@ -1,5 +1,5 @@
-const verify = require('../../services/common/verify-otp');
-const ajvMethod = require('../../services/common/ajv-validation');
+const verify = require('../../services/handyman/verify-otp');
+const ajvMethod = require('../../services/handyman/ajv-validation');
 
 const properties = {
   'token':{
@@ -28,7 +28,7 @@ const bodyJSONSchema = {
  * Verify the emailId API
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response
- * @returns {JSON} response => props - message
+ * @returns {JSON} response => props - message and token
  */
 const emailVerificationAPI = async (req, res) => {
   try {
