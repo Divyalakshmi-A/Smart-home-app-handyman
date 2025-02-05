@@ -1,0 +1,17 @@
+{
+  "env": {
+      "browser": true,
+      "commonjs": true,
+      "es2021": true,
+      "node": true
+  },
+  "extends": "kaaviansys",
+  "parserOptions": {
+      "ecmaVersion": "latest"
+  },
+  "rules": {
+      "indent": ["error", 2],
+      "func-call-spacing": ["error", "never"], 
+      "keyword-spacing": ["error", { "before": true }]
+  }
+}

@@ -2,10 +2,10 @@
  * Defines the HandymanInfo model using Sequelize.
  * @param {object} sequelize - The Sequelize instance.
  * @param {object} DataTypes - The Sequelize DataTypes.
- * @returns {object} - The defined Sequelize model for Handyman details.
+ * @returns {object} - The defined Sequelize model for handyman details.
  */
 const handymanInfoModel = (sequelize, DataTypes) => {
-  const handymanInfo = sequelize.define('handymanInfo', {
+  const HandymanInfo = sequelize.define('HandymanInfo', {
     'handyman_id':{
       'type':DataTypes.INTEGER,
       'primaryKey':true,
@@ -42,7 +42,7 @@ const handymanInfoModel = (sequelize, DataTypes) => {
     },
     'contact_number':{
       'type':DataTypes.STRING,
-      'allowNull':true
+      'allowNull':false
     },
     'alternate_contact_number':{
       'type':DataTypes.STRING,
@@ -51,10 +51,14 @@ const handymanInfoModel = (sequelize, DataTypes) => {
     'is_verified':{
       'type':DataTypes.BOOLEAN,
       'defaultValue':false
+    },
+    'is_accepted':{
+      'type':DataTypes.BOOLEAN,
+      'defaultValue':false
     }
   }, {'tableName':'handyman_info', 'timestamps':true});
 
-  return handymanInfo;
+  return HandymanInfo;
 };
 
 module.exports = {handymanInfoModel};
