@@ -1,6 +1,8 @@
 const {Sequelize} = require('sequelize');
 
 const {handymanInfoModel} = require('./handyman/handyman-info');
+const {handymanIdentityModel} = require('./handyman/handman-identity-details');
+const {identityTypeModel} =require('./handyman/identity-type');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -12,9 +14,10 @@ const {handymanInfoModel} = require('./handyman/handyman-info');
 const dbModel = async (sequelize) => {
   // Initialize all models
   const handymanInfo = handymanInfoModel(sequelize, Sequelize.DataTypes);
-
+  const handymanIdentity = handymanIdentityModel(sequelize, Sequelize.DataTypes);
+  const identityType = identityTypeModel(sequelize, Sequelize.DataTypes);
   const db = {
-    Sequelize, sequelize, handymanInfo
+    Sequelize, sequelize, handymanInfo, handymanIdentity, identityType
   };
 
   // Sync all models with the database
