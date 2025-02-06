@@ -7,7 +7,7 @@
 const handymanIdentityModel = (sequelize, DataTypes) => {
   const HandymanIdentity = sequelize.define('HandymanIdentity',
     {
-      'government_id':{
+      'handymanIdentity_id':{
         'type':DataTypes.INTEGER,
         'primaryKey':true,
         'autoIncrement':true
@@ -26,11 +26,11 @@ const handymanIdentityModel = (sequelize, DataTypes) => {
       },
       'issued_date':{
         'type':DataTypes.DATE,
-        'allowNull':false
+        'allowNull':true
       },
       'expiry_date':{
         'type':DataTypes.DATE,
-        'allowNull':false
+        'allowNull':true
       },
       'file_path':{
         'type':DataTypes.STRING,

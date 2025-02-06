@@ -25,12 +25,12 @@ const handymanAddressModel = (sequelize, DataTypes) => {
       },
       'address_line2':{
         'type':DataTypes.STRING,
-        'allowNull':false,
+        'allowNull':true,
         'validate':{
           'len':[2, 100]
         }
       },
-      'address_state':{
+      'state':{
         'type':DataTypes.STRING,
         'allowNull':false,
         'validate':{

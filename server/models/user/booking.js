@@ -26,7 +26,7 @@ const bookingModel = (sequelize, DataTypes) => {
     },
     'address_line2':{
       'type':DataTypes.STRING,
-      'allowNull':false
+      'allowNull':true
     },
     'address_state':{
       'type':DataTypes.STRING,

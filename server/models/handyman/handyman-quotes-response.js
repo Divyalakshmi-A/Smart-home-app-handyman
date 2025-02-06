@@ -12,7 +12,7 @@ const handymanQuotesResponseModel = (sequelize, DataTypes) => {
       'allowNull':false,
       'autoIncrement':true
     },
-    'quote_id':{
+    'user_quote_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
     },

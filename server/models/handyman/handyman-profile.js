@@ -16,14 +16,6 @@ const handymanProfileModel = (sequelize, DataTypes) => {
         'type':DataTypes.INTEGER,
         'allowNull':false
       },
-      'profile_picture_path':{
-        'type':DataTypes.STRING,
-        'allowNull':true
-      },
-      'year_of_experience':{
-        'type':DataTypes.INTEGER,
-        'allowNull':false
-      },
       'rating_average':{
         'type':DataTypes.DECIMAL,
         'allowNull':true

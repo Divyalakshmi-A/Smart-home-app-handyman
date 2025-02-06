@@ -55,6 +55,14 @@ const handymanInfoModel = (sequelize, DataTypes) => {
     'is_accepted':{
       'type':DataTypes.BOOLEAN,
       'defaultValue':false
+    },
+    'profile_picture_path':{
+      'type':DataTypes.STRING,
+      'allowNull':true
+    },
+    'year_of_experience':{
+      'type':DataTypes.INTEGER,
+      'allowNull':false
     }
   }, {'tableName':'handyman_info', 'timestamps':true});
 
