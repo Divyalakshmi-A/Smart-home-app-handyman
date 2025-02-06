@@ -1,4 +1,4 @@
-//common
+// common
 const {loginAPI} = require('../controller/handyman/login-api');
 const {emailVerificationAPI} = require('../controller/handyman/email-verification-api');
 
@@ -16,6 +16,6 @@ const routes = (app) => {
   app.post('/api/email-verification', emailVerificationAPI);
 
   // ----> Admin APIs
-}
+};
 
 module.exports = {routes};
