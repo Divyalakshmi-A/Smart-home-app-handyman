@@ -7,7 +7,7 @@ const space = require('./space-put-object');
  * @param {string} id Unique Id for attachment(s)
  * @returns {Array<string>} space object keys for attachment(s)
  */
-const putMultipleAttachments = async(files, requestId, id) => {
+const putMultipleAttachments = async(files, requestId) => {
   try {
     const attachmentImageIds = await Promise.all(files.map(async(file, index) => {
 

@@ -61,9 +61,9 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':[
-      '856547912'
+      '(123) 456-7890'
     ],
-    'pattern':'^(\+1\s?)?(\(?\d{3}\)?[-.\s]?)?\d{3}[-.\s]?\d{4}$'
+    'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$'
   },
   'alternateMobileNumber':{
     '$id':'#root/alternateMobileNumber',
@@ -71,9 +71,9 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':[
-      '856547912'
+      '(123) 456-7890'
     ],
-    'pattern':'^(\+1\s?)?(\(?\d{3}\)?[-.\s]?)?\d{3}[-.\s]?\d{4}$'
+    'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$'
   },
   'addressLine1':{
     '$id':'#root/addressline1',

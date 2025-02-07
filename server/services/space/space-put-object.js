@@ -12,8 +12,6 @@ const putObjectInSpace = async (file, requestId) => {
     // formData type
     const {originalname, mimetype, buffer, size} = file;
 
-    console.log(originalname);
-
     // Space root folder Name
     const ROOT = process.env.SPACE_ROOT_FOLDER;
 

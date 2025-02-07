@@ -5,7 +5,7 @@ const {handymanAPIPaths} = require('./handyman/handyman-api-docs');
 const {HandymanInfoSchema} =require('../api-docs/schema/handyman-info')
 
 // Setup DEV and DIT environment host to serve swagger API documentation
-const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3001' : process.env.PRODUCTION_URL;
+const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3002' : process.env.PRODUCTION_URL;
 
 /**
  * Swagger API documents main
@@ -21,10 +21,10 @@ const apiDocs = {
   'host':host,
   'basePath':'/api',
   'paths':{
-    ...handymanAPIPaths,
+    ...handymanAPIPaths
   },
   'definitions':{
-    ...HandymanInfoSchema,
+    ...HandymanInfoSchema
 
   }
 };
