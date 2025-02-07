@@ -19,7 +19,6 @@ const {handymanWorkHoursModel} = require('./handyman/handyman-work-hours');
 const {handymanWorkPreferenceModel} = require('./handyman/handyman-work-preference');
 const {identityTypeModel} = require('./handyman/identity-type');
 const {insuranceTypeModel} = require('./handyman/insurance-type');
-const {languageModel} = require('./handyman/language');
 const {licenseTypeModel} = require('./handyman/license-type');
 const {serviceCategoryModel} = require('./handyman/service-category');
 const {serviceCompletionProofModel} = require('./handyman/service-completion-proof');
@@ -64,7 +63,6 @@ const dbModel = async (sequelize) => {
   const handymanWorkPreference = handymanWorkPreferenceModel(sequelize, Sequelize.DataTypes);
   const identityType = identityTypeModel(sequelize, Sequelize.DataTypes);
   const insuranceType = insuranceTypeModel(sequelize, Sequelize.DataTypes);
-  const language = languageModel(sequelize, Sequelize.DataTypes);
   const licenseType = licenseTypeModel(sequelize, Sequelize.DataTypes);
   const serviceCategory = serviceCategoryModel(sequelize, Sequelize.DataTypes);
   const serviceCompletionProof = serviceCompletionProofModel(sequelize, Sequelize.DataTypes);
@@ -142,9 +140,6 @@ const dbModel = async (sequelize) => {
 
   handymanInfo.hasMany(serviceProof, {'foreignKey':'handyman_id', 'as':'serviceProofs'});
   serviceProof.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
-
-  language.hasOne(handymanLanguage, {'foreignKey':'language_id', 'as':'handymanLanguage'});
-  handymanLanguage.belongsTo(language, {'foreignKey':'language_id', 'as':'language'});
 
   identityType.hasOne(handymanIdentity, {'foreignKey':'identity_type_id', 'as':'handymanIdentity'});
   handymanIdentity.belongsTo(identityType, {'foreignKey':'identity_type_id', 'as':'identityType'});
@@ -244,7 +239,7 @@ const dbModel = async (sequelize) => {
     handymanCertificate, handymanIdentity, handymanInsurance, handymanLanguage,
     handymanLicense, handymanPortfolio, handymanPricing, handymanProfile,
     handymanQuotesResponse, handymanServiceArea, handymanServices, handymanWorkHours,
-    handymanWorkPreference, identityType, insuranceType, language,
+    handymanWorkPreference, identityType, insuranceType,
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, bookedServices, customerRating, invoiceDetails,
     paymentDetails, user, userQuotesRequest, adminBankDetails,

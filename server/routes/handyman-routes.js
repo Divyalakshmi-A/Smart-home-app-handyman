@@ -11,6 +11,6 @@ const handymanRoutes = (app) => {
   // register handyman API
   app.post('/api/register', registerAPI);
 
-}
+};
 
 module.exports = {handymanRoutes};
