@@ -5,7 +5,6 @@ const {commonAPIPaths} = require('./common/common-api-docs');
 // Schema requirements
 const {HandymanInfoSchema} =require('../api-docs/schema/handyman-info');
 const {IdentityTypeSchema} = require('../api-docs/schema/identity-type');
-const {LanguageSchema} = require('../api-docs/schema/language');
 const {ServiceCategorySchema} = require('../api-docs/schema/service-category');
 
 // Setup DEV and DIT environment host to serve swagger API documentation
@@ -31,7 +30,6 @@ const apiDocs = {
   'definitions':{
     ...HandymanInfoSchema,
     ...IdentityTypeSchema,
-    ...LanguageSchema,
     ...ServiceCategorySchema
 
   }

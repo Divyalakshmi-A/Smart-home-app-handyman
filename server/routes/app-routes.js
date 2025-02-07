@@ -1,8 +1,8 @@
 // common
 const {loginAPI} = require('../controller/handyman/login-api');
 const {emailVerificationAPI} = require('../controller/handyman/email-verification-api');
-const {getServiceCategoryAPI} = require('../controller/common/get-service-category-api');
-const {getIdentityTypeAPI} = require('../controller/common/get-identity-type-api');
+const {getServiceCategoriesAPI} = require('../controller/common/get-service-categories-api');
+const {getIdentityTypesAPI} = require('../controller/common/get-identity-types-api');
 
 const routes = (app) => {
 
@@ -10,10 +10,10 @@ const routes = (app) => {
   app.get('/', (req, res) => res.json({'message':'Hello World !'}));
 
   // Get Service Category API
-  app.get('/api/service-category', getServiceCategoryAPI);
+  app.get('/api/service-category', getServiceCategoriesAPI);
 
   // Get Identity Type API
-  app.get('/api/identity-type', getIdentityTypeAPI);
+  app.get('/api/identity-type', getIdentityTypesAPI);
 
   // ----> Handyman APIs
 

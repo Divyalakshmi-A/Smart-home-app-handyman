@@ -1,10 +1,10 @@
 const model = require('../../models/db-connection');
 
 /**
- * Get all identity service from the database.
- * @returns {Array<object>} Returns all identity service with their IDs.
+ * Get all government identity types from the database.
+ * @returns {Array<object>} Returns all government identity types with their IDs.
  */
-const getIdentityType = async () => {
+const getIdentityTypes = async () => {
   try {
     // Call the function to retrieve the data models
     const db = await model.initializeModels();
@@ -16,8 +16,10 @@ const getIdentityType = async () => {
     
     return {identityTypeDetails};
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error while get government identity type', error);
     throw error;
   }
 };
 
-module.exports = {getIdentityType};
+module.exports = {getIdentityTypes};
