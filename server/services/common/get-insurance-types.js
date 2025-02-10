@@ -20,8 +20,7 @@ const insuranceTypes = async () => {
       'attributes':['insurance_type_id', 'insurance_type']
     });
 
-    console.log(response);
-    return response;
+    return {'insuranceTypes':response};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error retrieving insurance types', error);

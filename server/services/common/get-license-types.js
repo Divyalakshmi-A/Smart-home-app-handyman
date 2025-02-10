@@ -20,8 +20,7 @@ const licenseTypes = async () => {
       'attributes':['license_type_id', 'license_type']
     });
 
-    console.log(response);
-    return response;
+    return {'licenseTypes':response};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error retrieving license types', error);

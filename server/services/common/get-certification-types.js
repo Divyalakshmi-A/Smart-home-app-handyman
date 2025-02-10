@@ -20,8 +20,7 @@ const certificateTypes = async () => {
       'attributes':['certification_type_id', 'certification_type']
     });
 
-    console.log(response);
-    return response;
+    return {'certificateTypes':response};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error retrieving certificate types', error);
