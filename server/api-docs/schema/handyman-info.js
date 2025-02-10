@@ -1,44 +1,64 @@
 const HandymanInfoProps = {
   'handyman_id':{
     'type':'integer',
-    'required':true,
     'example':1
   },
   'first_name':{
     'type':'string',
     'required':true,
+    'minLength':3,
+    'maxLength':255,
     'example':'John'
   },
   'last_name':{
     'type':'string',
     'required':true,
+    'minLength':1,
+    'maxLength':255,
     'example':'Doe'
   },
   'email_id':{
     'type':'string',
-    'required':true,
     'format':'email',
+    'required':true,
     'example':'john.doe@example.com'
   },
   'password':{
     'type':'string',
     'required':true,
-    'example':'securepassword123'
+    'minLength':8,
+    'maxLength':255,
+    'example':'StrongPass123!'
   },
   'contact_number':{
     'type':'string',
-    'required':false,
-    'example':'123-456-7890'
+    'required':true,
+    'example':'+1234567890'
   },
   'alternate_contact_number':{
     'type':'string',
     'required':false,
-    'example':'098-765-4321'
+    'example':'+0987654321'
   },
   'is_verified':{
     'type':'boolean',
-    'required':false,
+    'default':false,
+    'example':true
+  },
+  'is_accepted':{
+    'type':'boolean',
+    'default':false,
     'example':false
+  },
+  'profile_picture_path':{
+    'type':'string',
+    'required':false,
+    'example':'/uploads/handyman/john_doe.png'
+  },
+  'year_of_experience':{
+    'type':'integer',
+    'required':true,
+    'example':5
   }
 };
 
@@ -52,4 +72,4 @@ const HandymanInfoSchema = {
   }
 };
 
-module.exports = {HandymanInfoSchema, HandymanInfoProps};
+module.exports = {HandymanInfoProps, HandymanInfoSchema};
