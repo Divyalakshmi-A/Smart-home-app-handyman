@@ -8,14 +8,20 @@ const {getCertificateTypesAPI} = require('../controller/common/get-certificate-t
 const commonRoutes = (app) => {
   app.get('/', (req, res) => res.json({'message':'Hello World !'}));
 
+  // Get Service Category API
+  app.get('/api/service-category', getServiceCategoriesAPI);
+
+  // Get Identity type API
+  app.get('/api/identity-type', getIdentityTypesAPI);
+
   // API to get all license types
-  app.get('/api/licenseTypes', getLicenseTypesAPI);
+  app.get('/api/license-types', getLicenseTypesAPI);
 
   // API to get all insurance types
-  app.get('/api/insuranceTypes', getInsuranceTypesAPI);
+  app.get('/api/insurance-types', getInsuranceTypesAPI);
 
   // API to get all certificate types
-  app.get('/api/certificateTypes', getCertificateTypesAPI);
+  app.get('/api/certificate-types', getCertificateTypesAPI);
 };
 
 module.exports = {commonRoutes};
