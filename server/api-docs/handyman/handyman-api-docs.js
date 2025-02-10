@@ -10,7 +10,7 @@ const handymanAPIPaths = {
   '/login':loginAPIDocs,
   '/email-verification':emailVerificationAPIDocs,
   '/register':registerAPIDocs,
-  '/handyman/info':updatePersonalInfoAPIDocs
+  '/handyman-info':updatePersonalInfoAPIDocs
 };
 
 module.exports = {

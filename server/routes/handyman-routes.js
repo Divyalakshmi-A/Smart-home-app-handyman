@@ -15,7 +15,7 @@ const handymanRoutes = (app) => {
   app.post('/api/register', registerAPI);
 
   // Update Handyman Personal Info
-  app.put('/api/handyman/info', verifyToken, updatePersonalInfoAPI);
+  app.put('/api/handyman-info', verifyToken, updatePersonalInfoAPI);
 
 };
 
