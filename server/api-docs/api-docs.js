@@ -2,10 +2,15 @@
 const {handymanAPIPaths} = require('./handyman/handyman-api-docs');
 
 // Schema requirements
-const {HandymanInfoSchema} =require('../api-docs/schema/handyman-info')
+const {HandymanInfoSchema} =require('../api-docs/schema/handyman-info');
+const {HandymanAddressSchema} =require('../api-docs/schema/handyman-address');
+const {HandymanIdentitySchema} =require('../api-docs/schema/handyman-identity');
+const {HandymanServicesSchema} =require('../api-docs/schema/handyman-services');
+const {IdentityTypeSchema} =require('../api-docs/schema/identity-type');
+const {ServiceCategorySchema} =require('../api-docs/schema/service-categories');
 
 // Setup DEV and DIT environment host to serve swagger API documentation
-const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3001' : process.env.PRODUCTION_URL;
+const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3002' : process.env.PRODUCTION_URL;
 
 /**
  * Swagger API documents main
@@ -21,10 +26,15 @@ const apiDocs = {
   'host':host,
   'basePath':'/api',
   'paths':{
-    ...handymanAPIPaths,
+    ...handymanAPIPaths
   },
   'definitions':{
     ...HandymanInfoSchema,
+    ...HandymanAddressSchema,
+    ...HandymanIdentitySchema,
+    ...HandymanServicesSchema,
+    ...IdentityTypeSchema,
+    ...ServiceCategorySchema
 
   }
 };
