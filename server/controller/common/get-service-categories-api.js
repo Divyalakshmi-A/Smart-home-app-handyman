@@ -6,16 +6,15 @@ const common = require('../../services/common/get-service-category');
  * @param {response} res => HTTP response
  * @returns {response <JSON>} Service Category API
  */
-const getServiceCategoryAPI = async (req, res) => {
+const getServiceCategoriesAPI = async (req, res) => {
   try {
-    const response = await common.getServiceCategory();
+    const response = await common.getServiceCategories();
 
     res.status(200).json({...response});
   } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});
-    else if (error?.message) return res.status(500).json({'error':error.message});
-    else res.status(422).json({'error':error});
+    else return res.status(500).json({'error':error.message});
   }
 };
 
-module.exports = {getServiceCategoryAPI};
+module.exports = {getServiceCategoriesAPI};

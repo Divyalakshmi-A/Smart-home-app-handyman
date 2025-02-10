@@ -1,13 +1,12 @@
 const IdentityTypeProps = {
   'identity_type_id':{
     'type':'integer',
+    'required':true,
     'example':1
   },
   'identity_type':{
     'type':'string',
     'required':true,
-    'minLength':3,
-    'maxLength':255,
     'example':'Passport'
   }
 };
@@ -18,8 +17,8 @@ const IdentityTypeSchema = {
     'properties':{
       ...IdentityTypeProps
     },
-    'required':['identity_type']
+    'required':['identity_type_id', 'identity_type']
   }
 };
 
-module.exports = {IdentityTypeProps, IdentityTypeSchema};
+module.exports = {IdentityTypeSchema, IdentityTypeProps};

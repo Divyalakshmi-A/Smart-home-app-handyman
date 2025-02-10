@@ -1,10 +1,10 @@
 const model = require('../../models/db-connection');
 
 /**
- * Get all service category from the database.
+ * Get all service categories from the database.
  * @returns {Array<object>} Returns all service category with their IDs.
  */
-const getServiceCategory = async () => {
+const getServiceCategories = async () => {
   try {
     // Call the function to retrieve the data models
     const db = await model.initializeModels();
@@ -16,8 +16,10 @@ const getServiceCategory = async () => {
     
     return {serviceCategoryDetails};
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error while get service categories', error);
     throw error;
   }
 };
 
-module.exports = {getServiceCategory};
+module.exports = {getServiceCategories};
