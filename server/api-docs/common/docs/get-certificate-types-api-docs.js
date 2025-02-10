@@ -6,12 +6,12 @@ const {internalServerResponse} = require('../../common-responses');
 const getCertificateTypesAPIDocs = {
   'get':{
     'tags':['Common'],
-    'summary':'Get certificate types Details',
+    'summary':'Get all certificate types',
     'description':'Fetches a list of all available certificate types.',
     'produces':['application/json'],
     'responses':{
       '200':{
-        'description':'Successfull Response',
+        'description':'Successful Response',
         'schema':{
           'type':'object',
           'properties':{

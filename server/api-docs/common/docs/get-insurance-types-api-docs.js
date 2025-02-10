@@ -6,12 +6,12 @@ const {internalServerResponse} = require('../../common-responses');
 const getInsuranceTypesAPIDocs = {
   'get':{
     'tags':['Common'],
-    'summary':'Get insurance types Details',
+    'summary':'Get all insurance types',
     'description':'Fetches a list of all available insurance types.',
     'produces':['application/json'],
     'responses':{
       '200':{
-        'description':'Successfull Response',
+        'description':'Successful Response',
         'schema':{
           'type':'object',
           'properties':{
@@ -26,7 +26,7 @@ const getInsuranceTypesAPIDocs = {
                   },
                   'insurance_type':{
                     'type':'string',
-                    'example':'Refrigerant Handling Certification'
+                    'example':'General Liability Insurance'
                   }
                 }
               }
