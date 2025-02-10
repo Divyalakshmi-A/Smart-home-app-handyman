@@ -16,8 +16,8 @@ const handymanLanguageModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'language_id':{
-      'type':DataTypes.INTEGER,
+    'language':{
+      'type':DataTypes.STRING,
       'allowNull':false
     }
   }, {'tableName':'handyman_language_proficiency', 'timestamps':true});

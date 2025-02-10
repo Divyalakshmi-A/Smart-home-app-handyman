@@ -68,14 +68,7 @@ const HandymanInfoSchema = {
     'properties':{
       ...HandymanInfoProps
     },
-    'required':[
-      'first_name',
-      'last_name',
-      'email_id',
-      'password',
-      'contact_number',
-      'year_of_experience'
-    ]
+    'required':['handyman_id', 'first_name', 'last_name', 'email_id', 'password']
   }
 };
 
