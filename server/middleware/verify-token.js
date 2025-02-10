@@ -35,8 +35,6 @@ const verifyToken = async (req, res, next) => {
     req.handyman = handymanDetail;
     next(); 
   } catch (err) {
-    console.log(err);
-    
     return res.status(500).json({'error':err});
   }
 };

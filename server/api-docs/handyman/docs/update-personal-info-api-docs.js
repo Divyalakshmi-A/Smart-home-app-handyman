@@ -1,0 +1,128 @@
+const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+
+const updatePersonalInfoAPIDocs = {
+  'put':{
+    'tags':['Handyman'],
+    'description':'API to update handyman personal info',
+    'produces':['application/json'],
+    'consumes':['multipart/form-data'],
+    'parameters':[
+      {
+        'name':'Authorization',
+        'in':'header',
+        'required':true,
+        'description':'Bearer token for authorization',
+        'schema':{
+          'type':'String',
+          'example':'Bearer <token>'
+        }
+      },
+      {
+        'in':'formData',
+        'name':'first_name',
+        'type':'string',
+        'example':'Divyalakshmi',
+        'description':'User\'s first name (alphabets only).'
+      },
+      {
+        'in':'formData',
+        'name':'last_name',
+        'type':'string',
+        'example':'A',
+        'description':'User\'s last name (alphabets only).'
+      },
+      {
+        'in':'formData',
+        'name':'contact_number',
+        'type':'string',
+        'example':'+1 123-456-7890',
+        'description':'Valid contact number.'
+      },
+      {
+        'in':'formData',
+        'name':'alternate_contact_number',
+        'type':'string',
+        'example':'+1 123-456-7890',
+        'description':'Alternate contact number.'
+      },
+      {
+        'in':'formData',
+        'name':'address_line1',
+        'type':'string',
+        'example':'123 Main St',
+        'description':'Address line 1.'
+      },
+      {
+        'in':'formData',
+        'name':'address_line2',
+        'type':'string',
+        'example':'Apt 4B',
+        'description':'Address line 2 (optional).'
+      },
+      {
+        'in':'formData',
+        'name':'state',
+        'type':'string',
+        'example':'California',
+        'description':'State name.'
+      },
+      {
+        'in':'formData',
+        'name':'city',
+        'type':'string',
+        'example':'Los Angeles',
+        'description':'City name.'
+      },
+      {
+        'in':'formData',
+        'name':'country',
+        'type':'string',
+        'example':'USA',
+        'description':'Country name.'
+      },
+      {
+        'in':'formData',
+        'name':'postal_code',
+        'type':'string',
+        'example':'10001',
+        'description':'Postal code (4-5 digits).'
+      },
+      {
+        'in':'formData',
+        'name':'profile_picture_path',
+        'type':'file',
+        'description':'Profile Picture (jpg,jpeg,png only).'
+      }
+    ],
+    'responses':{
+      '200':{
+        'description':'Success Message',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'message':{
+              'type':'string',
+              'example':'Handyman info updated successfully.'
+            }
+          }
+        }
+      },
+      '400':{
+        'description':'Bad response',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'message':{
+              'type':'string',
+              'example':'Only JPG, JPEG, and PNG files are allowed'
+            }
+          }
+        }
+      },
+      '500':internalServerResponse,
+      '422':validationErrorResponse
+    }
+  }
+};
+
+module.exports = {updatePersonalInfoAPIDocs};

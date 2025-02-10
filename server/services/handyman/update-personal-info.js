@@ -23,7 +23,7 @@ const updatePersonalInfo = async (handyman_id, updatePersonalDetails, file) => {
       const allowedFormats = ['jpg', 'jpeg', 'png'];
       const fileExtension = file.mimetype.split('/')[1].toLowerCase();
 
-      if (!allowedFormats.includes(fileExtension)) throw {'status':400, 'message':'Only JPG, JPEG, and PNG files are allowed'};
+      if (!allowedFormats.includes(fileExtension)) throw {'status':400, 'message':'Only JPG, JPEG, and PNG files are allowed.'};
 
       // Delete old profile picture if exists
       if (profilePicturePath) await remove.deleteObjectFromSpace(profilePicturePath);
@@ -44,7 +44,6 @@ const updatePersonalInfo = async (handyman_id, updatePersonalDetails, file) => {
         {...updatePersonalDetails, 'profile_picture_path':profilePicturePath},
         {'where':{handyman_id}, transaction}
       );
-      
 
       // Call function to update or insert address
       await handyman.updateAddress(db, handyman_id, updatePersonalDetails, transaction);
@@ -52,12 +51,14 @@ const updatePersonalInfo = async (handyman_id, updatePersonalDetails, file) => {
       // Commit transaction
       await transaction.commit();
 
-      return {'message':'Handyman info updated successfully', 'profile_picture_path':profilePicturePath};
+      return {'message':'Handyman info updated successfully.'};
     } catch (error) {
       await transaction.rollback();
       throw {'status':500, 'message':'Database update failed'};
     }
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error while update personal info', error);
     throw error;
   }
 };

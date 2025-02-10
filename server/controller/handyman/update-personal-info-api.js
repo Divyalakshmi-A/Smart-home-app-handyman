@@ -21,18 +21,15 @@ const properties = {
   'contact_number':{
     'title':'Contact Number',
     'type':'string',
-    'examples':['(123) 456-7890'],
-    'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$',
-    'minLength':10,
-    'maxLength':14
+    'examples':['+1 123-456-7890'],
+    'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$'
   },
   'alternate_contact_number':{
     'title':'Alternate Contact Number',
     'type':'string',
-    'examples':['(123) 456-7890'],
-    'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$',
-    'minLength':10,
-    'maxLength':14
+    'default':'',
+    'examples':['+1 123-456-7890'],
+    'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$'
   },
   'address_line1':{
     'title':'Address Line1',
@@ -86,7 +83,6 @@ const properties = {
     'title':'Profile Picture URL',
     'type':'string',
     'examples':['https://s3.amazonaws.com/bucket/image.jpg'],
-    'format':'uri',
     'nullable':true
   }
 };
@@ -94,18 +90,9 @@ const properties = {
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':[
-    'first_name',
-    'last_name',
-    'contact_number',
-    'address_line1',
-    'state',
-    'city',
-    'postal_code',
-    'country'
-  ],
+  'required':['first_name', 'last_name', 'contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country'],
   'properties':properties,
-  'additionalProperties':true
+  'additionalProperties':false
 };
 /**
  * Update handyman info API.
