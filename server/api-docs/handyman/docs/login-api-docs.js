@@ -47,7 +47,7 @@ const loginAPIDocs = {
           }
         }
       },
-      '500':internalServerResponse,
+      '500':internalServerResponse
     }
   }
 };

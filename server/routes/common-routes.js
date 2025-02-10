@@ -1,3 +1,6 @@
+const {getIdentityTypesAPI} = require('../controller/common/get-identity-types-api');
+const {getServiceCategoriesAPI} = require('../controller/common/get-service-categories-api');
+
 const {getLicenseTypesAPI} = require('../controller/common/get-license-types-api');
 const {getInsuranceTypesAPI} = require('../controller/common/get-insurance-types-api');
 const {getCertificateTypesAPI} = require('../controller/common/get-certificate-types-api');

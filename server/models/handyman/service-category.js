@@ -18,7 +18,7 @@ const serviceCategoryModel = (sequelize, DataTypes) => {
     },
     'file_path':{
       'type':DataTypes.STRING, 
-      'allowNull':false
+      'allowNull':true
     }
   }, {
     'tableName':'service_category', 'timestamps':true
