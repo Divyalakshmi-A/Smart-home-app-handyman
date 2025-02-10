@@ -7,7 +7,7 @@ const {s3Client, bucketParams} = require('./space-client');
  */
 const deleteObjectFromSpace = async(Key) => {
   try {
-
+    // delete the object from s3 bucket
     await s3Client.deleteObject({...bucketParams, Key});
 
     return true;

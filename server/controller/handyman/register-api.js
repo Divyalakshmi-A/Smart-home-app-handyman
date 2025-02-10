@@ -1,5 +1,6 @@
 const ajv = require('../../services/common/ajv-validation');
 const handyman = require('../../services/handyman/register');
+
 // Properties
 const properties = {
   'firstName':{
@@ -250,17 +251,15 @@ const bodyJSONSchema = {
  * @returns {response <JSON>} Json response with Status code and Message
  */
 const registerAPI = async (req, res) => {
-
   try {
-
     const handymanInfo = req.body;
 
-    const handymanfileDetails = req.files;
+    const handymanIdProoffileDetails = req.files;
 
     // Sending data to ajv Validation
     ajv.ajvValidation(handymanInfo, bodyJSONSchema);
 
-    const idProofDocuments = handymanfileDetails.find((file) => file.fieldname === 'govtIdProof');
+    const idProofDocuments = handymanIdProoffileDetails.find((file) => file.fieldname === 'govtIdProof');
 
     if (!idProofDocuments) return res.status(404).json({'error':'Id proof is required'});
     // calls register service

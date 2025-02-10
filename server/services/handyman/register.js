@@ -3,7 +3,7 @@ const store = require('../../utils/handyman/store-document');
 const model = require('../../models/db-connection');
 const handyman = require('../../utils/handyman/store-handyman-details');
 const address = require('../../utils/handyman/store-address-details');
-const service = require('../../utils/handyman/store-service-provided');
+const service = require('../../utils/handyman/store-service-provided-by-handyman');
 const languagesKnown = require('../../utils/handyman/store-languages-known');
 
 /**
@@ -40,9 +40,9 @@ const register = async (handymanInfo, idProofDocuments) => {
   try {
     // Validate password and confirm password
     if (handymanInfo.password === handymanInfo.confirmPassword) {
-
       // Store handyman basic details
       const storeHandymanDetailResponse = await handyman.storeHandymanDetails(handymanInfo, db, transaction);
+
       const handymanId = storeHandymanDetailResponse?.handyman_id;
       // Retrieve verification status to send OTP
       const verificationStatus = storeHandymanDetailResponse?.is_verified;

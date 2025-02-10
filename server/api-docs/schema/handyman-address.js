@@ -66,7 +66,8 @@ const HandymanAddressSchema = {
     'type':'object',
     'properties':{
       ...HandymanAddressProps
-    }
+    },
+    'required':['address_id', 'handyman_id', 'address_line1', 'city', 'state', 'country', 'postal_code']
   }
 };
 

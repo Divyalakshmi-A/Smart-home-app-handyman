@@ -21,7 +21,8 @@ const ServiceCategorySchema = {
     'type':'object',
     'properties':{
       ...ServiceCategoryProps
-    }
+    },
+    'required':['category_id', 'category', 'file_path']
   }
 };
 

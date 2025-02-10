@@ -16,7 +16,8 @@ const IdentityTypeSchema = {
     'type':'object',
     'properties':{
       ...IdentityTypeProps
-    }
+    },
+    'required':['identity_type_id', 'identity_type']
   }
 };
 

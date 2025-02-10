@@ -13,7 +13,7 @@ const putObjectInSpace = async (file, requestId) => {
     const {originalname, mimetype, buffer, size} = file;
 
     // Space root folder Name
-    const ROOT = process.env.SPACE_ROOT_FOLDER;
+    const ROOT = process.env.NODE_ENV === 'Dev' ? `${process.env.SPACE_ROOT_FOLDER}-dev` : process.env.SPACE_ROOT_FOLDER;
 
     const Key = `${ROOT}/${requestId}/${originalname}`;
 

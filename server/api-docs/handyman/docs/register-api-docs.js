@@ -1,7 +1,4 @@
-const {
-  internalServerResponse,
-  validationErrorResponse
-} = require('../../common-responses');
+const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
 const registerAPIDocs = {
   'post':{

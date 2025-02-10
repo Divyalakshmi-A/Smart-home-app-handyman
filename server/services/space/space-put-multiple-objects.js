@@ -11,6 +11,7 @@ const putMultipleAttachments = async(files, requestId) => {
   try {
     const attachmentImageIds = await Promise.all(files.map(async(file, index) => {
 
+      // function to store files in s3 bucket
       const key = await space.putObjectInSpace(file, requestId);
       return key;
     }));

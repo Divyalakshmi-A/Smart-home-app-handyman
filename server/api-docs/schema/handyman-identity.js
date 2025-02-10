@@ -45,7 +45,8 @@ const HandymanIdentitySchema = {
     'type':'object',
     'properties':{
       ...HandymanIdentityProps
-    }
+    },
+    'required':['handymanIdentity_id', 'handyman_id', 'identity_number', 'identity_type_id', 'file_path']
   }
 };
 

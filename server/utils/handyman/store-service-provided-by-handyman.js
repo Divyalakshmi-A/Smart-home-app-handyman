@@ -5,7 +5,7 @@
  * @param {string|number} handymanId - Unique ID of the handyman.
  * @param {Object} db - Database instance containing models.
  * @param {Object} transaction - Database transaction object.
- * @returns {Promise<Object>} - Returns the stored service records.
+ * @returns {Promise<Object>} - Returns the stored services provided by handyman.
  * @throws {Error} - Throws an error if service storage fails.
  */
 

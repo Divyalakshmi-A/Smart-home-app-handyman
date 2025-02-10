@@ -24,7 +24,8 @@ const HandymanServicesSchema = {
     'type':'object',
     'properties':{
       ...HandymanServicesProps
-    }
+    },
+    'required':['service_id', 'handyman_id', 'category_id']
   }
 };
 
