@@ -19,7 +19,6 @@ const {handymanWorkHoursModel} = require('./handyman/handyman-work-hours');
 const {handymanWorkPreferenceModel} = require('./handyman/handyman-work-preference');
 const {identityTypeModel} = require('./handyman/identity-type');
 const {insuranceTypeModel} = require('./handyman/insurance-type');
-const {languageModel} = require('./handyman/language');
 const {licenseTypeModel} = require('./handyman/license-type');
 const {serviceCategoryModel} = require('./handyman/service-category');
 const {serviceCompletionProofModel} = require('./handyman/service-completion-proof');
@@ -64,7 +63,6 @@ const dbModel = async (sequelize) => {
   const handymanWorkPreference = handymanWorkPreferenceModel(sequelize, Sequelize.DataTypes);
   const identityType = identityTypeModel(sequelize, Sequelize.DataTypes);
   const insuranceType = insuranceTypeModel(sequelize, Sequelize.DataTypes);
-  const language = languageModel(sequelize, Sequelize.DataTypes);
   const licenseType = licenseTypeModel(sequelize, Sequelize.DataTypes);
   const serviceCategory = serviceCategoryModel(sequelize, Sequelize.DataTypes);
   const serviceCompletionProof = serviceCompletionProofModel(sequelize, Sequelize.DataTypes);
@@ -143,9 +141,6 @@ const dbModel = async (sequelize) => {
   handymanInfo.hasMany(serviceProof, {'foreignKey':'handyman_id', 'as':'serviceProofs'});
   serviceProof.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  language.hasOne(handymanLanguage, {'foreignKey':'language_id', 'as':'handymanLanguage'});
-  handymanLanguage.belongsTo(language, {'foreignKey':'language_id', 'as':'language'});
-
   identityType.hasOne(handymanIdentity, {'foreignKey':'identity_type_id', 'as':'handymanIdentity'});
   handymanIdentity.belongsTo(identityType, {'foreignKey':'identity_type_id', 'as':'identityType'});
 
@@ -213,38 +208,38 @@ const dbModel = async (sequelize) => {
 
   handymanServices.hasMany(serviceCompletionProof, {'foreignKey':'service_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
-  
+
   handymanServices.hasMany(bookedServices, {'foreignKey':'service_id', 'as':'bookedServices'});
   bookedServices.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
   userQuotesRequest.hasMany(handymanQuotesResponse, {'foreignKey':'quote_id', 'as':'handymanQuotesResponse'});
   handymanQuotesResponse.belongsTo(userQuotesRequest, {'foreignKey':'quote_id', 'as':'userQuotesRequest'});
-    
+
   // ========= MESSAGING =========
-  
+
   message.hasOne(messageMedia, {'foreignKey':'message_id', 'as':'media'});
   messageMedia.belongsTo(message, {'foreignKey':'message_id', 'as':'message'});
 
   message.belongsTo(user, {'foreignKey':'sender_id', 'as':'senderUser', 'scope':{'sender_type':'user'}});
-  
+
   message.belongsTo(handymanInfo, {'foreignKey':'sender_id', 'as':'senderHandyman', 'scope':{'sender_type':'handyman'}});
-  
+
   message.belongsTo(user, {'foreignKey':'receiver_id', 'as':'receiverUser', 'scope':{'receiver_type':'user'}});
- 
+
   message.belongsTo(handymanInfo, {'foreignKey':'receiver_id', 'as':'receiverHandyman', 'scope':{'receiver_type':'handyman'}});
 
   // ========= ADMIN =========
 
   adminInfo.hasOne(adminBankDetails, {'foreignKey':'admin_id', 'as':'adminBankDetail'});
   adminBankDetails.belongsTo(adminInfo, {'foreignKey':'admin_id', 'as':'admin'});
-  
+
   const db = {
     Sequelize,
     sequelize, handymanInfo, handymanAddress, certificationType, handymanBankDetails,
     handymanCertificate, handymanIdentity, handymanInsurance, handymanLanguage,
     handymanLicense, handymanPortfolio, handymanPricing, handymanProfile,
     handymanQuotesResponse, handymanServiceArea, handymanServices, handymanWorkHours,
-    handymanWorkPreference, identityType, insuranceType, language,
+    handymanWorkPreference, identityType, insuranceType,
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, bookedServices, customerRating, invoiceDetails,
     paymentDetails, user, userQuotesRequest, adminBankDetails,

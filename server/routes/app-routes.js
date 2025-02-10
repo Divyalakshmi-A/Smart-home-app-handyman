@@ -1,21 +1,16 @@
-// common
-const {loginAPI} = require('../controller/handyman/login-api');
-const {emailVerificationAPI} = require('../controller/handyman/email-verification-api');
-
+const {handymanRoutes} = require('./handyman-routes');
+const {adminRoutes} = require('./admin-routes');
+const {commonRoutes} = require('./common-routes');
 const routes = (app) => {
 
-  // ----> Common APIs
-  app.get('/', (req, res) => res.json({'message':'Hello World !'}));
+  // ----> Common API Routes <--------------
+  commonRoutes(app);
 
-  // ----> Handyman APIs
+  // ----> Handyman API Routes <--------------
+  handymanRoutes(app);
 
-  // login API
-  app.post('/api/login', loginAPI);
-
-  // verify handymanEmailId API
-  app.post('/api/email-verification', emailVerificationAPI);
-
-  // ----> Admin APIs
+  // ----> Admin API Routes <--------------
+  adminRoutes(app);
 };
 
 module.exports = {routes};
