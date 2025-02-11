@@ -1,9 +1,18 @@
 const model = require('../../models/db-connection');
-const handyman =  require('../../utils/handyman/update-address');
-const space = require('../../services/space/space-put-object');
-const remove = require('../../services/space/space-delete-object');
+const handyman =  require('../../utils/handyman/update-handyman-info');
+const space = require('../space/space-put-object');
+const remove = require('../space/space-delete-object');
 
-const updatePersonalInfo = async (handyman_id, updatePersonalDetails, file) => {
+/**
+ * Updates personal information for a handyman, including profile picture and address.
+ * @param {number} handyman_id - The unique ID of the handyman.
+ * @param {Object} updatePersonalDetails - The details to be updated, such as name, email, and address.
+ * @param {Object} [file] - Optional file object containing the new profile picture.
+ *  @throws {Object} Throws an error if the handyman is not found, the file type is invalid, or the database update fails.
+ * @returns {Promise<Object>} A success message indicating the handyman's information was updated.
+ */
+
+const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, file) => {
   try {
     // Initialize database models
     const db = await model.initializeModels();
@@ -19,7 +28,7 @@ const updatePersonalInfo = async (handyman_id, updatePersonalDetails, file) => {
     let profilePicturePath = existingHandyman.profile_picture_path;
 
     // Handle profile picture update
-    if (file && file.mimetype) {
+    if (file) {
       const allowedFormats = ['jpg', 'jpeg', 'png'];
       const fileExtension = file.mimetype.split('/')[1].toLowerCase();
 
@@ -39,14 +48,8 @@ const updatePersonalInfo = async (handyman_id, updatePersonalDetails, file) => {
     const transaction = await db.sequelize.transaction();
 
     try {
-      // Update handyman_info
-      await db.handymanInfo.update(
-        {...updatePersonalDetails, 'profile_picture_path':profilePicturePath},
-        {'where':{handyman_id}, transaction}
-      );
-
-      // Call function to update or insert address
-      await handyman.updateAddress(db, handyman_id, updatePersonalDetails, transaction);
+      // Call the separated function to update database records
+      await handyman.updateHandymanInfo(db, handyman_id, updatePersonalDetails, profilePicturePath, transaction);
 
       // Commit transaction
       await transaction.commit();
@@ -54,7 +57,7 @@ const updatePersonalInfo = async (handyman_id, updatePersonalDetails, file) => {
       return {'message':'Handyman info updated successfully.'};
     } catch (error) {
       await transaction.rollback();
-      throw {'status':500, 'message':'Database update failed'};
+      throw {'status':500, 'message':error.message};
     }
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -63,4 +66,4 @@ const updatePersonalInfo = async (handyman_id, updatePersonalDetails, file) => {
   }
 };
 
-module.exports = {updatePersonalInfo};
+module.exports = {updatePersonalAndAddressInfo};
