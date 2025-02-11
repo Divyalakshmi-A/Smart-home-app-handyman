@@ -52,7 +52,7 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'type':DataTypes.BOOLEAN,
       'defaultValue':false
     },
-    'is_accepted':{
+    'is_approved':{
       'type':DataTypes.BOOLEAN,
       'defaultValue':false
     },
