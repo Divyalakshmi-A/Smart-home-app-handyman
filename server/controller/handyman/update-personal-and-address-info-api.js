@@ -86,10 +86,52 @@ const properties = {
     'maxLength':255
   },
   'profile_picture_path':{
-    'title':'Profile Picture URL',
-    'type':'string',
-    'examples':['https://s3.amazonaws.com/bucket/image.jpg'],
-    'nullable':true
+    '$id':'#root/file',
+    'type':'object',
+    'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
+    'additionalProperties':false,
+    'properties':{
+      'fieldname':{
+        '$id':'#root/file/fieldname',
+        'pattern':'file$',
+        'type':'string'
+      },
+      'originalname':{
+        '$id':'#root/file/originalname',
+        'type':'string'
+      },
+      'encoding':{
+        '$id':'#root/file/encoding',
+        'type':'string'
+      },
+      'mimetype':{
+        '$id':'#root/file/mimetype',
+        'type':'string',
+        'enum':['image/jpeg', 'image/png', 'image/jpg']
+      },
+      'size':{
+        '$id':'#root/file/size',
+        'type':'integer'
+      },
+      'buffer':{
+        '$id':'#root/file/buffer',
+        'type':'object',
+        'required':['type', 'data'],
+        'additionalProperties':false,
+        'properties':{
+          'type':{
+            'type':'string',
+            'const':'Buffer'
+          },
+          'data':{
+            'type':'array',
+            'items':{
+              'type':'integer'
+            }
+          }
+        }
+      }
+    }
   }
 };
 
@@ -100,28 +142,27 @@ const bodyJSONSchema = {
   'properties':properties,
   'additionalProperties':false
 };
+
 /**
  * Update handyman info API.
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response.
  * @returns {Response<JSON>} message
  */
-const updatePersonalAndAddressInfoAPI = async(req, res) => {
+const updatePersonalAndAddressInfoAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;
-
     const updatePersonalDetails = req.body;
-
     const file = req.files?.[0] || null;
 
-    // Validate the request body using AJV and the defined JSON Schema
-    ajvMethod.ajvValidation(updatePersonalDetails, bodyJSONSchema);
-    
+    // Validate the request body including the file using AJV
+    ajvMethod.ajvValidation({...updatePersonalDetails, file}, bodyJSONSchema);
+
     // Call the function to update the handyman personal info
     const response = await handyman.updatePersonalAndAddressInfo(handyman_id, updatePersonalDetails, file);
 
     return res.status(200).json({...response});
-  } catch (error){
+  } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});
     else if (error?.message) return res.status(500).json({'error':error.message});
     else return res.status(422).json({'error':error});
