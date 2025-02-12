@@ -7,7 +7,7 @@ const handyman = require('../../services/common/get-license-types');
  * @function getLicenseTypesAPI
  * @param {object} req - Express request object.
  * @param {object} res - Express response object.
- * @returns {Promise<void>} - Sends a JSON response containing license types or an error message.
+ * @returns {res<JSON>e:\Smart-Home-app\server\controllers\common\serve-space-image-file-api.js} - Sends a JSON response containing license types or an error message.
  */
 const getLicenseTypesAPI = async (req, res) => {
   try {

@@ -7,7 +7,7 @@ const handyman = require('../../services/common/get-certification-types');
  * @function getCertificateTypesAPI
  * @param {object} req - Express request object.
  * @param {object} res - Express response object.
- * @returns {Promise<void>} - Sends a JSON response containing certificate types or an error message.
+ * @returns {res<JSON>} - Sends a JSON response containing certificate types or an error message.
  */
 const getCertificateTypesAPI = async (req, res) => {
   try {

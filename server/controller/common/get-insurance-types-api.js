@@ -7,7 +7,7 @@ const handyman = require('../../services/common/get-insurance-types');
  * @function getInsuranceTypesAPI
  * @param {object} req - Express request object.
  * @param {object} res - Express response object.
- * @returns {Promise<void>} - Sends a JSON response containing insurance types or an error message.
+ * @returns {res<JSON>} - Sends a JSON response containing insurance types or an error message.
  */
 const getInsuranceTypesAPI = async (req, res) => {
   try {
