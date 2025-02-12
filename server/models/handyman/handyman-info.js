@@ -1,3 +1,5 @@
+const ROOT = process.env.NODE_ENV === 'DEV' ? `${process.env.SPACE_ROOT_FOLDER}-dev` : process.env.SPACE_ROOT_FOLDER;
+
 /**
  * Defines the HandymanInfo model using Sequelize.
  * @param {object} sequelize - The Sequelize instance.
@@ -52,17 +54,26 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'type':DataTypes.BOOLEAN,
       'defaultValue':false
     },
-    'is_accepted':{
+    'is_approved':{
       'type':DataTypes.BOOLEAN,
       'defaultValue':false
     },
     'profile_picture_path':{
       'type':DataTypes.STRING,
-      'allowNull':true
+      'allowNull':true,
+      'default':`${ROOT}/handyman/profile_pictures/default_pfp.jpg`
     },
     'year_of_experience':{
       'type':DataTypes.INTEGER,
       'allowNull':false
+    },
+    'about_me':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'fcm_id':{
+      'type':DataTypes.STRING,
+      'allowNull':true
     }
   }, {'tableName':'handyman_info', 'timestamps':true});
 

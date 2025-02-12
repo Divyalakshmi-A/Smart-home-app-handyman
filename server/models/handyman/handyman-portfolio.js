@@ -16,11 +16,15 @@ const handymanPortfolioModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'file_path':{
+    'title':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'description':{
       'type':DataTypes.STRING,
       'allowNull':true
     },
-    'description':{
+    'file_path':{
       'type':DataTypes.STRING,
       'allowNull':true
     }
