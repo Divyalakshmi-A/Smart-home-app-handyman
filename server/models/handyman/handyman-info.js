@@ -61,10 +61,14 @@ const handymanInfoModel = (sequelize, DataTypes) => {
     'profile_picture_path':{
       'type':DataTypes.STRING,
       'allowNull':true,
-      'default':`${ROOT}/profile_pictures/Default_pfp.jpg`
+      'default':`${ROOT}handyman/profile_pictures/default_pfp.jpg`
     },
     'year_of_experience':{
       'type':DataTypes.INTEGER,
+      'allowNull':false
+    },
+    'about_me':{
+      'type':DataTypes.STRING,
       'allowNull':false
     },
     'fcm_id':{
