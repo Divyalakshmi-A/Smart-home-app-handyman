@@ -39,18 +39,6 @@ routes(app);
 // Establish a database connection and start the server
 dbConnection().then((message) => {
   app.listen(PORT, () => {
-    // const jwt = require('jsonwebtoken');
-
-    // const payload = {
-    //   'email_id':'divyalakshmi.a@kaaviansys.com',
-    //   'handyman_id':24
-    // };
-
-    // const secretKey = 'Smarthome12345678%^&*((*&^%))@$%^%$';
-
-    // const token = jwt.sign(payload, secretKey, {'expiresIn':'8h'});
-
-    // console.log('Generated Token:', token);
     process.stdout.write(`${message} \nServer Listening on port ${PORT} \n`);
   });
 });
