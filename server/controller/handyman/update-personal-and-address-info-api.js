@@ -85,7 +85,7 @@ const properties = {
     'examples':['Near Dominos Pizza'],
     'maxLength':255
   },
-  'profile_picture_path':{
+  'file':{
     '$id':'#root/file',
     'type':'object',
     'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
@@ -93,7 +93,6 @@ const properties = {
     'properties':{
       'fieldname':{
         '$id':'#root/file/fieldname',
-        'pattern':'file$',
         'type':'string'
       },
       'originalname':{
@@ -116,8 +115,6 @@ const properties = {
       'buffer':{
         '$id':'#root/file/buffer',
         'type':'object',
-        'required':['type', 'data'],
-        'additionalProperties':false,
         'properties':{
           'type':{
             'type':'string',
@@ -152,10 +149,12 @@ const bodyJSONSchema = {
 const updatePersonalAndAddressInfoAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;
-    const updatePersonalDetails = req.body;
-    const file = req.files?.[0] || null;
 
-    // Validate the request body including the file using AJV
+    const updatePersonalDetails = req.body;
+
+    const file = req.files?.[0] || null; 
+
+    // Validate the request body using AJV and the defined JSON Schema
     ajvMethod.ajvValidation({...updatePersonalDetails, file}, bodyJSONSchema);
 
     // Call the function to update the handyman personal info
