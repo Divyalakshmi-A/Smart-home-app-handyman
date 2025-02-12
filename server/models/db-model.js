@@ -252,13 +252,13 @@ const dbModel = async (sequelize) => {
   };
 
   // Sync all models with the database
-  db.sequelize.sync({'force':false})
-    .then(() => {
-      process.stdout.write('Tables are synced!');
-    })
-    .catch((error) => {
-      process.stdout.write('Error syncing models:', error);
-    });
+  // db.sequelize.sync({'force':false})
+  //   .then(() => {
+  //     process.stdout.write('Tables are synced!');
+  //   })
+  //   .catch((error) => {
+  //     process.stdout.write('Error syncing models:', error);
+  //   });
   return db;
 };
 
