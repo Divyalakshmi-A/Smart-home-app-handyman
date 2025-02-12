@@ -34,6 +34,7 @@ const {adminBankDetailsModel} = require('./admin/admin-bank-details');
 const {adminInfoModel} = require('./admin/admin-info');
 const {messageModel} = require('./message/message');
 const {messageMediaModel} = require('./message/message-media');
+const {notificationModel} = require('../models/message/notification');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -78,6 +79,7 @@ const dbModel = async (sequelize) => {
   const adminInfo = adminInfoModel(sequelize, Sequelize.DataTypes);
   const message = messageModel(sequelize, Sequelize.DataTypes);
   const messageMedia = messageMediaModel(sequelize, Sequelize.DataTypes);
+  const notification = notificationModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -198,6 +200,9 @@ const dbModel = async (sequelize) => {
   booking.hasMany(serviceProof, {'foreignKey':'booking_id', 'as':'serviceProof'});
   serviceProof.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
 
+  booking.hasMany(notification, {'foreignKey':'booking_id', 'as':'notification'});
+  notification.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
+
   serviceProof.hasOne(serviceCompletionProof, {'foreignKey':'proof_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(serviceProof, {'foreignKey':'proof_id', 'as':'serviceProof'});
 
@@ -243,17 +248,17 @@ const dbModel = async (sequelize) => {
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, bookedServices, customerRating, invoiceDetails,
     paymentDetails, user, userQuotesRequest, adminBankDetails,
-    adminInfo, message, messageMedia
+    adminInfo, message, messageMedia, notification
   };
 
   // Sync all models with the database
-  // db.sequelize.sync({'force':false})
-  //   .then(() => {
-  //     process.stdout.write('Tables are synced!');
-  //   })
-  //   .catch((error) => {
-  //     process.stdout.write('Error syncing models:', error);
-  //   });
+  db.sequelize.sync({'force':false})
+    .then(() => {
+      process.stdout.write('Tables are synced!');
+    })
+    .catch((error) => {
+      process.stdout.write('Error syncing models:', error);
+    });
   return db;
 };
 
