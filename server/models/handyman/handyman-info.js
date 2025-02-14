@@ -16,20 +16,21 @@ const handymanInfoModel = (sequelize, DataTypes) => {
     },
     'first_name':{
       'type':DataTypes.STRING,
-      'allowNull':false,
+      'allowNull':true,
       'validate':{
         'len':[3, 255]
       }
     },
     'last_name':{
       'type':DataTypes.STRING,
-      'allowNull':false,
+      'allowNull':true,
       'validate':{
         'len':[1, 255]
       }
     },
     'email_id':{
       'type':DataTypes.STRING,
+      'allowNull':false,
       'validate':{
         'isEmail':true
       },
@@ -74,8 +75,53 @@ const handymanInfoModel = (sequelize, DataTypes) => {
     'fcm_id':{
       'type':DataTypes.STRING,
       'allowNull':true
+    },
+    'type':{
+      'type':DataTypes.ENUM('Individual', 'Business'),
+      'allowNull':false
+    },
+    'is_background_check':{
+      'type':DataTypes.BOOLEAN,
+      'allowNull':false,
+      'defaultValue':false
+    },
+    'business_name':{
+      'type':DataTypes.STRING,
+      'allowNull':true
+    },
+    'business_type':{
+      'type':DataTypes.STRING,
+      'allowNull':true
+    },
+    'referral_code':{
+      'type':DataTypes.STRING,
+      'allowNull':true
     }
   }, {'tableName':'handyman_info', 'timestamps':true});
+
+  /**
+   *  Add a Sequelize hook that runs before the validation process begins.
+   *  This ensures that certain fields are required only under certain conditions.
+   */
+  HandymanInfo.addHook('beforeValidate', (handyman) => {
+    if (handyman.type === 'Individual') {
+      const requiredFields = ['first_name', 'last_name'];
+
+      requiredFields.forEach((field) => {
+        if (!handyman[field]) {
+          throw new Error(`${field} is required for an individual handyman.`);
+        }
+      });
+    } else if (handyman.type === 'Business') {
+      const requiredFields = ['business_name', 'business_type'];
+
+      requiredFields.forEach((field) => {
+        if (!handyman[field]) {
+          throw new Error(`${field} is required for a business handyman.`);
+        }
+      });
+    }
+  });
 
   return HandymanInfo;
 };
