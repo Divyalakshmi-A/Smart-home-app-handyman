@@ -31,6 +31,11 @@ const notificationModel = (sequelize, DataTypes) => {
     'message':{
       'type':DataTypes.STRING, 
       'allowNull':false
+    },
+    'read_status':{
+      'type':DataTypes.ENUM('Read', 'Unread'),
+      'allowNull':false,
+      'default':'Unread'
     }
   }, {
     'tableName':'notification',

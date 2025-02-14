@@ -25,7 +25,7 @@ const handymanPricingModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'base_charge_type':{
-      'type':DataTypes.ENUM('Hourly', 'Fixed', 'PerService'),
+      'type':DataTypes.ENUM('Hourly'),
       'allowNull':false
     }
   }, {
