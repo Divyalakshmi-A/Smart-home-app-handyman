@@ -20,6 +20,14 @@ const bookingModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
+    'first_name':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'last_name':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
     'address_line1':{
       'type':DataTypes.STRING,
       'allowNull':false
