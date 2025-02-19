@@ -1,8 +1,8 @@
 /**
- * Defines the combo model using Sequelize.
+ * Defines the invoice cost breakdown model using Sequelize.
  * @param {object} sequelize - The Sequelize instance.
  * @param {object} DataTypes - The Sequelize DataTypes.
- * @returns {object} - The defined Sequelize model for combo details.
+ * @returns {object} - The defined Sequelize model for invoice cost breakdown details.
  */
 const invoiceCostBreakdownModel = (sequelize, DataTypes) => {
   const invoiceCostBreakdown = sequelize.define('Combo',

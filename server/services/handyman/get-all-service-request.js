@@ -1,16 +1,33 @@
-const handyman = require('../../utils/handyman/fetch-handyman-service-requests');
+const QueryStream = require('pg-query-stream');
+
+const model = require('../../models/db-connection');
+const handyman = require('../../utils/handyman/get-all-service-request-query'); 
 
 /**
- * Fetches handyman booking details, formats them, and returns the result.
+ * Fetches handyman booking details using streaming.
  * @param {number} handyman_id - The ID of the handyman.
  * @param {string} status - The status of the booking ("Pending" or "All").
- * @returns {Promise<Object>} - A formatted response containing service request details.
+ * @returns {Promise<Object>} - A promise resolving to service request details.
  */
 const getAllServiceRequest = async (handyman_id, status) => {
   try {
-    const {stream, client, sequelize} = await handyman.fetchHandymanServiceRequests(handyman_id, status);
-    
+    // Initialize database models
+    const db = await model.initializeModels();
+
+    const sequelize = db.sequelize;
+    const client = await sequelize.connectionManager.getConnection();
+
+    // Call this function to Get the SQL query for handyman
+    const query = handyman.getAllServiceRequestQuery(status);
+
+    //  Prepare query parameters based on the status filter
+    const queryParams = status === 'Pending' ? [handyman_id, status] : [handyman_id];
+
+    // Create a query stream for efficient data retrieval 
+    const queryStream = new QueryStream(query, queryParams);
+
     return new Promise((resolve, reject) => {
+      const stream = client.query(queryStream);
       let serviceRequestDetails = [];
 
       // Collect data as it streams

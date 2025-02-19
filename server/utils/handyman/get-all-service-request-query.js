@@ -1,19 +1,10 @@
-const model = require('../../models/db-connection');
-const QueryStream = require('pg-query-stream');
-
 /**
  * Fetches handyman booking details from the database.
- * @param {number} handyman_id - The ID of the handyman.
  * @param {string} status - The status of the booking ("Pending" or "All").
  * @returns {Promise<Stream>} - A query stream for fetching service requests.
  */
-const fetchHandymanServiceRequests = async (handyman_id, status) => {
-
-  // Initialize database models
-  const db = await model.initializeModels();
-  
-  const sequelize = db.sequelize;
-  const client = await sequelize.connectionManager.getConnection();
+const getAllServiceRequestQuery = (status) => {
+  try {
   /**
    * SQL Query to fetch handyman service requests.
    * Retrieves booking details, user information, service categories, and handyman pricing.
@@ -21,7 +12,7 @@ const fetchHandymanServiceRequests = async (handyman_id, status) => {
    * Includes a cost breakdown with descriptions and amounts.
    * Groups results by booking ID to prevent duplicate entries.
    */
-  let query = `
+    let query = `
     SELECT
       b.booking_id, b.user_id, b.address_line1, b.address_line2, b.address_city,
       b.country, b.zip_code, b.contact_number, b.alternate_contact_number,
@@ -32,7 +23,7 @@ const fetchHandymanServiceRequests = async (handyman_id, status) => {
       COALESCE(i.invoice_id, NULL) AS invoice_id,
       COALESCE(i.invoice_number, NULL) AS invoice_number,
       COALESCE(i.amount, 0) AS invoice_amount,
-      COALESCE(i.tax, 0) AS invoice_tax, 
+      COALESCE(i.tax, 0) AS invoice_tax,
       COALESCE(i.total_amount, 0) AS invoice_total,
       COALESCE(
         json_agg(
@@ -53,30 +44,28 @@ const fetchHandymanServiceRequests = async (handyman_id, status) => {
     LEFT JOIN invoice_cost_break_down icb ON i.invoice_id = icb.invoice_id
     WHERE b.handyman_id = $1`;
 
-  /**
-   * Applies a status filter:
-   * If status is "Pending", only fetch bookings with status "Pending".
-   * If status is "All", fetch all bookings except those with status "Pending".
-   */
-  if (status === 'Pending') {
-    query += ' AND b.booking_status = $2';
-  } else {
-    query += ' AND b.booking_status != \'Pending\'';
-  }
+    /**
+     * Applies a status filter:
+     * If status is "Pending", only fetch bookings with status "Pending".
+     * If status is "All", fetch all bookings except those with status "Pending".
+     */
+    if (status === 'Pending') {
+      query += ' AND b.booking_status = $2';
+    } else {
+      query += ' AND b.booking_status != \'Pending\'';
+    }
 
-  query += `
+    query += `
       AND hs.handyman_id = $1
-      GROUP BY b.booking_id, b.user_id, u.first_name, u.last_name, hp.base_charges, hp.base_charge_type, 
-               i.invoice_id, i.invoice_number, i.amount, i.tax, i.total_amount;
-  `;
-  //  Prepare query parameters based on the status filter
-  const queryParams = status === 'Pending' ? [handyman_id, status] : [handyman_id];
+      GROUP BY 
+        b.booking_id, b.user_id, u.first_name, u.last_name, 
+        hp.base_charges, hp.base_charge_type, 
+        i.invoice_id, i.invoice_number, i.amount, i.tax, i.total_amount;`;
 
-  // Create a query stream for efficient data retrieval 
-  const queryStream = new QueryStream(query, queryParams);
-  const stream = client.query(queryStream);
-
-  return {stream, client, sequelize};
+    return query;
+  } catch (err){
+    throw err;
+  }
 };
 
-module.exports = {fetchHandymanServiceRequests};
+module.exports = {getAllServiceRequestQuery};
