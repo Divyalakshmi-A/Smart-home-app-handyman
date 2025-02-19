@@ -80,6 +80,10 @@ const bookingModel = (sequelize, DataTypes) => {
     'payment_status':{
       'type':DataTypes.ENUM('Payment Pending', 'Payment Completed', 'Payment Done'),
       'allowNull':true
+    },
+    'comment':{
+      'type':DataTypes.STRING,
+      'allowNull':false
     }
   }, {
     'tableName':'booking', 'timestamps':true});
