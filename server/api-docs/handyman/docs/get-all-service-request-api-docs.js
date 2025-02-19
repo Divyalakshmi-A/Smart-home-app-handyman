@@ -1,12 +1,12 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
 /**
- * Get Service Request Details API swagger document
+ * Get All Service Request Details API swagger document
  */
 const getAllServiceRequestDetailsAPIDocs = {
   'get':{
     'tags':['Handyman'],
-    'summary':'Get Service Request Details',
+    'summary':'Get All Service Request Details',
     'description':'Fetches all service request details for a handyman where status is "Pending".',
     'produces':['application/json'],
     'parameters':[
@@ -18,6 +18,16 @@ const getAllServiceRequestDetailsAPIDocs = {
         'schema':{
           'type':'String',
           'example':'Bearer <token>'
+        }
+      },
+      {
+        'name':'status',
+        'in':'query',
+        'required':true,
+        'description':'The status of the service requests to fetch.',
+        'schema':{
+          'type':'string',
+          'example':'Pending'
         }
       }
     ],
@@ -34,17 +44,17 @@ const getAllServiceRequestDetailsAPIDocs = {
                 'properties':{
                   'booking_id':{
                     'type':'integer',
-                    'example':3,
+                    'example':16,
                     'description':'The ID of the booking'
                   },
                   'user_id':{
                     'type':'integer',
-                    'example':2,
+                    'example':1,
                     'description':'The ID of the user'
                   },
                   'user_name':{
                     'type':'string',
-                    'example':'Jane Smith',
+                    'example':'John Doe',
                     'description':'The name of the user'
                   },
                   'description':{
@@ -52,19 +62,29 @@ const getAllServiceRequestDetailsAPIDocs = {
                     'example':null,
                     'description':'The description of the booking'
                   },
+                  'booking_status':{
+                    'type':'string',
+                    'example':'Service Completed',
+                    'description':'The status of the booking'
+                  },
+                  'payment_status':{
+                    'type':'string',
+                    'example':'Payment Completed',
+                    'description':'The status of the payment'
+                  },
                   'address_line1':{
                     'type':'string',
-                    'example':'789 Oak St',
+                    'example':'123 dummy st',
                     'description':'The first line of the address'
                   },
                   'address_line2':{
                     'type':'string',
-                    'example':'N/A',
+                    'example':'5th avenue',
                     'description':'The second line of the address'
                   },
                   'address_city':{
                     'type':'string',
-                    'example':'New York',
+                    'example':'NY',
                     'description':'The city of the address'
                   },
                   'country':{
@@ -74,17 +94,17 @@ const getAllServiceRequestDetailsAPIDocs = {
                   },
                   'zip_code':{
                     'type':'string',
-                    'example':'10001',
+                    'example':'1001',
                     'description':'The ZIP code of the address'
                   },
                   'contact_number':{
                     'type':'string',
-                    'example':'555-666-7777',
+                    'example':'1234567890',
                     'description':'The contact number of the user'
                   },
                   'alternate_contact_number':{
                     'type':'string',
-                    'example':'N/A',
+                    'example':'0987654321',
                     'description':'The alternate contact number of the user'
                   },
                   'service_time':{
@@ -94,15 +114,73 @@ const getAllServiceRequestDetailsAPIDocs = {
                   },
                   'service_date':{
                     'type':'string',
-                    'example':'2025-02-20',
+                    'example':'2025-02-09',
                     'description':'The service date'
                   },
                   'service_names':{
                     'type':'array',
                     'items':{
                       'type':'string',
-                      'example':'Network & Connectivity',
+                      'example':'Smart Home Device Installation & setup',
                       'description':'The names of the services booked'
+                    }
+                  },
+                  'handyman_pricing':{
+                    'type':'string',
+                    'example':'50',
+                    'description':'The pricing for the handyman services'
+                  },
+                  'charge_type':{
+                    'type':'string',
+                    'example':'Hourly',
+                    'description':'The type of charge (e.g., Hourly, Fixed)'
+                  },
+                  'invoice_details':{
+                    'type':'object',
+                    'properties':{
+                      'invoice_id':{
+                        'type':'integer',
+                        'example':1,
+                        'description':'The ID of the invoice'
+                      },
+                      'invoice_number':{
+                        'type':'string',
+                        'example':'INV-2025001',
+                        'description':'The number of the invoice'
+                      },
+                      'amount':{
+                        'type':'string',
+                        'example':'100',
+                        'description':'The amount of the invoice'
+                      },
+                      'tax':{
+                        'type':'string',
+                        'example':'10',
+                        'description':'The tax amount'
+                      },
+                      'total_amount':{
+                        'type':'string',
+                        'example':'110',
+                        'description':'The total amount of the invoice'
+                      },
+                      'cost_breakdown':{
+                        'type':'array',
+                        'items':{
+                          'type':'object',
+                          'properties':{
+                            'amount':{
+                              'type':'string',
+                              'example':'80',
+                              'description':'The cost amount'
+                            },
+                            'description':{
+                              'type':'string',
+                              'example':'material charge',
+                              'description':'The description of the cost'
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }

@@ -19,7 +19,7 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman-info', verifyToken, updatePersonalAndAddressInfoAPI);
 
   // Get All service request API
-  app.get('/api/handyman/service-request', verifyToken, getAllServiceRequestAPI);
+  app.get('/api/handyman/service-request/?', verifyToken, getAllServiceRequestAPI);
 
 };
 
