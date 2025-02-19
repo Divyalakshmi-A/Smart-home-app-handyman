@@ -5,7 +5,7 @@
  * @returns {object} - The defined Sequelize model for invoice cost breakdown details.
  */
 const invoiceCostBreakdownModel = (sequelize, DataTypes) => {
-  const invoiceCostBreakdown = sequelize.define('Combo',
+  const invoiceCostBreakdown = sequelize.define('costBreakdown',
     {
       'cost_breakdown_id':{
         'type':DataTypes.INTEGER,
