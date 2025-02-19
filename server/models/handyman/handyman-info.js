@@ -74,6 +74,11 @@ const handymanInfoModel = (sequelize, DataTypes) => {
     'fcm_id':{
       'type':DataTypes.STRING,
       'allowNull':true
+    },
+    'is_active':{
+      'type':DataTypes.BOOLEAN,
+      'allowNull':false,
+      'default':true
     }
   }, {'tableName':'handyman_info', 'timestamps':true});
 

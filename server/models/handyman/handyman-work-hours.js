@@ -30,7 +30,8 @@ const handymanWorkHoursModel = (sequelize, DataTypes) => {
     },
     'is_available':{
       'type':DataTypes.BOOLEAN,
-      'allowNull':false
+      'allowNull':false,
+      'defaultValue':true
     }
   }, {
     'tableName':'handyman_work_hours', 'timestamps':true});
