@@ -83,7 +83,7 @@ const bookingModel = (sequelize, DataTypes) => {
     },
     'comment':{
       'type':DataTypes.STRING,
-      'allowNull':false
+      'allowNull':true
     }
   }, {
     'tableName':'booking', 'timestamps':true});
