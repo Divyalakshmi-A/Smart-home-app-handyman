@@ -60,7 +60,7 @@ const fetchHandymanServiceRequests = async (handyman_id, status) => {
    */
   if (status === 'Pending') {
     query += ' AND b.booking_status = $2';
-  } else if (status === 'All') {
+  } else {
     query += ' AND b.booking_status != \'Pending\'';
   }
 
