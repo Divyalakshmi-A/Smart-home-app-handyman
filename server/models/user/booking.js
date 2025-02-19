@@ -72,9 +72,14 @@ const bookingModel = (sequelize, DataTypes) => {
       'type':DataTypes.TIME,
       'allowNull':false
     },
-    'status':{
-      'type':DataTypes.ENUM('Pending', 'Accepted', 'Rejected', 'Arrived', 'Ongoing', 'Service Completed', 'Payment Pending', 'Payment Done', 'Cancelled'),
-      'allowNull':false
+    'booking_status':{
+      'type':DataTypes.ENUM('Pending', 'Accepted', 'Rejected', 'Service Completed', 'Cancelled'),
+      'allowNull':false,
+      'default':'Pending'
+    },
+    'payment_status':{
+      'type':DataTypes.ENUM('Payment Pending', 'Payment Completed', 'Payment Done'),
+      'allowNull':true
     }
   }, {
     'tableName':'booking', 'timestamps':true});
