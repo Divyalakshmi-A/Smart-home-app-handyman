@@ -6,7 +6,7 @@ const {internalServerResponse} = require('../../common-responses');
 const getIdentityTypeDetailsAPIDocs = {
   'get':{
     'tags':['Common'],
-    'summary':'Get Identity Type Details',
+    'summary':'Get all government Id types',
     'description':'Fetches a list of all available identity type and their details.',
     'produces':['application/json'],
     'responses':{
