@@ -35,6 +35,7 @@ const getAllServiceRequest = async (handyman_id, status) => {
         serviceRequestDetails.push({
           'booking_id':row.booking_id,
           'user_id':row.user_id,
+          'service_id':row.service_id,
           'user_name':`${row.first_name || ''} ${row.last_name || ''}`.trim() || 'N/A',
           'description':row.description,
           'booking_status':row.booking_status,

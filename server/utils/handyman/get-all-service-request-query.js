@@ -14,7 +14,7 @@ const getAllServiceRequestQuery = (status) => {
    */
     let query = `
     SELECT
-      b.booking_id, b.user_id, b.address_line1, b.address_line2, b.address_city,
+      b.booking_id, b.user_id, b.service_id, b.address_line1, b.address_line2, b.address_city,
       b.country, b.zip_code, b.contact_number, b.alternate_contact_number,
       b.service_date, b.service_time, b.booking_status, b.payment_status, b.description,
       u.first_name, u.last_name,
@@ -36,13 +36,12 @@ const getAllServiceRequestQuery = (status) => {
       ) AS cost_breakdown
     FROM booking b
     LEFT JOIN "user_info" u ON b.user_id = u.user_id
-    LEFT JOIN booked_services bs ON b.booking_id = bs.booking_id
-    LEFT JOIN handyman_services hs ON bs.service_id = hs.service_id
+    LEFT JOIN handyman_services hs ON b.service_id = hs.service_id
     LEFT JOIN service_category sc ON hs.category_id = sc.category_id
-    LEFT JOIN handyman_pricing hp ON bs.service_id = hp.service_id AND hp.handyman_id = $1
+    LEFT JOIN handyman_pricing hp ON b.service_id = hp.service_id AND hp.handyman_id = $1
     LEFT JOIN invoice_details i ON b.booking_id = i.booking_id
     LEFT JOIN invoice_cost_break_down icb ON i.invoice_id = icb.invoice_id
-    WHERE b.handyman_id = $1`;
+    WHERE hs.handyman_id = $1`;
 
     /**
      * Applies a status filter:
