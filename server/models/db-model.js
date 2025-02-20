@@ -120,9 +120,6 @@ const dbModel = async (sequelize) => {
   handymanInfo.hasOne(handymanProfile, {'foreignKey':'handyman_id', 'as':'profile'});
   handymanProfile.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  handymanInfo.hasMany(booking, {'foreignKey':'handyman_id', 'as':'bookings'});
-  booking.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
-
   handymanInfo.hasMany(userQuotesRequest, {'foreignKey':'handyman_id', 'as':'quotesRequest'});
   userQuotesRequest.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
