@@ -16,8 +16,16 @@ const bookingModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'handyman_id':{
+    'service_id':{
       'type':DataTypes.INTEGER,
+      'allowNull':false
+    },
+    'first_name':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'last_name':{
+      'type':DataTypes.STRING,
       'allowNull':false
     },
     'address_line1':{
@@ -66,10 +74,15 @@ const bookingModel = (sequelize, DataTypes) => {
     },
     'booking_status':{
       'type':DataTypes.ENUM('Pending', 'Accepted', 'Rejected', 'Service Completed', 'Cancelled'),
-      'allowNull':false
+      'allowNull':false,
+      'default':'Pending'
     },
     'payment_status':{
       'type':DataTypes.ENUM('Payment Pending', 'Payment Completed', 'Payment Done'),
+      'allowNull':true
+    },
+    'comment':{
+      'type':DataTypes.STRING,
       'allowNull':true
     }
   }, {

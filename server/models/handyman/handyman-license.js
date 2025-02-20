@@ -36,10 +36,6 @@ const handymanLicenseModel = (sequelize, DataTypes) => {
       'type':DataTypes.DATEONLY,
       'allowNull':true
     },
-    'is_california_specific':{
-      'type':DataTypes.BOOLEAN,
-      'allowNull':true
-    },
     'license_file_path':{
       'type':DataTypes.STRING,
       'allowNull':true
