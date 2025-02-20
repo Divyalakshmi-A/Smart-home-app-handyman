@@ -16,7 +16,7 @@ const bookingModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'handyman_id':{
+    'service_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
