@@ -3,6 +3,7 @@ const {emailVerificationAPI} = require('../controller/handyman/email-verificatio
 const {registerAPI} = require('../controller/handyman/register-api');
 const {updatePersonalInfoAPI} = require('../controller/handyman/update-personal-info-api');
 const {verifyToken} = require('../middleware/verify-token');
+const {createOrUpdatePortfolioAPI} = require('../controller/handyman/create-or-update-portfolio-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -16,6 +17,9 @@ const handymanRoutes = (app) => {
 
   // Update Handyman Personal Info
   app.put('/api/handyman-info', verifyToken, updatePersonalInfoAPI);
+
+  // Create or Update handyman Portfolio.
+  app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
 
 };
 
