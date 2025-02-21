@@ -34,6 +34,7 @@ const {adminInfoModel} = require('./admin/admin-info');
 const {messageModel} = require('./message/message');
 const {messageMediaModel} = require('./message/message-media');
 const {notificationModel} = require('../models/message/notification');
+const {invoiceCostBreakdownModel} = require('../models/user/invoice-cost-breakdown');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -78,6 +79,7 @@ const dbModel = async (sequelize) => {
   const message = messageModel(sequelize, Sequelize.DataTypes);
   const messageMedia = messageMediaModel(sequelize, Sequelize.DataTypes);
   const notification = notificationModel(sequelize, Sequelize.DataTypes);
+  const invoiceCostBreakdown = invoiceCostBreakdownModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -198,6 +200,9 @@ const dbModel = async (sequelize) => {
   serviceProof.hasOne(serviceCompletionProof, {'foreignKey':'proof_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(serviceProof, {'foreignKey':'proof_id', 'as':'serviceProof'});
 
+  invoiceDetails.hasMany(invoiceCostBreakdown, {'foreignKey':'invoice_id', 'as':'invoices'});
+  invoiceCostBreakdown.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'costBreakDown'});
+
   // ========= SERVICE =========
 
   handymanServices.hasMany(handymanServiceArea, {'foreignKey':'service_id', 'as':'handymanServiceArea'});
@@ -238,9 +243,9 @@ const dbModel = async (sequelize) => {
     handymanQuotesResponse, handymanServiceArea, handymanServices, handymanWorkHours,
     handymanWorkPreference, identityType, insuranceType,
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
-    booking, bookedServices, customerRating, invoiceDetails,
+    booking, customerRating, invoiceDetails,
     paymentDetails, user, userQuotesRequest, adminBankDetails,
-    adminInfo, message, messageMedia, notification
+    adminInfo, message, messageMedia, notification, invoiceCostBreakdown
   };
 
   // Sync all models with the database
