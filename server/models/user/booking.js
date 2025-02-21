@@ -73,7 +73,7 @@ const bookingModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'booking_status':{
-      'type':DataTypes.ENUM('Pending', 'Accepted', 'Rejected', 'Service Completed', 'Cancelled'),
+      'type':DataTypes.ENUM('Pending', 'Accepted', 'Rejected', 'Completed', 'Cancelled'),
       'allowNull':false,
       'default':'Pending'
     },

@@ -243,7 +243,7 @@ const dbModel = async (sequelize) => {
     handymanQuotesResponse, handymanServiceArea, handymanServices, handymanWorkHours,
     handymanWorkPreference, identityType, insuranceType,
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
-    booking, bookedServices, customerRating, invoiceDetails,
+    booking, customerRating, invoiceDetails,
     paymentDetails, user, userQuotesRequest, adminBankDetails,
     adminInfo, message, messageMedia, notification, invoiceCostBreakdown
   };
