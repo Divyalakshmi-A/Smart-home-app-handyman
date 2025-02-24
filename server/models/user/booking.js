@@ -72,10 +72,6 @@ const bookingModel = (sequelize, DataTypes) => {
       'type':DataTypes.DATEONLY,
       'allowNull':false
     },
-    'service_time':{
-      'type':DataTypes.TIME,
-      'allowNull':false
-    },
     'booking_status':{
       'type':DataTypes.ENUM('Pending', 'Accepted', 'Rejected', 'Completed', 'Cancelled'),
       'allowNull':false,
