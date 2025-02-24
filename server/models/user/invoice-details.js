@@ -37,7 +37,7 @@ const invoiceDetailsModel = (sequelize, DataTypes) => {
       'allowNull':true
     },
     'payment_status':{
-      'type':DataTypes.ENUM('Payment Pending', 'Payment Completed', 'Payment Done'),
+      'type':DataTypes.ENUM('Pending', 'Completed', 'Confirmed'),
       'allowNull':true
     },
     'due_date':{
