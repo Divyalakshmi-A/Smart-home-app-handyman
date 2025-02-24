@@ -90,7 +90,7 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'allowNull':true
     },
     'business_type':{
-      'type':DataTypes.STRING,
+      'type':DataTypes.ENUM('LLC', 'Sole proprietorship', 'S-CORP', 'C-CORP'),
       'allowNull':true
     },
     'referral_code':{
