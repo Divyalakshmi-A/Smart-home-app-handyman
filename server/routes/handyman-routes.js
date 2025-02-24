@@ -21,6 +21,7 @@ const handymanRoutes = (app) => {
 
   // Update service booking status
   app.put('/api/service-booking-status', verifyToken, updateServiceBookingStatusAPI);
+
   // Get All service request API
   app.get('/api/handyman/service-request', verifyToken, getAllServiceRequestAPI);
 
