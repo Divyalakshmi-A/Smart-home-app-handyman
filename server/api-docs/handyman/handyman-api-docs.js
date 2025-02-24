@@ -3,6 +3,7 @@ const {loginAPIDocs} = require('./docs/login-api-docs');
 const {emailVerificationAPIDocs} = require('./docs/email-verification-api-docs');
 const {registerAPIDocs} = require('./docs/register-api-docs');
 const {updatePersonalAndAddressInfoAPIDocs} = require('./docs/update-personal-and-address-info-api-docs');
+const {updateServiceBookingStatusAPIDocs} = require('./docs/update-service-booking-status-api-docs');
 /**
  * Handyman API documents lists
  */
@@ -10,7 +11,8 @@ const handymanAPIPaths = {
   '/login':loginAPIDocs,
   '/email-verification':emailVerificationAPIDocs,
   '/register':registerAPIDocs,
-  '/handyman-info':updatePersonalAndAddressInfoAPIDocs
+  '/handyman-info':updatePersonalAndAddressInfoAPIDocs,
+  '/service-booking-status':updateServiceBookingStatusAPIDocs
 };
 
 module.exports = {

@@ -19,7 +19,7 @@ const verifyToken = async (req, res, next) => {
   const token = authHeader.split(' ')[1];
 
   if (!token) return res.status(401).json({'error':'Token missing'});
-  
+
   try {
     const db = await model.initializeModels();
 
@@ -33,7 +33,7 @@ const verifyToken = async (req, res, next) => {
 
     // Assign handyman details to the request
     req.handyman = handymanDetail;
-    next(); 
+    next();
   } catch (err) {
     return res.status(500).json({'error':err});
   }
