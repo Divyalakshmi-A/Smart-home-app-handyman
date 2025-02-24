@@ -16,8 +16,8 @@ const paymentDetailsModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'user_id':{
-      'type':DataTypes.INTEGER,
+    'transaction_number':{
+      'type':DataTypes.STRING,
       'allowNull':false
     },
     'amount':{
@@ -26,10 +26,6 @@ const paymentDetailsModel = (sequelize, DataTypes) => {
     },
     'payment_method':{
       'type':DataTypes.ENUM('credit_card', 'debit_card', 'paypal', 'bank_transfer', 'cash'),
-      'allowNull':false
-    },
-    'payment_status':{
-      'type':DataTypes.ENUM('Pending', 'Completed', 'Failed', 'Refunded'),
       'allowNull':false
     },
     'transaction_date':{

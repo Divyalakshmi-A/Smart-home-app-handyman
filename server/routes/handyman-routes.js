@@ -4,6 +4,7 @@ const {registerAPI} = require('../controller/handyman/register-api');
 const {updatePersonalAndAddressInfoAPI} = require('../controller/handyman/update-personal-and-address-info-api');
 const {verifyToken} = require('../middleware/verify-token');
 const {updateServiceBookingStatusAPI} = require('../controller/handyman/update-service-booking-status-api');
+const {getAllServiceRequestAPI} = require('../controller/handyman/get-all-service-request-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -20,6 +21,8 @@ const handymanRoutes = (app) => {
 
   // Update service booking status
   app.put('/api/service-booking-status', verifyToken, updateServiceBookingStatusAPI);
+  // Get All service request API
+  app.get('/api/handyman/service-request', verifyToken, getAllServiceRequestAPI);
 
 };
 
