@@ -24,7 +24,6 @@ const {serviceCategoryModel} = require('./handyman/service-category');
 const {serviceCompletionProofModel} = require('./handyman/service-completion-proof');
 const {serviceProofModel} = require('./handyman/service-proof');
 const {bookingModel} = require('./user/booking');
-const {bookedServicesModel} = require('./user/booked-services');
 const {customerRatingModel} = require('./user/customer-rating');
 const {invoiceDetailsModel} = require('./user/invoice-details');
 const {paymentDetailsModel} = require('./user/payment-details');
@@ -34,6 +33,8 @@ const {adminBankDetailsModel} = require('./admin/admin-bank-details');
 const {adminInfoModel} = require('./admin/admin-info');
 const {messageModel} = require('./message/message');
 const {messageMediaModel} = require('./message/message-media');
+const {notificationModel} = require('../models/message/notification');
+const {invoiceCostBreakdownModel} = require('../models/user/invoice-cost-breakdown');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -68,7 +69,6 @@ const dbModel = async (sequelize) => {
   const serviceCompletionProof = serviceCompletionProofModel(sequelize, Sequelize.DataTypes);
   const serviceProof = serviceProofModel(sequelize, Sequelize.DataTypes);
   const booking = bookingModel(sequelize, Sequelize.DataTypes);
-  const bookedServices = bookedServicesModel(sequelize, Sequelize.DataTypes);
   const customerRating = customerRatingModel(sequelize, Sequelize.DataTypes);
   const invoiceDetails = invoiceDetailsModel(sequelize, Sequelize.DataTypes);
   const paymentDetails = paymentDetailsModel(sequelize, Sequelize.DataTypes);
@@ -78,6 +78,8 @@ const dbModel = async (sequelize) => {
   const adminInfo = adminInfoModel(sequelize, Sequelize.DataTypes);
   const message = messageModel(sequelize, Sequelize.DataTypes);
   const messageMedia = messageMediaModel(sequelize, Sequelize.DataTypes);
+  const notification = notificationModel(sequelize, Sequelize.DataTypes);
+  const invoiceCostBreakdown = invoiceCostBreakdownModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -119,9 +121,6 @@ const dbModel = async (sequelize) => {
 
   handymanInfo.hasOne(handymanProfile, {'foreignKey':'handyman_id', 'as':'profile'});
   handymanProfile.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
-
-  handymanInfo.hasMany(booking, {'foreignKey':'handyman_id', 'as':'bookings'});
-  booking.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
   handymanInfo.hasMany(userQuotesRequest, {'foreignKey':'handyman_id', 'as':'quotesRequest'});
   userQuotesRequest.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
@@ -183,9 +182,6 @@ const dbModel = async (sequelize) => {
 
   // ========= BOOKING =========
 
-  booking.hasMany(bookedServices, {'foreignKey':'booking_id', 'as':'bookedServices'});
-  bookedServices.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
-
   booking.hasMany(paymentDetails, {'foreignKey':'booking_id', 'as':'payment'});
   paymentDetails.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
 
@@ -198,8 +194,14 @@ const dbModel = async (sequelize) => {
   booking.hasMany(serviceProof, {'foreignKey':'booking_id', 'as':'serviceProof'});
   serviceProof.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
 
+  booking.hasMany(notification, {'foreignKey':'booking_id', 'as':'notification'});
+  notification.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
+
   serviceProof.hasOne(serviceCompletionProof, {'foreignKey':'proof_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(serviceProof, {'foreignKey':'proof_id', 'as':'serviceProof'});
+
+  invoiceDetails.hasMany(invoiceCostBreakdown, {'foreignKey':'invoice_id', 'as':'invoices'});
+  invoiceCostBreakdown.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'costBreakDown'});
 
   // ========= SERVICE =========
 
@@ -209,11 +211,11 @@ const dbModel = async (sequelize) => {
   handymanServices.hasMany(serviceCompletionProof, {'foreignKey':'service_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
-  handymanServices.hasMany(bookedServices, {'foreignKey':'service_id', 'as':'bookedServices'});
-  bookedServices.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
-
   userQuotesRequest.hasMany(handymanQuotesResponse, {'foreignKey':'quote_id', 'as':'handymanQuotesResponse'});
   handymanQuotesResponse.belongsTo(userQuotesRequest, {'foreignKey':'quote_id', 'as':'userQuotesRequest'});
+
+  handymanServices.hasMany(booking, {'foreignKey':'service_id', 'as':'bookings'});
+  booking.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
   // ========= MESSAGING =========
 
@@ -241,9 +243,9 @@ const dbModel = async (sequelize) => {
     handymanQuotesResponse, handymanServiceArea, handymanServices, handymanWorkHours,
     handymanWorkPreference, identityType, insuranceType,
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
-    booking, bookedServices, customerRating, invoiceDetails,
+    booking, customerRating, invoiceDetails,
     paymentDetails, user, userQuotesRequest, adminBankDetails,
-    adminInfo, message, messageMedia
+    adminInfo, message, messageMedia, notification, invoiceCostBreakdown
   };
 
   // Sync all models with the database

@@ -1,4 +1,4 @@
-const handyman = require('../../services/handyman/update-personal-info');
+const handyman = require('../../services/handyman/update-personal-and-address-info');
 const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
@@ -6,15 +6,15 @@ const properties = {
     'title':'First Name',
     'type':'string',
     'examples':['Divya'],
-    'pattern':'^[A-Z][A-Za-z ]{1,48}$',
-    'minLength':3,
+    'pattern':'^[A-Za-z][A-Za-z ]{1,49}$',
+    'minLength':1,
     'maxLength':50
   },
   'last_name':{
     'title':'Last Name',
     'type':'string',
     'examples':['A'],
-    'pattern':'^[A-Z][A-Za-z ]{0,49}$',
+    'pattern':'^[A-Za-z][A-Za-z ]{0,49}$',
     'minLength':1,
     'maxLength':50
   },
@@ -35,6 +35,7 @@ const properties = {
     'title':'Address Line1',
     'type':'string',
     'examples':['5/100 Main St'],
+    'pattern':'^.{5,255}$',
     'minLength':5,
     'maxLength':255
   },
@@ -42,14 +43,15 @@ const properties = {
     'title':'Address Line2',
     'type':'string',
     'examples':['5/100 Main St'],
-    'minLength':0,
+    'pattern':'^.{5,255}$',
+    'minLength':5,
     'maxLength':255
   },
   'state':{
     'title':'State',
     'type':'string',
     'examples':['California'],
-    'pattern':'^[A-Za-z ]{2,40}$',
+    'pattern':'^(?! )[A-Za-z ]{2,40}$',
     'minLength':2,
     'maxLength':40
   },
@@ -57,7 +59,7 @@ const properties = {
     'title':'City',
     'type':'string',
     'examples':['Los Angeles'],
-    'pattern':'^[A-Za-z ]{2,40}$',
+    'pattern':'^(?! )[A-Za-z ]{2,40}$',
     'minLength':2,
     'maxLength':40
   },
@@ -65,13 +67,17 @@ const properties = {
     'title':'Postal Code',
     'type':'string',
     'examples':['90001'],
-    'pattern':'^[0-9]{4,5}$'
+    'pattern':'^[0-9]+$',
+    'minLength':4,
+    'maxLength':5
   },
   'country':{
     'title':'Country',
     'type':'string',
     'examples':['US'],
-    'pattern':'^[A-Z]{2}$'
+    'pattern':'^(?! )[A-Za-z ]{2,40}$',
+    'minLength':2,
+    'maxLength':40
   },
   'land_mark':{
     'title':'Landmark',
@@ -79,11 +85,50 @@ const properties = {
     'examples':['Near Dominos Pizza'],
     'maxLength':255
   },
-  'profile_picture_path':{
-    'title':'Profile Picture URL',
-    'type':'string',
-    'examples':['https://s3.amazonaws.com/bucket/image.jpg'],
-    'nullable':true
+  'file':{
+    '$id':'#root/file',
+    'type':'object',
+    'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
+    'additionalProperties':false,
+    'properties':{
+      'fieldname':{
+        '$id':'#root/file/fieldname',
+        'type':'string'
+      },
+      'originalname':{
+        '$id':'#root/file/originalname',
+        'type':'string'
+      },
+      'encoding':{
+        '$id':'#root/file/encoding',
+        'type':'string'
+      },
+      'mimetype':{
+        '$id':'#root/file/mimetype',
+        'type':'string',
+        'enum':['image/jpeg', 'image/png', 'image/jpg']
+      },
+      'size':{
+        '$id':'#root/file/size',
+        'type':'integer'
+      },
+      'buffer':{
+        '$id':'#root/file/buffer',
+        'type':'object',
+        'properties':{
+          'type':{
+            'type':'string',
+            'const':'Buffer'
+          },
+          'data':{
+            'type':'array',
+            'items':{
+              'type':'integer'
+            }
+          }
+        }
+      }
+    }
   }
 };
 
@@ -94,32 +139,33 @@ const bodyJSONSchema = {
   'properties':properties,
   'additionalProperties':false
 };
+
 /**
  * Update handyman info API.
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response.
  * @returns {Response<JSON>} message
  */
-const updatePersonalInfoAPI = async(req, res) => {
+const updatePersonalAndAddressInfoAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;
 
     const updatePersonalDetails = req.body;
 
-    const file = req.files?.[0] || null;
+    const file = req.files?.[0] || null; 
 
     // Validate the request body using AJV and the defined JSON Schema
-    ajvMethod.ajvValidation(updatePersonalDetails, bodyJSONSchema);
-    
+    ajvMethod.ajvValidation({...updatePersonalDetails, file}, bodyJSONSchema);
+
     // Call the function to update the handyman personal info
-    const response = await handyman.updatePersonalInfo(handyman_id, updatePersonalDetails, file);
+    const response = await handyman.updatePersonalAndAddressInfo(handyman_id, updatePersonalDetails, file);
 
     return res.status(200).json({...response});
-  } catch (error){
+  } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});
     else if (error?.message) return res.status(500).json({'error':error.message});
     else return res.status(422).json({'error':error});
   }
 };
 
-module.exports = {updatePersonalInfoAPI};
+module.exports = {updatePersonalAndAddressInfoAPI};

@@ -2,6 +2,12 @@ const handyman = require('../../services/handyman/create-or-update-portfolio');
 const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
+  'portfolio_id':{
+    'title':'Portfolio ID',
+    'type':'string',
+    'examples':['1'],
+    'pattern':'^[0-9]+$'
+  },
   'title':{
     'title':'Title',
     'type':'string',
@@ -15,24 +21,63 @@ const properties = {
     'minLength':1,
     'maxLength':255
   },
-  'file_path':{
-    'title':'Portfolio file URL',
-    'type':'string',
-    'examples':['https://s3.amazonaws.com/bucket/image.jpg'],
-    'nullable':true
+  'file':{
+    '$id':'#root/file',
+    'type':'object',
+    'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
+    'additionalProperties':false,
+    'properties':{
+      'fieldname':{
+        '$id':'#root/file/fieldname',
+        'type':'string'
+      },
+      'originalname':{
+        '$id':'#root/file/originalname',
+        'type':'string'
+      },
+      'encoding':{
+        '$id':'#root/file/encoding',
+        'type':'string'
+      },
+      'mimetype':{
+        '$id':'#root/file/mimetype',
+        'type':'string',
+        'enum':['image/jpeg', 'image/png', 'image/jpg', 'video/mp4']
+      },
+      'size':{
+        '$id':'#root/file/size',
+        'type':'integer'
+      },
+      'buffer':{
+        '$id':'#root/file/buffer',
+        'type':'object',
+        'properties':{
+          'type':{
+            'type':'string',
+            'const':'Buffer'
+          },
+          'data':{
+            'type':'array',
+            'items':{
+              'type':'integer'
+            }
+          }
+        }
+      }
+    }
   }
 };
 
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':['title'],
+  'required':['title', 'file'],
   'properties':properties,
-  'additionalProperties':false
+  'additionalProperties':true
 };
 
 /**
- * Create or Update portfolio
+ * Create or Update handyman portfolio details.
  * @param {Request} req - HTTP request
  * @param {Response} res - HTTP response.
  * @returns {Promise<Response<JSON>>} Response message
@@ -45,12 +90,12 @@ const createOrUpdatePortfolioAPI = async (req, res) => {
     const file = req.files?.[0] || null;
 
     // Validate the request body using AJV and the defined JSON Schema
-    ajvMethod.ajvValidation(updatePortfolioDetails, bodyJSONSchema);
+    ajvMethod.ajvValidation({...updatePortfolioDetails, file}, bodyJSONSchema);
 
     // Call the function to create or update handyman portfolio details
     const response = await handyman.createOrUpdatePortfolio(handyman_id, updatePortfolioDetails, file);
-
-    return res.status(response.status).json({'message':response.message});
+     
+    return res.status(200).json({...response});
   } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});
     else if (error?.message) return res.status(500).json({'error':error.message});

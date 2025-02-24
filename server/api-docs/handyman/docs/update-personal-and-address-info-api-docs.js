@@ -1,6 +1,6 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
-const updatePersonalInfoAPIDocs = {
+const updatePersonalAndAddressInfoAPIDocs = {
   'put':{
     'tags':['Handyman'],
     'description':'API to update handyman personal info',
@@ -125,4 +125,4 @@ const updatePersonalInfoAPIDocs = {
   }
 };
 
-module.exports = {updatePersonalInfoAPIDocs};
+module.exports = {updatePersonalAndAddressInfoAPIDocs};

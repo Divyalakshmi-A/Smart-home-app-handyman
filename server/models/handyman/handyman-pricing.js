@@ -16,12 +16,16 @@ const handymanPricingModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
+    'service_id':{
+      'type':DataTypes.INTEGER,
+      'allowNull':false
+    },
     'base_charges':{
       'type':DataTypes.DECIMAL,
       'allowNull':false
     },
     'base_charge_type':{
-      'type':DataTypes.ENUM('Hourly', 'Fixed', 'PerService'),
+      'type':DataTypes.ENUM('Hourly'),
       'allowNull':false
     }
   }, {
