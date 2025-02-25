@@ -19,7 +19,7 @@ const handymanRoutes = (app) => {
   // Update Handyman Personal Info
   app.put('/api/handyman-info', verifyToken, updatePersonalAndAddressInfoAPI);
 
-  // Update service booking status
+  // Update service booking status API
   app.put('/api/service-booking-status', verifyToken, updateServiceBookingStatusAPI);
 
   // Get All service request API

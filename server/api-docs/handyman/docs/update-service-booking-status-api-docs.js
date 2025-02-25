@@ -65,7 +65,7 @@ const updateServiceBookingStatusAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Cannot accept service booking || Cannot reject service booking || Cannot cancel service booking || Service booking is expired || Failed to Accept service booking || Failed to cancel service booking || Failed to reject service booking'
+              'example':'Service booking cannot be accepted. || Service booking cannot be rejected. || Service booking cannot be canceled. || Service booking is expired || Failed to Accept service booking || Failed to cancel service booking || Failed to reject service booking'
             }
           }
         }

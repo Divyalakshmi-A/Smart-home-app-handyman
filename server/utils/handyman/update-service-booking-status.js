@@ -11,13 +11,13 @@
 const updateServiceBookingStatus = async (booking_id, status, db, comment = null) => {
   try {
     // Initialize the data to be updated
-    const updateData = {'booking_status':status};
+    const updateInfo = {'booking_status':status};
 
-    // Add comment to updateData if provided
-    if (comment !== null) updateData.comment = comment;
+    // Add comment to updateInfo if provided
+    if (comment !== null) updateInfo.comment = comment;
 
     // Perform the update operation on the booking table
-    const response = await db.booking.update(updateData, {
+    const response = await db.booking.update(updateInfo, {
       'where':{booking_id}
     });
 

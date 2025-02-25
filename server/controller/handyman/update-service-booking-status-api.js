@@ -54,7 +54,7 @@ const updateServiceBookingStatusAPI = async (req, res) => {
     // Validate the request body using AJV and the defined JSON Schema
     ajvMethod.ajvValidation({...req.body, booking_id}, bodyJSONSchema);
 
-    // Call the function to update the booking status info
+    // Call the function to update the booking status
     const response = await handyman.updateServiceBookingStatus(booking_id, handyman_id, status, comment);
 
     return res.status(response.status).json({'message':response.message});

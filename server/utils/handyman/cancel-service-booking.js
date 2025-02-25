@@ -13,7 +13,7 @@ const cancel = require('./update-service-booking-status');
 const cancelServiceBooking = async (booking_id, status, db, comment) => {
   try {
     // Ensure a comment is provided before proceeding with cancellation
-    if (!comment) throw {'status':404, 'message':'please add comment for cancelling booking'};
+    if (!comment) throw {'status':404, 'message':'Please add comment for cancelling booking'};
 
     // Update the booking status and include the cancellation comment
     const statusUpdationResponse= await cancel.updateServiceBookingStatus(booking_id, status, db, comment);
@@ -24,7 +24,6 @@ const cancelServiceBooking = async (booking_id, status, db, comment) => {
   } catch (error) {
     throw error;
   }
-
 };
 
 module.exports = {cancelServiceBooking};

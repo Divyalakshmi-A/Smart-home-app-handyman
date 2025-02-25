@@ -5,7 +5,6 @@ const cancel = require('../../utils/handyman/cancel-service-booking');
 
 /**
  * Updates the status of a service booking based on the handyman's action.
- *
  * @param {number} booking_id - The ID of the service booking.
  * @param {number} handyman_id - The ID of the handyman performing the action.
  * @param {string} status - The new status of the booking (Accepted, Rejected, Cancelled).
@@ -18,7 +17,7 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
     // Initialize database models
     const db = await model.initializeModels();
 
-    // Fetch existing service booking details
+    // Fetch existing service booking details and extract raw json data
     const existingServiceBookingDetails = await db.booking.findOne({
       'attributes':['booking_status', 'service_id', 'service_date', 'service_time'],
       'where':{booking_id},
@@ -50,29 +49,20 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
     switch (status) {
     case 'Accepted':
       // Allow accepting only if current status is 'Pending'
-      if (currentBookingStatus === 'Pending') {
-        response = accept.acceptServiceBooking(booking_id, serviceDate, status, db);
-      } else {
-        throw {'status':400, 'message':'Cannot accept service booking'};
-      }
+      if (currentBookingStatus === 'Pending') response = accept.acceptServiceBooking(booking_id, serviceDate, status, db);
+      else throw {'status':400, 'message':'Service booking cannot be accepted.'};
       break;
 
     case 'Rejected':
       // Allow rejecting only if current status is 'Pending'
-      if (currentBookingStatus === 'Pending') {
-        response = reject.rejectServiceBooking(booking_id, status, db, comment);
-      } else {
-        throw {'status':400, 'message':'Cannot reject service booking'};
-      }
+      if (currentBookingStatus === 'Pending') response = reject.rejectServiceBooking(booking_id, status, db, comment);
+      else throw {'status':400, 'message':'Service booking cannot be rejected.'};
       break;
 
     case 'Cancelled':
       // Allow cancelling only if current status is 'Accepted'
-      if (currentBookingStatus === 'Accepted') {
-        response = cancel.cancelServiceBooking(booking_id, status, db, comment);
-      } else {
-        throw {'status':400, 'message':'Cannot cancel service booking'};
-      }
+      if (currentBookingStatus === 'Accepted') response = cancel.cancelServiceBooking(booking_id, status, db, comment);
+      else throw {'status':400, 'message':'Service booking cannot be canceled.'};
       break;
 
     default:
