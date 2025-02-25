@@ -125,9 +125,6 @@ const dbModel = async (sequelize) => {
   handymanInfo.hasMany(userQuotesRequest, {'foreignKey':'handyman_id', 'as':'quotesRequest'});
   userQuotesRequest.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  handymanInfo.hasMany(invoiceDetails, {'foreignKey':'handyman_id', 'as':'invoices'});
-  invoiceDetails.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
-
   handymanInfo.hasMany(handymanCertificate, {'foreignKey':'handyman_id', 'as':'certificates'});
   handymanCertificate.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
@@ -164,14 +161,8 @@ const dbModel = async (sequelize) => {
   user.hasMany(booking, {'foreignKey':'user_id', 'as':'bookings'});
   booking.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
-  user.hasMany(invoiceDetails, {'foreignKey':'user_id', 'as':'invoices'});
-  invoiceDetails.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
-
   user.hasMany(userQuotesRequest, {'foreignKey':'user_id', 'as':'quoteRequests'});
   userQuotesRequest.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
-
-  user.hasMany(paymentDetails, {'foreignKey':'user_id', 'as':'payment'});
-  paymentDetails.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
   user.hasMany(customerRating, {'foreignKey':'user_id', 'as':'ratings'});
   customerRating.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});

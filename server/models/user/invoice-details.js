@@ -12,17 +12,9 @@ const invoiceDetailsModel = (sequelize, DataTypes) => {
       'allowNull':false,
       'autoIncrement':true
     },
-    'user_id':{
+    'booking_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
-    },
-    'handyman_id':{
-      'type':DataTypes.INTEGER,
-      'allowNull':false
-    },
-    'service_id':{
-      'type':DataTypes.INTEGER,
-      'allowNull':true
     },
     'invoice_number':{
       'type':DataTypes.STRING,
@@ -40,7 +32,16 @@ const invoiceDetailsModel = (sequelize, DataTypes) => {
       'type':DataTypes.DECIMAL,
       'allowNull':false
     },
-    'invoice_date':{
+    'invoice_document':{
+      'type':DataTypes.STRING,
+      'allowNull':true
+    },
+    'payment_status':{
+      'type':DataTypes.ENUM('Pending', 'Completed', 'Confirmed'),
+      'allowNull':false,
+      'default':'Pending'
+    },
+    'due_date':{
       'type':DataTypes.DATEONLY,
       'allowNull':false
     }
