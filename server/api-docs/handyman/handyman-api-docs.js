@@ -5,6 +5,8 @@ const {registerAPIDocs} = require('./docs/register-api-docs');
 const {updatePersonalAndAddressInfoAPIDocs} = require('./docs/update-personal-and-address-info-api-docs');
 const {updateServiceBookingStatusAPIDocs} = require('./docs/update-service-booking-status-api-docs');
 const {getAllServiceRequestDetailsAPIDocs} = require('./docs/get-all-service-request-api-docs');
+const {createOrUpdatePortfolioAPIDocs} = require('./docs/create-or-update-portfolio-api-docs');
+
 /**
  * Handyman API documents lists
  */
@@ -14,7 +16,8 @@ const handymanAPIPaths = {
   '/register':registerAPIDocs,
   '/handyman-info':updatePersonalAndAddressInfoAPIDocs,
   '/service-booking-status':updateServiceBookingStatusAPIDocs,
-  '/handyman/service-request':getAllServiceRequestDetailsAPIDocs
+  '/handyman/service-request':getAllServiceRequestDetailsAPIDocs,
+  '/handyman/portfolio':createOrUpdatePortfolioAPIDocs
 };
 
 module.exports = {

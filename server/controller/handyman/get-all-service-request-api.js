@@ -27,7 +27,7 @@ const reqJsonSchema = {
 const getAllServiceRequestAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;
-    const {status} =req.query;
+    const {status} = req.query;
 
     // Ajv validation to prevent XSS attack and spam
     ajvMethod.ajvValidation(req.query, reqJsonSchema);
