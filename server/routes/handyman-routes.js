@@ -3,6 +3,7 @@ const {emailVerificationAPI} = require('../controller/handyman/email-verificatio
 const {registerAPI} = require('../controller/handyman/register-api');
 const {updatePersonalAndAddressInfoAPI} = require('../controller/handyman/update-personal-and-address-info-api');
 const {verifyToken} = require('../middleware/verify-token');
+const {createOrUpdatePortfolioAPI} = require('../controller/handyman/create-or-update-portfolio-api');
 const {getAllServiceRequestAPI} = require('../controller/handyman/get-all-service-request-api');
 
 const handymanRoutes = (app) => {
@@ -20,6 +21,9 @@ const handymanRoutes = (app) => {
 
   // Get All service request API
   app.get('/api/handyman/service-request', verifyToken, getAllServiceRequestAPI);
+
+  // Create or Update handyman Portfolio.
+  app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
 
 };
 

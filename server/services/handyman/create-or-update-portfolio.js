@@ -1,0 +1,65 @@
+const model = require('../../models/db-connection');
+const space = require('../../services/space/space-put-object');
+const remove = require('../../services/space/space-delete-object');
+
+/**
+ * Create or update a handyman's portfolio.
+ * @param {number} handyman_id - The ID of the handyman.
+ * @param {Object} portfolioDetails - Details of the portfolio, including title and description.
+ * @param {Object} [file] - The uploaded file object.
+ * @returns {Promise<Object>} A message indicating success or failure.
+ * @throws {Error} Throws an error if the operation fails.
+ */
+const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, file) => {
+  try {
+    // Initialize database models
+    const db = await model.initializeModels();
+
+    let existingPortfolio;
+
+    // Check if the portfolioDetails contains portfolio_id fetch the existing file path.
+    if (portfolioDetails?.portfolio_id){
+      existingPortfolio = await db.handymanPortfolio.findOne({
+        'attribute':['file_path'],
+        'where':{'portfolio_id':portfolioDetails?.portfolio_id}
+      });
+    }
+
+    let filePath = existingPortfolio?.file_path || null;
+ 
+    // Handle portfolio image update.
+    if (file) {
+      // Delete the old portfolio image if exists.
+      if (filePath) await remove.deleteObjectFromSpace(filePath);
+
+      const timestamp = Date.now();
+
+      // Rename file for uniqueness
+      file.originalname = `${handyman_id}.${timestamp}-${file.originalname}`;
+
+      // Upload new file
+      filePath = await space.putObjectInSpace(file, 'handyman/portfolio');
+    }
+  
+    /**
+     * Perform the upsert operation on the portfolio table.
+     * This will create data when the portfolio_id is null.
+     * Or will update the data if the portfolio_id is provided.
+     */
+    await db.handymanPortfolio.upsert({
+      'portfolio_id':portfolioDetails?.portfolio_id || null,
+      'handyman_id':handyman_id,
+      'title':portfolioDetails?.title || existingPortfolio?.title,
+      'description':portfolioDetails?.description || existingPortfolio?.description,
+      'file_path':filePath
+    });
+
+    return {'message':existingPortfolio ? 'Handyman portfolio updated successfully.' : 'Handyman portfolio added successfully.'};
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error while create or updating handyman portfolio:', error);
+    throw (error);
+  }
+};
+
+module.exports = {createOrUpdatePortfolio};
