@@ -86,14 +86,14 @@ const createOrUpdatePortfolioAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;
    
-    const updatePortfolioDetails = req.body;
+    const portfolioDetails = req.body;
     const file = req.files?.[0] || null;
 
     // Validate the request body using AJV and the defined JSON Schema
-    ajvMethod.ajvValidation({...updatePortfolioDetails, file}, bodyJSONSchema);
+    ajvMethod.ajvValidation({...portfolioDetails, file}, bodyJSONSchema);
 
     // Call the function to create or update handyman portfolio details
-    const response = await handyman.createOrUpdatePortfolio(handyman_id, updatePortfolioDetails, file);
+    const response = await handyman.createOrUpdatePortfolio(handyman_id, portfolioDetails, file);
      
     return res.status(200).json({...response});
   } catch (error) {

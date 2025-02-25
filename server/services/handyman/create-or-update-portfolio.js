@@ -2,18 +2,26 @@ const model = require('../../models/db-connection');
 const space = require('../../services/space/space-put-object');
 const remove = require('../../services/space/space-delete-object');
 
-const createOrUpdatePortfolio = async (handyman_id, updatePortfolioDetails, file) => {
+/**
+ * Create or update a handyman's portfolio.
+ * @param {number} handyman_id - The ID of the handyman.
+ * @param {Object} portfolioDetails - Details of the portfolio, including title and description.
+ * @param {Object} [file] - The uploaded file object.
+ * @returns {Promise<Object>} A message indicating success or failure.
+ * @throws {Error} Throws an error if the operation fails.
+ */
+const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, file) => {
   try {
     // Initialize database models
     const db = await model.initializeModels();
 
     let existingPortfolio;
 
-    // Check if the updatePortfolioDetails contains portfolio_id fetch the existing file path.
-    if (updatePortfolioDetails?.portfolio_id){
+    // Check if the portfolioDetails contains portfolio_id fetch the existing file path.
+    if (portfolioDetails?.portfolio_id){
       existingPortfolio = await db.handymanPortfolio.findOne({
         'attribute':['file_path'],
-        'where':{'portfolio_id':updatePortfolioDetails?.portfolio_id}
+        'where':{'portfolio_id':portfolioDetails?.portfolio_id}
       });
     }
 
@@ -21,16 +29,13 @@ const createOrUpdatePortfolio = async (handyman_id, updatePortfolioDetails, file
  
     // Handle portfolio image update.
     if (file) {
-      const allowedFormats = ['jpg', 'jpeg', 'png', 'mp4'];
-      const fileExtension = file.mimetype.split('/')[1].toLowerCase();
-
-      if (!allowedFormats.includes(fileExtension)) throw {'status':400, 'message':'Only JPG, JPEG, PNG, and MP4 files are allowed.'};
-
       // Delete the old portfolio image if exists.
       if (filePath) await remove.deleteObjectFromSpace(filePath);
 
+      const timestamp = Date.now();
+
       // Rename file for uniqueness
-      file.originalname = `${handyman_id}-${file.originalname}`;
+      file.originalname = `${handyman_id}.${timestamp}-${file.originalname}`;
 
       // Upload new file
       filePath = await space.putObjectInSpace(file, 'handyman/portfolio');
@@ -42,10 +47,10 @@ const createOrUpdatePortfolio = async (handyman_id, updatePortfolioDetails, file
      * Or will update the data if the portfolio_id is provided.
      */
     await db.handymanPortfolio.upsert({
-      'portfolio_id':updatePortfolioDetails?.portfolio_id || null,
+      'portfolio_id':portfolioDetails?.portfolio_id || null,
       'handyman_id':handyman_id,
-      'title':updatePortfolioDetails?.title || existingPortfolio?.title,
-      'description':updatePortfolioDetails?.description || existingPortfolio?.description,
+      'title':portfolioDetails?.title || existingPortfolio?.title,
+      'description':portfolioDetails?.description || existingPortfolio?.description,
       'file_path':filePath
     });
 

@@ -42,7 +42,7 @@ const createOrUpdatePortfolioAPIDocs = {
         'in':'formData',
         'name':'file_path',
         'type':'file',
-        'description':'Upload the portfolio image (jpg,jpeg,png,mp4 only).'
+        'description':'Upload the portfolio image or video (jpg,jpeg,png,mp4 only).'
       }
     ],
     'responses':{
@@ -54,18 +54,6 @@ const createOrUpdatePortfolioAPIDocs = {
             'message':{
               'type':'string',
               'example':'Handyman portfolio updated successfully. or Handyman portfolio added successfully.'
-            }
-          }
-        }
-      },
-      '400':{
-        'description':'Bad response',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'message':{
-              'type':'string',
-              'example':'Only JPG, JPEG, PNG and MP4 files are allowed'
             }
           }
         }
