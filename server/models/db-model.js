@@ -191,13 +191,10 @@ const dbModel = async (sequelize) => {
   serviceProof.hasOne(serviceCompletionProof, {'foreignKey':'proof_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(serviceProof, {'foreignKey':'proof_id', 'as':'serviceProof'});
 
-  invoiceDetails.hasMany(invoiceCostBreakdown, {'foreignKey':'invoice_id', 'as':'invoices'});
-  invoiceCostBreakdown.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'costBreakDown'});
+  invoiceDetails.hasMany(invoiceCostBreakdown, {'foreignKey':'invoice_id', 'as':'costBreakdown'});
+  invoiceCostBreakdown.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'invoices'});
 
   // ========= SERVICE =========
-
-  handymanServices.hasMany(handymanServiceArea, {'foreignKey':'service_id', 'as':'handymanServiceArea'});
-  handymanServiceArea.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
   handymanServices.hasMany(serviceCompletionProof, {'foreignKey':'service_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
