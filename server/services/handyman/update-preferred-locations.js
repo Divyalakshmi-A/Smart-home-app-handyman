@@ -14,35 +14,34 @@ const updatePreferredLocations = async (handyman_id, preferences) => {
     const db = await model.initializeModels();
 
     // Fetch all service_ids for the given handyman_id
-    const handymanServices = await db.handymanServices.findAll({
-      'where':{handyman_id},
-      'attributes':['service_id'],
-      'raw':true
-    });
+    // const handymanServices = await db.handymanServices.findAll({
+    //   'where':{handyman_id},
+    //   'attributes':['service_id'],
+    //   'raw':true
+    // });
 
-    const validServiceIds = handymanServices.map(service => service.service_id);
+    // const validServiceIds = handymanServices.map(service => service.service_id);
 
-    if (validServiceIds.length === 0) throw {'status':400, 'message':'No service found for the given handyman'};
+    // if (validServiceIds.length === 0) throw {'status':400, 'message':'No service found for the given handyman'};
 
+    // // Filter valid preferences (removes invalid service_id requests)
+    // const validPreferences = preferences.filter(location => validServiceIds.includes(location.service_id));
 
-    // Filter valid preferences (removes invalid service_id requests)
-    const validPreferences = preferences.filter(location => validServiceIds.includes(location.service_id));
-
-    if (validPreferences.length === 0) throw {'status':400, 'message':'No valid service_id found in preferences.'};
+    // if (validPreferences.length === 0) throw {'status':400, 'message':'No valid service_id found in preferences.'};
 
     // Validate each preferred location's postal code
-    for (const location of validPreferences) {
-      validate.validatePostalCode(location.state, location.city, location.postal_code);
+    for (const location of preferences) {
+      validate.validatePostalCode(location.state, location.city);
     }
     
     // Separate entries for bulk operations
     const newEntries = [];
     const toDelete = [];
 
-    for (const location of validPreferences) {
-      const {service_area_id, service_id, state, city, postal_code, is_active, is_selected} = location;
+    for (const location of preferences) {
+      const {service_area_id, state, city, is_selected} = location;
       // if (is_selected) {
-      const exists = await utils.isDuplicateEntry(db, handyman_id, service_id, state, city, postal_code);
+      const exists = await utils.isDuplicateEntry(db, handyman_id, state, city);
       
       if (exists) throw {'status':400, 'message':'Location Already Exists.'};
        
@@ -55,7 +54,6 @@ const updatePreferredLocations = async (handyman_id, preferences) => {
             service_id,
             state,
             city,
-            postal_code,
             is_active
           });
         }
@@ -77,6 +75,7 @@ const updatePreferredLocations = async (handyman_id, preferences) => {
 
     return {'message':'Preferred locations updated successfully.'};
   } catch (err) {
+    // eslint-disable-next-line no-console
     console.error('Error updating preferred locations:', err);
     throw err;
   }

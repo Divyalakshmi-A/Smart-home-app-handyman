@@ -8,9 +8,9 @@
  * @param {string} postal_code - The postal code of the location.
  * @returns {boolean} - True if the location exists, otherwise false.
  */
-const isDuplicateEntry = async (db, handyman_id, service_id, state, city, postal_code) => {
+const isDuplicateEntry = async (db, handyman_id, state, city, postal_code) => {
   const existingEntry = await db.handymanServiceArea.findOne({
-    'where':{handyman_id, service_id, state, city, postal_code}
+    'where':{handyman_id, state, city, postal_code}
   });
   return existingEntry ? true : false;
   
