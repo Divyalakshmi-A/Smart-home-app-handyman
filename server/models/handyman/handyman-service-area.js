@@ -16,10 +16,6 @@ const handymanServiceAreaModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'service_id':{
-      'type':DataTypes.INTEGER,
-      'allowNull':false
-    },
     'state':{
       'type':DataTypes.STRING,
       'allowNull':false
@@ -28,10 +24,12 @@ const handymanServiceAreaModel = (sequelize, DataTypes) => {
       'type':DataTypes.STRING,
       'allowNull':false
     },
-    'is_active':{
-      'type':DataTypes.BOOLEAN,
-      'allowNull':false,
-      'default':true
+    'postal_code':{
+      'type':DataTypes.STRING,
+      'allowNull':true,
+      'validate':{
+        'is':/^[0-9]{5,6}$/
+      }
     }
   }, {
     'tableName':'handyman_service_area', 'timestamps':true});
