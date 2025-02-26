@@ -55,9 +55,14 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'type':DataTypes.BOOLEAN,
       'defaultValue':false
     },
-    'is_approved':{
-      'type':DataTypes.BOOLEAN,
-      'defaultValue':false
+    'status':{
+      'type':DataTypes.ENUM('Pending', 'Accepted', 'Rejected'),
+      'allowNull':false,
+      'defaultValue':'Pending'
+    },
+    'comment':{
+      'type':DataTypes.STRING,
+      'allowNull':true
     },
     'profile_picture_path':{
       'type':DataTypes.STRING,
