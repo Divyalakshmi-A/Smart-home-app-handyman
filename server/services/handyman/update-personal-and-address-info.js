@@ -8,7 +8,7 @@ const remove = require('../space/space-delete-object');
  * @param {number} handyman_id - The unique ID of the handyman.
  * @param {Object} updatePersonalDetails - The details to be updated, such as name, email, and address.
  * @param {Object} [file] - Optional file object containing the new profile picture.
- *  @throws {Object} Throws an error if the handyman is not found, the file type is invalid, or the database update fails.
+ * @throws {Object} Throws an error if the handyman is not found, the file type is invalid, or the database update fails.
  * @returns {Promise<Object>} A success message indicating the handyman's information was updated.
  */
 
@@ -25,7 +25,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
 
     if (!existingHandyman) throw {'status':404, 'message':'Handyman not found'};
 
-    let profilePicturePath = existingHandyman.profile_picture_path;
+    let profilePicturePath = existingHandyman?.profile_picture_path;
 
     // Handle profile picture update
     if (file) {
