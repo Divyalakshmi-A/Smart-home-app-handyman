@@ -6,7 +6,7 @@ const {verifyToken} = require('../middleware/verify-token');
 const {updateServiceBookingStatusAPI} = require('../controller/handyman/update-service-booking-status-api');
 const {createOrUpdatePortfolioAPI} = require('../controller/handyman/create-or-update-portfolio-api');
 const {getAllServiceRequestAPI} = require('../controller/handyman/get-all-service-request-api');
-
+const {deletePortfolioAPI}= require('../controller/handyman/delete-portfolio-api');
 const handymanRoutes = (app) => {
   // login API
   app.post('/api/login', loginAPI);
@@ -28,6 +28,8 @@ const handymanRoutes = (app) => {
 
   // Create or Update handyman Portfolio.
   app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
+
+  app.delete('/api/handyman/portfolio/:portfolio_id', verifyToken, deletePortfolioAPI);
 
 };
 
