@@ -6,7 +6,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 const updatePreferredLocationsAPIDocs = {
   'put':{
     'tags':['Handyman'],
-    'summary':'Update Preferred Locations',
+    'summary':'Update Preferred Locations.',
     'description':'Update the preferred locations for a user.',
     'produces':['application/json'],
     'consumes':['application/json'],
