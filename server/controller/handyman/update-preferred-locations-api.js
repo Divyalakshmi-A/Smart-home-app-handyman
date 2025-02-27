@@ -4,10 +4,10 @@ const user = require('../../services/handyman/update-preferred-locations');
 const properties = {
   'service_area_id':{
     '$id':'#root/service_area_id', 
-    'title':'Service_area_id', 
-    'type':'integer',
+    'title':'User Preference Id',
+    'type':['integer', 'null'],
     'examples':[1],
-    'default':0
+    'default':1
   },
   'state':{
     '$id':'#root/state', 
@@ -24,16 +24,6 @@ const properties = {
     'default':'',
     'examples':['LosAngeles']
   },
-  'postal_code':{
-    '$id':'#root/postalCode',
-    'title':'Postal Code',
-    'type':'string',
-    'default':'',
-    'examples':['90001'],
-    'pattern':'^[0-9]+$',
-    'minLength':4,
-    'maxLength':5
-  },
   'is_selected':{
     '$id':'#root/is_selected',
     'title':'Is Selected',
@@ -47,7 +37,7 @@ const bodyJsonSchema = {
   'type':'object',
   'required':['preferredLocations'],
   'properties':{
-    'preferences':{
+    'preferredLocations':{
       'type':'array',
       'items':{
         'type':'object',
@@ -58,7 +48,7 @@ const bodyJsonSchema = {
       'minItems':1
     }
   },
-  'additionalProperties':true
+  'additionalProperties':false
 };
 
 /**

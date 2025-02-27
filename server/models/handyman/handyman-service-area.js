@@ -23,13 +23,6 @@ const handymanServiceAreaModel = (sequelize, DataTypes) => {
     'city':{
       'type':DataTypes.STRING,
       'allowNull':false
-    },
-    'postal_code':{
-      'type':DataTypes.STRING,
-      'allowNull':true,
-      'validate':{
-        'is':/^[0-9]{5,6}$/
-      }
     }
   }, {
     'tableName':'handyman_service_area', 'timestamps':true});

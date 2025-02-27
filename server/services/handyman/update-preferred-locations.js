@@ -1,6 +1,6 @@
 const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/check-duplicate-preferred-locations');
-const validate = require('../../utils/handyman/validate-postal-code');
+const validate = require('../../utils/handyman/validate-state-in-cities');
 
 /**
  * Process user preferences and update or delete entries based on the selection.
@@ -11,65 +11,46 @@ const validate = require('../../utils/handyman/validate-postal-code');
  */
 const updatePreferredLocations = async (handyman_id, preferences) => {
   try {
+    // Initialize database models
     const db = await model.initializeModels();
 
-    // Fetch all service_ids for the given handyman_id
-    // const handymanServices = await db.handymanServices.findAll({
-    //   'where':{handyman_id},
-    //   'attributes':['service_id'],
-    //   'raw':true
-    // });
-
-    // const validServiceIds = handymanServices.map(service => service.service_id);
-
-    // if (validServiceIds.length === 0) throw {'status':400, 'message':'No service found for the given handyman'};
-
-    // // Filter valid preferences (removes invalid service_id requests)
-    // const validPreferences = preferences.filter(location => validServiceIds.includes(location.service_id));
-
-    // if (validPreferences.length === 0) throw {'status':400, 'message':'No valid service_id found in preferences.'};
-
+    // Initialize empty array for create or delete operations
+    const createPreferredLocations = [];
+    const deletePreferredLocations = [];
+    
     // Validate each preferred location's postal code
     for (const location of preferences) {
-      validate.validatePostalCode(location.state, location.city);
-    }
-    
-    // Separate entries for bulk operations
-    const newEntries = [];
-    const toDelete = [];
 
-    for (const location of preferences) {
+      // Call this function to validate state along with city.
+      validate.validateStateInCities(location.state, location.city);
+
       const {service_area_id, state, city, is_selected} = location;
-      // if (is_selected) {
-      const exists = await utils.isDuplicateEntry(db, handyman_id, state, city);
-      
-      if (exists) throw {'status':400, 'message':'Location Already Exists.'};
-       
+
       if (!service_area_id && is_selected) {
+
         // Check for duplicate entry before inserting
-       
-        if (!exists) {
-          newEntries.push({
-            handyman_id,
-            service_id,
-            state,
-            city,
-            is_active
-          });
-        }
-        // }
+        const exists = await utils.isDuplicateEntry(db, handyman_id, state, city);
+
+        if (exists) throw {'status':400, 'message':'Location Already Exists.'};
+        
+        // Add to bulk insert list
+        createPreferredLocations.push({
+          handyman_id,
+          state,
+          city
+        });
       } else if (service_area_id && !is_selected) {
-        toDelete.push(service_area_id);
+        deletePreferredLocations.push(service_area_id);
       }
     }
 
     // Bulk insert new records
-    if (newEntries.length > 0) await db.handymanServiceArea.bulkCreate(newEntries);
+    if (createPreferredLocations.length > 0) await db.handymanServiceArea.bulkCreate(createPreferredLocations);
     
-    // Bulk delete unselected records
-    if (toDelete.length > 0) {
+    // Delete unselected records
+    if (deletePreferredLocations.length > 0) {
       await db.handymanServiceArea.destroy({
-        'where':{handyman_id, 'service_area_id':toDelete}
+        'where':{handyman_id, 'service_area_id':deletePreferredLocations}
       });
     }
 
