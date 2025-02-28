@@ -30,9 +30,9 @@ const handymanRoutes = (app) => {
   // Create or Update handyman Portfolio.
   app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
 
-  // delete handyman certificate details
+  // Delete handyman certificate details
   app.delete('/api/handyman/certificate/:certificate_id', verifyToken, deleteCertificateAPI);
-
+  
 };
 
 module.exports = {handymanRoutes};
