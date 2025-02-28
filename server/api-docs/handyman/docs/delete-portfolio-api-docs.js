@@ -6,7 +6,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 const deletePortfolioAPIDocs = {
   'delete':{
     'tags':['Handyman'],
-    'summary':'Delete a handyman portfolio entry',
+    'summary':'Delete an handyman portfolio entry',
     'description':'Deletes a specific portfolio entry if it belongs to the given handyman.',
     'produces':['application/json'],
     'parameters':[

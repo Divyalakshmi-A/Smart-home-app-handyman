@@ -16,22 +16,18 @@ const paramJSONSchema = {
   'properties':properties,
   'additionalProperties':false
 };
+
 /**
  * Delete portfolio API
  * @param {Request} req
  * @param {Response} res
  * @returns {response <JSON>} Message
  */
-
 const deletePortfolioAPI = async (req, res) => {
   try {
     const {portfolio_id} = req.params;
     const handyman_id = req.handyman?.handyman_id;
-
-    // Check if handyman_id exists
-    if (!handyman_id) 
-      return res.status(400).json({'error':'Handyman ID is missing in request'});
-    
+   
     // Sending data to AJV validation
     ajv.ajvValidation(req.params, paramJSONSchema);
 

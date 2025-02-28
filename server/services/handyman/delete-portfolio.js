@@ -8,7 +8,6 @@ const space = require('../space/space-delete-object');
  * @throws {Error} Throws an error if the deletion fails.
  * @returns {Object} An object containing a success message and the deletion response.
  */
-
 const deletePortfolio = async (portfolio_id, handyman_id) => {
   try {
     // Initialize database models
@@ -55,7 +54,7 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
     return {'message':'Portfolio deleted successfully', response};
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error(error);
+    console.error(error, 'Error in Deleting portfolio');
     throw new Error('An unexpected error occurred while deleting portfolio');
   }
 };
