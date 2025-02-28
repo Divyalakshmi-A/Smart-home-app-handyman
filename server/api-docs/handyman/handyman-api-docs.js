@@ -7,6 +7,7 @@ const {updateServiceBookingStatusAPIDocs} = require('./docs/update-service-booki
 const {getAllServiceRequestDetailsAPIDocs} = require('./docs/get-all-service-request-api-docs');
 const {createOrUpdatePortfolioAPIDocs} = require('./docs/create-or-update-portfolio-api-docs');
 const {deletePortfolioAPIDocs} = require('./docs/delete-portfolio-api-docs');
+
 /**
  * Handyman API documents lists
  */

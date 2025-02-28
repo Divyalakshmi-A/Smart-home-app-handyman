@@ -6,7 +6,7 @@ const space = require('../space/space-delete-object');
  * @param {number} portfolio_id - The ID of the portfolio to be deleted.
  * @param {number} handyman_id - The ID of the handyman to verify ownership.
  * @throws {Error} Throws an error if the deletion fails.
- * @returns {Object} An object containing a success message and the deletion response.
+ * @returns {Object} An object containing a success message.
  */
 const deletePortfolio = async (portfolio_id, handyman_id) => {
   try {
@@ -27,7 +27,7 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
     // Throw an error if the portfolio does not exist or does not belong to the handyman
     if (!portfolio) {
       throw {
-        'status':400,
+        'status':500,
         'message':'Portfolio not found or does not belong to the specified handyman'
       };
     }
@@ -44,6 +44,7 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
     }
 
     // Delete the portfolio record from the database
+    // eslint-disable-next-line no-unused-vars
     const response = await db.handymanPortfolio.destroy({
       'where':{
         'portfolio_id':portfolio_id,
@@ -51,11 +52,15 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
       }
     });
 
-    return {'message':'Portfolio deleted successfully', response};
+    if (!response) throw {'status':400, 'message':'Failed to delete portfolio.'};
+
+    return {'message':'Portfolio deleted successfully'};
   } catch (error) {
+    // Log the detailed error message for debugging
     // eslint-disable-next-line no-console
-    console.error(error, 'Error in Deleting portfolio');
-    throw new Error('An unexpected error occurred while deleting portfolio');
+    console.error('Error in deleting portfolio:', error);
+    // Re-throw the original error instead of a custom message
+    throw error;
   }
 };
 

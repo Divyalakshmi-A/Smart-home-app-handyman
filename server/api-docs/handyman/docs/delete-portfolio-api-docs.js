@@ -1,8 +1,8 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+
 /**
  * Delete portfolio from DB Swagger Documentation
  */
-
 const deletePortfolioAPIDocs = {
   'delete':{
     'tags':['Handyman'],
@@ -14,13 +14,6 @@ const deletePortfolioAPIDocs = {
         'name':'portfolio_id',
         'in':'path',
         'description':'ID of the portfolio to be deleted',
-        'required':true,
-        'type':'integer'
-      },
-      {
-        'name':'handyman_id',
-        'in':'query',
-        'description':'ID of the handyman who owns the portfolio',
         'required':true,
         'type':'integer'
       },
@@ -44,30 +37,6 @@ const deletePortfolioAPIDocs = {
             'message':{
               'type':'string',
               'example':'Portfolio deleted successfully.'
-            }
-          }
-        }
-      },
-      '400':{
-        'description':'400 Error response',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'message':{
-              'type':'string',
-              'example':'Portfolio not found or does not belong to the specified handyman.'
-            }
-          }
-        }
-      },
-      '404':{
-        'description':'404 Portfolio Not Found',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'message':{
-              'type':'string',
-              'example':'Portfolio not found'
             }
           }
         }
