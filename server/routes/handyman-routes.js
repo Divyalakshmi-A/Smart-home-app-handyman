@@ -30,7 +30,7 @@ const handymanRoutes = (app) => {
   // Create or Update handyman Portfolio.
   app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
 
-  // delete handyman portfolio.
+  // Delete handyman portfolio.
   app.delete('/api/handyman/portfolio/:portfolio_id', verifyToken, deletePortfolioAPI);
 };
 

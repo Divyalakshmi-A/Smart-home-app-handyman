@@ -25,26 +25,15 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
     });
 
     // Throw an error if the portfolio does not exist or does not belong to the handyman
-    if (!portfolio) {
-      throw {
-        'status':500,
-        'message':'Portfolio not found or does not belong to the specified handyman'
-      };
-    }
-
+    if (!portfolio) throw {'status':500, 'message':'Portfolio not found or does not belong to the specified handyman'};
+    
     // Delete the portfolio file from the space (storage) if needed
     const deletedFile = await space.deleteObjectFromSpace(portfolio?.file_path);
 
     // Throw an error if the portfolio file deletion fails
-    if (!deletedFile) {
-      throw {
-        'status':400,
-        'message':'Failed to delete portfolio file'
-      };
-    }
-
+    if (!deletedFile) throw {'status':400, 'message':'Failed to delete portfolio file'};
+    
     // Delete the portfolio record from the database
-    // eslint-disable-next-line no-unused-vars
     const response = await db.handymanPortfolio.destroy({
       'where':{
         'portfolio_id':portfolio_id,
@@ -56,10 +45,8 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
 
     return {'message':'Portfolio deleted successfully'};
   } catch (error) {
-    // Log the detailed error message for debugging
     // eslint-disable-next-line no-console
     console.error('Error in deleting portfolio:', error);
-    // Re-throw the original error instead of a custom message
     throw error;
   }
 };
