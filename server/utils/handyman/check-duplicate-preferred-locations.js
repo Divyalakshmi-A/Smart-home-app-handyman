@@ -1,22 +1,32 @@
 /**
- * Checks if a preferred location already exists for the handyman.
- * @param {object} db - Database instance.
- * @param {number} handyman_id - The Handyman's user ID.
- * @param {string} state - The state of the location.
- * @param {string} city - The city of the location.
- * @returns {boolean} - True if the location exists, otherwise false.
+ * Checks for duplicate state-city pairs in the given preferences array.
+ * @param {Array<object>} preferences - The list of locations to be validated.
+ * @throws {Error} If any duplicate state-city pair is found.
  */
-const isDuplicateEntry = async (db, handyman_id, state, city) => {
+const checkForDuplicateEntries = (preferences) => {
   try {
-    // Check if the entry is already exists.
-    const existingEntry = await db.handymanServiceArea.findOne({
-      'where':{handyman_id, state, city}
-    });
 
-    return existingEntry ? true : false;
+    const seenLocations = new Set();
+
+    /**
+     * Loop through each location and check if the state-city pair is already seen.
+     * Converts state and city to lowercase to ensure case-insensitive comparison.
+     * If a duplicate is found, an error is thrown.
+     * Otherwise, the state-city pair is added to the set to track seen locations.
+     */
+    for (const location of preferences) {
+      const {state, city} = location;
+
+      const locationKey = `${state.toLowerCase()}-${city.toLowerCase()}`;
+
+      if (seenLocations.has(locationKey)) throw {'status':400, 'message':`Duplicate location found: ${state}, ${city}`};
+    
+      seenLocations.add(locationKey);
+    }
+    return true;
   } catch (err){
     throw err;
   }
 };
 
-module.exports = {isDuplicateEntry};
+module.exports = {checkForDuplicateEntries};

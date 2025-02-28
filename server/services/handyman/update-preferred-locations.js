@@ -1,11 +1,12 @@
 const model = require('../../models/db-connection');
-const utils = require('../../utils/handyman/check-duplicate-preferred-locations');
+const utils = require('../../utils/handyman/check-existing-preferred-locations');
 const validate = require('../../utils/handyman/validate-state-in-cities');
+const handyman = require('../../utils/handyman/check-duplicate-preferred-locations');
 
 /**
  * Process user preferences and update or delete entries based on the selection.
  * @param {number} handyman_id - The Handyman's user ID.
- * @param {Array<object>} preferences - Array of user preferences containing service_area_id, state, city, and is_selected.
+ * @param {Array<object>} preferences - Array of user preferences containing service_area_id, state, city.
  * @returns {object} - Message indicating the success of the operation.
  * @throws {Error} - If any database operation fails.
  */
@@ -24,9 +25,12 @@ const updatePreferredLocations = async (handyman_id, preferences) => {
       // Call this function to validate state along with city.
       validate.validateStateInCities(location.state, location.city);
 
-      const {service_area_id, state, city, is_selected} = location;
+      const {service_area_id, state, city} = location;
 
-      if (!service_area_id && is_selected) {
+      if (!service_area_id) {
+
+        // Call this function to check for duplicate entries.
+        await handyman.checkForDuplicateEntries(preferences);
 
         // Check for duplicate entry before inserting
         const exists = await utils.isDuplicateEntry(db, handyman_id, state, city);
@@ -39,7 +43,7 @@ const updatePreferredLocations = async (handyman_id, preferences) => {
           state,
           city
         });
-      } else if (service_area_id && !is_selected) {
+      } else if (service_area_id) {
         deletePreferredLocations.push(service_area_id);
       }
     }

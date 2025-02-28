@@ -23,13 +23,6 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':['LosAngeles']
-  },
-  'is_selected':{
-    '$id':'#root/is_selected',
-    'title':'Is Selected',
-    'type':'boolean',
-    'examples':[true],
-    'default':true
   }
 };
 
@@ -41,7 +34,7 @@ const bodyJsonSchema = {
       'type':'array',
       'items':{
         'type':'object',
-        'required':['service_area_id', 'state', 'city', 'is_selected'],
+        'required':['service_area_id', 'state', 'city'],
         'properties':properties,
         'additionalProperties':false
       },
