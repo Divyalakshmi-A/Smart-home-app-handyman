@@ -37,7 +37,7 @@ const deletePortfolioAPI = async (req, res) => {
 
     return res.status(200).json({'message':response.message});
   } catch (error) {
-    if (error?.status) return res.status(error.status).json({'error':error.message});
+    if (error?.statusCode) return res.status(error.statusCode).json({'error':error.message});
     else if (error?.message) return res.status(500).json({'error':error.message});
     else return res.status(422).json({error});
   }
