@@ -10,10 +10,28 @@
  */
 const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction) => {
   try {
+    // Initialize empty object to update individual or business details
+    const updateFields = {};
+    
+    if (updatePersonalDetails.type === 'Individual') {
+      updateFields.first_name = updatePersonalDetails.first_name;
+      updateFields.last_name = updatePersonalDetails.last_name;
+    } else if (updatePersonalDetails.type === 'Business') {
+      updateFields.business_name = updatePersonalDetails.business_name;
+      updateFields.business_type = updatePersonalDetails.business_type;
+    }
+
     // Update handyman_info
-    await db.handymanInfo.update(
-      {...updatePersonalDetails, 'profile_picture_path':profilePicturePath},
-      {'where':{handyman_id}, transaction}
+    await db.handymanInfo.update( 
+      {
+        ...updateFields,
+        'profile_picture_path':profilePicturePath,
+        'contact_number':updatePersonalDetails.contact_number,
+        'alternate_contact_number':updatePersonalDetails.alternate_contact_number,
+        'about_me':updatePersonalDetails.about_me,
+        'referral_code':updatePersonalDetails.referral_code
+      },
+      {'where':{'handyman_id':handyman_id}, transaction}
     );
 
     // Update handyman_address
@@ -27,11 +45,12 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
         'country':updatePersonalDetails.country,
         'landmark':updatePersonalDetails.landmark
       },
-      {'where':{handyman_id}, transaction}
+      {'where':{'handyman_id':handyman_id}, transaction}
     );
+
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error('Error while update personal info', error);
+    console.error('Error while updating personal info:', error);
     throw error;
   }
 };
