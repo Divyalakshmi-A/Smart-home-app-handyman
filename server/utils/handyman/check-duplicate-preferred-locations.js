@@ -1,9 +1,10 @@
 /**
  * Checks for duplicate state-city pairs in the given preferences array.
  * @param {Array<object>} preferences - The list of locations to be validated.
+ * @returns {Boolean} - Returns true when there is no duplicate preferred locations.
  * @throws {Error} If any duplicate state-city pair is found.
  */
-const checkForDuplicateEntries = (preferences) => {
+const checkForDuplicateEntries = (preferredLocations) => {
   try {
 
     const seenLocations = new Set();
@@ -14,7 +15,7 @@ const checkForDuplicateEntries = (preferences) => {
      * If a duplicate is found, an error is thrown.
      * Otherwise, the state-city pair is added to the set to track seen locations.
      */
-    for (const location of preferences) {
+    for (const location of preferredLocations) {
       const {state, city} = location;
 
       const locationKey = `${state.toLowerCase()}-${city.toLowerCase()}`;

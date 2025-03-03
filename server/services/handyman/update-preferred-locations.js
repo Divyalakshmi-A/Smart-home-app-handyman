@@ -1,41 +1,43 @@
 const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/check-existing-preferred-locations');
-const validate = require('../../utils/handyman/validate-state-in-cities');
+const validate = require('../../utils/handyman/validate-cities-in-state-list');
 const handyman = require('../../utils/handyman/check-duplicate-preferred-locations');
 
 /**
- * Process user preferences and update or delete entries based on the selection.
+ * Process user preferredLocations and update or delete entries based on the selection.
  * @param {number} handyman_id - The Handyman's user ID.
- * @param {Array<object>} preferences - Array of user preferences containing service_area_id, state, city.
+ * @param {Array<object>} preferredLocations - Array of user preferredLocations containing service_area_id, state, city.
  * @returns {object} - Message indicating the success of the operation.
  * @throws {Error} - If any database operation fails.
  */
-const updatePreferredLocations = async (handyman_id, preferences) => {
-  try {
-    // Initialize database models
-    const db = await model.initializeModels();
+const updatePreferredLocations = async (handyman_id, preferredLocations) => {
+  // Initialize database models
+  const db = await model.initializeModels();
 
+  // Start transaction
+  const transaction = await db.sequelize.transaction();
+
+  try {
     // Initialize empty array for create or delete operations
     const createPreferredLocations = [];
     const deletePreferredLocations = [];
     
     // Validate each preferred location's postal code
-    for (const location of preferences) {
-
+    for (const location of preferredLocations) {
       // Call this function to validate state along with city.
-      validate.validateStateInCities(location.state, location.city);
+      validate.validateCitiesInStateList(preferredLocations);
 
       const {service_area_id, state, city} = location;
 
       if (!service_area_id) {
 
         // Call this function to check for duplicate entries.
-        await handyman.checkForDuplicateEntries(preferences);
+        await handyman.checkForDuplicateEntries(preferredLocations);
 
         // Check for duplicate entry before inserting
-        const exists = await utils.isDuplicateEntry(db, handyman_id, state, city);
+        const isLocationExists = await utils.isDuplicateEntry(db, handyman_id, state, city);
 
-        if (exists) throw {'status':400, 'message':'Location Already Exists.'};
+        if (isLocationExists) throw {'status':400, 'message':'Location Already Exists.'};
         
         // Add to bulk insert list
         createPreferredLocations.push({
@@ -43,23 +45,26 @@ const updatePreferredLocations = async (handyman_id, preferences) => {
           state,
           city
         });
-      } else if (service_area_id) {
-        deletePreferredLocations.push(service_area_id);
-      }
+      } else if (service_area_id) deletePreferredLocations.push(service_area_id); 
     }
 
     // Bulk insert new records
-    if (createPreferredLocations.length > 0) await db.handymanServiceArea.bulkCreate(createPreferredLocations);
+    if (createPreferredLocations.length > 0) await db.handymanServiceArea.bulkCreate(createPreferredLocations, {transaction});
     
     // Delete unselected records
     if (deletePreferredLocations.length > 0) {
       await db.handymanServiceArea.destroy({
-        'where':{handyman_id, 'service_area_id':deletePreferredLocations}
+        'where':{handyman_id, 'service_area_id':deletePreferredLocations},
+        transaction
       });
     }
 
+    // Commit transaction
+    await transaction.commit();
     return {'message':'Preferred locations updated successfully.'};
   } catch (err) {
+    // Rollback transaction
+    await transaction.rollback();
     // eslint-disable-next-line no-console
     console.error('Error updating preferred locations:', err);
     throw err;

@@ -10,19 +10,20 @@ const properties = {
     'default':1
   },
   'state':{
-    '$id':'#root/state', 
-    'title':'State', 
+    'title':'State',
     'type':'string',
-    'default':'',
     'examples':['California'],
-    'pattern':'^.*$'
+    'pattern':'^(?! )[A-Za-z ]{2,40}$',
+    'minLength':2,
+    'maxLength':40
   },
   'city':{
-    '$id':'#root/city', 
-    'title':'City', 
+    'title':'City',
     'type':'string',
-    'default':'',
-    'examples':['LosAngeles']
+    'examples':['Los Angeles'],
+    'pattern':'^(?! )[A-Za-z ]{2,40}$',
+    'minLength':2,
+    'maxLength':40
   }
 };
 
@@ -59,7 +60,7 @@ const updatePreferredLocationsAPI = async (req, res) => {
     // Validate the input body
     ajvMethod.ajvValidation(req.body, bodyJsonSchema);
 
-    // Update the user preferences
+    // Update the user preferred locations
     const response = await user.updatePreferredLocations(handyman_id, preferredLocations);
 
     return res.status(200).json({...response});
