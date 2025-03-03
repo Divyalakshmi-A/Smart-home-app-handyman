@@ -2,11 +2,12 @@ const model = require('../../models/db-connection');
 
 const getAllCustomerReviews = async () => {
   try {
+
     // Initialize database models 
     const db = await model.initializeModels();
 
     // Fetch customer reviews with selected attributes
-    const response = await db.handymanServices.findOne({
+    const reviewDetails = await db.handymanServices.findOne({
       'where':{'handyman_id':handyman_id},
       'include':[{
         'model':db.booking,
@@ -32,7 +33,18 @@ const getAllCustomerReviews = async () => {
       ]
     });
 
-    return {'customerReviews':response};
+    if (!reviewDetails) throw {'status':400, 'message':'No customer reviews found'};
+
+    const customerReviews = {
+      'firstName':reviewDetails.bookings[0].user.first_name || null,
+      'lastName':reviewDetails.bookings[0].user.last_name || null,
+      'profilePicturePath':reviewDetails.bookings[0].user.profile_picture_path || null,
+      'category':reviewDetails.serviceCategory.category || null,
+      'rating':reviewDetails.bookings[0].customerRating.rating || null,
+      'review':reviewDetails.bookings[0].customerRating.review || null
+    };
+    return customerReviews;
+    
   } catch (error) {
     throw error;
   }

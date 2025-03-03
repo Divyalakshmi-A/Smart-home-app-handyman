@@ -18,5 +18,5 @@ const getAllCustomerReviewsAPI = async(req, res) => {
   }
 };
 
-module.exports = getAllCustomerReviewsAPI;
+module.exports = {getAllCustomerReviewsAPI};
 
