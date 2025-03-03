@@ -35,6 +35,10 @@ const creditCardDetailsModel = (sequelize, DataTypes) => {
     'security_code':{
       'type':DataTypes.STRING,
       'allowNull':false
+    },
+    'card_type':{
+      'type':DataTypes.ENUM('Visa', 'MasterCard', 'Rupay'),
+      'allowNull':false
     }
   }, {
     'tableName':'credit_card_details', 
