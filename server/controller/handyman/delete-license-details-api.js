@@ -23,16 +23,18 @@ const paramsJsonSchema = {
  * Delete the license details
  * @param {Request} req - The request object.
  * @param {Response} res - The response object.
- * @returns {Response <JSON>} - The response object.
+ * @returns {Response <JSON>} - JSON response with the result or error message.
  */
 const deleteLicenseDetailsAPI = async (req, res) => {
   try {
-    // Ajv validation to prevent XSS attack and spam
+
+    // get license id from the params
     const {license_id} = req.params;
 
-    // Sending data to ajv Validation   
+    // Validate request parameters against JSON schema 
     ajv.ajvValidation(req.params, paramsJsonSchema);
-    // Function call
+
+    // passing the license id and handyman id for deleting the license
     const response = await handyman.deleteLicenseDetails(license_id, req?.handyman?.handyman_id);
     return res.status(200).json({...response});
   } catch (error) {

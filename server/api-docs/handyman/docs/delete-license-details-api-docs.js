@@ -38,18 +38,6 @@ const deleteLicenseDetailsAPIDocs = {
           }
         }
       },
-      '400':{
-        'description':'Bad Request - License details not found or failed deletion.',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'error':{
-              'type':'string',
-              'example':'License details not found'
-            }
-          }
-        }
-      },
       '404':{
         'description':'Booking details for the given ID could not be found',
         'schema':{
