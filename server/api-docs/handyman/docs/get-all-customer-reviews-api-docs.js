@@ -1,4 +1,4 @@
-const {internalServerResponse, validationErrorResponse, notFoundResponse} = require('../../common-responses');
+const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
 /**
  * Get All Customer Reviews API Swagger Document
@@ -18,16 +18,6 @@ const getAllCustomerReviewsAPIDocs = {
         'schema':{
           'type':'String',
           'example':'Bearer <token>'
-        }
-      },
-      {
-        'name':'handyman_id',
-        'in':'query',
-        'required':true,
-        'description':'The ID of the handyman to fetch reviews for.',
-        'schema':{
-          'type':'integer',
-          'example':123
         }
       }
     ],
@@ -73,7 +63,18 @@ const getAllCustomerReviewsAPIDocs = {
           }
         }
       },
-      '404':notFoundResponse,
+      '404':{
+        'description':'There is no customer review for the handyman.',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'No customer reviews found'
+            }
+          }
+        }
+      },
       '500':internalServerResponse,
       '422':validationErrorResponse
     }
