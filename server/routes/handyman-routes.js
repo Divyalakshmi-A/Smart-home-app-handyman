@@ -29,6 +29,7 @@ const handymanRoutes = (app) => {
 
   // Update handyman preferred locations API
   app.put('/api/handyman/preferred-locations', verifyToken, updatePreferredLocationsAPI);
+  
   // Create or Update handyman Portfolio.
   app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
 
