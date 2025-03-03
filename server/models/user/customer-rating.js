@@ -12,15 +12,7 @@ const customerRatingModel = (sequelize, DataTypes) => {
       'allowNull':false,
       'autoIncrement':true
     },
-    'handyman_id':{
-      'type':DataTypes.INTEGER,
-      'allowNull':false
-    },
-    'user_id':{
-      'type':DataTypes.INTEGER,
-      'allowNull':false
-    },
-    'service_id':{
+    'booking_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
     },

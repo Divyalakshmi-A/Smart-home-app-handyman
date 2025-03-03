@@ -12,15 +12,11 @@ const handymanPricingModel = (sequelize, DataTypes) => {
       'allowNull':false,
       'autoIncrement':true
     },
-    'handyman_id':{
-      'type':DataTypes.INTEGER,
-      'allowNull':false
-    },
     'service_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'base_charges':{
+    'base_charge':{
       'type':DataTypes.DECIMAL,
       'allowNull':false
     },
