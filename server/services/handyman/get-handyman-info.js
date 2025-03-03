@@ -29,18 +29,25 @@ const getHandymanInfo = async (handyman_id) => {
         {
           'model':db.handymanIdentity,
           'as':'identityDetails',
-          'attributes':['handymanIdentity_id',   'identity_number', 'identity_type_id',  'issued_date', 'expiry_date',  'file_path'],
-          'required':false   
+          'attributes':['identity_id', 'identity_number', 'issued_date', 'expiry_date',  'file_path'],
+          'include':[
+            {
+              'model':db.identityType,
+              'as':'identityType',
+              'attributes':['identity_type_id', 'identity_type'],
+              'required':false
+            }
+          ] 
         },
         {
           'model':db.handymanLicense,
           'as':'licenses',
-          'attributes':['license_id', 'license_number', 'license_type_id', 'issuing_authority', 'license_issued_date', 'license_expiry_date', 'license_file_path', 'license_status', 'is_certified'],
+          'attributes':['license_id', 'license_number', 'license_issued_date', 'license_expiry_date', 'license_file_path',  'is_verified', 'comment'],
           'include':[
             {
               'model':db.licenseType,
               'as':'licenseType',
-              'attributes':['license_type'],
+              'attributes':['license_type_id', 'license_type'],
               'required':false
             }
           ]
@@ -48,12 +55,18 @@ const getHandymanInfo = async (handyman_id) => {
         {
           'model':db.handymanServices,
           'as':'services',
-          'attributes':['service_id', 'handyman_id', 'category_id', 'is_active'],
+          'attributes':['service_id', 'handyman_id', 'is_active'],
           'include':[
             {
               'model':db.serviceCategory,
               'as':'serviceCategory',
               'attributes':['category_id', 'category', 'file_path'],
+              'required':false
+            },
+            {
+              'model':db.handymanPricing,
+              'as':'handymanPricing',
+              'attributes':['price_id', 'base_charge', 'base_charge_type'],
               'required':false
             }
           ]
@@ -90,9 +103,9 @@ const getHandymanInfo = async (handyman_id) => {
           'required':false
         },
         {
-          'model':db.handymanPricing,
-          'as':'pricing',
-          'attributes':['price_id',  'base_charges', 'base_charge_type'],
+          'model':db.creditCardDetails,
+          'as':'creditCardDetails',
+          'attributes':['credit_card_id', 'name_on_card', 'card_number', 'expiry_date',  'billing_zip_code', 'security_code', 'card_type'],
           'required':false
         },
         {
@@ -104,12 +117,12 @@ const getHandymanInfo = async (handyman_id) => {
         {
           'model':db.handymanCertificate,
           'as':'certificates',
-          'attributes':['certificate_id', 'certification_number', 'certificate_issued_date', 'certificate_expiry_date', 'is_california_specific', 'certificate_file_path', 'certificate_status', 'is_certified'],
+          'attributes':['certificate_id', 'certification_number', 'certificate_issued_date', 'certificate_expiry_date',  'certificate_file_path',  'is_verified', 'comment'],
           'include':[
             {
               'model':db.certificationType,
               'as':'certificationType',
-              'attributes':['certification_type_id'],
+              'attributes':['certification_type_id', 'certification_type'],
               'required':false
             }
           ]
@@ -140,7 +153,6 @@ const getHandymanInfo = async (handyman_id) => {
               'first_name':handymanInfo?.first_name || null,
               'last_name':handymanInfo?.last_name || null,
               'email_id':handymanInfo?.email_id || null,
-              'password':handymanInfo?.password || null,
               'comment':handymanInfo?.comment || null,
               'contact_number':handymanInfo?.contact_number || null,
               'alternate_contact_number':handymanInfo?.alternate_contact_number || null,
@@ -148,40 +160,40 @@ const getHandymanInfo = async (handyman_id) => {
               'year_of_experience':handymanInfo?.year_of_experience || null,
               'about_me':handymanInfo?.about_me || null,
               'status':handymanInfo?.status || null,
-              'is_verified':handymanInfo?.is_verified || false,
-              'is_background_check':handymanInfo?.is_background_check || false,
               'business_name':handymanInfo?.business_name || null,
               'business_type':handymanInfo?.business_type || null,
               'referral_code':handymanInfo?.referral_code || null,
-              'fcm_id':handymanInfo?.fcm_id || null,
-              'type':handymanInfo?.type || null,
-              'is_active':handymanInfo?.is_active || false
+              'type':handymanInfo?.type || null
             },
-            'identityDetails':handymanInfo?.identityDetails?.map((identity) => ({
-              'identity_id':identity?.handymanIdentity_id || null,
-              'identity_number':identity?.identity_number || null,
-              'identity_type_id':identity?.identity_type_id || null,
-              'issued_date':identity?.issued_date || null,
-              'expiry_date':identity?.expiry_date || null,
-              'file_path':identity?.file_path || null
-            })) || [],
+            'identityDetails':{ 
+              'identity_id':handymanInfo?.identityDetails?.identity_id || null,
+              'identity_number':handymanInfo?.identityDetails?.identity_number || null,
+              'issued_date':handymanInfo?.identityDetails?.issued_date || null,
+              'expiry_date':handymanInfo?.identityDetails?.expiry_date || null,
+              'file_path':handymanInfo?.identityDetails?.file_path || null,
+              'identity_type_id':handymanInfo?.identityDetails?.identityType?.identity_type_id || null,
+              'identity_type':handymanInfo?.identityDetails?.identityType?.identity_type || null
+            },
             'licenses':handymanInfo?.licenses?.map((license) => ({
               'license_id':license?.license_id || null,
               'license_number':license?.license_number || null,
-              'issuing_authority':license?.issuing_authority || null,
               'license_issued_date':license?.license_issued_date || null,
               'license_expiry_date':license?.license_expiry_date || null,
               'license_file_path':license?.license_file_path || null,
-              'license_status':license?.license_status || null,
-              'is_certified':license?.is_certified || false,
+              'is_verified':license?.is_verified || false,
+              'comment':license?.comment || null,
+              'license_type_id':license?.licenseType ? license.licenseType.license_type_id : null,
               'license_type':license?.licenseType?.license_type || null
             })) || [],
             'services':handymanInfo?.services?.map((service) => ({
-              'service_id':service?.service_id || null,
+              'service_id':service?.service_id || null, 
+              'is_active':service?.is_active || false,
+              'category_id':service?.serviceCategory?.category_id || null,
               'category':service?.serviceCategory?.category || null,
-              'category_id':service?.category_id || null,
               'file_path':service?.serviceCategory?.file_path || null,
-              'is_active':service?.is_active || false
+              'price_id':service?.handymanPricing?.price_id || null,
+              'base_charge':service?.handymanPricing?.base_charges || null,
+              'base_charge_type':service?.handymanPricing?.base_charge_type || null
             })) || [],
             'service_areas':handymanInfo?.serviceAreas?.map((area) => ({
               'service_area_id':area?.service_area_id || null,
@@ -207,44 +219,50 @@ const getHandymanInfo = async (handyman_id) => {
               'is_available':work?.is_available || false
             })) || [],
             'work_preference':{
-              'work_preference_id':handymanInfo?.workPreference.work_preference_id || null,
-              'same_hours_every_day':handymanInfo?.workPreference.same_hours_every_day || false,
-              'same_hours_week_days':handymanInfo?.workPreference.same_hours_week_days || false,
-              'emergency_availability':handymanInfo?.workPreference.emergency_availability || false
+              'work_preference_id':handymanInfo?.workPreference?.work_preference_id || null,
+              'same_hours_every_day':handymanInfo?.workPreference?.same_hours_every_day || false,
+              'same_hours_week_days':handymanInfo?.workPreference?.same_hours_week_days || false,
+              'emergency_availability':handymanInfo?.workPreference?.emergency_availability || false
             },
-            'pricing':handymanInfo?.pricing?.map((price) => ({
-              'price_id':price?.price_id || null,
-              'base_charges':price?.base_charges || null,
-              'base_charge_type':price?.base_charge_type || null
-            })) || [],          
+            'credit_card_details':{
+              'credit_card_id':handymanInfo?.creditCardDetails?.credit_card_id || null,
+              'name_on_card':handymanInfo?.creditCardDetails?.name_on_card || null,
+              'card_number':handymanInfo?.creditCardDetails?.card_number || null,
+              'expiry_date':handymanInfo?.creditCardDetails?.expiry_date || null,
+              'billing_zip_code':handymanInfo?.creditCardDetails?.billing_zip_code || null,
+              'security_code':handymanInfo?.creditCardDetails?.security_code || null,
+              'card_type':handymanInfo?.creditCardDetails?.card_type || null  
+            },        
             'bankDetails':{
-              'bankDetail_id':handymanInfo?.bankDetails.bankDetail_id || null,
-              'account_holder_name':handymanInfo?.bankDetails.account_holder_name || null,
-              'bank_name':handymanInfo?.bankDetails.bank_name || null,
-              'routing_number':handymanInfo?.bankDetails.routing_number || null,
-              'account_number':handymanInfo?.bankDetails.account_number || null,
-              'account_type':handymanInfo?.bankDetails.account_type || null
+              'bankDetail_id':handymanInfo?.bankDetails?.bankDetail_id || null,
+              'account_holder_name':handymanInfo?.bankDetails?.account_holder_name || null,
+              'bank_name':handymanInfo?.bankDetails?.bank_name || null,
+              'routing_number':handymanInfo?.bankDetails?.routing_number || null,
+              'account_number':handymanInfo?.bankDetails?.account_number || null,
+              'account_type':handymanInfo?.bankDetails?.account_type || null
             },           
             'certificates':handymanInfo?.certificates?.map((cert) => ({
               'certificate_id':cert?.certificate_id || null,
               'certification_number':cert?.certification_number || null,
               'certificate_issued_date':cert?.certificate_issued_date || null,
               'certificate_expiry_date':cert?.certificate_expiry_date || null,
-              'is_california_specific':cert?.is_california_specific || false,
               'certificate_file_path':cert?.certificate_file_path || null,
-              'certificate_status':cert?.certificate_status || null,
-              'is_certified':cert?.is_certified || false,
-              'certification_type':cert?.certificationType?.certification_type_id || null
+              'is_verified':cert?.is_verified || false,
+              'comment':cert?.comment || null,
+              'certification_type_id':cert?.certificationType?.certification_type_id || null,
+              'certification_type':cert?.certificationType?.certification_type || null
             })) || [],
             'insurance':handymanInfo?.insurances?.map((insurance) => ({
               'insurance_id':insurance?.insurance_id || null,
               'insurance_provider':insurance?.insurance_provider || null,
               'policy_number':insurance?.policy_number || null,
               'insurance_type_id':insurance?.insurance_type_id || null,
+              'insurance_type':insurance?.insuranceType?.insurance_type || null,
               'liability_proof_path':insurance?.liability_proof_path || null,
               'issued_date':insurance?.issued_date || null,
               'expiry_date':insurance?.expiry_date || null,
-              'is_verified':insurance?.is_verified || false
+              'is_verified':insurance?.is_verified || false,
+              'comment':insurance?.comment || null
             })) || []
           }
           : {
@@ -269,33 +287,37 @@ const getHandymanInfo = async (handyman_id) => {
               'type':handymanInfo?.type || null,
               'is_active':handymanInfo?.is_active || false
             },
-            'identity_details':handymanInfo?.identityDetails?.map((identity) => ({
-              'identity_id':identity?.handymanIdentity_id || null,
-              'identity_number':identity?.identity_number || null,
-              'identity_type_id':identity?.identity_type_id || null,
-              'issued_date':identity?.issued_date || null,
-              'expiry_date':identity?.expiry_date || null,
-              'file_path':identity?.file_path || null
-            })) || [],
-            'license':handymanInfo?.licenses?.map((license) => ({
+            'identityDetails':{ 
+              'identity_id':handymanInfo?.identityDetails.identity_id || null,
+              'identity_number':handymanInfo?.identityDetails.identity_number || null,
+              'issued_date':handymanInfo?.identityDetails.issued_date || null,
+              'expiry_date':handymanInfo?.identityDetails.expiry_date || null,
+              'file_path':handymanInfo?.identityDetails.file_path || null,
+              'identity_type_id':handymanInfo?.identityDetails?.identityType?.identity_type_id || null,
+              'identity_type':handymanInfo?.identityDetails?.identityType?.identity_type || null
+            },
+            'licenses':handymanInfo?.licenses?.map((license) => ({
               'license_id':license?.license_id || null,
               'license_number':license?.license_number || null,
-              'license_type_id':license?.license_type_id || null,
-              'issuing_authority':license?.issuing_authority || null,
               'license_issued_date':license?.license_issued_date || null,
               'license_expiry_date':license?.license_expiry_date || null,
               'license_file_path':license?.license_file_path || null,
-              'license_status':license?.license_status || null,
-              'is_certified':license?.is_certified || false,
+              'is_verified':license?.is_verified || false,
+              'comment':license?.comment || null,
+              'license_type_id':license?.licenseType ? license.licenseType.license_type_id : null,
               'license_type':license?.licenseType?.license_type || null
             })) || [],
             'services':handymanInfo?.services?.map((service) => ({
-              'service_id':service?.service_id || null,
+              'service_id':service?.service_id || null, 
+              'is_active':service?.is_active || false,
+              'category_id':service?.serviceCategory?.category_id || null,
               'category':service?.serviceCategory?.category || null,
-              'category_id':service?.category_id || null,
-              'file_path':service?.serviceCategory?.file_path || null,
-              'is_active':service?.is_active || false
+              'file_path':service?.serviceCategory?.file_path || null
             })) || [],
+            'service_pricing':{
+              'price_id':handymanInfo?.price_id || null,
+              'base_charge':handymanInfo?.base_charges || null  
+            },
             'service_areas':handymanInfo?.serviceAreas?.map((area) => ({
               'service_area_id':area?.service_area_id || null,
               'city':area?.city || null,
@@ -309,7 +331,6 @@ const getHandymanInfo = async (handyman_id) => {
         )
       };        
     };
-    
     return formatHandymanInfo(handymanInfo);                     
   } catch (error) {
     throw error;
