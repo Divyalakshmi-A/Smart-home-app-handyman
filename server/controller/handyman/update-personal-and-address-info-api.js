@@ -52,9 +52,14 @@ const properties = {
     'enum':['LLC', 'Sole proprietorship', 'S-CORP', 'C-CORP']
   },
   'referral_code':{
-    'title':'Last Name',
+    'title':'Referral Code',
     'type':'string',
     'examples':['1E4FT5']
+  },
+  'about_me':{
+    'title':'about me',
+    'type':'string',
+    'examples':['Experienced handyman specializing in repairs, maintenance, and smart home device installations, delivering reliable and efficient service for homes and businesses.']
   },
   'address_line1':{
     'title':'Address Line1',
@@ -160,7 +165,7 @@ const properties = {
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':['type', 'contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country'],
+  'required':['about_me', 'type', 'contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country'],
   'properties':properties,
   'additionalProperties':false
 };
