@@ -31,6 +31,12 @@ const properties = {
     'examples':['+1 123-456-7890'],
     'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$'
   },
+  'type':{
+    'title':'type',
+    'type':'string',
+    'examples':['Individual'],
+    'enum':['Individual', 'Business']
+  },
   'business_name':{
     'title':'Business Name',
     'type':'string',
@@ -42,7 +48,8 @@ const properties = {
   'business_type':{
     'title':'Last Name',
     'type':'string',
-    'examples':['']
+    'examples':['LLC'],
+    'enum':['LLC', 'Sole proprietorship', 'S-CORP', 'C-CORP']
   },
   'referral_code':{
     'title':'Last Name',
@@ -153,7 +160,7 @@ const properties = {
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':['contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country'],
+  'required':['type', 'contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country'],
   'properties':properties,
   'additionalProperties':false
 };
