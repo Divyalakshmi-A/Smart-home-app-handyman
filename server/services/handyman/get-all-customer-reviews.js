@@ -1,6 +1,6 @@
 const model = require('../../models/db-connection');
 
-const getAllCustomerReviews = async () => {
+const getAllCustomerReviews = async (handyman_id) => {
   try {
 
     // Initialize database models 
@@ -13,35 +13,40 @@ const getAllCustomerReviews = async () => {
       'include':[{
         'model':db.booking,
         'as':'bookings',
+        'required':false,
         'include':[{
           'model':db.user,
           'as':'user',
-          'attributes':['first_name', 'last_name', 'profile_picture_path']
+          'attributes':['first_name', 'last_name'],
+          'required':false
         },
         {
           'model':db.customerRating,
-          'as':'customerRating',
-          'attributes':['rating', 'review']
+          'as':'rating',
+          'attributes':['rating', 'review'],
+          'required':false
         }
         ]
       },
       {
         'model':db.serviceCategory,
         'as':'serviceCategory',
-        'attributes':['category']
+        'attributes':['category'],
+        'required':false
       }
       ]
     });
 
-    if (!reviewDetails) throw {'status':400, 'message':'No customer reviews found'};
+    if (!reviewDetails) throw {'status':404, 'message':'No customer reviews found'};
 
     const customerReviews = {
-      'firstName':reviewDetails.bookings[0].user.first_name || null,
-      'lastName':reviewDetails.bookings[0].user.last_name || null,
-      'profilePicturePath':reviewDetails.bookings[0].user.profile_picture_path || null,
-      'category':reviewDetails.serviceCategory.category || null,
-      'rating':reviewDetails.bookings[0].customerRating.rating || null,
-      'review':reviewDetails.bookings[0].customerRating.review || null
+      'Reviews':{
+        'firstName':reviewDetails.bookings[0].user.first_name || null,
+        'lastName':reviewDetails.bookings[0].user.last_name || null,
+        'category':reviewDetails.serviceCategory.category || null,
+        'rating':reviewDetails.bookings[0].rating?.[0].rating || null,
+        'review':reviewDetails.bookings[0].rating?.[0].review || null
+      }
     };
     return customerReviews;
     
