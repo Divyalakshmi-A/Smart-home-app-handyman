@@ -8,6 +8,7 @@ const getAllCustomerReviews = async () => {
 
     // Fetch customer reviews with selected attributes
     const reviewDetails = await db.handymanServices.findOne({
+      'attributes':['service_id'],
       'where':{'handyman_id':handyman_id},
       'include':[{
         'model':db.booking,
@@ -28,7 +29,6 @@ const getAllCustomerReviews = async () => {
         'model':db.serviceCategory,
         'as':'serviceCategory',
         'attributes':['category']
-    
       }
       ]
     });
