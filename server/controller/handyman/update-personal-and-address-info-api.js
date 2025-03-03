@@ -41,7 +41,7 @@ const properties = {
     'title':'Business Name',
     'type':'string',
     'examples':['Handy Solutions'],
-    'pattern':'^[A-Za-z][A-Za-z ]{1,49}$',
+    'pattern':'^[A-Za-z][A-Za-z., -]{1,49}$',
     'minLength':1,
     'maxLength':50
   },
@@ -59,7 +59,9 @@ const properties = {
   'about_me':{
     'title':'about me',
     'type':'string',
-    'examples':['Experienced handyman specializing in repairs, maintenance, and smart home device installations, delivering reliable and efficient service for homes and businesses.']
+    'examples':['Experienced handyman specializing in repairs, maintenance, and smart home device installations, delivering reliable and efficient service for homes and businesses.'],
+    'minLength':3,
+    'maxLength':255
   },
   'address_line1':{
     'title':'Address Line1',
