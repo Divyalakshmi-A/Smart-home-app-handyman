@@ -31,6 +31,38 @@ const properties = {
     'examples':['+1 123-456-7890'],
     'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$'
   },
+  'type':{
+    'title':'type',
+    'type':'string',
+    'examples':['Individual'],
+    'enum':['Individual', 'Business']
+  },
+  'business_name':{
+    'title':'Business Name',
+    'type':'string',
+    'examples':['Handy Solutions'],
+    'pattern':'^[A-Za-z][A-Za-z., -]{1,49}$',
+    'minLength':1,
+    'maxLength':50
+  },
+  'business_type':{
+    'title':'Last Name',
+    'type':'string',
+    'examples':['LLC'],
+    'enum':['LLC', 'Sole proprietorship', 'S-CORP', 'C-CORP']
+  },
+  'referral_code':{
+    'title':'Referral Code',
+    'type':'string',
+    'examples':['1E4FT5']
+  },
+  'about_me':{
+    'title':'about me',
+    'type':'string',
+    'examples':['Experienced handyman specializing in repairs, maintenance, and smart home device installations, delivering reliable and efficient service for homes and businesses.'],
+    'minLength':3,
+    'maxLength':255
+  },
   'address_line1':{
     'title':'Address Line1',
     'type':'string',
@@ -135,7 +167,7 @@ const properties = {
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':['first_name', 'last_name', 'contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country'],
+  'required':['about_me', 'type', 'contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country'],
   'properties':properties,
   'additionalProperties':false
 };
