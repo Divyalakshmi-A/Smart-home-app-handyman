@@ -16,7 +16,7 @@ const deleteLicenseDetailsAPIDocs = {
         'required':true,
         'description':'ID of the license to delete.',
         'schema':{
-          'type':'integer',
+          'type':'string',
           'example':3
         }
       }
@@ -32,7 +32,7 @@ const deleteLicenseDetailsAPIDocs = {
               'example':'License details deleted successfully'
             },
             'response':{
-              'type':'integer',
+              'type':'string',
               'example':1
             }
           }
@@ -46,6 +46,18 @@ const deleteLicenseDetailsAPIDocs = {
             'error':{
               'type':'string',
               'example':'License details not found'
+            }
+          }
+        }
+      },
+      '404':{
+        'description':'Booking details for the given ID could not be found',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'message':{
+              'type':'string',
+              'example':'404 Booking not found.'
             }
           }
         }

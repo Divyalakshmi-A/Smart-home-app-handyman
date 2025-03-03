@@ -31,7 +31,7 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
 
   // Delete the license details
-  app.delete('/api/handyman/licensedetails/:license_id', verifyToken, deleteLicenseDetailsAPI);
+  app.delete('/api/handyman/license/:license_id', verifyToken, deleteLicenseDetailsAPI);
 
 };
 
