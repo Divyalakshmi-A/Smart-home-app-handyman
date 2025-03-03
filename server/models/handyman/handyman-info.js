@@ -56,7 +56,7 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'defaultValue':false
     },
     'status':{
-      'type':DataTypes.ENUM('Pending', 'Accepted', 'Rejected'),
+      'type':DataTypes.ENUM('Pending', 'Approved', 'Rejected'),
       'allowNull':false,
       'defaultValue':'Pending'
     },
