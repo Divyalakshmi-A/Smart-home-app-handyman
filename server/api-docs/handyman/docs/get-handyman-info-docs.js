@@ -31,8 +31,8 @@ const getHandymanInfoAPIDocs = {
               'type':'object',
               'properties':{
                 'handyman_id':{'type':'integer', 'example':23},
-                'first_name':{'type':'string', 'example':'John'},
-                'last_name':{'type':'string', 'example':'Doe'},
+                'first_name':{'type':'string', 'example':'Poomathi'},
+                'last_name':{'type':'string', 'example':'kumar'},
                 'email':{'type':'string', 'example':'poomathi.k@kaaviansys.com'},
                 'comment':{'type':'string', 'example':'Good Handyman'},
                 'contact_number':{'type':'string', 'example':'(123) 456-7890'},

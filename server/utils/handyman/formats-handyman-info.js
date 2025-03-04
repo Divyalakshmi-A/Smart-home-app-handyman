@@ -70,6 +70,7 @@ const formatHandymanInfo = (handymanInfo) => {
       'language':language?.language || null
     })) || []
   };
+  
   return handymanInfo?.status === 'Approved' 
     ? {...handymanData, 
       'portfolio':handymanInfo?.portfolio?.map((portfolio) => ({
@@ -133,7 +134,7 @@ const formatHandymanInfo = (handymanInfo) => {
         'comment':insurance?.comment || null
       })) || []
     } 
-    : commonData;
+    : handymanData;
 };
 
 module.exports = {formatHandymanInfo};
