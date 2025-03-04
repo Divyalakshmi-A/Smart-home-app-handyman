@@ -19,7 +19,7 @@ const handymanAPIPaths = {
   '/service-booking-status':updateServiceBookingStatusAPIDocs,
   '/handyman/service-request':getAllServiceRequestDetailsAPIDocs,
   '/handyman/portfolio':createOrUpdatePortfolioAPIDocs,
-  '/handyman/handyman-info':getHandymanInfoAPIDocs
+  '/handyman/info':getHandymanInfoAPIDocs
 };
 
 module.exports = {

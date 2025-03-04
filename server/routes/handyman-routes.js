@@ -31,7 +31,7 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
 
   // Get Handyman Info.
-  app.get('/api/handyman/handyman-info', verifyToken, getHandymanInfoAPI);
+  app.get('/api/handyman/info', verifyToken, getHandymanInfoAPI);
 
 };
 
