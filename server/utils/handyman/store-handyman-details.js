@@ -23,19 +23,28 @@ const storeHandymanDetails = async (handymanInfo, db, transaction) => {
     // Create handyman record in the database
     const handymanDetail = await db.handymanInfo.create(
       {
-        'first_name':handymanInfo?.firstName,
-        'last_name':handymanInfo?.lastName,
+        'type':handymanInfo.type,
+        'first_name':handymanInfo?.firstName || null,
+        'last_name':handymanInfo?.lastName || null,
+        'business_name':handymanInfo?.businessName || null,
+        'business_type':handymanInfo?.businessType || null,
+        'about_me':handymanInfo?.aboutMe,
+        'referral_code':handymanInfo?.referralCode || null,
         'email_id':handymanInfo?.emailId,
         'password':hashedPassword,
         'contact_number':handymanInfo?.mobileNumber,
         'alternate_contact_number':handymanInfo?.alternateMobileNumber || null,
-        'year_of_experience':handymanInfo?.yearOfExperience
+        'year_of_experience':handymanInfo?.yearOfExperience,
+        'is_background_check':handymanInfo?.isBackgroundCheck,
+        'is_active':true
       },
       {transaction}
     );
 
     return handymanDetail;
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error);
     throw error;
   }
 };

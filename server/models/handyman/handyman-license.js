@@ -24,10 +24,6 @@ const handymanLicenseModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':true
     },
-    'issuing_authority':{
-      'type':DataTypes.ENUM('Contractors State License Board', 'Others'),
-      'allowNull':true
-    },
     'license_issued_date':{
       'type':DataTypes.DATEONLY,
       'allowNull':true
@@ -40,11 +36,7 @@ const handymanLicenseModel = (sequelize, DataTypes) => {
       'type':DataTypes.STRING,
       'allowNull':true
     },
-    'license_status':{
-      'type':DataTypes.ENUM('Active', 'Expired', 'Revoked', 'Suspended'),
-      'allowNull':true
-    },
-    'is_certified':{
+    'is_verified':{
       'type':DataTypes.BOOLEAN,
       'allowNull':true
     }

@@ -5,6 +5,7 @@ const handyman = require('../../utils/handyman/store-handyman-details');
 const address = require('../../utils/handyman/store-address-details');
 const service = require('../../utils/handyman/store-service-provided-by-handyman');
 const languagesKnown = require('../../utils/handyman/store-languages-known');
+const licenses = require('../../utils/handyman/store-license-details');
 
 /**
  * Handles the registration process for a handyman.
@@ -31,7 +32,7 @@ const languagesKnown = require('../../utils/handyman/store-languages-known');
  * @returns {Object} Response object containing a message and token after successful registration.
  * @throws {Object} Throws an error object if the registration fails.
  */
-const register = async (handymanInfo, idProofDocuments) => {
+const register = async (handymanInfo, idProofDocuments, licenseProofDocuments) => {
   // Initialize database models
   const db = await model.initializeModels();
 
@@ -44,6 +45,7 @@ const register = async (handymanInfo, idProofDocuments) => {
       const storeHandymanDetailResponse = await handyman.storeHandymanDetails(handymanInfo, db, transaction);
 
       const handymanId = storeHandymanDetailResponse?.handyman_id;
+
       // Retrieve verification status to send OTP
       const verificationStatus = storeHandymanDetailResponse?.is_verified;
 
@@ -58,6 +60,9 @@ const register = async (handymanInfo, idProofDocuments) => {
 
       // Store government ID document
       await store.storeGovernmentIdDocuments(idProofDocuments, handymanInfo, handymanId, db, transaction);
+
+      // Store handyman license Details
+      await licenses.storeHandymanLicenseDetails(licenseProofDocuments, handymanInfo.licenseDetails, handymanId, db, transaction);
 
       // Send OTP to the handyman's email
       const response = await common.generateAndSendOTP(

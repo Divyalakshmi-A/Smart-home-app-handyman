@@ -13,28 +13,30 @@ const remove = require('../../services/space/space-delete-object');
  */
 const storeGovernmentIdDocuments = async (idProofDocuments, handymanInfo, handymanId, db, transaction) => {
   let filePath = null;
-
   try {
-    // Validate file format (only PDF allowed)
-    const isValidFileFormat = idProofDocuments.mimetype.split('/')[1] === 'pdf';
-    if (!isValidFileFormat) throw {'message':'Upload PDF files only', 'status':404};
+    if (idProofDocuments) {
 
-    // Rename file to include handymanId for uniqueness
-    idProofDocuments.originalname = `${idProofDocuments.originalname.split('.')[0]}-${handymanId}.${idProofDocuments.mimetype.split('/')[1]}`;
+      // Validate Government ID type
+      const isValidIdType = await db.identityType.findOne({'where':{'identity_type_id':handymanInfo?.govtIdType}});
+      if (!isValidIdType) throw {'message':'Invalid government ID type', 'status':404};
 
-    // Upload file to Digital Ocean Space and get the file path
-    filePath = await space.putObjectInSpace(idProofDocuments, 'handyman/documents/government-id-proof');
+      // Validate file format (only PDF allowed)
+      const isValidFileFormat = idProofDocuments.mimetype.split('/')[1] === 'pdf';
+      if (!isValidFileFormat) throw {'message':'Upload PDF files only', 'status':404};
 
-    // Validate Government ID type
-    const isValidIdType = await db.identityType.findOne({'where':{'identity_type_id':handymanInfo?.govtIdType}});
-    if (!isValidIdType) throw {'message':'Invalid government ID type', 'status':404};
+      // Rename file to include handymanId for uniqueness
+      idProofDocuments.originalname = `${idProofDocuments.originalname.split('.')[0]}-${handymanId}.${idProofDocuments.mimetype.split('/')[1]}`;
+
+      // Upload file to Digital Ocean Space and get the file path
+      filePath = await space.putObjectInSpace(idProofDocuments, 'handyman/documents/government-id-proof');
+    }
 
     // Insert handyman identity record into the database
     const response = await db.handymanIdentity.create({
       'handyman_id':handymanId,
       'identity_number':handymanInfo?.govtIdNumber,
       'identity_type_id':handymanInfo?.govtIdType,
-      'file_path':filePath
+      'file_path':filePath ? filePath : null
     }, {transaction});
 
     return response;
