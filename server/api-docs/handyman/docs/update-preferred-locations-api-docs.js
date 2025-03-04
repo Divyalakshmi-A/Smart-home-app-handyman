@@ -73,14 +73,15 @@ const updatePreferredLocationsAPIDocs = {
             }
           }
         }
-      },  '400':{
+      },  
+      '400':{
         'description':'Bad response',
         'schema':{
           'type':'object',
           'properties':{
             'message':{
               'type':'string',
-              'example':'Invalid state. (OR) The city LosAngeles does not belong to the state NewYork. (OR) Location Already Exists.'
+              'example':'Invalid state. (OR) The city LosAngeles does not belong to the state NewYork. (OR) Location already exists.'
             }
           }
         }

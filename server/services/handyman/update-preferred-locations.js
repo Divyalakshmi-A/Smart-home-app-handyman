@@ -37,7 +37,7 @@ const updatePreferredLocations = async (handyman_id, preferredLocations) => {
         // Check for duplicate entry before inserting
         const isLocationExists = await utils.isDuplicateEntry(db, handyman_id, state, city);
 
-        if (isLocationExists) throw {'status':400, 'message':'Location Already Exists.'};
+        if (isLocationExists) throw {'status':400, 'message':'Location already exists.'};
         
         // Add to bulk insert list
         createPreferredLocations.push({
