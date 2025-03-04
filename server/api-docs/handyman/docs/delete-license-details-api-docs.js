@@ -11,13 +11,23 @@ const deleteLicenseDetailsAPIDocs = {
     'produces':['application/json'],
     'parameters':[
       {
+        'in':'header',
+        'name':'Authorization',
+        'required':true,
+        'description':'Bearer token for authentication',
+        'schema':{
+          'type':'string',
+          'example':'Bearer <token>'
+        }
+      },
+      {
         'in':'path',
         'name':'license_id',
         'required':true,
         'description':'ID of the license to delete.',
         'schema':{
           'type':'string',
-          'example':3
+          'example':'3'
         }
       }
     ],
@@ -30,10 +40,6 @@ const deleteLicenseDetailsAPIDocs = {
             'message':{
               'type':'string',
               'example':'License details deleted successfully'
-            },
-            'response':{
-              'type':'string',
-              'example':1
             }
           }
         }
@@ -43,9 +49,13 @@ const deleteLicenseDetailsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
+            'status':{
+              'type':'integer',
+              'example':404
+            },
             'message':{
               'type':'string',
-              'example':'404 License details not found.'
+              'example':'License details not found'
             }
           }
         }
