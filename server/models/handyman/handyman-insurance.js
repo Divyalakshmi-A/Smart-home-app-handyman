@@ -43,6 +43,10 @@ const handymanInsuranceModel = (sequelize, DataTypes) => {
     'is_verified':{
       'type':DataTypes.BOOLEAN,
       'allowNull':true
+    },
+    'comment':{
+      'type':DataTypes.STRING,
+      'allowNull':true
     }
   }, {
     'tableName':'handyman_insurance', 'timestamps':true});

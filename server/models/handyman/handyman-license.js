@@ -18,26 +18,31 @@ const handymanLicenseModel = (sequelize, DataTypes) => {
     },
     'license_number':{
       'type':DataTypes.STRING,
-      'allowNull':true
+      'allowNull':false
     },
     'license_type_id':{
       'type':DataTypes.INTEGER,
-      'allowNull':true
+      'allowNull':false
     },
     'license_issued_date':{
       'type':DataTypes.DATEONLY,
-      'allowNull':true
+      'allowNull':false
     },
     'license_expiry_date':{
       'type':DataTypes.DATEONLY,
-      'allowNull':true
+      'allowNull':false
     },
     'license_file_path':{
       'type':DataTypes.STRING,
-      'allowNull':true
+      'allowNull':false
     },
     'is_verified':{
       'type':DataTypes.BOOLEAN,
+      'allowNull':false,
+      'defaultValue':false
+    },
+    'comment':{
+      'type':DataTypes.STRING,
       'allowNull':true
     }
   }, {'tableName':'handyman_license', 'timestamps':true});

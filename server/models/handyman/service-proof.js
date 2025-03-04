@@ -12,7 +12,7 @@ const serviceProofModel = (sequelize, DataTypes) => {
       'allowNull':false,
       'autoIncrement':true
     },
-    'handyman_id':{
+    'booking_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
@@ -21,10 +21,6 @@ const serviceProofModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'Description':{
-      'type':DataTypes.STRING,
-      'allowNull':false
-    },
-    'proof_file_path':{
       'type':DataTypes.STRING,
       'allowNull':false
     }
