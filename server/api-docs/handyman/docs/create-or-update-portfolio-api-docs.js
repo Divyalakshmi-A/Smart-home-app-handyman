@@ -3,6 +3,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 const createOrUpdatePortfolioAPIDocs = {
   'put':{
     'tags':['Handyman'],
+    'summary':'Create or Update Handyman Portfolio.',
     'description':'API to Create or Update handyman portfolio details.',
     'produces':['application/json'],
     'consumes':['multipart/form-data'],
