@@ -11,6 +11,16 @@ const deleteInsuranceDetailsAPIDocs = {
     'produces':['application/json'],
     'parameters':[
       {
+        'in':'header',
+        'name':'Authorization',
+        'required':true,
+        'description':'Bearer token for authentication',
+        'schema':{
+          'type':'string',
+          'example':'Bearer <token>'
+        }
+      },
+      {
         'in':'path',
         'name':'insurance_id',
         'required':true,

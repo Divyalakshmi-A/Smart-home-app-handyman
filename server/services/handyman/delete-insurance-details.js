@@ -22,15 +22,11 @@ const deleteInsuranceDetails = async (insurance_id, handyman_id) => {
     
     // Throw error if insurance details not found
     if (!insuranceDetails) {
-      throw {'status':400, 'message':'Insurance details not found'};
+      throw {'status':404, 'message':'Insurance details not found'};
     }
-    // Delete insurance file from space
-    const deletedInsuranceDetails = await space.deleteObjectFromSpace(insuranceDetails?.liability_proof_path);
 
-    // Throw error if insurance details not deleted
-    if (!deletedInsuranceDetails) {
-      throw {'status':400, 'message':'Failed to delete insurance details'};
-    }
+    // Delete insurance file from space
+    await space.deleteObjectFromSpace(insuranceDetails?.liability_proof_path);
 
     // Delete insurance details from database
     const response = await db.handymanInsurance.destroy({
@@ -39,6 +35,9 @@ const deleteInsuranceDetails = async (insurance_id, handyman_id) => {
         'handyman_id':handyman_id
       }
     });
+    
+    // Throw error if insurance details not deleted
+    if (!response) throw {'status':500, 'message':'Failed to delete license details'};
 
     return {'message':'Insurance details deleted successfully', response};
   } catch (error) {

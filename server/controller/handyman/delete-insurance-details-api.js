@@ -23,16 +23,17 @@ const paramsJsonSchema = {
  * Delete the insurance details of the handyman.
  * @param {Request} req - The request object.
  * @param {Response} res - The response object.
- * @returns {Response <JSON>} - The response object.
+ * @returns {Response <JSON>} - JSON response with the result or error message.
  */
 const deleteInsuranceDetailsAPI = async (req, res) => {
   try {
-    // Ajv validation to prevent XSS attack and spam
+    // Get insurance_id from request parameters
     const {insurance_id} = req.params;
 
     // Sending data to ajv Validation   
     ajv.ajvValidation(req.params, paramsJsonSchema);
-    // Delete insurance details function call
+
+    // Passing the insurance id and handyman id for deleting the insurance details
     const response = await handyman.deleteInsuranceDetails(insurance_id, req?.handyman?.handyman_id);
     return res.status(200).json({...response});
   } catch (error) {
