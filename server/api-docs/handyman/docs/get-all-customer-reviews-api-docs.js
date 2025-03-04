@@ -19,16 +19,6 @@ const getAllCustomerReviewsAPIDocs = {
           'type':'string',
           'example':'Bearer <token>'
         }
-      },
-      {
-        'name':'handyman_id',
-        'in':'query',
-        'required':true,
-        'description':'ID of the handyman whose reviews are being fetched',
-        'schema':{
-          'type':'integer',
-          'example':123
-        }
       }
     ],
     'responses':{
