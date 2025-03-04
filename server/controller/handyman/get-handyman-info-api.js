@@ -10,6 +10,7 @@ const getHandymanInfoAPI = async (req, res) => {
   try {
     // Extracting handyman_id from the request object
     const handyman_id = req?.handyman?.handyman_id;  
+    
     const response = await handyman.getHandymanInfo(handyman_id);
     
     return res.status(200).json({...response}); 

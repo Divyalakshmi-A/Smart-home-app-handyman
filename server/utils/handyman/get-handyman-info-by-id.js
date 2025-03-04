@@ -1,7 +1,7 @@
 const model = require('../../models/db-connection');
 
 /**
- * Get specific handyman details including personal info, identity, licenses, service area, work hours, pricing, certifications, and bank details.
+ * Get specific handyman details including Handyman info, identity, licenses, service, area, work hours, pricing, languages, portfolio, certifications, bank details ,insurances.
  * @param {number} handyman_id - The unique ID of the handyman.
  * @returns {object} - A structured object containing detailed handyman information.
  */
@@ -10,12 +10,12 @@ const getHandymanInfoById = async (handyman_id) => {
     const db = await model.initializeModels();
   
     /**
-       * Query to retrieve handyman details.
-       * 'where': Filters the handyman based on ID, verified status, and active status.
-       * 'attributes': Selects specific fields to fetch.
-       * 'include': Fetches related data from associated tables.
-       * 'as': Aliases are used for proper reference to associated tables.
-       */
+     * Query to retrieve handyman details.
+     * 'where': Filters the handyman based on ID, verified status, and active status.
+     * 'attributes': Selects specific fields to fetch.
+     * 'include': Fetches related data from associated tables.
+     * 'as': Aliases are used for proper reference to associated tables.
+     */
     const handymanInfo = await db.handymanInfo.findOne({
       'where':{'handyman_id':handyman_id, 'is_verified':true, 'is_active':true},
       'attributes':['first_name', 'last_name', 'email_id', 'password', 'contact_number', 'about_me', 'alternate_contact_number', 'is_verified', 

@@ -94,46 +94,24 @@ const getHandymanInfoAPIDocs = {
             },
             'service_areas':{
               'type':'array',
-              'example':[
-                {
-                  'service_area_id':1,
-                  'city':'Los Angeles',
-                  'state':'California'
-                },
-                {
-                  'service_area_id':31,
-                  'city':'Sacramento',
-                  'state':'California'
-                },
-                {
-                  'service_area_id':33,
-                  'city':'San Diego',
-                  'state':'California'
-                },
-                {
-                  'service_area_id':34,
-                  'city':'San Jose',
-                  'state':'California'
-                },
-                {
-                  'service_area_id':35,
-                  'city':'Sacramento',
-                  'state':'California'
+              'items':{
+                'type':'object',
+                'properties':{
+                  'service_area_id':{'type':'integer', 'example':1},
+                  'city':{'type':'string', 'example':'Los Angeles'},
+                  'state':{'type':'string', 'example':'California'}
                 }
-              ]
+              }
             },
             'language_proficiencies':{
               'type':'array',
-              'example':[
-                {
-                  'language_id':7,
-                  'language':'English' 
-                },
-                {
-                  'language_id':8,
-                  'language':'Spanish'
+              'items':{
+                'type':'object',
+                'properties':{
+                  'handyman_language_id':{'type':'integer', 'example':1},
+                  'language':{'type':'string', 'example':'English'}
                 }
-              ]
+              }
             },
             'portfolio':{
               'type':'object',
@@ -146,64 +124,17 @@ const getHandymanInfoAPIDocs = {
             },
             'work_hours':{
               'type':'array',
-              'example':[
-                {
-                  'work_id':230,
-                  'handyman_id':23,
-                  'day_of_week':'Monday',
-                  'start_time':'08:00:00',
-                  'end_time':'17:00:00',
-                  'is_available':true
-                },
-                {
-                  'work_id':231,
-                  'handyman_id':23,
-                  'day_of_week':'Tuesday',
-                  'start_time':'08:00:00',
-                  'end_time':'17:00:00',
-                  'is_available':true
-                },
-                {
-                  'work_id':232,
-                  'handyman_id':23,
-                  'day_of_week':'Wednesday',
-                  'start_time':'08:00:00',
-                  'end_time':'17:00:00',
-                  'is_available':true
-                },
-                {
-                  'work_id':233,
-                  'handyman_id':23,
-                  'day_of_week':'Thursday',
-                  'start_time':'08:00:00',
-                  'end_time':'17:00:00',
-                  'is_available':true
-                },
-                {
-                  'work_id':234,
-                  'handyman_id':23,
-                  'day_of_week':'Friday',
-                  'start_time':'08:00:00',
-                  'end_time':'17:00:00',
-                  'is_available':true
-                },
-                {
-                  'work_id':235,
-                  'handyman_id':23,
-                  'day_of_week':'Saturday',
-                  'start_time':'08:00:00',
-                  'end_time':'17:00:00',
-                  'is_available':true
-                },
-                {
-                  'work_id':236,
-                  'handyman_id':23,
-                  'day_of_week':'Sunday',
-                  'start_time':'08:00:00',
-                  'end_time':'17:00:00',
-                  'is_available':true
-                }
-              ]
+              'items':{
+                'type':'object',
+                'properties':{
+                  'work_id':{'type':'integer', 'example':230},
+                  'handyman_id':{'type':'integer', 'example':23},
+                  'day_of_week':{'type':'string', 'example':'Monday'},
+                  'start_time':{'type':'string', 'example':'08:00:00'},
+                  'end_time':{'type':'string', 'example':'17:00:00'},
+                  'is_available':{'type':'boolean', 'example':true}
+                } 
+              }
             },
             'work_preferences':{
               'type':'object',
@@ -239,36 +170,37 @@ const getHandymanInfoAPIDocs = {
             },
             'certificates':{
               'type':'array',
-              'example':[
-                {
-                  'certificate_id':1,
-                  'certification_number':'CERT12345',
-                  'certificate_issued_date':'2020-06-15',
-                  'certificate_expiry_date':'2025-06-15',
-                  'certificate_file_path':'uploads/certificates/23-cert.jpg',
-                  'is_verified':true,
-                  'comment':null,
-                  'certification_type_id':2,
-                  'certification_type':'Refrigerant Handling Certification'
+              'items':{
+                'type':'object',
+                'properties':{
+                  'certificate_id':{'type':'integer', 'example':1},
+                  'certification_number':{'type':'string', 'example':'CERT12345'},
+                  'certificate_issued_date':{'type':'string', 'example':'2020-06-15'},
+                  'certificate_expiry_date':{'type':'string', 'example':'2025-06-15'},
+                  'certificate_file_path':{'type':'string', 'example':'uploads/certificates/23-cert.jpg'},
+                  'is_verified':{'type':'boolean', 'example':true},
+                  'comment':{'type':'string', 'example':'null'},
+                  'certification_type_id':{'type':'integer', 'example':2},
+                  'certification_type':{'type':'string', 'example':'Refrigerant Handling Certification'}
                 }
-              ]
+              }
             },
             'insurance':{
               'type':'array',
-              'example':[
-                {
-                  'insurance_id':1,
-                  'insurance_provider':'State Farm',
-                  'policy_number':'POL12345',
-                  'insurance_type_id':1,
-                  'liability_proof_path':'uploads/insurance/23-insurance.jpg',
-                  'issued_date':'2020-06-15',
-                  'expiry_date':'2025-06-15',
-                  'is_verified':true,
-                  'comment':null
-                }
-              ]
-              
+              'items':{
+                'type':'object',
+                'properties':{
+                  'insurance_id':{'type':'integer', 'example':1},
+                  'insurance_provider':{'type':'string', 'example':'State Farm'},
+                  'policy_number':{'type':'string', 'example':'POL12345'},
+                  'insurance_type_id':{'type':'integer', 'example':1},
+                  'liability_proof_path':{'type':'string', 'example':'uploads/insurance/23-insurance.jpg'},
+                  'issued_date':{'type':'string', 'example':'2020-06-15'},
+                  'expiry_date':{'type':'string', 'example':'2025-06-15'},
+                  'is_verified':{'type':'boolean', 'example':true},
+                  'comment':{'type':'string', 'example':'null'}
+                }  
+              }
             }
 
           }
@@ -283,7 +215,7 @@ const getHandymanInfoAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'handyman not found'
+              'example':'Handyman not found'
             }
           }
         }
