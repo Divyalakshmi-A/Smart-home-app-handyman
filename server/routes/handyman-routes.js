@@ -7,6 +7,7 @@ const {updateServiceBookingStatusAPI} = require('../controller/handyman/update-s
 const {createOrUpdatePortfolioAPI} = require('../controller/handyman/create-or-update-portfolio-api');
 const {getAllServiceRequestAPI} = require('../controller/handyman/get-all-service-request-api');
 const {getAllCustomerReviewsAPI} = require('../controller/handyman/get-all-customer-reviews-api');
+const {updatePreferredLocationsAPI} = require('../controller/handyman/update-preferred-locations-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -27,6 +28,9 @@ const handymanRoutes = (app) => {
   // Get All service request API
   app.get('/api/handyman/service-request', verifyToken, getAllServiceRequestAPI);
 
+  // Update handyman preferred locations API
+  app.put('/api/handyman/preferred-locations', verifyToken, updatePreferredLocationsAPI);
+  
   // Create or Update handyman Portfolio.
   app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
 
