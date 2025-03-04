@@ -6,7 +6,7 @@ const space = require('../space/space-delete-object');
  * @param {String} handyman_id- The ID of the handyman  used to identify the license details to be deleted.
  * @param {String} license_id- The ID of the license details to be deleted.
  * @throws {Error} Throws an error if the deletion fails.
- * @returns {Object} An object containing a success message and the deleted license details.
+ * @returns {Object} Returns a success message indicating that the license details deleted sucessfully.
  */
 const deleteLicenseDetails = async (license_id, handyman_id) => {
   try {
@@ -22,6 +22,7 @@ const deleteLicenseDetails = async (license_id, handyman_id) => {
     });
     // Throw error if license details not found
     if (!licenseDetails) throw {'status':404, 'message':'License details not found'};
+
     // Delete license file from space
     await space.deleteObjectFromSpace(licenseDetails?.license_file_path);
     
@@ -33,13 +34,10 @@ const deleteLicenseDetails = async (license_id, handyman_id) => {
       }
     });
 
+    // Throw error if license details not deleted
     if (!response) throw {'status':500, 'message':'Failed to delete license details'};
 
-    const message = {
-      'message':'License details deleted successfully'
-    };
-
-    return message;
+    return {'message':'License details deleted successfully'};
   } catch (error) {
     throw error;
   }

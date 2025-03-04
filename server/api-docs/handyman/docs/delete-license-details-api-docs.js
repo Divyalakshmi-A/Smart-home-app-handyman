@@ -39,13 +39,13 @@ const deleteLicenseDetailsAPIDocs = {
         }
       },
       '404':{
-        'description':'Booking details for the given ID could not be found',
+        'description':'License details for the given ID could not be found',
         'schema':{
           'type':'object',
           'properties':{
             'message':{
               'type':'string',
-              'example':'404 Booking not found.'
+              'example':'404 License details not found.'
             }
           }
         }
