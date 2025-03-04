@@ -44,3 +44,4 @@ const deleteLicenseDetails = async (license_id, handyman_id) => {
 };
 
 module.exports = {deleteLicenseDetails};
+
