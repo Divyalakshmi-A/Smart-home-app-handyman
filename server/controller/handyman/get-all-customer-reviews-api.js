@@ -1,7 +1,7 @@
 const handyman = require('../../services/handyman/get-all-customer-reviews');
 
 /**
- * Get All Service Request API
+ * Get All Customer Review API
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response.
  * @returns {response<JSON>} Service Request API
