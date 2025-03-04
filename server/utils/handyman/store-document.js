@@ -1,5 +1,5 @@
 const space = require('../../services/space/space-put-object');
-const remove = require('../../services/space/space-delete-object');
+
 /**
  * Stores the government ID document for a handyman.
  *
@@ -12,8 +12,9 @@ const remove = require('../../services/space/space-delete-object');
  * @throws {Error} - Throws an error if validation or storage fails.
  */
 const storeGovernmentIdDocuments = async (idProofDocuments, handymanInfo, handymanId, db, transaction) => {
-  let filePath = null;
+
   try {
+    let filePath;
     if (idProofDocuments) {
 
       // Validate Government ID type
@@ -39,21 +40,10 @@ const storeGovernmentIdDocuments = async (idProofDocuments, handymanInfo, handym
       'file_path':filePath ? filePath : null
     }, {transaction});
 
-    return response;
+    return {'response':response, 'filePath':filePath? filePath : null};
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error('Error storing identity information', error);
-    // If file was uploaded but DB storage failed, delete the file from S3
-    if (filePath) {
-      try {
-        await remove.deleteObjectFromSpace(filePath);
-        // eslint-disable-next-line no-console
-        console.log('File deleted from S3');
-      } catch (deleteError) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to delete uploaded file:', deleteError);
-      }
-    }
+    console.error(error);
     throw error;
   }
 };

@@ -1,9 +1,9 @@
 const space = require('../../services/space/space-put-object');
-const remove = require('../../services/space/space-delete-object');
 
 /**
  * Stores handyman license details in the database.
  *
+ * @param {Object} licenseDocument - The uploaded license document.
  * @param {Object} handymanLicenseInfo - Handyman license details.
  * @param {Object} db - Database instance.
  * @param {Object} transaction - Transaction instance for atomic operations.
@@ -28,10 +28,12 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
     // Upload file to Digital Ocean Space and get the file path
     filePath = await space.putObjectInSpace(licenseDocument, 'handyman/documents/licenses');
 
+    // Convert license issued date and expiry date to Date object
     const licenseIssuedDate = handymanLicenseInfo.licenseIssuedDate ? new Date(`${handymanLicenseInfo.licenseIssuedDate  }T00:00:00Z`) : null;
 
     const licenseExpiryDate = handymanLicenseInfo.licenseExpiryDate ? new Date(`${handymanLicenseInfo.licenseExpiryDate  }T00:00:00Z`) : null;
 
+    // Check if the license expiry date is in the past
     if (licenseExpiryDate && new Date().toISOString() > licenseExpiryDate.toISOString()) throw {'message':'License has expired', 'status':400};
 
     // Create handyman license detail in the database
@@ -48,20 +50,12 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
       {transaction}
     );
 
-    return handymanLicenseDetail;
+    return {'handymanLicenseDetail':handymanLicenseDetail, 'filePath':filePath? filePath : null};
+
   } catch (error) {
-    // If file was uploaded but DB storage failed, delete the file from S3
-    if (filePath) {
-      try {
-        await remove.deleteObjectFromSpace(filePath);
-        // eslint-disable-next-line no-console
-        console.log('File deleted from S3');
-      } catch (deleteError) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to delete uploaded file:', deleteError);
-      }
-    }
-    throw error;
+    // eslint-disable-next-line no-console
+    console.error(error);
+    throw {'message':error, 'filePath':filePath};
   }
 };
 

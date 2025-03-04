@@ -422,36 +422,41 @@ const registerAPI = async (req, res) => {
   try {
     const handymanInfo = req.body;
 
+    // Extract uploaded files from the request
     const handymanFileDetails = req.files;
-
-    console.log(req.body);
 
     // Sending data to ajv Validation
     ajv.ajvValidation(handymanInfo, bodyJSONSchema);
 
     let idProofDocuments;
 
+    // Check if the handyman is registering as an Individual
     if (handymanInfo.type === 'Individual') {
       idProofDocuments = handymanFileDetails.find((file) => file.fieldname === 'govtIdProof');
 
       if (!idProofDocuments) return res.status(404).json({'error':'Id proof is required'});
 
+      // Ensure that business-related fields are not provided for Individual type
       if ( handymanInfo.businessName || handymanInfo.businessType ) return res.status(422).json({'error':'Business name and type are not required for Individual type'});
     }
 
-    if (handymanInfo.type === 'Business' && handymanInfo.firstName || handymanInfo.lastName ) return res.status(422).json({'error':'First name and Last Name are not required for Business type'});
-
+    // Ensure that personal name fields are not provided for Business type
+    if (handymanInfo.type === 'Business' && (handymanInfo.firstName || handymanInfo.lastName) ) return res.status(422).json({'error':'First name and Last Name are not required for Business type'});
 
     let licenseProofDocuments;
 
+    // Check if license details are provided
     if (handymanInfo.licenseDetails) {
       licenseProofDocuments = handymanFileDetails.find((file) => file.fieldname === 'licenseProof');
 
       if (!licenseProofDocuments) return res.status(404).json({'error':'Please upload the license proof document'});
     }
 
-    // calls register service
-    const response = await handyman.register(handymanInfo, idProofDocuments, licenseProofDocuments);
+    // Find the profile picture from the uploaded files
+    const profilePicture = handymanFileDetails.find((file) => file.fieldname === 'profilePicture');
+
+    // Call the register service with the provided information and files
+    const response = await handyman.register(handymanInfo, idProofDocuments, licenseProofDocuments, profilePicture);
 
     return res.status(200).json({...response});
 
