@@ -6,13 +6,16 @@ const {formatHandymanInfo} = require('../../utils/handyman/formats-handyman-info
  * @param {number} handyman_id - The unique ID of the handyman.
  * @returns {object} - A structured object containing detailed handyman information.
  */
-
-// Function to retrieve and format handyman information by ID
 const getHandymanInfo = async (handyman_id) => {
   try {
+
+    // Fetch handyman information by ID
     const handymanInfo = await getHandymanInfoById(handyman_id);
+
     if (!handymanInfo) throw {'status':400, 'message':'Handyman not found'};
+
     const formattedHandymanInfo = formatHandymanInfo(handymanInfo);
+
     return formattedHandymanInfo;
   } catch (error) {
     throw error;
