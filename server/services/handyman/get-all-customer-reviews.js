@@ -1,55 +1,78 @@
 const model = require('../../models/db-connection');
 
+/**
+ * Get all customer reviews for a specific handyman.
+ * @param {number} handyman_id - The ID of the handyman whose customer reviews are to be fetched.
+ * @returns {object} An array of customer reviews for the specified handyman.
+ */
 const getAllCustomerReviews = async (handyman_id) => {
   try {
-
     // Initialize database models 
     const db = await model.initializeModels();
 
-    // Fetch customer reviews with selected attributes
-    const reviewDetails = await db.handymanServices.findOne({
+    /**
+     * Query to retrieve all customer reviews for a specific handyman.,
+     * 'attributes': Fetches specific feilds from the table.
+     * 'include': Fetches related data from associated tables.
+     * 'as': Aliases are used to properly reference the associated tables.
+     * The resulting data is formatted into a structured object.
+     * Review details includes service_id, first name, last name, category, rating_id, rating and review.
+     */
+    const reviewDetails = await db.handymanServices.findAll({
       'attributes':['service_id'],
       'where':{'handyman_id':handyman_id},
-      'include':[{
-        'model':db.booking,
-        'as':'bookings',
-        'required':false,
-        'include':[{
-          'model':db.user,
-          'as':'user',
-          'attributes':['first_name', 'last_name'],
-          'required':false
+      'include':[
+        {
+          'model':db.booking,
+          'as':'bookings',
+          'where':{'booking_status':'Completed'},
+          'required':true,
+          'include':[
+            {
+              'model':db.user,
+              'as':'user',
+              'attributes':['first_name', 'last_name'],
+              'required':true
+            },
+            {
+              'model':db.customerRating,
+              'as':'rating',
+              'attributes':['rating', 'review', 'rating_id'],
+              'required':true
+            }
+          ]
         },
         {
-          'model':db.customerRating,
-          'as':'rating',
-          'attributes':['rating', 'review'],
-          'required':false
+          'model':db.serviceCategory,
+          'as':'serviceCategory',
+          'attributes':['category'],
+          'required':true
         }
-        ]
-      },
-      {
-        'model':db.serviceCategory,
-        'as':'serviceCategory',
-        'attributes':['category'],
-        'required':false
-      }
       ]
     });
 
-    if (!reviewDetails) throw {'status':404, 'message':'No customer reviews found'};
+    // Throw error if no customer reviews found
+    if (!reviewDetails || reviewDetails.length === 0) throw {'status':404, 'message':'No customer reviews found'};
 
-    const customerReviews = {
-      'Reviews':{
-        'firstName':reviewDetails.bookings[0].user.first_name || null,
-        'lastName':reviewDetails.bookings[0].user.last_name || null,
-        'category':reviewDetails.serviceCategory.category || null,
-        'rating':reviewDetails.bookings[0].rating?.[0].rating || null,
-        'review':reviewDetails.bookings[0].rating?.[0].review || null
-      }
-    };
-    return customerReviews;
-    
+    /** 
+      * Object to store  customer reviews details
+      * Includes customer review details like service_id, first name, last name, category, rating_id, rating and review
+     */
+    const customerReviews = reviewDetails.flatMap(service => service.bookings.map(booking => {
+      return ({
+        'first_name':booking.user?.first_name || null,
+        'last_name':booking.user?.last_name || null,
+        'service_id':service.service_id || null,
+        'category':service.serviceCategory?.category || null,
+        'rating_id':booking.rating?.[0].rating_id || null,
+        'rating':booking.rating?.[0].rating || null,
+        'review':booking.rating?.[0].review || null
+      });
+    })
+    );
+
+    return {'Reviews':customerReviews};
+
   } catch (error) {
     throw error;
   }

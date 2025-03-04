@@ -8,7 +8,11 @@ const handyman = require('../../services/handyman/get-all-customer-reviews');
  */
 const getAllCustomerReviewsAPI = async(req, res) => {
   try {
+
+    // Get the handyman id from the request
     const handyman_id = req?.handyman?.handyman_id;
+
+    // Passing the handyman id to the customer review query
     const response = await handyman.getAllCustomerReviews(handyman_id);
     return res.status(200).json({...response});
   } catch (err){

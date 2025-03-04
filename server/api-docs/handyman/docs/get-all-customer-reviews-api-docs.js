@@ -16,8 +16,18 @@ const getAllCustomerReviewsAPIDocs = {
         'required':true,
         'description':'Bearer token for authorization',
         'schema':{
-          'type':'String',
+          'type':'string',
           'example':'Bearer <token>'
+        }
+      },
+      {
+        'name':'handyman_id',
+        'in':'query',
+        'required':true,
+        'description':'ID of the handyman whose reviews are being fetched',
+        'schema':{
+          'type':'integer',
+          'example':123
         }
       }
     ],
@@ -27,7 +37,7 @@ const getAllCustomerReviewsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'customerReviews':{
+            'Reviews':{
               'type':'array',
               'items':{
                 'type':'object',
@@ -42,10 +52,20 @@ const getAllCustomerReviewsAPIDocs = {
                     'example':'Doe',
                     'description':'Last name of the user who provided the review.'
                   },
-                  'profile_picture_path':{
+                  'service_id':{
+                    'type':'integer',
+                    'example':456,
+                    'description':'ID of the service the handyman provided.'
+                  },
+                  'category':{
                     'type':'string',
-                    'example':'/images/profile.jpg',
-                    'description':'Profile picture path of the user.'
+                    'example':'Plumbing',
+                    'description':'Category of the service provided.'
+                  },
+                  'rating_id':{
+                    'type':'integer',
+                    'example':1,
+                    'description':'ID of the rating given by the customer.'
                   },
                   'rating':{
                     'type':'integer',
@@ -64,11 +84,15 @@ const getAllCustomerReviewsAPIDocs = {
         }
       },
       '404':{
-        'description':'There is no customer review for the handyman.',
+        'description':'There are no customer reviews for the handyman.',
         'schema':{
           'type':'object',
           'properties':{
-            'error':{
+            'status':{
+              'type':'integer',
+              'example':404
+            },
+            'message':{
               'type':'string',
               'example':'No customer reviews found'
             }
