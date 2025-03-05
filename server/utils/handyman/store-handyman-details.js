@@ -14,13 +14,14 @@ const remove = require('../../services/space/space-delete-object');
  * @throws {Error} - Throws error if the handyman already exists or if there is a database error.
  */
 const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, transaction) => {
+  let filePath = null;
+
   try {
     // Check if a handyman with the provided email already exists
     const isHandymanExists = await db.handymanInfo.findOne({
       'where':{'email_id':handymanInfo?.emailId.toLowerCase()}
     });
     if (isHandymanExists) throw {'message':'Handyman already exists with this email Id.', 'status':409};
-    let filePath;
 
     if (profilePicture) {
       // Validate file format (only JPG, PNG, JPEG allowed)
@@ -77,7 +78,7 @@ const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, tra
         console.error('Failed to delete uploaded file:', deleteError);
       }
     }
-    throw {'message':error, 'filePath':filePath};
+    throw error;
   }
 };
 

@@ -13,9 +13,9 @@ const remove = require('../../services/space/space-delete-object');
  * @throws {Error} - Throws an error if validation or storage fails.
  */
 const storeGovernmentIdDocuments = async (idProofDocuments, handymanInfo, handymanId, db, transaction) => {
+  let filePath = null;
 
   try {
-    let filePath;
     if (idProofDocuments) {
 
       // Validate Government ID type
