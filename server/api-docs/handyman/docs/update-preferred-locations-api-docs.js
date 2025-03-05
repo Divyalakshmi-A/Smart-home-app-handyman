@@ -48,11 +48,6 @@ const updatePreferredLocationsAPIDocs = {
                     'type':'string',
                     'example':'Los Angeles',
                     'description':'The city of the preferred location'
-                  },
-                  'is_selected':{
-                    'type':'boolean',
-                    'example':true,
-                    'description':'Indicates if the location is selected'
                   }
                 }
               }
