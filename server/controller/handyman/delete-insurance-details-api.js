@@ -30,7 +30,7 @@ const deleteInsuranceDetailsAPI = async (req, res) => {
     // Get insurance_id from request parameters
     const {insurance_id} = req.params;
 
-    // Sending data to ajv Validation   
+    // Ajv validation to prevent XSS attack and spam
     ajv.ajvValidation(req.params, paramsJsonSchema);
 
     // Passing the insurance id and handyman id for deleting the insurance details

@@ -2,11 +2,12 @@ const dbmodel = require('../../models/db-connection');
 const space = require('../space/space-delete-object');
 
 /**
- * Delete an insurance details for a specific handyman from the database.
+ * Deletes the insurance details for a specific handyman from the database.
  * @param {number} handyman_id - The ID of the handyman whose insurance details are to be deleted.
  * @throws {Error} Throws an error if the deletion fails.
- * @returns {Object} An object containing a success message and the deleted insurance details.
+ * @returns {Object} returns a success message indicating the deletion was successful.
  */
+
 const deleteInsuranceDetails = async (insurance_id, handyman_id) => {
   try {
     const db = await dbmodel.initializeModels();
@@ -21,10 +22,8 @@ const deleteInsuranceDetails = async (insurance_id, handyman_id) => {
     });
     
     // Throw error if insurance details not found
-    if (!insuranceDetails) {
-      throw {'status':404, 'message':'Insurance details not found'};
-    }
-
+    if (!insuranceDetails) throw {'status':404, 'message':'Insurance details not found'};
+    
     // Delete insurance file from space
     await space.deleteObjectFromSpace(insuranceDetails?.liability_proof_path);
 
@@ -39,7 +38,7 @@ const deleteInsuranceDetails = async (insurance_id, handyman_id) => {
     // Throw error if insurance details not deleted
     if (!response) throw {'status':500, 'message':'Failed to delete license details'};
 
-    return {'message':'Insurance details deleted successfully', response};
+    return {'message':'Insurance details deleted successfully'};
   } catch (error) {
     throw error;
   }

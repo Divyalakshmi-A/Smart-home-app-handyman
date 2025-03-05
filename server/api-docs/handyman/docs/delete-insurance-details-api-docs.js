@@ -55,7 +55,7 @@ const deleteInsuranceDetailsAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'404 Insurance not found.'
+              'example':'Insurance details not found'
             }
           }
         }
