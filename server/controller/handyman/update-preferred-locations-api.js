@@ -1,9 +1,10 @@
 const ajvMethod = require('../../services/common/ajv-validation');
 const user = require('../../services/handyman/update-preferred-locations');
+const model = require('../../models/db-connection');
 
 const properties = {
   'service_area_id':{
-    '$id':'#root/service_area_id', 
+    '$id':'#root/service_area_id',
     'title':'User Preference Id',
     'type':['integer', 'null'],
     'examples':[1],
@@ -52,6 +53,11 @@ const bodyJsonSchema = {
  * @returns {Response<JSON>} message
  */
 const updatePreferredLocationsAPI = async (req, res) => {
+  // Initialize database models
+  const db = await model.initializeModels();
+
+  // Start transaction
+  const transaction = await db.sequelize.transaction();
   try {
     const handyman_id = req?.handyman?.handyman_id;
 
@@ -61,10 +67,14 @@ const updatePreferredLocationsAPI = async (req, res) => {
     ajvMethod.ajvValidation(req.body, bodyJsonSchema);
 
     // Update the user preferred locations
-    const response = await user.updatePreferredLocations(handyman_id, preferredLocations);
+    const response = await user.updatePreferredLocations(handyman_id, preferredLocations, db, transaction);
 
+    // Commit transaction
+    await transaction.commit();
     return res.status(200).json({...response});
   } catch (err) {
+    //  Rollback transaction
+    await transaction.rollback();
     if (err?.status) return res.status(err.status).json({'error':err.message});
     else if (err?.message) return res.status(500).json({'error':err.message});
     else return res.status(422).json({'error':err});
