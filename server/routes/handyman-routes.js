@@ -9,7 +9,7 @@ const {getAllServiceRequestAPI} = require('../controller/handyman/get-all-servic
 const {deleteLicenseDetailsAPI} = require('../controller/handyman/delete-license-details-api');
 const {getHandymanInfoAPI} = require('../controller/handyman/get-handyman-info-api');
 const {updatePreferredLocationsAPI} = require('../controller/handyman/update-preferred-locations-api');
-const {getAllLanguagesAPI} = require('../controller/handyman/get-all-languages-api');
+
 
 const handymanRoutes = (app) => {
   // login API
@@ -41,10 +41,7 @@ const handymanRoutes = (app) => {
   
   // Get Handyman Info.
   app.get('/api/handyman/info', verifyToken, getHandymanInfoAPI);
-
-  // Get all languages
-  app.get('/api/languages', getAllLanguagesAPI);
-
+  
 };
 
 module.exports = {handymanRoutes};

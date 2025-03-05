@@ -10,7 +10,6 @@ const {deleteLicenseDetailsAPIDocs} = require('./docs/delete-license-details-api
 const {getHandymanInfoAPIDocs} = require('./docs/get-handyman-info-docs');
 const {updatePreferredLocationsAPIDocs} = require('../handyman/docs/update-preferred-locations-api-docs');
 
-
 /**
  * Handyman API documents lists
  */

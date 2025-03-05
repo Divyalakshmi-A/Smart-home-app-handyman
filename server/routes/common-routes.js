@@ -1,10 +1,10 @@
 const {getIdentityTypesAPI} = require('../controller/common/get-identity-types-api');
 const {getServiceCategoriesAPI} = require('../controller/common/get-service-categories-api');
-
 const {getLicenseTypesAPI} = require('../controller/common/get-license-types-api');
 const {getInsuranceTypesAPI} = require('../controller/common/get-insurance-types-api');
 const {getCertificateTypesAPI} = require('../controller/common/get-certificate-types-api');
 const {serveSpaceImageFile} = require('../controller/common/serve-space-image-file-api');
+const {getAllLanguagesAPI} = require('../controller/handyman/get-all-languages-api');
 
 
 const commonRoutes = (app) => {
@@ -27,6 +27,11 @@ const commonRoutes = (app) => {
 
   // Serve space image file API
   app.get('/api/space/image', serveSpaceImageFile);
+
+  // Get all languages
+  app.get('/api/languages', getAllLanguagesAPI);
+
+  
 };
 
 module.exports = {commonRoutes};

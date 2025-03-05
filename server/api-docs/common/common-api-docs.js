@@ -7,7 +7,6 @@ const {getLicenseTypesAPIDocs} = require('../common/docs/get-license-types-api-d
 const {serveSpaceImageFileAPIDocs} = require('../common/docs/serve-space-image-file-api-docs');
 const {getAllLanguagesAPIDocs} = require('../common/docs/get-all-languages-api-docs');
 
-
 /**
  * Handyman API documents lists
  */
