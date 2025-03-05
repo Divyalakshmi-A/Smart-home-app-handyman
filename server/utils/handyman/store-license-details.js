@@ -10,7 +10,7 @@ const remove = require('../../services/space/space-delete-object');
  * @param {String} handymanId - Unique ID of the handyman.
  * @param {Object} db - Database instance.
  * @param {Object} transaction - Transaction instance for atomic operations.
- * @returns {Promise<Object>} - The created handyman record.
+ * @returns {Promise<Object>} - The created handyman record and file path of the uploaded license proof document.
  * @throws {Error} - Throws error if the handyman already exists or if there is a database error.
  */
 const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo, handymanId, db, transaction) => {

@@ -30,9 +30,11 @@ const remove = require('../../services/space/space-delete-object');
  * @param {Array<string>} handymanInfo.languagesKnown - List of language IDs the handyman knows.
  * @param {string} handymanInfo.yearsOfExperience - Years of experience in the profession.
  * @param {string} handymanInfo.country - Country of the handyman.
- * @param {Object} idProofDocuments - Government ID proof document.
  * @param {Object} handymanInfo.licenseDetails - Handyman's license details.(licenseType, licenseNumber, licenseIssuedDate, licenseExpiryDate),
  * @param {Array<string>} handymanInfo.serviceAreas - List of service areas the handyman prefers.
+ * @param {Object} idProofDocuments - Government ID proof document.
+ * @param {Object} licenseProofDocuments - License proof document.
+ * @param {Object} profilePicture - Profile picture of the handyman.
  * @returns {Object} Response object containing a message and token after successful registration.
  * @throws {Object} Throws an error object if the registration fails.
  */

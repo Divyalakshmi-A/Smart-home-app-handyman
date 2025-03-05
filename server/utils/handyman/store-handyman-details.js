@@ -7,9 +7,10 @@ const remove = require('../../services/space/space-delete-object');
  * Stores handyman details in the database.
  *
  * @param {Object} handymanInfo - Handyman registration details.
+ * @param {Object} profilePicture - Profile picture of the handyman.
  * @param {Object} db - Database instance.
  * @param {Object} transaction - Transaction instance for atomic operations.
- * @returns {Promise<Object>} - The created handyman record.
+ * @returns {Promise<Object>} - The created handyman record and file path of the uploaded profile picture.
  * @throws {Error} - Throws error if the handyman already exists or if there is a database error.
  */
 const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, transaction) => {
@@ -62,7 +63,7 @@ const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, tra
       {transaction}
     );
 
-    return {'handymanDetail':handymanDetail, 'filePath':filePath? filePath : null};
+    return {'handymanDetail':handymanDetail, 'filePath':filePath ? filePath : null};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error);

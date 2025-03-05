@@ -41,7 +41,7 @@ const storeGovernmentIdDocuments = async (idProofDocuments, handymanInfo, handym
       'file_path':filePath ? filePath : null
     }, {transaction});
 
-    return {'response':response, 'filePath':filePath? filePath : null};
+    return {'response':response, 'filePath':filePath ? filePath : null};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error);

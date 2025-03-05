@@ -1,3 +1,4 @@
+const ISO6391 = require('iso-639-1');
 const ajv = require('../../services/common/ajv-validation');
 const handyman = require('../../services/handyman/register');
 const {registerationProperties} = require('../../ajv-validation/register-api-ajv');
@@ -80,6 +81,11 @@ const registerAPI = async (req, res) => {
 
     // Find the profile picture from the uploaded files
     const profilePicture = handymanFileDetails.find((file) => file.fieldname === 'profilePicture');
+
+    // Validate languages given by handyman
+    for (const lang of handymanInfo.languagesKnown) {
+      if (!ISO6391.validate(lang)) return res.status(422).json({'error':`Invalid language code: ${lang}`});
+    }
 
     // Call the register service with the provided information and files
     const response = await handyman.register(handymanInfo, idProofDocuments, licenseProofDocuments, profilePicture);

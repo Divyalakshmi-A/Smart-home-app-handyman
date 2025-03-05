@@ -123,7 +123,6 @@ const registerationProperties = {
     'maxLength':16,
     'pattern':'^[^\\s]{8,16}$'
   },
-
   'addressLine1':{
     '$id':'#root/addressline1',
     'title':'Addressline1',
@@ -247,11 +246,11 @@ const registerationProperties = {
       'type':'string',
       'default':'',
       'examples':[
-        'English'
+        'en'
       ],
-      'pattern':'^.{1,40}$',
+      'pattern':'^.{1,2}$',
       'minLength':1,
-      'maxLength':40
+      'maxLength':2
     }
   },
   'yearsOfExperience':{
@@ -262,7 +261,9 @@ const registerationProperties = {
     'examples':[
       '1'
     ],
-    'pattern':'^.*$'
+    'pattern':'^[0-9]+$',
+    'minLength':1,
+    'maxLength':3
   },
   'serviceAreas':{
     '$id':'#root/serviceAreas',
@@ -323,7 +324,9 @@ const registerationProperties = {
         'examples':[
           1
         ],
-        'pattern':'^.{1,10}$'
+        'pattern':'^[0-9]+$',
+        'minLength':1,
+        'maxLength':2
       },
       'licenseNumber':{
         '$id':'#root/licenseDetails/licenseNumber',
@@ -371,7 +374,7 @@ const registerationProperties = {
   },
   'handymanFileDetails':{
     'type':'array',
-    'minItems':1,
+    'maxItems':3,
     'items':{
       'type':'object',
       'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],

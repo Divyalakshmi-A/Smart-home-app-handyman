@@ -12,6 +12,7 @@ const registerAPIDocs = {
         'name':'type',
         'type':'string',
         'example':'Individual',
+        'enum':['Individual', 'Business'],
         'description':'User\'s type (e.g., Individual or Business).'
       },
       {
@@ -62,12 +63,6 @@ const registerAPIDocs = {
         'type':'string',
         'example':'Sample.1',
         'description':'Password must be at least 8 characters long and contain uppercase letters, lowercase letters, and symbols \'@$.!%*?&\'.'
-      },
-      {
-        'in':'formData',
-        'name':'govtIdProof',
-        'type':'file',
-        'description':'Government id proof document (pdf only).'
       },
       {
         'in':'formData',
@@ -163,8 +158,8 @@ const registerAPIDocs = {
         'in':'formData',
         'name':'languagesKnown',
         'type':'array',
-        'items':{'type':'string', 'example':'English'},
-        'description':'Languages the handyman can speak.'
+        'items':{'type':'string', 'example':'en'},
+        'description':'Languages the handyman can speak in languange code.'
       },
       {
         'in':'formData',
