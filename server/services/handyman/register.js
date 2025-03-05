@@ -28,7 +28,7 @@ const remove = require('../../services/space/space-delete-object');
  * @param {string} handymanInfo.govtIdType - Type of government-issued ID.
  * @param {string} handymanInfo.govtIdNumber - Government-issued ID number.
  * @param {Array<string>} handymanInfo.languagesKnown - List of language IDs the handyman knows.
- * @param {string} handymanInfo.yearOfExperience - Years of experience in the profession.
+ * @param {string} handymanInfo.yearsOfExperience - Years of experience in the profession.
  * @param {string} handymanInfo.country - Country of the handyman.
  * @param {Object} idProofDocuments - Government ID proof document.
  * @param {Object} handymanInfo.licenseDetails - Handyman's license details.(licenseType, licenseNumber, licenseIssuedDate, licenseExpiryDate),
@@ -43,6 +43,7 @@ const register = async (handymanInfo, idProofDocuments, licenseProofDocuments, p
   // Start a transaction to ensure data consistency
   const transaction = await db.sequelize.transaction();
 
+  // initialize an empty array to files to be deleted from S3 in case of failure
   let files = [];
   try {
     // Validate password and confirm password
@@ -52,6 +53,7 @@ const register = async (handymanInfo, idProofDocuments, licenseProofDocuments, p
 
       const handymanId = storeHandymanDetailResponse?.handymanDetail?.handyman_id;
 
+      // Store handyman profile picture to delete from S3 incase of failure
       files.push(storeHandymanDetailResponse?.filePath);
 
       // Retrieve verification status to send OTP
@@ -71,10 +73,12 @@ const register = async (handymanInfo, idProofDocuments, licenseProofDocuments, p
 
       // Store government ID document
       const storeIdProofResponse = await store.storeGovernmentIdDocuments(idProofDocuments, handymanInfo, handymanId, db, transaction);
+      // Store handyman id proof document to delete from S3 incase of failure
       files.push(storeIdProofResponse?.filePath);
 
       // Store handyman license Details
       const storeLicenseDetails = await licenses.storeHandymanLicenseDetails(licenseProofDocuments, handymanInfo.licenseDetails, handymanId, db, transaction);
+      // Store handyman license proof document to delete from S3 incase of failure
       files.push(storeLicenseDetails?.filePath);
 
       // Send OTP to the handyman's email
@@ -112,7 +116,7 @@ const register = async (handymanInfo, idProofDocuments, licenseProofDocuments, p
     }
     // Rollback transaction in case of failure
     await transaction.rollback();
-    throw error.message;
+    throw error;
   }
 };
 

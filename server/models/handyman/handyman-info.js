@@ -25,7 +25,6 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'type':DataTypes.STRING,
       'allowNull':true,
       'validate':{
-
         'len':[1, 255]
       }
     },

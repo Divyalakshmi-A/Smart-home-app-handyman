@@ -254,9 +254,9 @@ const registerationProperties = {
       'maxLength':40
     }
   },
-  'yearOfExperience':{
-    '$id':'#root/yearOfExperience',
-    'title':'Yearofexperience',
+  'yearsOfExperience':{
+    '$id':'#root/yearsOfExperience',
+    'title':'yearsOfExperience',
     'type':'string',
     'default':'',
     'examples':[
@@ -368,9 +368,49 @@ const registerationProperties = {
     ],
     'default':true,
     'enum':['true', 'false']
+  },
+  'handymanFileDetails':{
+    'type':'array',
+    'minItems':1,
+    'items':{
+      'type':'object',
+      'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
+      'additionalProperties':false,
+      'properties':{
+        'fieldname':{
+          'type':'string'
+        },
+        'originalname':{
+          'type':'string'
+        },
+        'encoding':{
+          'type':'string'
+        },
+        'mimetype':{
+          'type':'string',
+          'enum':['image/jpeg', 'image/png', 'image/jpg', 'application/pdf']
+        },
+        'size':{
+          'type':'integer'
+        },
+        'buffer':{
+          'type':'object',
+          'properties':{
+            'type':{
+              'type':'string',
+              'const':'Buffer'
+            },
+            'data':{
+              'type':'array',
+              'items':{
+                'type':'integer'
+              }
+            }
+          }
+        }
+      }
+    }
   }
-
 };
-
 
 module.exports = {registerationProperties};

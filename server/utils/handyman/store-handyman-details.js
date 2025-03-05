@@ -1,6 +1,7 @@
 const utils = require('../../utils/common/hash-password');
 const crypto = require('crypto');
 const space = require('../../services/space/space-put-object');
+const remove = require('../../services/space/space-delete-object');
 
 /**
  * Stores handyman details in the database.
@@ -21,7 +22,7 @@ const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, tra
     let filePath;
 
     if (profilePicture) {
-      // Validate file format (only PDF allowed)
+      // Validate file format (only JPG, PNG, JPEG allowed)
       const isValidFileFormat = profilePicture.mimetype.split('/')[1] === 'jpg' || 'png' || 'jpeg';
       if (!isValidFileFormat) throw {'message':'Upload Image files only', 'status':404};
 
@@ -52,7 +53,7 @@ const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, tra
         'password':hashedPassword,
         'contact_number':handymanInfo?.mobileNumber,
         'alternate_contact_number':handymanInfo?.alternateMobileNumber || null,
-        'year_of_experience':handymanInfo?.yearOfExperience,
+        'year_of_experience':handymanInfo?.yearsOfExperience,
         'is_background_check':handymanInfo?.isBackgroundCheck,
         'profile_picture_path':filePath ? filePath : null,
         'is_verified':false,
@@ -65,6 +66,16 @@ const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, tra
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error);
+    if (filePath) {
+      try {
+        await remove.deleteObjectFromSpace(filePath);
+        // eslint-disable-next-line no-console
+        console.log(`File ${filePath} is deleted from S3`);
+      } catch (deleteError) {
+        // eslint-disable-next-line no-console
+        console.error('Failed to delete uploaded file:', deleteError);
+      }
+    }
     throw {'message':error, 'filePath':filePath};
   }
 };

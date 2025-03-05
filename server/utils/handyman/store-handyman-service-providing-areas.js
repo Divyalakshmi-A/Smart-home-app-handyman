@@ -7,7 +7,6 @@
  * @returns {Promise<Object>} - Returns the stored services provided by handyman.
  * @throws {Error} - Throws an error if service storage fails.
  */
-
 const storeServiceAreasOfHandyman = async (handymanInfo, handymanId, db, transaction) => {
   try {
     // Fetch valid service categories

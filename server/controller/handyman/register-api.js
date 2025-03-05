@@ -20,7 +20,7 @@ const bodyJSONSchema = {
     'govtIdType',
     'govtIdNumber',
     'languagesKnown',
-    'yearOfExperience',
+    'yearsOfExperience',
     'country'
   ],
   'properties':registerationProperties,
@@ -35,8 +35,7 @@ const bodyJSONSchema = {
     'then':{
       'required':['businessName', 'businessType']
     }
-  },
-  'additionalProperties':false
+  }
 };
 
 /**
@@ -53,7 +52,7 @@ const registerAPI = async (req, res) => {
     const handymanFileDetails = req.files;
 
     // Sending data to ajv Validation
-    ajv.ajvValidation(handymanInfo, bodyJSONSchema);
+    ajv.ajvValidation({...handymanInfo, handymanFileDetails}, bodyJSONSchema);
 
     let idProofDocuments;
 
@@ -61,7 +60,7 @@ const registerAPI = async (req, res) => {
     if (handymanInfo.type === 'Individual') {
       idProofDocuments = handymanFileDetails.find((file) => file.fieldname === 'govtIdProof');
 
-      if (!idProofDocuments) return res.status(404).json({'error':'Id proof is required'});
+      if (!idProofDocuments) return res.status(400).json({'error':'Id proof is required'});
 
       // Ensure that business-related fields are not provided for Individual type
       if ( handymanInfo.businessName || handymanInfo.businessType ) return res.status(422).json({'error':'Business name and type are not required for Individual type'});
@@ -72,7 +71,7 @@ const registerAPI = async (req, res) => {
 
     let licenseProofDocuments;
 
-    // Check if license details are provided
+    // Check if license proof is provided if any of licenseDetails are provided.
     if (handymanInfo.licenseDetails) {
       licenseProofDocuments = handymanFileDetails.find((file) => file.fieldname === 'licenseProof');
 

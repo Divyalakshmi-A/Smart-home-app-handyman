@@ -1,10 +1,13 @@
+const moment = require('moment');
 const space = require('../../services/space/space-put-object');
+const remove = require('../../services/space/space-delete-object');
 
 /**
  * Stores handyman license details in the database.
  *
  * @param {Object} licenseDocument - The uploaded license document.
  * @param {Object} handymanLicenseInfo - Handyman license details.
+ * @param {String} handymanId - Unique ID of the handyman.
  * @param {Object} db - Database instance.
  * @param {Object} transaction - Transaction instance for atomic operations.
  * @returns {Promise<Object>} - The created handyman record.
@@ -28,13 +31,13 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
     // Upload file to Digital Ocean Space and get the file path
     filePath = await space.putObjectInSpace(licenseDocument, 'handyman/documents/licenses');
 
-    // Convert license issued date and expiry date to Date object
-    const licenseIssuedDate = handymanLicenseInfo.licenseIssuedDate ? new Date(`${handymanLicenseInfo.licenseIssuedDate  }T00:00:00Z`) : null;
+    // Convert license issued date and expiry date to UTC Date object
+    const licenseIssuedDate = handymanLicenseInfo.licenseIssuedDate ? moment.utc(handymanLicenseInfo.licenseIssuedDate, 'YYYY-MM-DD').toDate() : null;
 
-    const licenseExpiryDate = handymanLicenseInfo.licenseExpiryDate ? new Date(`${handymanLicenseInfo.licenseExpiryDate  }T00:00:00Z`) : null;
+    const licenseExpiryDate = handymanLicenseInfo.licenseExpiryDate ? moment.utc(handymanLicenseInfo.licenseExpiryDate, 'YYYY-MM-DD').toDate() : null;
 
     // Check if the license expiry date is in the past
-    if (licenseExpiryDate && new Date().toISOString() > licenseExpiryDate.toISOString()) throw {'message':'License has expired', 'status':400};
+    if (licenseExpiryDate && moment.utc().isAfter(licenseExpiryDate)) throw {'message':'License has expired', 'status':400};
 
     // Create handyman license detail in the database
     const handymanLicenseDetail = await db.handymanLicense.create(
@@ -50,12 +53,22 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
       {transaction}
     );
 
-    return {'handymanLicenseDetail':handymanLicenseDetail, 'filePath':filePath? filePath : null};
+    return {'handymanLicenseDetail':handymanLicenseDetail, 'filePath':filePath ? filePath : null};
 
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error);
-    throw {'message':error, 'filePath':filePath};
+    if (filePath) {
+      try {
+        await remove.deleteObjectFromSpace(filePath);
+        // eslint-disable-next-line no-console
+        console.log(`File ${filePath} is deleted from S3`);
+      } catch (deleteError) {
+        // eslint-disable-next-line no-console
+        console.error('Failed to delete uploaded file:', deleteError);
+      }
+    }
+    throw error;
   }
 };
 
