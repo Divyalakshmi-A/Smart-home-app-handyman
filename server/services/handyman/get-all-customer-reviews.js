@@ -12,7 +12,7 @@ const getAllCustomerReviews = async (handyman_id) => {
 
     /**
      * Query to retrieve all customer reviews for a specific handyman.,
-     * 'attributes': Fetches specific feilds from the table.
+     * 'attributes': Fetches specific fields from the table.
      * 'include': Fetches related data from associated tables.
      * 'as': Aliases are used to properly reference the associated tables.
      * The resulting data is formatted into a structured object.
@@ -55,7 +55,7 @@ const getAllCustomerReviews = async (handyman_id) => {
     if (!reviewDetails || reviewDetails.length === 0) throw {'status':404, 'message':'No customer reviews found'};
 
     /** 
-      * Object to store  customer reviews details
+      * Array to store  customer reviews details
       * Includes customer review details like service_id, first name, last name, category, rating_id, rating and review
      */
     const customerReviews = reviewDetails.flatMap(service => service.bookings.map(booking => {
@@ -74,6 +74,8 @@ const getAllCustomerReviews = async (handyman_id) => {
     return {'Reviews':customerReviews};
 
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error retrieving customer reviews', error);
     throw error;
   }
 };
