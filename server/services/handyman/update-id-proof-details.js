@@ -31,7 +31,6 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
 
 
     if (!file) throw {'message':'File is required', 'status':400}; 
-
     // Fetch existing file path
     let  oldIdProof = await db.handymanIdentity.findOne({
       'where':{'identity_id':identity_id, 'handyman_id':handyman_id},
