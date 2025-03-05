@@ -43,7 +43,7 @@ const handymanRoutes = (app) => {
   app.get('/api/handyman/info', verifyToken, getHandymanInfoAPI);
 
   // Get all languages
-  app.get('/api/languages', verifyToken, getAllLanguagesAPI);
+  app.get('/api/languages', getAllLanguagesAPI);
 
 };
 

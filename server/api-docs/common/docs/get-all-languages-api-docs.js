@@ -1,26 +1,14 @@
-const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+const {internalServerResponse} = require('../../common-responses');
 
 /**
  * Get all languages API swagger document
  */
 const getAllLanguagesAPIDocs = {
   'get':{
-    'tags':['Handyman'],
+    'tags':['Common'],
     'summary':'Get All Languages',
     'description':'Fetches a list of all available languages.',
     'produces':['application/json'],
-    'parameters':[
-      {
-        'name':'Authorization',
-        'in':'header',
-        'required':true,
-        'description':'Bearer token for authorization',
-        'schema':{
-          'type':'string',
-          'example':'Bearer <token>'
-        }
-      }
-    ],
     'responses':{
       '200':{
         'description':'All languages fetched successfully.',
@@ -50,23 +38,9 @@ const getAllLanguagesAPIDocs = {
           }
         }
       },
-      '500':internalServerResponse,
-      '422':validationErrorResponse,
-      '400':{
-        'description':'Bad Request',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'error':{
-              'type':'string',
-              'example':'Language not found'
-            }
-          }
-        }
-      }
+      '500':internalServerResponse
     }
   }
 };
+
 module.exports = {getAllLanguagesAPIDocs};
-
-

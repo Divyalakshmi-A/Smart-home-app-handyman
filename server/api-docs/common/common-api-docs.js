@@ -5,6 +5,8 @@ const {getCertificateTypesAPIDocs} = require('../common/docs/get-certificate-typ
 const {getInsuranceTypesAPIDocs} = require('../common/docs/get-insurance-types-api-docs');
 const {getLicenseTypesAPIDocs} = require('../common/docs/get-license-types-api-docs');
 const {serveSpaceImageFileAPIDocs} = require('../common/docs/serve-space-image-file-api-docs');
+const {getAllLanguagesAPIDocs} = require('../common/docs/get-all-languages-api-docs');
+
 
 /**
  * Handyman API documents lists
@@ -15,7 +17,8 @@ const commonAPIPaths = {
   '/certificate-types':getCertificateTypesAPIDocs,
   '/insurance-types':getInsuranceTypesAPIDocs,
   '/license-types':getLicenseTypesAPIDocs,
-  '/space/image':serveSpaceImageFileAPIDocs
+  '/space/image':serveSpaceImageFileAPIDocs,
+  '/languages':getAllLanguagesAPIDocs
 
 };
 
