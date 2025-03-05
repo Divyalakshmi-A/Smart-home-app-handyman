@@ -6,6 +6,7 @@ const {verifyToken} = require('../middleware/verify-token');
 const {updateServiceBookingStatusAPI} = require('../controller/handyman/update-service-booking-status-api');
 const {createOrUpdatePortfolioAPI} = require('../controller/handyman/create-or-update-portfolio-api');
 const {getAllServiceRequestAPI} = require('../controller/handyman/get-all-service-request-api');
+const {deleteLicenseDetailsAPI} = require('../controller/handyman/delete-license-details-api');
 const {getHandymanInfoAPI} = require('../controller/handyman/get-handyman-info-api');
 const {updatePreferredLocationsAPI} = require('../controller/handyman/update-preferred-locations-api');
 
@@ -34,6 +35,9 @@ const handymanRoutes = (app) => {
   // Create or Update handyman Portfolio.
   app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
 
+  // Delete the license details
+  app.delete('/api/handyman/license/:license_id', verifyToken, deleteLicenseDetailsAPI);
+  
   // Get Handyman Info.
   app.get('/api/handyman/info', verifyToken, getHandymanInfoAPI);
 
