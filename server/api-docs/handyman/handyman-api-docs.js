@@ -9,6 +9,8 @@ const {createOrUpdatePortfolioAPIDocs} = require('./docs/create-or-update-portfo
 const {deleteLicenseDetailsAPIDocs} = require('./docs/delete-license-details-api-docs');
 const {getHandymanInfoAPIDocs} = require('./docs/get-handyman-info-docs');
 const {updatePreferredLocationsAPIDocs} = require('../handyman/docs/update-preferred-locations-api-docs');
+const {getAllLanguagesAPIDocs} = require('./docs/get-all-languages-api-docs');
+
 
 /**
  * Handyman API documents lists
@@ -23,7 +25,8 @@ const handymanAPIPaths = {
   '/handyman/portfolio':createOrUpdatePortfolioAPIDocs,
   '/handyman/license/{license_id}':deleteLicenseDetailsAPIDocs,
   '/handyman/info':getHandymanInfoAPIDocs,
-  '/handyman/preferred-locations':updatePreferredLocationsAPIDocs
+  '/handyman/preferred-locations':updatePreferredLocationsAPIDocs,
+  '/languages':getAllLanguagesAPIDocs
 };
 
 module.exports = {
