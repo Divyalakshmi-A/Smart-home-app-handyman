@@ -24,6 +24,11 @@ const getHandymanInfoById = async (handyman_id) => {
       ],
       'include':[
         {
+          'model':db.handymanAddress,
+          'as':'addresses',
+          'attributes':['address_id', 'address_line1', 'address_line2', 'state', 'city', 'postal_code', 'country', 'land_mark']
+        },
+        {
           'model':db.handymanIdentity,
           'as':'identityDetails',
           'attributes':['identity_id', 'identity_number', 'issued_date', 'expiry_date',  'file_path'],
