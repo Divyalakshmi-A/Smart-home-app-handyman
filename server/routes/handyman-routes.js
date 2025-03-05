@@ -10,6 +10,7 @@ const {deleteLicenseDetailsAPI} = require('../controller/handyman/delete-license
 const {getHandymanInfoAPI} = require('../controller/handyman/get-handyman-info-api');
 const {updatePreferredLocationsAPI} = require('../controller/handyman/update-preferred-locations-api');
 
+
 const handymanRoutes = (app) => {
   // login API
   app.post('/api/login', loginAPI);
@@ -40,7 +41,7 @@ const handymanRoutes = (app) => {
   
   // Get Handyman Info.
   app.get('/api/handyman/info', verifyToken, getHandymanInfoAPI);
-
+  
 };
 
 module.exports = {handymanRoutes};

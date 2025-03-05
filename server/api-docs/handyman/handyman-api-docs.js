@@ -24,6 +24,7 @@ const handymanAPIPaths = {
   '/handyman/license/{license_id}':deleteLicenseDetailsAPIDocs,
   '/handyman/info':getHandymanInfoAPIDocs,
   '/handyman/preferred-locations':updatePreferredLocationsAPIDocs
+ 
 };
 
 module.exports = {
