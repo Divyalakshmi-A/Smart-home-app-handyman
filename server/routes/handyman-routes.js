@@ -49,6 +49,7 @@ const handymanRoutes = (app) => {
 
   // Create or Update handyman base charges API.
   app.put('/api/handyman/base-charges', verifyToken, createOrUpdateBaseChargesAPI);
+
 };
 
 module.exports = {handymanRoutes};
