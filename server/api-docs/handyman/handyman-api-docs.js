@@ -6,7 +6,6 @@ const {updatePersonalAndAddressInfoAPIDocs} = require('./docs/update-personal-an
 const {updateServiceBookingStatusAPIDocs} = require('./docs/update-service-booking-status-api-docs');
 const {getAllServiceRequestDetailsAPIDocs} = require('./docs/get-all-service-request-api-docs');
 const {createOrUpdatePortfolioAPIDocs} = require('./docs/create-or-update-portfolio-api-docs');
-const {deleteInsuranceDetailsAPIDocs} = require('./docs/delete-insurance-details-api-docs');
 const {getAllCustomerReviewsAPIDocs} = require('./docs/get-all-customer-reviews-api-docs');
 const {deleteLicenseDetailsAPIDocs} = require('./docs/delete-license-details-api-docs');
 const {getHandymanInfoAPIDocs} = require('./docs/get-handyman-info-docs');
@@ -24,7 +23,6 @@ const handymanAPIPaths = {
   '/service-booking-status':updateServiceBookingStatusAPIDocs,
   '/handyman/service-request':getAllServiceRequestDetailsAPIDocs,
   '/handyman/portfolio':createOrUpdatePortfolioAPIDocs,
-  '/handyman/insurance/{insurance_id}':deleteInsuranceDetailsAPIDocs,
   '/handyman/customer-reviews':getAllCustomerReviewsAPIDocs,
   '/handyman/license/{license_id}':deleteLicenseDetailsAPIDocs,
   '/handyman/info':getHandymanInfoAPIDocs,
