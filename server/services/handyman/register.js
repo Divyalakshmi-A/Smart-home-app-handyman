@@ -5,6 +5,9 @@ const handyman = require('../../utils/handyman/store-handyman-details');
 const address = require('../../utils/handyman/store-address-details');
 const service = require('../../utils/handyman/store-service-provided-by-handyman');
 const languagesKnown = require('../../utils/handyman/store-languages-known');
+const licenses = require('../../utils/handyman/store-license-details');
+const serviceArea = require('../../services/handyman/update-preferred-locations');
+const remove = require('../../services/space/space-delete-object');
 
 /**
  * Handles the registration process for a handyman.
@@ -25,25 +28,36 @@ const languagesKnown = require('../../utils/handyman/store-languages-known');
  * @param {string} handymanInfo.govtIdType - Type of government-issued ID.
  * @param {string} handymanInfo.govtIdNumber - Government-issued ID number.
  * @param {Array<string>} handymanInfo.languagesKnown - List of language IDs the handyman knows.
- * @param {string} handymanInfo.yearOfExperience - Years of experience in the profession.
+ * @param {string} handymanInfo.yearsOfExperience - Years of experience in the profession.
  * @param {string} handymanInfo.country - Country of the handyman.
+ * @param {Object} handymanInfo.licenseDetails - Handyman's license details.(licenseType, licenseNumber, licenseIssuedDate, licenseExpiryDate),
+ * @param {Array<string>} handymanInfo.serviceAreas - List of service areas the handyman prefers.
  * @param {Object} idProofDocuments - Government ID proof document.
+ * @param {Object} licenseProofDocuments - License proof document.
+ * @param {Object} profilePicture - Profile picture of the handyman.
  * @returns {Object} Response object containing a message and token after successful registration.
  * @throws {Object} Throws an error object if the registration fails.
  */
-const register = async (handymanInfo, idProofDocuments) => {
+const register = async (handymanInfo, idProofDocuments, licenseProofDocuments, profilePicture) => {
   // Initialize database models
   const db = await model.initializeModels();
 
   // Start a transaction to ensure data consistency
   const transaction = await db.sequelize.transaction();
+
+  // initialize an empty array to files to be deleted from S3 in case of failure
+  let files = [];
   try {
     // Validate password and confirm password
     if (handymanInfo.password === handymanInfo.confirmPassword) {
       // Store handyman basic details
-      const storeHandymanDetailResponse = await handyman.storeHandymanDetails(handymanInfo, db, transaction);
+      const storeHandymanDetailResponse = await handyman.storeHandymanProfileDetails(handymanInfo, profilePicture, db, transaction);
 
-      const handymanId = storeHandymanDetailResponse?.handyman_id;
+      const handymanId = storeHandymanDetailResponse?.handymanDetail?.handyman_id;
+
+      // Store handyman profile picture to delete from S3 incase of failure
+      files.push(storeHandymanDetailResponse?.filePath);
+
       // Retrieve verification status to send OTP
       const verificationStatus = storeHandymanDetailResponse?.is_verified;
 
@@ -53,11 +67,21 @@ const register = async (handymanInfo, idProofDocuments) => {
       // Store services provided by the handyman
       await service.storeProvidingServices(handymanInfo, handymanId, db, transaction);
 
+      // Store preferred locations of the handyman
+      await serviceArea.updatePreferredLocations(handymanId, handymanInfo?.serviceAreas, db, transaction);
+
       // Store languages known by the handyman
       await languagesKnown.storeLanguagesKnown(handymanInfo, handymanId, db, transaction);
 
       // Store government ID document
-      await store.storeGovernmentIdDocuments(idProofDocuments, handymanInfo, handymanId, db, transaction);
+      const storeIdProofResponse = await store.storeGovernmentIdDocuments(idProofDocuments, handymanInfo, handymanId, db, transaction);
+      // Store handyman id proof document to delete from S3 incase of failure
+      files.push(storeIdProofResponse?.filePath);
+
+      // Store handyman license Details
+      const storeLicenseDetails = await licenses.storeHandymanLicenseDetails(licenseProofDocuments, handymanInfo.licenseDetails, handymanId, db, transaction);
+      // Store handyman license proof document to delete from S3 incase of failure
+      files.push(storeLicenseDetails?.filePath);
 
       // Send OTP to the handyman's email
       const response = await common.generateAndSendOTP(
@@ -75,6 +99,23 @@ const register = async (handymanInfo, idProofDocuments) => {
       throw {'message':'Password and confirm password are not the same', 'status':400};
     }
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.log(error);
+
+    // If file was uploaded but DB storage failed, delete the file from S3
+    if (files.length > 0) {
+      try {
+        await Promise.all(files.map(async(filePath) => {
+          await remove.deleteObjectFromSpace(filePath);
+          // eslint-disable-next-line no-console
+          console.log(`File ${filePath} is deleted from S3`);
+        }));
+
+      } catch (deleteError) {
+        // eslint-disable-next-line no-console
+        console.error('Failed to delete uploaded file:', deleteError);
+      }
+    }
     // Rollback transaction in case of failure
     await transaction.rollback();
     throw error;

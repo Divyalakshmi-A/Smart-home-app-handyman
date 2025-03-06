@@ -15,7 +15,7 @@ const deleteCertificateAPIDocs = {
         'in':'path',
         'description':'ID of the certificate to be deleted',
         'required':true,
-        'type':'integer'
+        'type':'string'
       },
       {
         'name':'Authorization',
@@ -37,6 +37,18 @@ const deleteCertificateAPIDocs = {
             'message':{
               'type':'string',
               'example':'Certificate deleted successfully.'
+            }
+          }
+        }
+      },
+      '400':{
+        'description':'Bad Request - Invalid certificate ID format or missing required parameters',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'Invalid certificate ID format.'
             }
           }
         }

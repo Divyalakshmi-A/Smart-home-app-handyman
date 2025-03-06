@@ -18,7 +18,7 @@ const deleteCertificate = async (certificate_id, handyman_id) => {
       // Only retrieve certificate_file_path attribute
       'attributes':['certificate_file_path'], 
       'where':{
-        // Ensure certificate belongs to the handyman
+        // Ensure certificate belongs to handyman
         'certificate_id':certificate_id,
         'handyman_id':handyman_id
       }
@@ -31,7 +31,7 @@ const deleteCertificate = async (certificate_id, handyman_id) => {
     const deletedFile = await space.deleteObjectFromSpace(certificate?.certificate_file_path);
 
     // Throw an error if the certificate file deletion fails
-    if (!deletedFile) throw {'status':400, 'message':'Failed to delete certificate file'};
+    if (!deletedFile) throw {'status':500, 'message':'Failed to delete certificate file'};
     
     // Delete the certificate data from the database
     const response = await db.handymanCertificate.destroy({
@@ -41,7 +41,7 @@ const deleteCertificate = async (certificate_id, handyman_id) => {
       }
     });
 
-    if (!response) throw {'status':400, 'message':'Failed to delete certificate.'};
+    if (!response) throw {'status':500, 'message':'Failed to delete certificate.'};
 
     return {'message':'Certificate deleted successfully'};
   } catch (error) {

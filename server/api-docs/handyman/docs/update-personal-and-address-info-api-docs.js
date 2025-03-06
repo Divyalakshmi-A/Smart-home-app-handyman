@@ -3,6 +3,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 const updatePersonalAndAddressInfoAPIDocs = {
   'put':{
     'tags':['Handyman'],
+    'summary':'Update Handyman Personal and Address Info.',
     'description':'API to update handyman personal info',
     'produces':['application/json'],
     'consumes':['multipart/form-data'],
