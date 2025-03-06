@@ -1,3 +1,5 @@
+const validate = require('../../utils/handyman/validate-cities-in-state-list');
+
 /**
  * Stores the address of a handyman in the database.
  *
@@ -10,6 +12,13 @@
  */
 const storeAddress = async (handymanInfo, handymanId, db, transaction) => {
   try {
+    // Validate city and state
+    const checkCityandState = [{
+      'city':handymanInfo?.city,
+      'state':handymanInfo?.state
+    }];
+
+    await validate.validateCitiesInStateList(checkCityandState);
     // Insert handyman address into the database
     const response = await db.handymanAddress.create({
       'handyman_id':handymanId,

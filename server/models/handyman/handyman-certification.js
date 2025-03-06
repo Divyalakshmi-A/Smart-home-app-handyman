@@ -18,34 +18,31 @@ const handymanCertificateModel = (sequelize, DataTypes) => {
     },
     'certification_type_id':{
       'type':DataTypes.INTEGER,
-      'allowNull':true
+      'allowNull':false
     },
     'certification_number':{
       'type':DataTypes.STRING,
-      'allowNull':true
+      'allowNull':false
     },
     'certificate_issued_date':{
       'type':DataTypes.DATEONLY,
-      'allowNull':true
+      'allowNull':false
     },
     'certificate_expiry_date':{
       'type':DataTypes.DATEONLY,
-      'allowNull':true
-    },
-    'is_california_specific':{
-      'type':DataTypes.BOOLEAN,
-      'allowNull':true
+      'allowNull':false
     },
     'certificate_file_path':{
       'type':DataTypes.STRING,
-      'allowNull':true
+      'allowNull':false
     },
-    'certificate_status':{
-      'type':DataTypes.ENUM('Active', 'Expired', 'Revoked', 'Suspended'),
-      'allowNull':true
-    },
-    'is_certified':{
+    'is_verified':{
       'type':DataTypes.BOOLEAN,
+      'allowNull':false,
+      'defaultValue':false
+    },
+    'comment':{
+      'type':DataTypes.STRING,
       'allowNull':true
     }
   }, {
