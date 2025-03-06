@@ -40,8 +40,9 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
     if (licenseExpiryDate && moment.utc().isAfter(licenseExpiryDate)) throw {'message':'License has expired', 'status':400};
 
     // Create handyman license detail in the database
-    const handymanLicenseDetail = await db.handymanLicense.create(
+    const handymanLicenseDetail = await db.handymanLicense.upsert(
       {
+        'license_id':handymanLicenseInfo?.licenseId || null,
         'license_type_id':handymanLicenseInfo?.licenseType,
         'handyman_id':handymanId,
         'license_number':handymanLicenseInfo?.licenseNumber,
