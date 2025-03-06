@@ -10,6 +10,7 @@ const {getAllCustomerReviewsAPIDocs} = require('./docs/get-all-customer-reviews-
 const {deleteLicenseDetailsAPIDocs} = require('./docs/delete-license-details-api-docs');
 const {getHandymanInfoAPIDocs} = require('./docs/get-handyman-info-docs');
 const {updatePreferredLocationsAPIDocs} = require('../handyman/docs/update-preferred-locations-api-docs');
+const {createOrUpdateBaseChargeAPIDocs} = require('../handyman/docs/create-or-update-base-charges-api-docs');
 
 /**
  * Handyman API documents lists
@@ -26,8 +27,9 @@ const handymanAPIPaths = {
   '/handyman/customer-reviews':getAllCustomerReviewsAPIDocs,
   '/handyman/license/{license_id}':deleteLicenseDetailsAPIDocs,
   '/handyman/info':getHandymanInfoAPIDocs,
-  '/handyman/preferred-locations':updatePreferredLocationsAPIDocs
- 
+  '/handyman/preferred-locations':updatePreferredLocationsAPIDocs,
+  '/handyman/base-charges':createOrUpdateBaseChargeAPIDocs
+
 };
 
 module.exports = {
