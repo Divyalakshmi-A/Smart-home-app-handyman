@@ -1,5 +1,6 @@
 /**
- * Get specific handyman details including personal info, identity, licenses, service area, work hours, pricing, certifications, and bank details.
+ * Get specific handyman details including personal info, address info, identity, licenses, 
+ * service area, work hours, pricing, certifications, and bank details.
  * @param {number} handyman_id - The unique ID of the handyman.
  * @returns {object} - A structured object containing detailed handyman information.
  */
@@ -8,7 +9,7 @@ const formatHandymanInfo = (handymanInfo) => {
   /** 
    * Formats the handyman details into a structured object.
    * Returns all the details if the handyman's status is 'Approved'.
-   * Includes handymanInfo, identityDetails, licenses, services, 'service_areas', language_proficiencies, portfolio,
+   * Includes handymanInfo, addressDetails, identityDetails, licenses, services, 'service_areas', language_proficiencies, portfolio,
    * workHours, pricing, bank details, certificates, insurance.
    * If the status is 'pending' shows only handymanInfo, identityDetails, licenses, services,
    * 'service_areas', language_proficiencies.
@@ -29,6 +30,16 @@ const formatHandymanInfo = (handymanInfo) => {
       'business_type':handymanInfo?.business_type || null,
       'referral_code':handymanInfo?.referral_code || null,
       'type':handymanInfo?.type || null
+    },
+    'addressDetails':{
+      'address_id':handymanInfo?.addresses?.address_id || null, 
+      'address_line1':handymanInfo?.addresses?.address_line1 || null,
+      'address_line2':handymanInfo?.addresses?.address_line2 || null, 
+      'state':handymanInfo?.addresses?.state || null,
+      'city':handymanInfo?.addresses?.city || null,
+      'postal_code':handymanInfo?.addresses?.postal_code || null,
+      'country':handymanInfo?.addresses?.country || null,
+      'land_mark':handymanInfo?.addresses?.land_mark || null
     },
     'identityDetails':{ 
       'identity_id':handymanInfo?.identityDetails?.identity_id || null,
