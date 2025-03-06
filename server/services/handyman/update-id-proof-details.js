@@ -75,15 +75,10 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
     if (Object.keys(updateData).length === 0) throw {'message':'No valid fields provided for update'};
 
     // Throw error if the identity proof details are already updated
-    if (
-      updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id
+    if (updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id
       && updateData.identity_number === handymanDetails.identityDetails.identity_number
-      && !file
-    ) {
-      throw {'message':'Identity proof details are already updated'};
-    }
+      && !file) throw {'message':'Identity proof details are already updated'};
     
-
     // Update only provided fields
     const response = await db.handymanIdentity.update(updateData, {
       'where':{'identity_id':identity_id, 'handyman_id':handyman_id}
