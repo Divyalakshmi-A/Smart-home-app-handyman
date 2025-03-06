@@ -4,7 +4,6 @@ const space = require('../space/space-delete-object');
 /**
  * Deletes the insurance details for a specific handyman from the database.
  * @param {number} handyman_id - The ID of the handyman whose insurance details are to be deleted.
- * @throws {Error} Throws an error if the deletion fails.
  * @returns {Object} returns a success message indicating the deletion was successful.
  */
 const deleteInsuranceDetails = async (insurance_id, handyman_id) => {
