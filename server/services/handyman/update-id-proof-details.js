@@ -22,7 +22,7 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
      * 'attributres' : fetch specific feild from the table
      * 'include' : fetch data from another table
      * The results are stored in the handymanDetails variable
-     * handymanDetails include status, type, identity_type_id, identity_number, file_path
+     * HandymanDetails include status, type, identity_type_id, identity_number, file_path
      */
     const handymanDetails = await db.handymanInfo.findOne({
       'where':{'handyman_id':handyman_id},
@@ -54,13 +54,12 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
      * The results are stored in the identity_file_path variable
      */
     let identity_file_path = null; 
-    let file_path =  handymanDetails.identityDetails.file_path;
     if (file) { 
       // Passing the file, file_path and handyman_id to the function 
-      const filevalidate = await utils.fileValidate(file, file_path, handyman_id);
-      identity_file_path = filevalidate.file_path;
+      const filevalidate = await utils.fileValidate(file, handyman_id);
+      identity_file_path = filevalidate.identity_file_path;
     }
-
+    
     /**
      * Prepare update object dynamically
      * Update only provided fields
@@ -75,11 +74,15 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
     // Throw error if no valid fields are provided
     if (Object.keys(updateData).length === 0) throw {'message':'No valid fields provided for update'};
 
-    if (((updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id 
-      && updateData.identity_number === handymanDetails.identityDetails.identity_number) 
-      && (!file)) ||(updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id 
-      || updateData.identity_number === handymanDetails.identityDetails.identity_number)) 
+    // Throw error if the identity proof details are already updated
+    if (
+      updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id
+      && updateData.identity_number === handymanDetails.identityDetails.identity_number
+      && !file
+    ) {
       throw {'message':'Identity proof details are already updated'};
+    }
+    
 
     // Update only provided fields
     const response = await db.handymanIdentity.update(updateData, {

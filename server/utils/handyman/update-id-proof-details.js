@@ -10,13 +10,11 @@ const space = require('../../services/space/space-put-object');
  * @returns {string} The file path of the uploaded file path in the Digital Ocean.
  */
 
-const fileValidate = async (file, file_path, handyman_id) => {
-  // Fetch existing file path
-  if (!file_path) throw {'message':'ID proof not found'};
-  
+const fileValidate = async (file, handyman_id) => {
+
   // Validate file format
   const allowedFormats = ['jpg', 'jpeg', 'png', 'pdf'];
-  const fileExtension = file.originalname.split('.').pop().toLowerCase();
+  const fileExtension = file.originalname.split('.')[1].toLowerCase();
   if (!allowedFormats.includes(fileExtension)) throw {'message':'Invalid file format', 'status':400};
   
   // Generate a cryptographic unique filename
@@ -25,8 +23,7 @@ const fileValidate = async (file, file_path, handyman_id) => {
   // Upload new file in Digital Ocean
   identity_file_path = await space.putObjectInSpace(file, 'handyman/documents/government-id-proof');
   if (!identity_file_path) throw {'message':'Failed to upload file'};
-  
-  return identity_file_path;
+  return {identity_file_path};
 };
 
 /** Validates the combination of handyman type and identity type.
