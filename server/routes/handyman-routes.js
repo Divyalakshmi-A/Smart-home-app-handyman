@@ -11,6 +11,7 @@ const {getAllCustomerReviewsAPI} = require('../controller/handyman/get-all-custo
 const {deleteLicenseDetailsAPI} = require('../controller/handyman/delete-license-details-api');
 const {getHandymanInfoAPI} = require('../controller/handyman/get-handyman-info-api');
 const {updatePreferredLocationsAPI} = require('../controller/handyman/update-preferred-locations-api');
+const {createOrDeleteLanguagesAPI} = require('../controller/handyman/create-or-delete-language-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -48,6 +49,10 @@ const handymanRoutes = (app) => {
 
   // Get All customer reviews API
   app.get('/api/handyman/customer-reviews', verifyToken, getAllCustomerReviewsAPI);
+
+  // Create or Delete handyman Language
+  app.put('/api/handyman/languages', verifyToken, createOrDeleteLanguagesAPI);
+  
 
 };
 
