@@ -41,7 +41,7 @@ const deleteCertificateAPIDocs = {
           }
         }
       },
-      '400':{
+      '404':{
         'description':'Bad Request - Invalid certificate ID format or missing required parameters',
         'schema':{
           'type':'object',
