@@ -7,6 +7,7 @@ const {updateServiceBookingStatusAPIDocs} = require('./docs/update-service-booki
 const {getAllServiceRequestDetailsAPIDocs} = require('./docs/get-all-service-request-api-docs');
 const {createOrUpdatePortfolioAPIDocs} = require('./docs/create-or-update-portfolio-api-docs');
 const {updatePreferredLocationsAPIDocs} = require('../handyman/docs/update-preferred-locations-api-docs');
+const {updateIdProofDetailsAPIDocs} = require('../handyman/docs/update-id-proof-details-api-docs');
 
 /**
  * Handyman API documents lists
@@ -19,7 +20,8 @@ const handymanAPIPaths = {
   '/service-booking-status':updateServiceBookingStatusAPIDocs,
   '/handyman/service-request':getAllServiceRequestDetailsAPIDocs,
   '/handyman/portfolio':createOrUpdatePortfolioAPIDocs,
-  '/handyman/preferred-locations':updatePreferredLocationsAPIDocs
+  '/handyman/preferred-locations':updatePreferredLocationsAPIDocs,
+  '/handyman/identity-proof/{identity_id}':updateIdProofDetailsAPIDocs
 };
 
 module.exports = {

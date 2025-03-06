@@ -12,20 +12,24 @@ const properties = {
   'identity_number':{
     '$id':'#root/identity_number',
     'title':'Identity_number',
-    'type':'string',
+    'type':['string'],
+    'default':'',
     'examples':['123456789'],
-    'pattern':'^[0-9]+$'
+    'pattern':'^.{1,20}$'
   },
   'identity_type_id':{
     '$id':'#root/identity_type_id',
     'title':'Identity_type_id',
-    'type':'string',
+    'type':['string'],
+    'default':'',
     'examples':[1],
     'pattern':'^[0-9]+$'
   },
   'file':{
     '$id':'#root/file',
-    'type':'object',  
+    'type':'object',
+    'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
+    'additionalProperties':false,
     'properties':{
       'fieldname':{
         '$id':'#root/file/fieldname',
@@ -52,9 +56,15 @@ const properties = {
         '$id':'#root/file/buffer',
         'type':'object',
         'properties':{
+          'type':{
+            'type':'string',
+            'const':'Buffer'
+          },
           'data':{
-            '$id':'#root/file/buffer/data',
-            'type':'object'
+            'type':'array',
+            'items':{
+              'type':'integer'
+            }
           }
         }
       }
@@ -65,29 +75,33 @@ const properties = {
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':['identity_number', 'identity_type_id', 'file'],
   'properties':properties,
   'additionalProperties':false
 };
 
 /**
  * Update ID Proof Details API
- * @param {Request} req
- * @param {Response} res
- * @returns {Response} JSON
+ * @param {Request} req => HTTP request
+ * @param {Response} res => HTTP response
+ * @returns {Response<JSON>} Sucess message contains ID proof details updated sucessfully
  */
-
 const updateIdProofDetailsAPI = async (req, res) => {
   try {
-    const identity_id = req.parama;
+    // Get the identity_id from the request parameters
+    const {identity_id} = req.params;
     const handyman_id = req?.handyman?.handyman_id;
-    const {identity_number, identity_type_id, file} = req.body;
+    
+    // Get the identity_number and identity_type_id from the request body
+    const {identity_number=undefined, identity_type_id=undefined} = req.body;
+
+    // Get the file from the request
+    const file = req.files?.[0];
     
     // Validate the request body using AJV and the defined JSON Schema
-    ajvMethod.ajvValidation({...req.body, identity_id}, bodyJSONSchema);
+    ajvMethod.ajvValidation({...req.body, identity_id, file}, bodyJSONSchema);
     
-    // Call the function to update the handyman's ID proof details
-    const response = await handyman.updateIdProofDetails(identity_id, handyman_id, identity_number, identity_type_id, file);
+    // Passing the identity_id, handyman_id, identity_number, identity_type_id and file to the function
+    const response = await handyman.updateIdProofDetails(+identity_id, handyman_id, identity_number, +identity_type_id, file);
     
     return res.status(200).json({...response});
   } catch (error) {
