@@ -6,8 +6,8 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 const updateHandymanServicesAPIDocs = {
   'put':{
     'tags':['Handyman'],
-    'summary':'Update Handyman Services.',
-    'description':'Update Handyman service details.',
+    'summary':'Create or Update Handyman Services.',
+    'description':'Create or Update Handyman service details.',
     'produces':['application/json'],
     'consumes':['application/json'],
     'parameters':[

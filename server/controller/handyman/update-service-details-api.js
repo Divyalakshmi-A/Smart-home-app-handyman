@@ -1,5 +1,5 @@
 const ajvMethod = require('../../services/common/ajv-validation');
-const handyman = require('../../services/handyman/update-services-details');
+const handyman = require('../../services/handyman/update-service-details');
 
 const properties = {
   'service_id':{
@@ -14,13 +14,6 @@ const properties = {
     'type':'integer',
     'examples':[1],
     'default':1
-  },
-  'is_active':{
-    '$id':'#root/is_active',
-    'title':'Is Active',
-    'type':'boolean',
-    'examples':[true],
-    'default':true
   }
 };
 
