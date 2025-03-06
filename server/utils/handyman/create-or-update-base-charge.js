@@ -44,10 +44,15 @@ const createOrUpdateBaseCharges = async (baseChargesDetails, db) => {
  * @returns {Promise<Object|null>} A promise that resolves to the matching record if found, or null if no match is found.
  */
 const checkBaseChargeExists = async (condition, db) => {
-  const result = await db.handymanPricing.findOne({
-    'where':condition,
-    'attributes':['service_id', 'base_charge']
-  });
-  return result;
+  try {
+    const result = await db.handymanPricing.findOne({
+      'where':condition,
+      'attributes':['service_id', 'base_charge']
+    });
+    return result;
+  } catch (error) {
+    throw error;
+  }
+
 };
 module.exports = {createOrUpdateBaseCharges, checkBaseChargeExists};

@@ -22,6 +22,7 @@ const createOrUpdateBaseCharges = async (handyman_id, baseChargesDetails) => {
         'handyman_id':handyman_id
       }
     });
+
     if (!isValidServiceId) throw {'message':'This service is not provided by you', 'status':400};
 
     if (!baseChargesDetails.price_id){
