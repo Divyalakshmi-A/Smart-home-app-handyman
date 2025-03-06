@@ -66,7 +66,7 @@ const updateIdProofDetailsAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Invalid file format or missing required fields.'
+              'example':'No valid fields provided for update.'
             }
           }
         }

@@ -8,10 +8,10 @@ const utils = require('../../utils/handyman/update-id-proof-details');
  * @param {number} handyman_id - The unique ID of the handyman Id.
  * @param {string} identity_number - The identity number of the handyman.
  * @param {number} identity_type_id - The unique ID of the identity type.
- * @throws {Object} Throws an error if the identity proof is not found, the file type is invalid, or the database update fails.
+ * @param {Object} file - The identity proof file to be uploaded.
  * @returns {Object} A success message indicating the identity proof was updated sucessfully.
+ * @throws {Object} Throws an error if the identity proof is not found, the file type is invalid, or the database update fails.
  */
-
 const updateIdProofDetails = async (identity_id, handyman_id, identity_number, identity_type_id, file) => {
   try {
     // Initialize database models
@@ -38,15 +38,11 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
     });
 
     // Throw error if the identity proof is not found
-    if (!handymanDetails) throw {'message':'Identity details not found', 'status':404};
+    if (!handymanDetails) throw {'message':'Identity details not found'};
     // Throw error if the identity proof is already verified
     if (handymanDetails?.status === 'Approved') throw {'message':'Identity Proof is already verified', 'status':400};
-
-    /**
-     * It happens when the file type is present
-     * Throw error if the file type is invalid
-     * Passing the identity_type and type to the function
-     */
+    
+    // Passing the identity_type and type to the function
     if (identity_type_id) await utils.identityTypeValidate(handymanDetails.identityDetails.identity_type, handymanDetails.type);
 
     /**
@@ -56,7 +52,7 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
     let identity_file_path = null; 
     if (file) { 
       // Passing the file, file_path and handyman_id to the function 
-      const filevalidate = await utils.fileValidate(file, handyman_id);
+      const filevalidate = await utils.fileformat(file, handyman_id);
       identity_file_path = filevalidate.identity_file_path;
     }
     
@@ -72,12 +68,12 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
     if (file) updateData.file_path = identity_file_path;
 
     // Throw error if no valid fields are provided
-    if (Object.keys(updateData).length === 0) throw {'message':'No valid fields provided for update'};
+    if (Object.keys(updateData).length === 0) throw {'message':'No valid fields provided for update', 'status':400};
 
     // Throw error if the identity proof details are already updated
     if (updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id
       && updateData.identity_number === handymanDetails.identityDetails.identity_number
-      && !file) throw {'message':'Identity proof details are already updated'};
+      && !file) throw {'message':'There is no changes to update', 'status':400};
     
     // Update only provided fields
     const response = await db.handymanIdentity.update(updateData, {
