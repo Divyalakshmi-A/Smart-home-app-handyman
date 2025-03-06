@@ -28,7 +28,6 @@ const handymanAPIPaths = {
   '/handyman/license/{license_id}':deleteLicenseDetailsAPIDocs,
   '/handyman/info':getHandymanInfoAPIDocs,
   '/handyman/preferred-locations':updatePreferredLocationsAPIDocs,
-  '/handyman/preferred-locations':updatePreferredLocationsAPIDocs,
   '/handyman/identity-proof/{identity_id}':updateIdProofDetailsAPIDocs
 };
 
