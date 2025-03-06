@@ -25,21 +25,13 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
     });
 
     // Throw an error if the portfolio does not exist or does not belong to the handyman
-<<<<<<< HEAD
-    if (!portfolio) throw {'status':400, 'message':'Portfolio not found or does not belong to the specified handyman'};
-=======
-    if (!portfolio) throw {statusCode: 404, message: 'Portfolio not found or does not belong to the specified handyman'};
->>>>>>> eedcab41a755451f96994d64795f3fc4f50d35cd
+    if (!portfolio) throw {'status':404, 'message':'Portfolio not found or does not belong to the specified handyman'};
     
     // Delete the portfolio file from the space (storage) if needed
     const deletedFile = await space.deleteObjectFromSpace(portfolio?.file_path);
 
     // Throw an error if the portfolio file deletion fails
-<<<<<<< HEAD
     if (!deletedFile) throw {'status':500, 'message':'Failed to delete portfolio file'};
-=======
-    if (!deletedFile) throw {statusCode: 400, message: 'Failed to delete portfolio file'};
->>>>>>> eedcab41a755451f96994d64795f3fc4f50d35cd
     
     // Delete the portfolio record from the database
     const response = await db.handymanPortfolio.destroy({
@@ -49,11 +41,7 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
       }
     });
 
-<<<<<<< HEAD
     if (!response) throw {'status':500, 'message':'Failed to delete portfolio.'};
-=======
-    if (!response) throw {statusCode: 400, message: 'Failed to delete portfolio.'};
->>>>>>> eedcab41a755451f96994d64795f3fc4f50d35cd
 
     return {'message':'Portfolio deleted successfully'};
   } catch (error) {
