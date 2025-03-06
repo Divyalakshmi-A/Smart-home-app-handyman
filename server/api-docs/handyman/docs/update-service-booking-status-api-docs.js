@@ -4,6 +4,7 @@ const updateServiceBookingStatusAPIDocs = {
   'put':{
     'tags':['Handyman'],
     'description':'API to update handyman personal info',
+    'summary':'Update Service Booking Status.',
     'produces':['application/json'],
     'consumes':['application/json'],
     'parameters':[

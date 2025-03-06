@@ -6,10 +6,17 @@ const {updatePersonalAndAddressInfoAPIDocs} = require('./docs/update-personal-an
 const {updateServiceBookingStatusAPIDocs} = require('./docs/update-service-booking-status-api-docs');
 const {getAllServiceRequestDetailsAPIDocs} = require('./docs/get-all-service-request-api-docs');
 const {createOrUpdatePortfolioAPIDocs} = require('./docs/create-or-update-portfolio-api-docs');
+const {deletePortfolioAPIDocs} = require('./docs/delete-portfolio-api-docs');
+const {getAllCustomerReviewsAPIDocs} = require('./docs/get-all-customer-reviews-api-docs');
+const {deleteLicenseDetailsAPIDocs} = require('./docs/delete-license-details-api-docs');
+const {getHandymanInfoAPIDocs} = require('./docs/get-handyman-info-docs');
+const {updatePreferredLocationsAPIDocs} = require('../handyman/docs/update-preferred-locations-api-docs');
+const {createOrUpdateBaseChargeAPIDocs} = require('../handyman/docs/create-or-update-base-charges-api-docs');
 
 /**
  * Handyman API documents lists
  */
+
 const handymanAPIPaths = {
   '/login':loginAPIDocs,
   '/email-verification':emailVerificationAPIDocs,
@@ -17,7 +24,14 @@ const handymanAPIPaths = {
   '/handyman-info':updatePersonalAndAddressInfoAPIDocs,
   '/service-booking-status':updateServiceBookingStatusAPIDocs,
   '/handyman/service-request':getAllServiceRequestDetailsAPIDocs,
-  '/handyman/portfolio':createOrUpdatePortfolioAPIDocs
+  '/handyman/portfolio':createOrUpdatePortfolioAPIDocs,
+  '/handyman/portfolio/:portfolio_id':deletePortfolioAPIDocs,
+  '/handyman/customer-reviews':getAllCustomerReviewsAPIDocs,
+  '/handyman/license/{license_id}':deleteLicenseDetailsAPIDocs,
+  '/handyman/info':getHandymanInfoAPIDocs,
+  '/handyman/preferred-locations':updatePreferredLocationsAPIDocs,
+  '/handyman/base-charges':createOrUpdateBaseChargeAPIDocs
+
 };
 
 module.exports = {
