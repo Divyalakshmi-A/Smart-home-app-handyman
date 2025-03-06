@@ -7,7 +7,6 @@ const space = require('../space/space-delete-object');
  * @throws {Error} Throws an error if the deletion fails.
  * @returns {Object} returns a success message indicating the deletion was successful.
  */
-
 const deleteInsuranceDetails = async (insurance_id, handyman_id) => {
   try {
     const db = await dbmodel.initializeModels();
@@ -36,7 +35,7 @@ const deleteInsuranceDetails = async (insurance_id, handyman_id) => {
     });
     
     // Throw error if insurance details not deleted
-    if (!response) throw {'status':500, 'message':'Failed to delete license details'};
+    if (!response) throw {'status':500, 'message':'Failed to delete Insurance details'};
 
     return {'message':'Insurance details deleted successfully'};
   } catch (error) {

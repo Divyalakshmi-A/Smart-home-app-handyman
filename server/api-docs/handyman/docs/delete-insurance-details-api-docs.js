@@ -40,10 +40,6 @@ const deleteInsuranceDetailsAPIDocs = {
             'message':{
               'type':'string',
               'example':'Insurance details deleted successfully'
-            },
-            'response':{
-              'type':'string',
-              'example':1
             }
           }
         }
