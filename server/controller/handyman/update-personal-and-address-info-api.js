@@ -184,10 +184,15 @@ const updatePersonalAndAddressInfoAPI = async (req, res) => {
 
     const updatePersonalDetails = req.body;
 
-    const file = req.files?.[0] || null; 
+    const file = req.files?.[0] || null;
+
+    // If file is not present, remove it from validation to avoid errors
+    const validationData = {...updatePersonalDetails};
+
+    if (file) validationData.file = file;
 
     // Validate the request body using AJV and the defined JSON Schema
-    ajvMethod.ajvValidation({...updatePersonalDetails, file}, bodyJSONSchema);
+    ajvMethod.ajvValidation(validationData, bodyJSONSchema);
 
     // Call the function to update the handyman personal info
     const response = await handyman.updatePersonalAndAddressInfo(handyman_id, updatePersonalDetails, file);
