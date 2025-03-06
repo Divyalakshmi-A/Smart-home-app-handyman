@@ -176,22 +176,22 @@ const dbModel = async (sequelize) => {
 
   booking.hasMany(notification, {'foreignKey':'booking_id', 'as':'notification'});
   notification.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
-  
+
   booking.hasOne(serviceProof, {'foreignKey':'booking_id', 'as':'serviceProof'});
   serviceProof.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
-  
+
   serviceProof.hasMany(serviceCompletionProof, {'foreignKey':'proof_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(serviceProof, {'foreignKey':'proof_id', 'as':'serviceProof'});
-  
+
   // ========= SERVICE =========
 
   userQuotesRequest.hasMany(handymanQuotesResponse, {'foreignKey':'quote_id', 'as':'handymanQuotesResponse'});
   handymanQuotesResponse.belongsTo(userQuotesRequest, {'foreignKey':'quote_id', 'as':'userQuotesRequest'});
-  
+
   handymanServices.hasMany(booking, {'foreignKey':'service_id', 'as':'bookings'});
   booking.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
-  handymanServices.hasMany(handymanPricing, {'foreignKey':'service_id', 'as':'handymanPricing'});
+  handymanServices.hasOne(handymanPricing, {'foreignKey':'service_id', 'as':'handymanPricing'});
   handymanPricing.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
   // ========= MESSAGING =========
