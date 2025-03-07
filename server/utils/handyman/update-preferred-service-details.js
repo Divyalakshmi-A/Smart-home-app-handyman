@@ -46,10 +46,9 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
       if (service_id && !existingServices.some(service => service.service_id === service_id)) throw {'status':400, 'message':'Service ID does not exist.'};
       
       /**
-       * Handle different cases:
-       * Reactivate inactive categories
-       * Create new category if not in DB
-       * Deactivate service if service_id is given
+       * If category exists but is inactive, reactivate it
+       * If category does not exist in DB, create a new entry
+       * If service_id is given, deactivate it
        */
       if (!service_id && existingService && existingService.is_active === false) {
         upsertServices.push({handyman_id, 'service_id':existingService.service_id, category_id, 'is_active':true});
