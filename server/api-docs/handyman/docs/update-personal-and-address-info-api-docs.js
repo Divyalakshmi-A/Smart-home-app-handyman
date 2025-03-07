@@ -62,6 +62,13 @@ const updatePersonalAndAddressInfoAPIDocs = {
       },
       {
         'in':'formData',
+        'name':'land_mark',
+        'type':'string',
+        'example':'near park',
+        'description':'Land mark (optional).'
+      },
+      {
+        'in':'formData',
         'name':'state',
         'type':'string',
         'example':'California',
