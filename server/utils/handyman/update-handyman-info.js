@@ -44,7 +44,7 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
         'city':updatePersonalDetails.city,
         'postal_code':updatePersonalDetails.postal_code,
         'country':updatePersonalDetails.country,
-        'landmark':updatePersonalDetails.landmark
+        'land_mark':updatePersonalDetails.land_mark
       },
       {'where':{'handyman_id':handyman_id}, transaction}
     );
