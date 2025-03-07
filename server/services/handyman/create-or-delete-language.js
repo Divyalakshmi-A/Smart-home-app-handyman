@@ -15,7 +15,22 @@ const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove, d
     // Validate all languages to add
     languageUtils.validateLanguages(languagesToAdd);
 
-    // Arrays to store new and removed languages
+    // Fetch existing language records for this handyman
+    const existingLanguages = await db.handymanLanguage.findAll({
+      'where':{handyman_id},
+      'attributes':['handyman_language_id'],
+      'raw':true
+    });
+
+    // Calculate count using the given formula
+    const count = existingLanguages.length - languagesToRemove.length + languagesToAdd.length;
+
+    // Ensure at least one language remains
+    if (count === 0) {
+      throw new Error('At least one language must be assigned to the handyman.');
+    }
+
+    // Arrays to store new languages to create
     const createLanguages = [];
 
     // Check for duplicate languages before adding
@@ -32,16 +47,9 @@ const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove, d
       await db.handymanLanguage.bulkCreate(createLanguages, {transaction});
     }
 
-    // Validate languages to remove
+    // Validate and remove languages if needed
     if (languagesToRemove.length > 0) {
-      // Fetch existing language IDs for this handyman
-      const existingLanguages = await db.handymanLanguage.findAll({
-        'where':{handyman_id},
-        'attributes':['handyman_language_id'],
-        'raw':true
-      });
-
-      // Extract IDs from the database
+      // Extract existing language IDs from the database
       const existingLanguageIds = existingLanguages.map(lang => lang.handyman_language_id);
 
       // Check if any of the languagesToRemove do not exist in the database
@@ -51,7 +59,7 @@ const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove, d
         }
       }
 
-      // Remove selected languages based on IDs
+      // Remove selected languages
       await db.handymanLanguage.destroy({
         'where':{'handyman_language_id':languagesToRemove, handyman_id},
         transaction
@@ -63,4 +71,5 @@ const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove, d
     throw new Error(error.message);
   }
 };
-module.exports={updateLanguages};
+
+module.exports = {updateLanguages};
