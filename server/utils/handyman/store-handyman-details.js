@@ -2,6 +2,7 @@ const utils = require('../../utils/common/hash-password');
 const crypto = require('crypto');
 const space = require('../../services/space/space-put-object');
 const remove = require('../../services/space/space-delete-object');
+const ROOT = process.env.NODE_ENV === 'DEV' ? `${process.env.SPACE_ROOT_FOLDER}-dev` : process.env.SPACE_ROOT_FOLDER;
 
 /**
  * Stores handyman details in the database.
@@ -15,19 +16,9 @@ const remove = require('../../services/space/space-delete-object');
  */
 const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, transaction) => {
   let filePath = null;
-
   try {
-    // Check if a handyman with the provided email already exists
-    const isHandymanExists = await db.handymanInfo.findOne({
-      'where':{'email_id':handymanInfo?.emailId.toLowerCase()}
-    });
-    if (isHandymanExists) throw {'message':'Handyman already exists with this email Id.', 'status':409};
 
     if (profilePicture) {
-      // Validate file format (only JPG, PNG, JPEG allowed)
-      const isValidFileFormat = profilePicture.mimetype.split('/')[1] === 'jpg' || 'png' || 'jpeg';
-      if (!isValidFileFormat) throw {'message':'Upload Image files only', 'status':404};
-
       // Generate a unique identifier for the filename
       const uniqueId = crypto.randomUUID();
 
@@ -35,7 +26,7 @@ const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, tra
       profilePicture.originalname = `${profilePicture.originalname.split('.')[0]}-${uniqueId}.${profilePicture.mimetype.split('/')[1]}`;
 
       // Upload file to Digital Ocean Space and get the file path
-      filePath = await space.putObjectInSpace(profilePicture, 'handyman/documents/profile-pictures');
+      filePath = await space.putObjectInSpace(profilePicture, 'handyman/profile-pictures');
     }
 
     // Hash the password before storing
@@ -57,7 +48,7 @@ const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, tra
         'alternate_contact_number':handymanInfo?.alternateMobileNumber || null,
         'year_of_experience':handymanInfo?.yearsOfExperience,
         'is_background_check':handymanInfo?.isBackgroundCheck,
-        'profile_picture_path':filePath ? filePath : null,
+        'profile_picture_path':filePath ? filePath : `${ROOT}/handyman/profile_pictures/default_pfp.jpg`,
         'is_verified':false,
         'is_active':true
       },
@@ -82,4 +73,31 @@ const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, tra
   }
 };
 
-module.exports = {storeHandymanProfileDetails};
+/**
+ * Validates the handyman's profile details, ensuring the email is unique and the profile picture has a valid format.
+ *
+ * @async
+ * @function validateHandymanProfileDetails
+ * @param {Object} handymanInfo - The information provided by the handyman during profile creation.
+ * @param {Object} profilePicture - The uploaded profile picture file.
+ * @param {Object} db - The database instance for querying existing handyman data.
+ * @returns {Promise<boolean>} Resolves to true if validation is successful.
+ * @throws {Object} Throws an error object with a message and status code if validation fails.
+ */
+const validateHandymanProfileDetails = async(handymanInfo, profilePicture, db) => {
+
+  // Check if a handyman with the provided email already exists
+  const isHandymanExists = await db.handymanInfo.findOne({
+    'where':{'email_id':handymanInfo?.emailId.toLowerCase()}
+  });
+  if (isHandymanExists) throw {'message':'Handyman already exists with this email Id.', 'status':409};
+
+  if (profilePicture){
+    // Validate file format (only JPG, PNG, JPEG allowed)
+    const isValidFileFormat = profilePicture.mimetype.split('/')[1] === 'jpg' || 'png' || 'jpeg';
+    if (!isValidFileFormat) throw {'message':'Upload Image files only', 'status':404};
+  }
+  return true;
+};
+
+module.exports = {storeHandymanProfileDetails, validateHandymanProfileDetails};

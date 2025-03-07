@@ -14,18 +14,8 @@ const remove = require('../../services/space/space-delete-object');
  */
 const storeGovernmentIdDocuments = async (idProofDocuments, handymanInfo, handymanId, db, transaction) => {
   let filePath = null;
-
   try {
     if (idProofDocuments) {
-
-      // Validate Government ID type
-      const isValidIdType = await db.identityType.findOne({'where':{'identity_type_id':handymanInfo?.govtIdType}});
-      if (!isValidIdType) throw {'message':'Invalid government ID type', 'status':404};
-
-      // Validate file format (only PDF, JPG, PNG, JPEG allowed)
-      const isValidFileFormat = idProofDocuments.mimetype.split('/')[1] === 'pdf'|| 'jpg' || 'png' || 'jpeg';
-      if (!isValidFileFormat) throw {'message':'Upload PDF or Image files only', 'status':404};
-
       // Rename file to include handymanId for uniqueness
       idProofDocuments.originalname = `${idProofDocuments.originalname.split('.')[0]}-${handymanId}.${idProofDocuments.mimetype.split('/')[1]}`;
 
@@ -59,4 +49,36 @@ const storeGovernmentIdDocuments = async (idProofDocuments, handymanInfo, handym
   }
 };
 
-module.exports = {storeGovernmentIdDocuments};
+/**
+ * Validates the government ID type for a handyman.
+ *
+ * @param {Object} handymanInfo - Handyman's details including government ID info.
+ * @param {Object} db - Database instance containing models.
+ * @returns {Promise<boolean>} - Returns true if the government ID type is valid.
+ * @throws {Error} - Throws an error if the government ID type is invalid.
+ */
+const validateGovtId = async(handymanInfo, db) => {
+
+  // Validate Government ID type
+  const isValidIdType = await db.identityType.findOne({'where':{'identity_type_id':handymanInfo?.govtIdType}});
+  if (!isValidIdType) throw {'message':'Invalid government ID type', 'status':404};
+  return true;
+};
+
+/**
+ * Validates the format of the government ID proof document.
+ *
+ * @param {Object} idProofDocuments - The uploaded ID proof document.
+ * @returns {boolean} - Returns true if the file format is valid.
+ * @throws {Error} - Throws an error if the file format is invalid.
+ */
+const validateGovtIdProof = (idProofDocuments) => {
+
+  // Validate file format (only PDF, JPG, PNG, JPEG allowed)
+  const isValidFileFormat = idProofDocuments.mimetype.split('/')[1] === 'pdf'|| 'jpg' || 'png' || 'jpeg';
+  if (!isValidFileFormat) throw {'message':'Upload PDF or Image files only', 'status':404};
+
+  return true;
+};
+
+module.exports = {storeGovernmentIdDocuments, validateGovtId, validateGovtIdProof};

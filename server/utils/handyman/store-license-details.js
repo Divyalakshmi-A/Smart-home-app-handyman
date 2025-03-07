@@ -4,7 +4,6 @@ const remove = require('../../services/space/space-delete-object');
 
 /**
  * Stores handyman license details in the database.
- *
  * @param {Object} licenseDocument - The uploaded license document.
  * @param {Object} handymanLicenseInfo - Handyman license details.
  * @param {String} handymanId - Unique ID of the handyman.
@@ -17,29 +16,13 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
   let filePath = null;
   try {
 
-    // Validate Government ID type
-    const isValidLicenseType = await db.licenseType.findOne({'where':{'license_type_id':handymanLicenseInfo?.licenseType}});
-    if (!isValidLicenseType) throw {'message':'Invalid License type', 'status':404};
-
     if (licenseDocument){
-      // Validate file format (only PDF allowed)
-      const isValidFileFormat = licenseDocument?.mimetype.split('/')[1] === 'pdf' || 'jpg' || 'png' || 'jpeg';
-      if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':404};
-
       // Rename file to include handymanId for uniqueness
       licenseDocument.originalname = `${licenseDocument?.originalname.split('.')[0]}-${handymanId}.${licenseDocument?.mimetype.split('/')[1]}`;
 
       // Upload file to Digital Ocean Space and get the file path
       filePath = await space.putObjectInSpace(licenseDocument, 'handyman/documents/licenses');
     }
-
-    // Convert license issued date and expiry date to UTC Date object
-    const licenseIssuedDate = handymanLicenseInfo.licenseIssuedDate ? moment.utc(handymanLicenseInfo.licenseIssuedDate, 'YYYY-MM-DD').toDate() : null;
-
-    const licenseExpiryDate = handymanLicenseInfo.licenseExpiryDate ? moment.utc(handymanLicenseInfo.licenseExpiryDate, 'YYYY-MM-DD').toDate() : null;
-
-    // Check if the license expiry date is in the past
-    if (licenseExpiryDate && moment.utc().isAfter(licenseExpiryDate)) throw {'message':'License has expired', 'status':400};
 
     // Create handyman license detail in the database
     const handymanLicenseDetail = await db.handymanLicense.upsert(
@@ -75,4 +58,37 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
   }
 };
 
-module.exports = {storeHandymanLicenseDetails};
+/**
+ * Validates the handyman's license details, ensuring the license type is valid,
+ * the uploaded file is in an allowed format, and the license dates are correct.
+ *
+ * @async
+ * @function validateLicenseDetails
+ * @param {Object} licenseDocument - The uploaded license document.
+ * @param {Object} db - The database instance for querying license types.
+ * @returns {Promise<Object>} Resolves to an object containing filePath, licenseIssuedDate, and licenseExpiryDate.
+ * @throws {Object} Throws an error object with a message and status code if validation fails.
+ */
+const validateLicenseDetails = async(licenseDocument, handymanLicenseInfo, db) => {
+  // Validate Government ID type
+  const isValidLicenseType = await db.licenseType.findOne({'where':{'license_type_id':handymanLicenseInfo?.licenseType}});
+  if (!isValidLicenseType) throw {'message':'Invalid License type', 'status':404};
+
+  if (licenseDocument){
+    // Validate file format (only PDF allowed)
+    const isValidFileFormat = licenseDocument?.mimetype.split('/')[1] === 'pdf' || 'jpg' || 'png' || 'jpeg';
+    if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':404};
+  }
+
+  // Convert license issued date and expiry date to UTC Date object
+  const licenseIssuedDate = handymanLicenseInfo.licenseIssuedDate ? moment.utc(handymanLicenseInfo.licenseIssuedDate, 'YYYY-MM-DD').toDate() : null;
+
+  const licenseExpiryDate = handymanLicenseInfo.licenseExpiryDate ? moment.utc(handymanLicenseInfo.licenseExpiryDate, 'YYYY-MM-DD').toDate() : null;
+
+  // Check if the license expiry date is in the past
+  if (licenseExpiryDate && moment.utc().isAfter(licenseExpiryDate)) throw {'message':'License has expired', 'status':400};
+
+  return {'filePath':filePath, 'licenseIssuedDate':licenseIssuedDate, 'licenseExpiryDate':licenseExpiryDate};
+};
+
+module.exports = {storeHandymanLicenseDetails, validateLicenseDetails};

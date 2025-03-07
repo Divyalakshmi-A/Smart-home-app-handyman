@@ -12,13 +12,6 @@ const validate = require('../../utils/handyman/validate-cities-in-state-list');
  */
 const storeAddress = async (handymanInfo, handymanId, db, transaction) => {
   try {
-    // Validate city and state
-    const checkCityandState = [{
-      'city':handymanInfo?.city,
-      'state':handymanInfo?.state
-    }];
-
-    await validate.validateCitiesInStateList(checkCityandState);
     // Insert handyman address into the database
     const response = await db.handymanAddress.create({
       'handyman_id':handymanId,
@@ -38,4 +31,25 @@ const storeAddress = async (handymanInfo, handymanId, db, transaction) => {
   }
 };
 
-module.exports = {storeAddress};
+/**
+ * Validates the city and state information for a handyman.
+ *
+ * @async
+ * @param {Object} handymanInfo - The handyman's information.
+ * @param {string} handymanInfo.city - The city where the handyman operates.
+ * @param {string} handymanInfo.state - The state where the handyman operates.
+ * @returns {Promise<void>} A promise that resolves when the validation is complete.
+ * @throws {Error} Throws an error if the city and state validation fails.
+ */
+const validateAddress = async(handymanInfo) => {
+  // Validate city and state
+  const checkCityandState = [{
+    'city':handymanInfo?.city,
+    'state':handymanInfo?.state
+  }];
+
+  const response = await validate.validateCitiesInStateList(checkCityandState);
+  return response;
+};
+
+module.exports = {storeAddress, validateAddress};
