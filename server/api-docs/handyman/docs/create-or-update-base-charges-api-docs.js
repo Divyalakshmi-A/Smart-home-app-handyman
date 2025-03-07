@@ -27,12 +27,12 @@ const createOrUpdateBaseChargeAPIDocs = {
           'type':'object',
           'properties':{
             'price_id':{
-              'type':'string',
+              'type':'number',
               'example':2
             },
             'service_id':{
-              'type':'string',
-              'example':'1'
+              'type':'number',
+              'example':1
             },
             'base_charge':{
               'type':'number',

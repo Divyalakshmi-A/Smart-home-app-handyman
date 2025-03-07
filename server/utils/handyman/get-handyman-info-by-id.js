@@ -90,7 +90,6 @@ const getHandymanInfoById = async (handyman_id) => {
           'as':'portfolio',
           'attributes':['portfolio_id', 'title', 'description', 'file_path'],
           'required':false
-  
         },
         {
           'model':db.handymanWorkHours,
