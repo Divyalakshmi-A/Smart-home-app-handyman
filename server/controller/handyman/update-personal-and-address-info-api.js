@@ -117,14 +117,12 @@ const properties = {
     'examples':['Near Dominos Pizza'],
     'maxLength':255
   },
-  'years_of_experience':{
+  'year_of_experience':{
     '$id':'#root/yearsOfExperience',
     'title':'yearsOfExperience',
     'type':'string',
     'default':'',
-    'examples':[
-      '1'
-    ],
+    'examples':['1'],
     'pattern':'^[0-9]+$',
     'minLength':1,
     'maxLength':3
@@ -179,7 +177,7 @@ const properties = {
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':['about_me', 'type', 'contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country', 'years_of_experience'],
+  'required':['about_me', 'type', 'contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country', 'year_of_experience'],
   'properties':properties,
   'additionalProperties':false
 };

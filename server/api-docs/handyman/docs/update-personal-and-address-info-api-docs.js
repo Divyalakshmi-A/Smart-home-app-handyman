@@ -90,6 +90,13 @@ const updatePersonalAndAddressInfoAPIDocs = {
       },
       {
         'in':'formData',
+        'name':'year_of_experience',
+        'type':'string',
+        'example':'5',
+        'description':'Years of experience in the field.'
+      },
+      {
+        'in':'formData',
         'name':'profile_picture_path',
         'type':'file',
         'description':'Profile Picture (jpg, jpeg, png only).'
