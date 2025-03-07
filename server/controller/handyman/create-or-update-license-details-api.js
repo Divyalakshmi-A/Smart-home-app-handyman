@@ -104,7 +104,7 @@ const bodyJSONSchema = {
  * Create or Update handyman portfolio details.
  * @param {Request} req - HTTP request
  * @param {Response} res - HTTP response.
- * @returns {Promise<Response<JSON>>} Response message
+ * @returns {Response<JSON>} Response message
  */
 const createOrUpdateLicenseDetailsAPI = async (req, res) => {
   try {

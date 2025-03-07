@@ -66,7 +66,7 @@ const createOrUpdateLicenseDetailsAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'License Details updated successfully or License Details added successfully.'
+              'example':'License Details updated successfully || License Details added successfully.'
             }
           }
         }

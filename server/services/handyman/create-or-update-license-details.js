@@ -1,11 +1,12 @@
 const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/store-license-details');
 const remove = require('../../services/space/space-delete-object');
+
 /**
- * Create or update a handyman's portfolio.
- * @param {number} handyman_id - The ID of the handyman.
- * @param {Object} portfolioDetails - Details of the portfolio, including title and description.
- * @param {Object} [file] - The uploaded file object.
+ * Create or update a handyman's license detials.
+ * @param {Object} licenseFileDocument - License file document in object format
+ * @param {Object} handymanLicenseInfo - Details of the handyman license, including licenseType, licenseNumber, licenseIssuedDate, licenseExpiryDate.
+ * @param {Object} handymanId - The ID of the handyman.
  * @returns {Promise<Object>} A message indicating success or failure.
  * @throws {Error} Throws an error if the operation fails.
  */
@@ -21,9 +22,7 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
     };
 
     // Check with license id if it is present
-    if (handymanLicenseInfo?.licenseId) {
-      whereClause['license_id'] = handymanLicenseInfo.licenseId;
-    }
+    if (handymanLicenseInfo?.licenseId) whereClause['license_id'] = handymanLicenseInfo.licenseId;
 
     const existingLicenseDetails =  await db.handymanLicense.findOne({
       'where':whereClause,
@@ -34,12 +33,10 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
     if (!handymanLicenseInfo.licenseId && existingLicenseDetails) throw {'message':'License already exists for this handyman', 'status':400};
 
     // Check if the license type is valid for this handyman
-    if (handymanLicenseInfo.licenseId && !existingLicenseDetails) throw {'message':'You Cannot update this license details', 'status':400};
+    if (handymanLicenseInfo.licenseId && !existingLicenseDetails) throw {'message':'License Details not found', 'status':400};
 
     // Include the existing license file path if the license file is not uploaded
-    if (!licenseFileDocument){
-      handymanLicenseInfo['license_file_path'] = existingLicenseDetails?.license_file_path;
-    }
+    if (!licenseFileDocument)handymanLicenseInfo['license_file_path'] = existingLicenseDetails?.license_file_path;
 
     // Calls the function to create or update the license details
     const response = await utils.storeHandymanLicenseDetails(licenseFileDocument, handymanLicenseInfo, handymanId, db, transaction);
@@ -47,6 +44,7 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
     // Commit the transaction
     await transaction.commit();
 
+    // Check if the license was updated or created
     if (handymanLicenseInfo.licenseId && response.handymanLicenseDetail){
 
       if (licenseFileDocument){
@@ -60,7 +58,6 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
           console.error('Failed to delete uploaded file:', deleteError);
         }
       }
-
       return {'message':'License Details updated successfully', 'status':200};
     } else if (response.handymanLicenseDetail)  return {'message':'License Details Added successfully', 'status':200};
     else throw {'message':'Failed to update license details', 'status':400};
