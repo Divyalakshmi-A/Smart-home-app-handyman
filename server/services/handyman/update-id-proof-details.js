@@ -61,7 +61,12 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
     if (identity_number) updateData.identity_number = identity_number;
     if (identity_type_id) updateData.identity_type_id = identity_type_id;
     
-    // Throw error if the identity proof details are already updated
+    /**
+     * Both identity_type_id and identity_number remain unchanged, and no new file is uploaded throws error
+     * The identity_type_id remains unchanged, no file is uploaded, and identity_number is not provided for update throws error
+     * The identity_number remains unchanged, no file is uploaded, and identity_type_id is not provided for update throws error
+     * If above any of the conditions are met, throws error
+     */
     if (((updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id && updateData.identity_number === handymanDetails.identityDetails.identity_number) && !file)
       || ((updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id && (!file)) 
           && (!updateData.identity_number))

@@ -8,7 +8,6 @@ const space = require('../../services/space/space-put-object');
  * @returns {string} The file path of the uploaded file path in the Digital Ocean.
  * @throws {Object} Throws an error if the file format is invalid or the database update fails.
  */
-
 const storeFileInSpace = async (file, handyman_id) => {
   try {
     // Validate file format
