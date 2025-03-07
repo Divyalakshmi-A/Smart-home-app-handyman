@@ -9,10 +9,10 @@ const handyman = require('../../utils/handyman/update-service-details');
  * @throws {Error} - If any validation fails or a database operation fails.
  */
 const updateServiceDetails = async (handyman_id, preferredServices) => {
-  // Initialize database models
-  const db = await model.initializeModels();
-
   try {
+    // Initialize database models
+    const db = await model.initializeModels();
+    
     // Process and validate service updates
     const {upsertServices, deletePricingIds} = await handyman.updatePreferredServiceDetails(db, handyman_id, preferredServices);
 

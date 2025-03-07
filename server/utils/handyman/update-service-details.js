@@ -88,6 +88,13 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
     let deactivatedCount = 0;
     let newlyActivatedCount = 0;
 
+    /**
+     * Process the handyman's services for update.
+     * Reactivates inactive categories.
+     * Creates new service entries if the category does not exist.
+     * Deactivates services if a service_id is provided.
+     * Ensures at least one active service remains.
+     */
     for (const service of preferredServices) {
       const {service_id, category_id} = service;
       const existingService = serviceDetails.get(category_id);
@@ -96,9 +103,21 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
       if (service_id && !existingServices.some(service => service.service_id === service_id)) throw {'status':400, 'message':'Service ID does not exist.'};
             
       /**
-       * If category exists but is inactive, reactivate it
-       * If category does not exist in DB, create a new entry
-       * If service_id is given, deactivate it
+       * Case 1:
+       * If the category exists but is currently inactive, reactivate it.
+       * - This means the handyman had previously deactivated this service but wants it active again.
+       * - Since we are reactivating, increment newlyActivatedCount.
+       * Case 2:
+       * If the category does not exist in the database, create a new entry.
+       * - This means the handyman is adding a completely new service.
+       * - Since this is a new activation, increment newlyActivatedCount.
+       * Case 3:
+       * If a `service_id` is provided, deactivate that service.
+       * - This means the handyman is removing a service they previously had.
+       * - Since we are deactivating a service, increment deactivatedCount.
+       * - Also, store the `service_id` in `deletePricingIds` so we can remove related pricing info.
+       * Case 4:
+       * If none of the above conditions not satisfied, throw input is invalid.
        */
       if (!service_id && existingService && existingService.is_active === false) {
         upsertServices.push({
@@ -125,11 +144,8 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
         });
         deletePricingIds.push(service_id);
         deactivatedCount++;
-      } else {
-        throw {'status':400, 'message':'Invalid Input.'};
-      }
+      } else throw {'status':400, 'message':'Invalid Input.'};
     }
-    
     if (newlyActivatedCount === 0){
       if (activeServicesCount - deactivatedCount <= 0) throw {'status':400, 'message':'Handyman must have at least one active service.'};
     }
@@ -153,7 +169,14 @@ const updateServiceDetailsQuery = async (db, upsertServices, deletePricingIds) =
   const transaction = await db.sequelize.transaction();
 
   try {
-    // Perform bulk upsert operation
+    /**
+     *  Ensures that if a service already exists for the handyman (same category_id),
+     *  it updates the 'is_active' status instead of inserting a duplicate record.
+     *  Ensures correct activation/deactivation: If a service was previously inactive,
+     *  this updates it to active instead of creating a new row.
+     *  The updateOnDuplicate option in Sequelize specifies which fields to update if a row key already exists.
+     *  Optimizes performance: Performs both insert and update in a single query,
+     */
     if (upsertServices.length > 0) {
       await db.handymanServices.bulkCreate(upsertServices, {
         'updateOnDuplicate':['is_active'],
