@@ -3,7 +3,7 @@ const {validationErrorResponse, internalServerResponse} = require('../../common-
 /**
  * API documentation for adding or removing handyman languages.
  */
-const createOrDeleteLanguagesAPIDocs = {
+const createOrDeleteLanguageAPIDocs = {
   'post':{
     'tags':['Handyman'],
     'summary':'Add or remove languages for a handyman',
@@ -70,4 +70,4 @@ const createOrDeleteLanguagesAPIDocs = {
   }
 };
 
-module.exports = {createOrDeleteLanguagesAPIDocs};
+module.exports = {createOrDeleteLanguageAPIDocs};
