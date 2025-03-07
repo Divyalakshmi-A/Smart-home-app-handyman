@@ -25,7 +25,7 @@ const deleteCertificate = async (certificate_id, handyman_id) => {
     });
 
     // Throw an error if the certificate does not exist or does not belong to the handyman
-    if (!certificate) throw {'status':500, 'message':'Certificate not found or does not belong to the specified handyman'};
+    if (!certificate) throw {'status':400, 'message':'Certificate not found or does not belong to the specified handyman'};
     
     // Delete the certificate file from the space (storage) if needed
     const deletedFile = await space.deleteObjectFromSpace(certificate?.certificate_file_path);

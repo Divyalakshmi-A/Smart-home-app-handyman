@@ -41,14 +41,18 @@ const deleteCertificateAPIDocs = {
           }
         }
       },
-      '404':{
-        'description':'Bad Request - Invalid certificate ID format or missing required parameters',
+      '400':{
+        'description':'Certificate not found or does not belong to the specified handyman',
         'schema':{
           'type':'object',
           'properties':{
-            'error':{
+            'status':{
+              'type':'integer',
+              'example':400
+            },
+            'message':{
               'type':'string',
-              'example':'Invalid certificate ID format.'
+              'example':'Certificate not found or does not belong to the specified handyman'
             }
           }
         }

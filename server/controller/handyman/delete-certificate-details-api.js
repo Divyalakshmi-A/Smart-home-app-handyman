@@ -20,7 +20,7 @@ const paramJSONSchema = {
 
 /**
  * Delete Certificate API
- * This endpoint deletes a specific Certificate based on the provided request certificate ID.
+ * This endpoint deletes a specific Certificate based on the provided certificate ID.
  * @param {Request} req - The request object containing Certificate ID and other relevant data.
  * @param {Response} res - The response object used to send back the result.
  * @returns {JSON} - A JSON response with a success or failure message.
