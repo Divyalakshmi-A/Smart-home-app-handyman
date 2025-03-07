@@ -41,7 +41,7 @@ const bodyJsonSchema = {
  * @param {response} res => HTTP response.
  * @returns {Response<JSON>} message
  */
-const updateServicesDetailsAPI = async (req, res) => {
+const updateServiceDetailsAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;
 
@@ -51,7 +51,7 @@ const updateServicesDetailsAPI = async (req, res) => {
     ajvMethod.ajvValidation(req.body, bodyJsonSchema);
 
     // Update handyman preferred services
-    const response = await handyman.updateServicesDetails(handyman_id, preferredServices);
+    const response = await handyman.updateServiceDetails(handyman_id, preferredServices);
 
     return res.status(200).json({...response});
   } catch (err) {
@@ -61,4 +61,4 @@ const updateServicesDetailsAPI = async (req, res) => {
   }
 };
 
-module.exports = {updateServicesDetailsAPI};
+module.exports = {updateServiceDetailsAPI};

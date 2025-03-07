@@ -1,9 +1,9 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
 /**
- * Update Handyman Services API Swagger Documentation
+ * Create or Update Handyman Service API Swagger Documentation
  */
-const updateHandymanServicesAPIDocs = {
+const updateHandymanServiceAPIDocs = {
   'put':{
     'tags':['Handyman'],
     'summary':'Create or Update Handyman Services.',
@@ -82,4 +82,4 @@ const updateHandymanServicesAPIDocs = {
   }
 };
 
-module.exports = {updateHandymanServicesAPIDocs};
+module.exports = {updateHandymanServiceAPIDocs};
