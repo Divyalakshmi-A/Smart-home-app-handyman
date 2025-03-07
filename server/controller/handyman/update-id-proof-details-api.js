@@ -90,7 +90,7 @@ const updateIdProofDetailsAPI = async (req, res) => {
     // Get the identity_id from the request parameters
     const {identity_id} = req.params;
     const handyman_id = req?.handyman?.handyman_id;
-    
+
     // Get the identity_number and identity_type_id from the request body
     const {identity_number=undefined, identity_type_id=undefined} = req.body;
 

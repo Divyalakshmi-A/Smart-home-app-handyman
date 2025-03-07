@@ -38,24 +38,19 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
     });
 
     // Throw error if the identity proof is not found
-    if (!handymanDetails) throw {'message':'Identity details not found'};
+    if (!handymanDetails) throw {'message':'Identity details not found', 'status':404};
+
     // Throw error if the identity proof is already verified
     if (handymanDetails?.status === 'Approved') throw {'message':'Identity Proof is already verified', 'status':400};
     
-    // Passing the identity_type and type to the function
+    /**
+     * Throw error if the identity type is invalid
+     * The results are stored in the identityTypeValidate variable
+     * identityTypeValidate include identity_type, type
+     * This function returns true if the combination of handyman type and identity type is valid
+     */ 
     if (identity_type_id) await utils.identityTypeValidate(handymanDetails.identityDetails.identity_type, handymanDetails.type);
 
-    /**
-     * Upload new file
-     * The results are stored in the identity_file_path variable
-     */
-    let identity_file_path = null; 
-    if (file) { 
-      // Passing the file, file_path and handyman_id to the function 
-      const filevalidate = await utils.fileformat(file, handyman_id);
-      identity_file_path = filevalidate.identity_file_path;
-    }
-    
     /**
      * Prepare update object dynamically
      * Update only provided fields
@@ -65,15 +60,29 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
     const updateData = {};
     if (identity_number) updateData.identity_number = identity_number;
     if (identity_type_id) updateData.identity_type_id = identity_type_id;
+    
+    // Throw error if the identity proof details are already updated
+    if (((updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id && updateData.identity_number === handymanDetails.identityDetails.identity_number) && !file)
+      || ((updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id && (!file)) 
+          && (!updateData.identity_number))
+      || (updateData.identity_number === handymanDetails.identityDetails.identity_number && (!file)) 
+          && (!updateData.identity_type_id)) 
+      throw {'message':'There is no changes to update', 'status':400};
+
+    /**
+     * Fileformat function is used to validate file format and upload file to Digital Ocean
+     * The results are stored in the identity_file_path variable
+     */
+    let identity_file_path = null; 
+    if (file) { 
+      const filevalidate = await utils.storeFileInSpace(file, handyman_id);
+      identity_file_path = filevalidate.identity_file_path;
+    }
+    
     if (file) updateData.file_path = identity_file_path;
 
     // Throw error if no valid fields are provided
     if (Object.keys(updateData).length === 0) throw {'message':'No valid fields provided for update', 'status':400};
-
-    // Throw error if the identity proof details are already updated
-    if (updateData.identity_type_id === handymanDetails.identityDetails.identity_type_id
-      && updateData.identity_number === handymanDetails.identityDetails.identity_number
-      && !file) throw {'message':'There is no changes to update', 'status':400};
     
     // Update only provided fields
     const response = await db.handymanIdentity.update(updateData, {
@@ -84,7 +93,7 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
     if (response) {
       // Delete old ID proof file if a new one was uploaded
       if (file && handymanDetails.identityDetails.file_path) await remove.deleteObjectFromSpace(handymanDetails.identityDetails.file_path);
-    } else throw {'message':'Failed to update ID proof details'};
+    } else throw {'message':'Failed to update ID proof details', 'status':500};
 
     return {'message':'ID proof details updated successfully'};
 

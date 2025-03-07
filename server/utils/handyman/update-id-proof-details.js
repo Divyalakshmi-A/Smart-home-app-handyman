@@ -9,7 +9,7 @@ const space = require('../../services/space/space-put-object');
  * @throws {Object} Throws an error if the file format is invalid or the database update fails.
  */
 
-const fileformat = async (file, handyman_id) => {
+const storeFileInSpace = async (file, handyman_id) => {
   try {
     // Validate file format
     const allowedFormats = ['jpg', 'jpeg', 'png', 'pdf'];
@@ -23,7 +23,7 @@ const fileformat = async (file, handyman_id) => {
     identity_file_path = await space.putObjectInSpace(file, 'handyman/documents/government-id-proof');
   
     // Throw error if file upload fails
-    if (!identity_file_path) throw {'message':'Failed to upload file'};
+    if (!identity_file_path) throw {'message':'Failed to upload file', 'status':500};
   
     // Return file path
     return {identity_file_path};
@@ -37,14 +37,14 @@ const fileformat = async (file, handyman_id) => {
  * Validates the combination of handyman type and identity type.
  * @param {string} identity_type - The identity type of the handyman.
  * @param {string} type - The type of the handyman.
- * @throws {Object} Throws an error if the combination of handyman type and identity type is invalid.
  * @returns {boolean} True if the combination of handyman type and identity type is valid.
+ * @throws {Object} Throws an error if the combination of handyman type and identity type is invalid.
  */
 const identityTypeValidate = async (identity_type, type) => {
   try {
     if ((!type === 'Business' && !identity_type === 'Employer Identification Number (EIN)')
       || (!type === 'Individual' && identity_type === 'Employer Identification Number (EIN)')) 
-      throw {'message':'Invalid combination of handyman type and identity type'};
+      throw {'message':'Invalid combination of handyman type and identity type', 'status':404};
     
     return true;
   } catch (error) {
@@ -53,4 +53,4 @@ const identityTypeValidate = async (identity_type, type) => {
 
 };
 
-module.exports = {fileformat, identityTypeValidate};
+module.exports = {storeFileInSpace, identityTypeValidate};

@@ -66,7 +66,7 @@ const updateIdProofDetailsAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'No valid fields provided for update.'
+              'example':'No valid fields provided for update || Identity Proof is already verified || There is no changes to update.'
             }
           }
         }
@@ -78,7 +78,7 @@ const updateIdProofDetailsAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Identity details not found.'
+              'example':'Identity details not found || Invalid file format.'
             }
           }
         }
