@@ -5,16 +5,14 @@ const properties = {
   'price_id':{
     '$id':'#root/price_id',
     'title':'price ID',
-    'type':'string',
-    'examples':['1'],
-    'pattern':'^[0-9]+$'
+    'type':'number',
+    'examples':[1]
   },
   'service_id':{
     '$id':'#root/service_id',
     'title':'Service ID',
-    'type':'string',
-    'examples':['1'],
-    'pattern':'^[0-9]+$'
+    'type':'number',
+    'examples':[1]
   },
   'base_charge':{
     '$id':'#root/base_charge',
