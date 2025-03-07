@@ -47,6 +47,7 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
     // Check if the license was updated or created
     if (handymanLicenseInfo.licenseId && response.handymanLicenseDetail){
 
+      // Check if the license file is uploaded
       if (licenseFileDocument){
         // Delete the existing license file from Digital Ocean Space
         try {

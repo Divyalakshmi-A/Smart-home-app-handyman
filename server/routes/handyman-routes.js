@@ -16,7 +16,6 @@ const {updatePreferredLocationsAPI} = require('../controller/handyman/update-pre
 const {createOrUpdateBaseChargesAPI} = require('../controller/handyman/create-or-update-base-charges-api');
 const {createOrUpdateLicenseDetailsAPI} = require('../controller/handyman/create-or-update-license-details-api');
 
-
 const handymanRoutes = (app) => {
   // login API
   app.post('/api/login', loginAPI);
@@ -44,7 +43,7 @@ const handymanRoutes = (app) => {
 
   // Delete handyman certificate details
   app.delete('/api/handyman/certificate/:certificate_id', verifyToken, deleteCertificateAPI);
-  
+
   // Delete insurance details API
   app.delete('/api/handyman/insurance/:insurance_id', verifyToken, deleteInsuranceDetailsAPI);
 
@@ -64,7 +63,7 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman/base-charges', verifyToken, createOrUpdateBaseChargesAPI);
 
   // Create or Update handyman license details.
-  app.put('/api/handyman/license-details', verifyToken, createOrUpdateLicenseDetailsAPI);
+  app.put('/api/handyman/license', verifyToken, createOrUpdateLicenseDetailsAPI);
 
 };
 
