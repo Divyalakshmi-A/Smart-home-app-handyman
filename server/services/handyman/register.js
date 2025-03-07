@@ -78,10 +78,12 @@ const register = async (handymanInfo, idProofDocuments, licenseProofDocuments, p
       // Store handyman id proof document to delete from S3 incase of failure
       files.push(storeIdProofResponse?.filePath);
 
-      // Store handyman license Details
-      const storeLicenseDetails = await licenses.storeHandymanLicenseDetails(licenseProofDocuments, handymanInfo.licenseDetails, handymanId, db, transaction);
-      // Store handyman license proof document to delete from S3 incase of failure
-      files.push(storeLicenseDetails?.filePath);
+      if (handymanInfo?.licenseDetails){
+        // Store handyman license Details
+        const storeLicenseDetails = await licenses.storeHandymanLicenseDetails(licenseProofDocuments, handymanInfo.licenseDetails, handymanId, db, transaction);
+        // Store handyman license proof document to delete from S3 incase of failure
+        files.push(storeLicenseDetails?.filePath);
+      }
 
       // Send OTP to the handyman's email
       const response = await common.generateAndSendOTP(
