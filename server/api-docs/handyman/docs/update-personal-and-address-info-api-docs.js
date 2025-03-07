@@ -92,7 +92,35 @@ const updatePersonalAndAddressInfoAPIDocs = {
         'in':'formData',
         'name':'profile_picture_path',
         'type':'file',
-        'description':'Profile Picture (jpg,jpeg,png only).'
+        'description':'Profile Picture (jpg, jpeg, png only).'
+      },
+      {
+        'in':'formData',
+        'name':'about_me',
+        'type':'string',
+        'example':'Providing top-notch plumbing services for over a decade.',
+        'description':'About handyman'
+      },
+      {
+        'in':'formData',
+        'name':'business_name',
+        'type':'string',
+        'example':'Doe Plumbing Services',
+        'description':'The name of the business'
+      },
+      {
+        'in':'formData',
+        'name':'business_type',
+        'type':'string',
+        'example':'Plumbing',
+        'description':'The type of business'
+      },
+      {
+        'in':'formData',
+        'name':'referral_code',
+        'type':'string',
+        'example':'REF123456',
+        'description':'Referral code for the handyman'
       }
     ],
     'responses':{
