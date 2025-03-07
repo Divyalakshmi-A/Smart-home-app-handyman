@@ -17,10 +17,7 @@ const updateServicesDetails = async (handyman_id, preferredServices) => {
   const transaction = await db.sequelize.transaction();
 
   try {
-    /**
-     * Extract unique category IDs from the provided preferredServices array.
-     * This ensures we only validate each category once.
-     */
+    // Extract unique category IDs from the provided preferredServices array
     const categoryIds = [...new Set(preferredServices.map(service => service.category_id))];
 
     // Validate that all category IDs exist in the database
@@ -29,10 +26,7 @@ const updateServicesDetails = async (handyman_id, preferredServices) => {
     // Check for duplicate category entries in the provided services list
     handyman.checkForDuplicateCategories(preferredServices);
 
-    /**
-     * Retrieve the handyman's existing services from the database.
-     * These services are stored in a Map for quick lookups based on category_id.
-     */
+    // Fetch existing services for the handyman from the database
     const existingServices = await db.handymanServices.findAll({
       'where':{handyman_id},
       transaction
@@ -41,68 +35,56 @@ const updateServicesDetails = async (handyman_id, preferredServices) => {
     // Create a Map to store existing services with category_id as the key.
     const serviceDetails = new Map(existingServices.map(service => [service.category_id, service]));
 
-    // Extract all existing service_ids to validate existence
-    const existingServiceIds = new Set(existingServices.map(service => service.service_id));
-
-    // Arrays to store services that need to be created, updated, or deleted
-    const createServices = [];
-    const updateServices = [];
+    // Prepare an array for upsert and delete operations
+    const upsertServices = [];
     const deletePricingIds = [];
 
-    /**
-     * Iterate through the preferred services and determine the appropriate action:
-     * If the service exists but is inactive, mark it as active.
-     * If the service does not exist, create a new entry.
-     * If a service_id is provided, mark the service as inactive and remove pricing details.
-     */
     for (const service of preferredServices) {
       const {service_id, category_id} = service;
       const existingService = serviceDetails.get(category_id);
 
       // If service_id exists but is not in the database, throw an error
-      if (service_id && !existingServiceIds.has(service_id)) throw {'status':400, 'message':'Service ID does not exist.'};
+      if (service_id && !existingServices.some(service => service.service_id === service_id)) throw {'status':400, 'message':'Service ID does not exist.'};
       
-      // If the service is already inactive, throw an error to prevent unnecessary updates
-      if (service_id && existingService && existingService.is_active === false) throw {'status':400, 'message':'Service inactive. No changes needed.'};
-      
-      if (!service_id && existingService) updateServices.push({handyman_id, category_id, 'is_active':true});
-      else if (!service_id && !existingService) createServices.push({handyman_id, category_id, 'is_active':true});
-      else if (service_id) {
-        updateServices.push({handyman_id, service_id, 'is_active':false});
-        deletePricingIds.push(service_id);
+      /**
+       * If category exists but is inactive, reactivate it
+       * If category does not exist in DB, create a new entry
+       * If service_id is given, deactivate it
+       */
+      if (!service_id && existingService && existingService.is_active === false) {
+        upsertServices.push({
+          handyman_id,
+          'service_id':existingService.service_id,
+          category_id,
+          'is_active':true
+        });
+      } else if (!existingService) {
+        upsertServices.push({
+          handyman_id,
+          'service_id':null, 
+          category_id,
+          'is_active':true
+        });
+      } else if (service_id) {
+        upsertServices.push({
+          handyman_id,
+          service_id,
+          category_id,
+          'is_active':false
+        });
+        deletePricingIds.push(service_id); 
       }
     }
 
-    /**
-     * Insert new services into the handymanServices table in bulk.
-     * This minimizes database queries and improves performance.
-     */
-    if (createServices.length > 0) await db.handymanServices.bulkCreate(createServices, {transaction});
-    
-    /**
-     * Update existing services in bulk by setting their is_active status.
-     * Uses Promise.all to execute multiple update operations concurrently.
-     */
-    if (updateServices.length > 0) {
-      const updatePromises = updateServices.map(service => db.handymanServices.update(
-        {'is_active':service.is_active},
-        {
-          'where':{
-            'handyman_id':service.handyman_id,
-            ...(service.category_id && {'category_id':service.category_id}),
-            ...(service.service_id && {'service_id':service.service_id})
-          },
-          transaction
-        }
-      )
-      );
-      await Promise.all(updatePromises);
+    // Use bulkCreate with updateOnDuplicate to perform upsert in a single query
+    if (upsertServices.length > 0) {
+      await db.handymanServices.bulkCreate(upsertServices, {
+        'updateOnDuplicate':['is_active'],
+        transaction
+      });
     }
 
-    /**
-     * Remove pricing details for services that are being deactivated.
-     * This ensures that pricing records do not exist for inactive services.
-     */
+    // Delete pricing details for deactivated services
     if (deletePricingIds.length > 0) {
       await db.handymanPricing.destroy({
         'where':{'service_id':deletePricingIds},
