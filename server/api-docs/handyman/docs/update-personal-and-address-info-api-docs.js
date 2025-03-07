@@ -62,6 +62,13 @@ const updatePersonalAndAddressInfoAPIDocs = {
       },
       {
         'in':'formData',
+        'name':'land_mark',
+        'type':'string',
+        'example':'near park',
+        'description':'Land mark (optional).'
+      },
+      {
+        'in':'formData',
         'name':'state',
         'type':'string',
         'example':'California',
@@ -87,6 +94,13 @@ const updatePersonalAndAddressInfoAPIDocs = {
         'type':'string',
         'example':'10001',
         'description':'Postal code (4-5 digits).'
+      },
+      {
+        'in':'formData',
+        'name':'year_of_experience',
+        'type':'string',
+        'example':'5',
+        'description':'Years of experience in the field.'
       },
       {
         'in':'formData',
