@@ -6,6 +6,7 @@ const {verifyToken} = require('../middleware/verify-token');
 const {updateServiceBookingStatusAPI} = require('../controller/handyman/update-service-booking-status-api');
 const {createOrUpdatePortfolioAPI} = require('../controller/handyman/create-or-update-portfolio-api');
 const {getAllServiceRequestAPI} = require('../controller/handyman/get-all-service-request-api');
+const {deleteCertificateAPI} = require('../controller/handyman/delete-certificate-details-api');
 const {deleteInsuranceDetailsAPI} = require('../controller/handyman/delete-insurance-details-api');
 const {deletePortfolioAPI}= require('../controller/handyman/delete-portfolio-api');
 const {getAllCustomerReviewsAPI} = require('../controller/handyman/get-all-customer-reviews-api');
@@ -13,7 +14,10 @@ const {deleteLicenseDetailsAPI} = require('../controller/handyman/delete-license
 const {getHandymanInfoAPI} = require('../controller/handyman/get-handyman-info-api');
 const {updatePreferredLocationsAPI} = require('../controller/handyman/update-preferred-locations-api');
 const {createOrDeleteLanguagesAPI} = require('../controller/handyman/create-or-delete-language-api');
+const {updateIdProofDetailsAPI} = require('../controller/handyman/update-id-proof-details-api');
+const {updateServiceDetailsAPI} = require('../controller/handyman/update-service-details-api');
 const {createOrUpdateBaseChargesAPI} = require('../controller/handyman/create-or-update-base-charges-api');
+const {createOrUpdateLicenseDetailsAPI} = require('../controller/handyman/create-or-update-license-details-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -40,9 +44,12 @@ const handymanRoutes = (app) => {
   // Create or Update handyman Portfolio.
   app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
 
+  // Delete handyman certificate details
+  app.delete('/api/handyman/certificate/:certificate_id', verifyToken, deleteCertificateAPI);
+
   // Delete insurance details API
   app.delete('/api/handyman/insurance/:insurance_id', verifyToken, deleteInsuranceDetailsAPI);
-  
+
   // Delete handyman portfolio.
   app.delete('/api/handyman/portfolio/:portfolio_id', verifyToken, deletePortfolioAPI);
 
@@ -55,12 +62,20 @@ const handymanRoutes = (app) => {
   // Get All customer reviews API
   app.get('/api/handyman/customer-reviews', verifyToken, getAllCustomerReviewsAPI);
 
+  // Update handyman id proof details.
+  app.put('/api/handyman/identity-proof/:identity_id', verifyToken, updateIdProofDetailsAPI);
+  
+  // Update handyman service details API
+  app.put('/api/handyman/services', verifyToken, updateServiceDetailsAPI);
+  
   // Create or Update handyman base charges API.
   app.put('/api/handyman/base-charges', verifyToken, createOrUpdateBaseChargesAPI);
 
   // Create or Delete handyman Language
   app.put('/api/handyman/languages', verifyToken, createOrDeleteLanguagesAPI);
   
+  // Create or Update handyman license details.
+  app.put('/api/handyman/license', verifyToken, createOrUpdateLicenseDetailsAPI);
 
 };
 

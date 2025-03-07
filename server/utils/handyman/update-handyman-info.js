@@ -29,7 +29,8 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
         'contact_number':updatePersonalDetails.contact_number,
         'alternate_contact_number':updatePersonalDetails.alternate_contact_number,
         'about_me':updatePersonalDetails.about_me,
-        'referral_code':updatePersonalDetails.referral_code
+        'referral_code':updatePersonalDetails.referral_code,
+        'year_of_experience':updatePersonalDetails.year_of_experience
       },
       {'where':{'handyman_id':handyman_id}, transaction}
     );
@@ -43,7 +44,7 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
         'city':updatePersonalDetails.city,
         'postal_code':updatePersonalDetails.postal_code,
         'country':updatePersonalDetails.country,
-        'landmark':updatePersonalDetails.landmark
+        'land_mark':updatePersonalDetails.land_mark
       },
       {'where':{'handyman_id':handyman_id}, transaction}
     );

@@ -12,11 +12,12 @@
  */
 const createOrUpdateBaseCharges = async (baseChargesDetails, db) => {
   try {
+    
     /**
-   * Perform the upsert operation on the handymanPricing table.
-   * This will create record when the price_id is null.
-   * Or will update the data if the price_id is provided.
-   */
+     * Perform the upsert operation on the handymanPricing table.
+     * This will create record when the price_id is null.
+     * Or will update the data if the price_id is provided.
+     */
     const upsertResult = await db.handymanPricing.upsert({
       'price_id':baseChargesDetails?.price_id || null,
       'service_id':baseChargesDetails?.service_id || null,

@@ -15,7 +15,7 @@ const deletePortfolioAPIDocs = {
         'in':'path',
         'description':'ID of the portfolio to be deleted',
         'required':true,
-        'type':'integer'
+        'type':'string'
       },
       {
         'name':'Authorization',
