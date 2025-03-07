@@ -24,7 +24,7 @@ const handymanAPIPaths = {
   '/service-booking-status':updateServiceBookingStatusAPIDocs,
   '/handyman/service-request':getAllServiceRequestDetailsAPIDocs,
   '/handyman/portfolio':createOrUpdatePortfolioAPIDocs,
-  '/handyman/portfolio/:portfolio_id':deletePortfolioAPIDocs,
+  '/handyman/portfolio/{portfolio_id}':deletePortfolioAPIDocs,
   '/handyman/customer-reviews':getAllCustomerReviewsAPIDocs,
   '/handyman/license/{license_id}':deleteLicenseDetailsAPIDocs,
   '/handyman/info':getHandymanInfoAPIDocs,
