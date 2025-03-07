@@ -6,14 +6,19 @@
  */
 const checkCategoryExists = async (db, categoryIds) => {
   try {
+    // Fetch existing categories from the database that match the provided category IDs
     const existingCategories = await db.serviceCategory.findAll({
       'where':{'category_id':{[db.Sequelize.Op.in]:categoryIds}},
       'attributes':['category_id']
     });
 
-    const existingCategoryIds = new Set(existingCategories.map(cat => cat.category_id));
+    // Convert the result into a Set for quick lookup
+    const existingCategoryIds = new Set(existingCategories.map(category => category.category_id));
+
+    // Identify category IDs that are missing from the database
     const missingCategoryIds = categoryIds.filter(id => !existingCategoryIds.has(id));
 
+    // If any categories are missing, throw an error
     if (missingCategoryIds.length > 0) throw {'status':400, 'message':'Service Categories do not exist'};
 
     return true;
