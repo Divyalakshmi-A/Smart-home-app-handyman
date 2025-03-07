@@ -1,30 +1,53 @@
-const model = require('../../models/db-connection');
 const handyman = require('../../services/handyman/create-or-update-license-details');
 const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
-  'portfolio_id':{
-    'title':'Portfolio ID',
+  'licenseType':{
+    '$id':'#root/licenseDetails/licenseType',
+    'title':'License type',
     'type':'string',
-    'examples':['1'],
-    'pattern':'^[0-9]+$'
-  },
-  'title':{
-    'title':'Title',
-    'type':'string',
-    'examples':['HVAC service'],
+    'examples':[
+      1
+    ],
+    'pattern':'^[0-9]+$',
     'minLength':1,
-    'maxLength':50
+    'maxLength':2
   },
-  'description':{
-    'title':'Description',
+  'licenseNumber':{
+    '$id':'#root/licenseDetails/licenseNumber',
+    'title':'License Number',
     'type':'string',
-    'minLength':1,
-    'maxLength':255
+    'default':'',
+    'examples':[
+      '000123'
+    ],
+    'pattern':'^[a-zA-Z0-9-]+$',
+    'minLength':5,
+    'maxLength':10
   },
-  'file':{
+  'licenseIssuedDate':{
+    '$id':'#root/licenseDetails/licenseIssuedDate',
+    'title':'License Issued date',
+    'type':'string',
+    'default':'',
+    'examples':[
+      '25-02-2020'
+    ],
+    'pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+  },
+  'licenseExpiryDate':{
+    '$id':'#root/licenseDetails/licenseExpiryDate',
+    'title':'License expired date',
+    'type':'string',
+    'default':'',
+    'examples':[
+      '26-02-2025'
+    ],
+    'pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+  },
+  'licenseFileDocument':{
     '$id':'#root/file',
-    'type':'object',
+    'type':['object', 'null'],
     'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
     'additionalProperties':false,
     'properties':{
@@ -43,7 +66,7 @@ const properties = {
       'mimetype':{
         '$id':'#root/file/mimetype',
         'type':'string',
-        'enum':['image/jpeg', 'image/png', 'image/jpg', 'video/mp4']
+        'enum':['image/jpeg', 'image/png', 'image/jpg', 'application/pdf']
       },
       'size':{
         '$id':'#root/file/size',
@@ -72,7 +95,7 @@ const properties = {
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':['title', 'file'],
+  'required':['licenseType', 'licenseNumber', 'licenseIssuedDate', 'licenseExpiryDate'],
   'properties':properties,
   'additionalProperties':true
 };
@@ -89,18 +112,13 @@ const createOrUpdateLicenseDetailsAPI = async (req, res) => {
     const handymanLicenseInfo = req.body;
     const licenseFileDocument = req.files?.[0] || null;
 
-    console.log(handymanLicenseInfo, licenseFileDocument);
-
-
     // Validate the request body using AJV and the defined JSON Schema
-    // ajvMethod.ajvValidation({...handymanLicenseInfo, licenseFileDocument}, bodyJSONSchema);
+    ajvMethod.ajvValidation({...handymanLicenseInfo, licenseFileDocument}, bodyJSONSchema);
 
     // Call the function to create or update handyman license details
     const response = await handyman.createOrUpdateLicenseDetails(licenseFileDocument, handymanLicenseInfo, handymanId);
 
-    console.log(response);
-
-    return res.status(200).json({...response});
+    return res.status(response.status).json({'message':response.message});
   } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});
     else if (error?.message) return res.status(500).json({'error':error.message});

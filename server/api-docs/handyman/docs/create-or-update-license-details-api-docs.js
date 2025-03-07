@@ -1,10 +1,10 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
-const createOrUpdatePortfolioAPIDocs = {
+const createOrUpdateLicenseDetailsAPIDocs = {
   'put':{
     'tags':['Handyman'],
-    'summary':'Create or Update Handyman Portfolio.',
-    'description':'API to Create or Update handyman portfolio details.',
+    'summary':'Create or Update Handyman License details.',
+    'description':'API to Create or Update handyman license details.',
     'produces':['application/json'],
     'consumes':['multipart/form-data'],
     'parameters':[
@@ -20,30 +20,42 @@ const createOrUpdatePortfolioAPIDocs = {
       },
       {
         'in':'formData',
-        'name':'portfolio_id',
-        'type':'integer',
-        'example':'1',
-        'description':'The Portfolio id is a unique ID'
-      },
-      {
-        'in':'formData',
-        'name':'title',
+        'name':'licenseId',
         'type':'string',
-        'example':'HVAC Service',
-        'description':'Title for the portfolio.'
+        'example':['1'],
+        'description':'The license id is a unique ID'
       },
       {
         'in':'formData',
-        'name':'description',
+        'name':'licenseType',
         'type':'string',
-        'example':'Installed premium oak flooring in a residential apartment.',
-        'description':'Description about the portfolio.'
+        'example':['1'],
+        'description':'Id of License type'
       },
       {
         'in':'formData',
-        'name':'file_path',
+        'name':'licenseNumber',
+        'type':'string',
+        'example':'123456',
+        'description':'License number.'
+      },
+      {
+        'in':'formData',
+        'name':'licenseIssuedDate',
+        'type':'date',
+        'description':'License Issued date.'
+      },
+      {
+        'in':'formData',
+        'name':'licenseExpiryDate',
+        'type':'date',
+        'description':'License Expiry date.'
+      },
+      {
+        'in':'formData',
+        'name':'licenseProof',
         'type':'file',
-        'description':'Upload the portfolio image or video (jpg,jpeg,png,mp4 only).'
+        'description':'Upload the license proof image or pdf(jpg,jpeg,png,pdf only).'
       }
     ],
     'responses':{
@@ -54,7 +66,19 @@ const createOrUpdatePortfolioAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Handyman portfolio updated successfully. or Handyman portfolio added successfully.'
+              'example':'License Details updated successfully or License Details added successfully.'
+            }
+          }
+        }
+      },
+      '400':{
+        'description':'Bad Request',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'message':{
+              'type':'string',
+              'example':'Failed to update license details || License already exists for this handyman || You Cannot update this license details'
             }
           }
         }
@@ -65,4 +89,4 @@ const createOrUpdatePortfolioAPIDocs = {
   }
 };
 
-module.exports = {createOrUpdatePortfolioAPIDocs};
+module.exports = {createOrUpdateLicenseDetailsAPIDocs};
