@@ -21,15 +21,17 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
     const isValidLicenseType = await db.licenseType.findOne({'where':{'license_type_id':handymanLicenseInfo?.licenseType}});
     if (!isValidLicenseType) throw {'message':'Invalid License type', 'status':404};
 
-    // Validate file format (only PDF allowed)
-    const isValidFileFormat = licenseDocument.mimetype.split('/')[1] === 'pdf' || 'jpg' || 'png' || 'jpeg';
-    if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':404};
+    if (licenseDocument){
+      // Validate file format (only PDF allowed)
+      const isValidFileFormat = licenseDocument?.mimetype.split('/')[1] === 'pdf' || 'jpg' || 'png' || 'jpeg';
+      if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':404};
 
-    // Rename file to include handymanId for uniqueness
-    licenseDocument.originalname = `${licenseDocument.originalname.split('.')[0]}-${handymanId}.${licenseDocument.mimetype.split('/')[1]}`;
+      // Rename file to include handymanId for uniqueness
+      licenseDocument.originalname = `${licenseDocument?.originalname.split('.')[0]}-${handymanId}.${licenseDocument?.mimetype.split('/')[1]}`;
 
-    // Upload file to Digital Ocean Space and get the file path
-    filePath = await space.putObjectInSpace(licenseDocument, 'handyman/documents/licenses');
+      // Upload file to Digital Ocean Space and get the file path
+      filePath = await space.putObjectInSpace(licenseDocument, 'handyman/documents/licenses');
+    }
 
     // Convert license issued date and expiry date to UTC Date object
     const licenseIssuedDate = handymanLicenseInfo.licenseIssuedDate ? moment.utc(handymanLicenseInfo.licenseIssuedDate, 'YYYY-MM-DD').toDate() : null;
@@ -40,14 +42,15 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
     if (licenseExpiryDate && moment.utc().isAfter(licenseExpiryDate)) throw {'message':'License has expired', 'status':400};
 
     // Create handyman license detail in the database
-    const handymanLicenseDetail = await db.handymanLicense.create(
+    const handymanLicenseDetail = await db.handymanLicense.upsert(
       {
+        'license_id':handymanLicenseInfo?.licenseId || null,
         'license_type_id':handymanLicenseInfo?.licenseType,
         'handyman_id':handymanId,
         'license_number':handymanLicenseInfo?.licenseNumber,
         'license_issued_date':licenseIssuedDate,
         'license_expiry_date':licenseExpiryDate,
-        'license_file_path':filePath,
+        'license_file_path':filePath ? filePath : handymanLicenseInfo?.license_file_path,
         'is_verified':false
       },
       {transaction}
