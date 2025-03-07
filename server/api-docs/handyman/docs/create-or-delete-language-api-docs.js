@@ -4,9 +4,9 @@ const {validationErrorResponse, internalServerResponse} = require('../../common-
  * API documentation for adding or removing handyman languages.
  */
 const createOrDeleteLanguageAPIDocs = {
-  'post':{
+  'put':{
     'tags':['Handyman'],
-    'summary':'Add or remove languages for a handyman',
+    'summary':'Create or delete languages for handyman',
     'description':'Allows adding new languages and removing existing languages for a handyman. At least one language must remain assigned.',
     'consumes':['application/json'],
     'produces':['application/json'],
@@ -34,9 +34,9 @@ const createOrDeleteLanguageAPIDocs = {
               'type':'array',
               'items':{
                 'type':'string',
-                'pattern':'^[A-Za-z ]{2,40}$',
+                'pattern':'^[A-Za-z]{2}$',
                 'minLength':2,
-                'maxLength':40
+                'maxLength':2
               },
               'example':['en', 'fr']
             },
@@ -60,6 +60,18 @@ const createOrDeleteLanguageAPIDocs = {
             'message':{
               'type':'string',
               'example':'Languages updated successfully'
+            }
+          }
+        }
+      },
+      '400':{
+        'description':'Invalid language code',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'Invalid language code: abc'
             }
           }
         }
