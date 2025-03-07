@@ -13,6 +13,7 @@ const {getAllCustomerReviewsAPI} = require('../controller/handyman/get-all-custo
 const {deleteLicenseDetailsAPI} = require('../controller/handyman/delete-license-details-api');
 const {getHandymanInfoAPI} = require('../controller/handyman/get-handyman-info-api');
 const {updatePreferredLocationsAPI} = require('../controller/handyman/update-preferred-locations-api');
+const {updateIdProofDetailsAPI} = require('../controller/handyman/update-id-proof-details-api');
 const {updateServiceDetailsAPI} = require('../controller/handyman/update-service-details-api');
 const {createOrUpdateBaseChargesAPI} = require('../controller/handyman/create-or-update-base-charges-api');
 const {createOrUpdateLicenseDetailsAPI} = require('../controller/handyman/create-or-update-license-details-api');
@@ -60,6 +61,9 @@ const handymanRoutes = (app) => {
   // Get All customer reviews API
   app.get('/api/handyman/customer-reviews', verifyToken, getAllCustomerReviewsAPI);
 
+  // Update handyman id proof details.
+  app.put('/api/handyman/identity-proof/:identity_id', verifyToken, updateIdProofDetailsAPI);
+  
   // Update handyman service details API
   app.put('/api/handyman/services', verifyToken, updateServiceDetailsAPI);
   
