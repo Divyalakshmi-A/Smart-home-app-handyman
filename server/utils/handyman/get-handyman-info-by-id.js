@@ -56,6 +56,7 @@ const getHandymanInfoById = async (handyman_id) => {
         },
         {
           'model':db.handymanServices,
+          'where':{'is_active':true},
           'as':'services',
           'attributes':['service_id', 'handyman_id', 'is_active'],
           'include':[
@@ -131,7 +132,7 @@ const getHandymanInfoById = async (handyman_id) => {
         {
           'model':db.handymanInsurance,
           'as':'insurances',
-          'attributes':['insurance_id', 'insurance_provider', 'policy_number', 'insurance_type_id', 'liability_proof_path', 'issued_date', 'expiry_date', 'is_verified'],
+          'attributes':['insurance_id', 'policy_number', 'insurance_type_id', 'liability_proof_path', 'issued_date', 'expiry_date', 'is_verified'],
           'required':false
         }
       ]

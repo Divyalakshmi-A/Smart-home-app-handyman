@@ -19,7 +19,7 @@ const serveSpaceImageFile = async(req, res) => {
         'properties':{
           'url':{
             'type':'string',
-            'pattern':`^${spaceRootFolder}\\/(handyman\\/services|handyman\\/profile-pictures)\\/`
+            'pattern':`^${spaceRootFolder}\\/(handyman\\/services|handyman\\/profile-pictures|handyman\\/portfolio|handyman\\/documents\\/government-id-proof|handyman\\/documents\\/licenses|handyman\\/documents\\/certificates|handyman\\/documents\\/insurance)\\/`
           }
         }
       }
