@@ -56,6 +56,7 @@ const getHandymanInfoById = async (handyman_id) => {
         },
         {
           'model':db.handymanServices,
+          'where':{'is_active':true},
           'as':'services',
           'attributes':['service_id', 'handyman_id', 'is_active'],
           'include':[
