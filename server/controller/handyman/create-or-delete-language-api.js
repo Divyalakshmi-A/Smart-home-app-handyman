@@ -11,7 +11,7 @@ const bodyJsonSchema = {
       'type':'array',
       'items':{
         'type':'string',
-        'pattern':'^[A-Za-z ]{2,40}$', 
+        'pattern':'^[A-Za-z ]{2,40}$',
         'minLength':2,
         'maxLength':40
       },
@@ -19,49 +19,49 @@ const bodyJsonSchema = {
     },
     'languagesToRemove':{
       'type':'array',
-      'items':{
-        'type':'integer' 
-      },
-      'minItems':0 
+      'items':{'type':'integer'},
+      'minItems':0
     }
   },
-  'additionalProperties':false 
+  'additionalProperties':false,
+  'allOf':[
+    {
+      'not':{
+        'properties':{
+          'languagesToAdd':{'maxItems':0},
+          'languagesToRemove':{'maxItems':0}
+        }
+      }
+    }
+  ]
 };
 
 /**
- * Update handyman languages API.
- * @param {request} req => HTTP request
- * @param {response} res => HTTP response.
+ * Create or Delete handyman languages API.
+ * @param {request} req - HTTP request
+ * @param {response} res - HTTP response.
  * @returns {Response<JSON>} message
  */
 const createOrDeleteLanguagesAPI = async (req, res) => {
-  // Initialize database models
-  const db = await model.initializeModels();
-
-  // Start transaction for database operations
-  const transaction = await db.sequelize.transaction();
   try {
-    const handyman_id = req?.handyman?.handyman_id; 
+    const handyman_id = req?.handyman?.handyman_id;
     const {languagesToAdd, languagesToRemove} = req.body;
 
     // Validate the input body against the defined schema
     ajvMethod.ajvValidation(req.body, bodyJsonSchema);
 
-    // Update the handyman languages using service function
-    const response = await languageService.updateLanguages(handyman_id, languagesToAdd, languagesToRemove, db, transaction);
+    // Initialize database models
+    const db = await model.initializeModels();
 
-    
-    await transaction.commit();
+    // Call service function (which handles transactions internally)
+    const response = await languageService.updateLanguages(handyman_id, languagesToAdd, languagesToRemove, db);
 
     return res.status(200).json({...response});
   } catch (err) {
-    // Rollback transaction in case of error
-    await transaction.rollback();
-    
-    // Handle different types of errors and send appropriate response
+    // Handle errors and send appropriate response
     if (err?.status) return res.status(err.status).json({'error':err.message});
     else if (err?.message) return res.status(400).json({'error':err.message});
-    else return res.status(422).json({'error':err});
+    return res.status(422).json({'error':err});
   }
 };
 
