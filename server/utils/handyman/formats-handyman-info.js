@@ -134,7 +134,6 @@ const formatHandymanInfo = (handymanInfo) => {
       })) || [],
       'insurance':handymanInfo?.insurances?.map((insurance) => ({
         'insurance_id':insurance?.insurance_id || null,
-        'insurance_provider':insurance?.insurance_provider || null,
         'policy_number':insurance?.policy_number || null,
         'insurance_type_id':insurance?.insurance_type_id || null,
         'insurance_type':insurance?.insuranceType?.insurance_type || null,
