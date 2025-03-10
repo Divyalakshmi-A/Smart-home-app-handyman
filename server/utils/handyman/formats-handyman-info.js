@@ -1,3 +1,5 @@
+const {getAllLanguages} = require('../../services/handyman/get-all-languages');
+
 /**
  * Get specific handyman details including personal info, address info, identity, licenses, 
  * service area, work hours, pricing, certifications, and bank details.
@@ -5,6 +7,18 @@
  * @returns {object} - A structured object containing detailed handyman information.
  */
 const formatHandymanInfo = (handymanInfo) => {
+
+  // Function to get the language name from a language code
+  /**
+   * Retrieves the name of a language given its code
+   * @param {string} languageCode - The code of the language to retrieve the name.
+   * @returns {string} The name of the language if found, otherwise returns the language code.
+   */
+  const getLanguageName = (languageCode) => {
+    const languages = getAllLanguages();
+    const language = languages.find(lang => lang.code === languageCode);
+    return language ? language.name : languageCode;
+  };
 
   /** 
    * Formats the handyman details into a structured object.
@@ -78,7 +92,8 @@ const formatHandymanInfo = (handymanInfo) => {
     })) || [],
     'language_proficiencies':handymanInfo?.languageProficiencies?.map((language) => ({
       'language_id':language?.handyman_language_id || null,
-      'language':language?.language || null
+      'language_code':language?.language || null,
+      'languageName':getLanguageName(language?.language) || null
     })) || []
   };
 
