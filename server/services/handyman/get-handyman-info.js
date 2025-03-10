@@ -1,5 +1,5 @@
 const {getHandymanInfoById} = require('../../utils/handyman/get-handyman-info-by-id');
-const {formatHandymanInfo} = require('../../utils/handyman/formats-handyman-info');
+const {formatHandymanInfo} = require('../../utils/handyman/format-handyman-info');
 
 /**
  * Get specific handyman details including personal info, address info, identity, licenses, 
