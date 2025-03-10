@@ -49,6 +49,7 @@ const validateAddress = async(handymanInfo) => {
       'state':handymanInfo?.state
     }];
 
+    // Check if the city belongs to the state
     const response = await validate.validateCitiesInStateList(checkCityandState);
     return response;
   } catch (error) {

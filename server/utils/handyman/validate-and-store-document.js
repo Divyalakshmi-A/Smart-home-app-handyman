@@ -61,7 +61,7 @@ const validateGovtIdType = async(handymanInfo, db) => {
   try {
     // Validate Government ID type
     const isValidIdType = await db.identityType.findOne({'where':{'identity_type_id':handymanInfo?.govtIdType}});
-    if (!isValidIdType) throw {'message':'Invalid government ID type', 'status':404};
+    if (!isValidIdType) throw {'message':'Invalid government ID type', 'status':400};
     return true;
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -81,7 +81,7 @@ const validateGovtIdProof = (idProofDocuments) => {
   try {
     // Validate file format (only PDF, JPG, PNG, JPEG allowed)
     const isValidFileFormat = idProofDocuments.mimetype.split('/')[1] === 'pdf'|| 'jpg' || 'png' || 'jpeg';
-    if (!isValidFileFormat) throw {'message':'Upload PDF or Image files only', 'status':404};
+    if (!isValidFileFormat) throw {'message':'Upload PDF or Image files only', 'status':400};
 
     return true;
   } catch (error) {

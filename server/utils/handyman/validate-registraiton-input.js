@@ -23,7 +23,7 @@ const validateRegistrationInput = async (handymanInfo, handymanFileDetails) => {
     // Find the ID proof document from the uploaded files
     idProofDocuments = handymanFileDetails.find((file) => file.fieldname === 'govtIdProof');
 
-    if (!idProofDocuments) throw {'message':'Id proof is required', 'status':404};
+    if (!idProofDocuments) throw {'message':'Id proof is required', 'status':400};
 
     // Ensure that business-related fields are not provided for Individual type
     if ( handymanInfo.businessName || handymanInfo.businessType ) throw {'message':'Business name and type are not required for individual type', 'status':422};
@@ -39,7 +39,7 @@ const validateRegistrationInput = async (handymanInfo, handymanFileDetails) => {
   if (handymanInfo.licenseDetails) {
     licenseProofDocuments = handymanFileDetails.find((file) => file.fieldname === 'licenseProof');
 
-    if (!licenseProofDocuments) throw {'message':'Please upload the license proof document', 'status':422};
+    if (!licenseProofDocuments) throw {'message':'Please upload the license proof document', 'status':400};
   }
 
   // Find the profile picture from the uploaded files

@@ -8,7 +8,6 @@
  * @returns {Promise<Object>} - Returns the stored services provided by handyman.
  * @throws {Error} - Throws an error if service storage fails.
  */
-
 const storeProvidingServices = async (validCategoryIds, handymanId, db, transaction) => {
   try {
     // Prepare bulk insert data
@@ -51,7 +50,7 @@ const validateServices = async(handymanInfo, db) => {
     const validCategoryIds = isValidService.map(service => service.category_id);
 
     // Check if all provided IDs exist in DB
-    if (handymanInfo?.providingServices.length !== validCategoryIds.length) throw {'message':'Invalid service category', 'status':404};
+    if (handymanInfo?.providingServices.length !== validCategoryIds.length) throw {'message':'Invalid service category', 'status':400};
 
     return validCategoryIds;
   } catch (error) {

@@ -74,12 +74,12 @@ const validateLicenseDetails = async(licenseDocument, handymanLicenseInfo, db) =
   try {
     // Validate Government ID type
     const isValidLicenseType = await db.licenseType.findOne({'where':{'license_type_id':handymanLicenseInfo?.licenseType}});
-    if (!isValidLicenseType) throw {'message':'Invalid License type', 'status':404};
+    if (!isValidLicenseType) throw {'message':'Invalid License type', 'status':400};
 
     if (licenseDocument){
     // Validate file format (only PDF allowed)
       const isValidFileFormat = licenseDocument?.mimetype.split('/')[1] === 'pdf' || 'jpg' || 'png' || 'jpeg';
-      if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':404};
+      if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':400};
     }
 
     // Convert license issued date and expiry date to UTC Date object
@@ -89,6 +89,12 @@ const validateLicenseDetails = async(licenseDocument, handymanLicenseInfo, db) =
 
     // Check if the license expiry date is in the past
     if (licenseExpiryDate && moment.utc().isAfter(licenseExpiryDate)) throw {'message':'License has expired', 'status':400};
+
+    // Check if license issued date is valid
+    if (licenseIssuedDate && moment.utc().isBefore(licenseIssuedDate)) throw {'message':'License issued date is in the future', 'status':400};
+
+    // Check if license issued date is after expiry date
+    if (licenseIssuedDate && licenseExpiryDate && moment.utc(licenseIssuedDate).isAfter(licenseExpiryDate)) throw {'message':'License expiry date is before issued date', 'status':400};
 
     return {'licenseIssuedDate':licenseIssuedDate, 'licenseExpiryDate':licenseExpiryDate};
   } catch (error) {
