@@ -129,7 +129,7 @@ const getHandymanInfoAPIDocs = {
                 'properties':{
                   'handyman_language_id':{'type':'integer', 'example':1},
                   'language_code':{'type':'string', 'example':'en'},
-                  'languageName':{'type':'string', 'example':'English'}
+                  'language_name':{'type':'string', 'example':'English'}
                 }
               }
             },

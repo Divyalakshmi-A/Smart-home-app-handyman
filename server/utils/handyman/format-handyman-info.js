@@ -90,7 +90,7 @@ const formatHandymanInfo = (handymanInfo) => {
     'language_proficiencies':handymanInfo?.languageProficiencies?.map((language) => ({
       'language_id':language?.handyman_language_id || null,
       'language_code':language?.language || null,
-      'languageName':getLanguageName(language?.language) || null
+      'language_name':getLanguageName(language?.language) || null
     })) || []
   };
 
