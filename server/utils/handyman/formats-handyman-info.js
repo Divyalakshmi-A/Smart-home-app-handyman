@@ -1,5 +1,4 @@
-const {getAllLanguages} = require('../../services/handyman/get-all-languages');
-
+const ISO6391 = require('iso-639-1');
 /**
  * Get specific handyman details including personal info, address info, identity, licenses, 
  * service area, work hours, pricing, certifications, and bank details.
@@ -8,16 +7,13 @@ const {getAllLanguages} = require('../../services/handyman/get-all-languages');
  */
 const formatHandymanInfo = (handymanInfo) => {
 
-  // Function to get the language name from a language code
   /**
    * Retrieves the name of a language given its code
    * @param {string} languageCode - The code of the language to retrieve the name.
    * @returns {string} The name of the language if found, otherwise returns the language code.
    */
   const getLanguageName = (languageCode) => {
-    const languages = getAllLanguages();
-    const language = languages.find(lang => lang.code === languageCode);
-    return language ? language.name : languageCode;
+    return ISO6391.getName(languageCode) || languageCode;
   };
 
   /** 
