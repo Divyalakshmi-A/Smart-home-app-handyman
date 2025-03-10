@@ -6,7 +6,7 @@ const {validationErrorResponse, internalServerResponse} = require('../../common-
 const createOrDeleteLanguageAPIDocs = {
   'put':{
     'tags':['Handyman'],
-    'summary':'Create or delete languages for handyman',
+    'summary':'Add or Remove Handyman Languages',
     'description':'Allows adding new languages and removing existing languages for a handyman. At least one language must remain assigned.',
     'consumes':['application/json'],
     'produces':['application/json'],
@@ -34,7 +34,7 @@ const createOrDeleteLanguageAPIDocs = {
               'type':'array',
               'items':{
                 'type':'string',
-                'pattern':'^[A-Za-z]{2}$',
+                'pattern':'^[a-zA-Z]{2}$',
                 'minLength':2,
                 'maxLength':2
               },

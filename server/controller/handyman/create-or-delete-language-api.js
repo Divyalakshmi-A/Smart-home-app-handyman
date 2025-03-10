@@ -1,6 +1,5 @@
 const ajvMethod = require('../../services/common/ajv-validation');
 const languageService = require('../../services/handyman/create-or-delete-language');
-const model = require('../../models/db-connection');
 
 // Define the JSON schema for request body validation
 const bodyJsonSchema = {
@@ -50,11 +49,8 @@ const createOrDeleteLanguagesAPI = async (req, res) => {
     // Validate the input body against the defined schema
     ajvMethod.ajvValidation(req.body, bodyJsonSchema);
 
-    // Initialize database models
-    const db = await model.initializeModels();
-
     // Call service function (which handles transactions internally)
-    const response = await languageService.updateLanguages(handyman_id, languagesToAdd, languagesToRemove, db);
+    const response = await languageService.updateLanguages(handyman_id, languagesToAdd, languagesToRemove);
 
     return res.status(200).json({...response});
   } catch (err) {
