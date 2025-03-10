@@ -34,9 +34,9 @@ const createOrDeleteLanguageAPIDocs = {
               'type':'array',
               'items':{
                 'type':'string',
-                'pattern':'^[a-zA-Z]{2}$',
+                'pattern':'^[A-Za-z ]{2,40}$',
                 'minLength':2,
-                'maxLength':2
+                'maxLength':40
               },
               'example':['en', 'fr']
             },
@@ -59,19 +59,31 @@ const createOrDeleteLanguageAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Languages updated successfully'
+              'example':'Successfully added and removed languages.'
             }
           }
         }
       },
       '400':{
-        'description':'Invalid language code',
+        'description':'Invalid request parameters',
         'schema':{
           'type':'object',
           'properties':{
             'error':{
               'type':'string',
-              'example':'Invalid language code: abc'
+              'example':'Invalid language code(s): abc'
+            }
+          }
+        }
+      },
+      '404':{
+        'description':'Language ID not found for the handyman',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'Language ID 190 not found for this handyman.'
             }
           }
         }
