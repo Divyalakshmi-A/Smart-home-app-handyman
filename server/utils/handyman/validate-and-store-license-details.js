@@ -31,8 +31,8 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
         'license_type_id':handymanLicenseInfo?.licenseType,
         'handyman_id':handymanId,
         'license_number':handymanLicenseInfo?.licenseNumber,
-        'license_issued_date':licenseIssuedDate,
-        'license_expiry_date':licenseExpiryDate,
+        'license_issued_date':handymanLicenseInfo?.licenseIssuedDate,
+        'license_expiry_date':handymanLicenseInfo?.licenseExpiryDate,
         'license_file_path':filePath ? filePath : handymanLicenseInfo?.license_file_path,
         'is_verified':false
       },
@@ -65,30 +65,37 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
  * @async
  * @function validateLicenseDetails
  * @param {Object} licenseDocument - The uploaded license document.
+ * @param {Object} handymanLicenseInfo - Handyman license details.
  * @param {Object} db - The database instance for querying license types.
- * @returns {Promise<Object>} Resolves to an object containing filePath, licenseIssuedDate, and licenseExpiryDate.
+ * @returns {Promise<Object>} Resolves to an object containing licenseIssuedDate and licenseExpiryDate.
  * @throws {Object} Throws an error object with a message and status code if validation fails.
  */
 const validateLicenseDetails = async(licenseDocument, handymanLicenseInfo, db) => {
-  // Validate Government ID type
-  const isValidLicenseType = await db.licenseType.findOne({'where':{'license_type_id':handymanLicenseInfo?.licenseType}});
-  if (!isValidLicenseType) throw {'message':'Invalid License type', 'status':404};
+  try {
+    // Validate Government ID type
+    const isValidLicenseType = await db.licenseType.findOne({'where':{'license_type_id':handymanLicenseInfo?.licenseType}});
+    if (!isValidLicenseType) throw {'message':'Invalid License type', 'status':404};
 
-  if (licenseDocument){
+    if (licenseDocument){
     // Validate file format (only PDF allowed)
-    const isValidFileFormat = licenseDocument?.mimetype.split('/')[1] === 'pdf' || 'jpg' || 'png' || 'jpeg';
-    if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':404};
+      const isValidFileFormat = licenseDocument?.mimetype.split('/')[1] === 'pdf' || 'jpg' || 'png' || 'jpeg';
+      if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':404};
+    }
+
+    // Convert license issued date and expiry date to UTC Date object
+    const licenseIssuedDate = handymanLicenseInfo.licenseIssuedDate ? moment.utc(handymanLicenseInfo.licenseIssuedDate, 'YYYY-MM-DD').toDate() : null;
+
+    const licenseExpiryDate = handymanLicenseInfo.licenseExpiryDate ? moment.utc(handymanLicenseInfo.licenseExpiryDate, 'YYYY-MM-DD').toDate() : null;
+
+    // Check if the license expiry date is in the past
+    if (licenseExpiryDate && moment.utc().isAfter(licenseExpiryDate)) throw {'message':'License has expired', 'status':400};
+
+    return {'licenseIssuedDate':licenseIssuedDate, 'licenseExpiryDate':licenseExpiryDate};
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error validating license details: ', error);
+    throw error;
   }
-
-  // Convert license issued date and expiry date to UTC Date object
-  const licenseIssuedDate = handymanLicenseInfo.licenseIssuedDate ? moment.utc(handymanLicenseInfo.licenseIssuedDate, 'YYYY-MM-DD').toDate() : null;
-
-  const licenseExpiryDate = handymanLicenseInfo.licenseExpiryDate ? moment.utc(handymanLicenseInfo.licenseExpiryDate, 'YYYY-MM-DD').toDate() : null;
-
-  // Check if the license expiry date is in the past
-  if (licenseExpiryDate && moment.utc().isAfter(licenseExpiryDate)) throw {'message':'License has expired', 'status':400};
-
-  return {'filePath':filePath, 'licenseIssuedDate':licenseIssuedDate, 'licenseExpiryDate':licenseExpiryDate};
 };
 
 module.exports = {storeHandymanLicenseDetails, validateLicenseDetails};

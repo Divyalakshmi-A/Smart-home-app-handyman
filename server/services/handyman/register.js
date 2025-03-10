@@ -1,11 +1,11 @@
 const common = require('./send-otp');
-const identity = require('../../utils/handyman/store-document');
+const identity = require('../../utils/handyman/validate-and-store-document');
 const model = require('../../models/db-connection');
-const handyman = require('../../utils/handyman/store-handyman-details');
-const address = require('../../utils/handyman/store-address-details');
-const service = require('../../utils/handyman/store-service-provided-by-handyman');
+const handyman = require('../../utils/handyman/validate-and-store-handyman-profile-details');
+const address = require('../../utils/handyman/validate-and-store-address-details');
+const service = require('../../utils/handyman/validate-and-store-service-provided-by-handyman');
 const languagesKnown = require('../../utils/handyman/store-languages-known');
-const licenses = require('../../utils/handyman/store-license-details');
+const licenses = require('../../utils/handyman/validate-and-store-license-details');
 const serviceArea = require('../../services/handyman/update-preferred-locations');
 const remove = require('../../services/space/space-delete-object');
 const validate = require('../../utils/handyman/validate-registraiton-input');
@@ -63,13 +63,17 @@ const register = async (handymanInfo, handymanFileDetails) => {
       const validCategoryIds = await service.validateServices(handymanInfo, db);
 
       // Validate govt Id type
-      await identity.validateGovtId(handymanInfo, db);
+      await identity.validateGovtIdType(handymanInfo, db);
 
       // Validate govt proof document
       if (idProofDocuments) await identity.validateGovtIdProof(idProofDocuments);
 
       // Validate license details
-      if (handymanInfo.licenseDetails) await licenses.validateLicenseDetails(licenseProofDocuments, handymanInfo.licenseDetails, db);
+      if (handymanInfo?.licenseDetails) {
+        const {licenseIssuedDate, licenseExpiryDate} = await licenses.validateLicenseDetails(licenseProofDocuments, handymanInfo.licenseDetails, db);
+        handymanInfo.licenseDetails['licenseIssuedDate'] = licenseIssuedDate;
+        handymanInfo.licenseDetails['licenseExpiryDate'] = licenseExpiryDate;
+      }
 
       // Store handyman basic details
       const storeHandymanDetailResponse = await handyman.storeHandymanProfileDetails(handymanInfo, profilePicture, db, transaction);

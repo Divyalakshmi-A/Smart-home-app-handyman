@@ -57,12 +57,17 @@ const storeGovernmentIdDocuments = async (idProofDocuments, handymanInfo, handym
  * @returns {Promise<boolean>} - Returns true if the government ID type is valid.
  * @throws {Error} - Throws an error if the government ID type is invalid.
  */
-const validateGovtId = async(handymanInfo, db) => {
-
-  // Validate Government ID type
-  const isValidIdType = await db.identityType.findOne({'where':{'identity_type_id':handymanInfo?.govtIdType}});
-  if (!isValidIdType) throw {'message':'Invalid government ID type', 'status':404};
-  return true;
+const validateGovtIdType = async(handymanInfo, db) => {
+  try {
+    // Validate Government ID type
+    const isValidIdType = await db.identityType.findOne({'where':{'identity_type_id':handymanInfo?.govtIdType}});
+    if (!isValidIdType) throw {'message':'Invalid government ID type', 'status':404};
+    return true;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error validating government ID type: ', error);
+    throw error;
+  }
 };
 
 /**
@@ -73,12 +78,17 @@ const validateGovtId = async(handymanInfo, db) => {
  * @throws {Error} - Throws an error if the file format is invalid.
  */
 const validateGovtIdProof = (idProofDocuments) => {
+  try {
+    // Validate file format (only PDF, JPG, PNG, JPEG allowed)
+    const isValidFileFormat = idProofDocuments.mimetype.split('/')[1] === 'pdf'|| 'jpg' || 'png' || 'jpeg';
+    if (!isValidFileFormat) throw {'message':'Upload PDF or Image files only', 'status':404};
 
-  // Validate file format (only PDF, JPG, PNG, JPEG allowed)
-  const isValidFileFormat = idProofDocuments.mimetype.split('/')[1] === 'pdf'|| 'jpg' || 'png' || 'jpeg';
-  if (!isValidFileFormat) throw {'message':'Upload PDF or Image files only', 'status':404};
-
-  return true;
+    return true;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error validating government ID proof: ', error);
+    throw error;
+  }
 };
 
-module.exports = {storeGovernmentIdDocuments, validateGovtId, validateGovtIdProof};
+module.exports = {storeGovernmentIdDocuments, validateGovtIdType, validateGovtIdProof};

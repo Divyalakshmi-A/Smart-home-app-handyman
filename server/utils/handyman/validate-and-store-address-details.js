@@ -1,4 +1,4 @@
-const validate = require('../../utils/handyman/validate-cities-in-state-list');
+const validate = require('./validate-cities-in-state-list');
 
 /**
  * Stores the address of a handyman in the database.
@@ -38,18 +38,24 @@ const storeAddress = async (handymanInfo, handymanId, db, transaction) => {
  * @param {Object} handymanInfo - The handyman's information.
  * @param {string} handymanInfo.city - The city where the handyman operates.
  * @param {string} handymanInfo.state - The state where the handyman operates.
- * @returns {Promise<void>} A promise that resolves when the validation is complete.
+ * @returns {Boolean} Returns true if the city and state are valid.
  * @throws {Error} Throws an error if the city and state validation fails.
  */
 const validateAddress = async(handymanInfo) => {
-  // Validate city and state
-  const checkCityandState = [{
-    'city':handymanInfo?.city,
-    'state':handymanInfo?.state
-  }];
+  try {
+    // Validate city and state
+    const checkCityandState = [{
+      'city':handymanInfo?.city,
+      'state':handymanInfo?.state
+    }];
 
-  const response = await validate.validateCitiesInStateList(checkCityandState);
-  return response;
+    const response = await validate.validateCitiesInStateList(checkCityandState);
+    return response;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error validating address: ', error);
+    throw error;
+  }
 };
 
 module.exports = {storeAddress, validateAddress};

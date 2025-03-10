@@ -1,4 +1,4 @@
-const utils = require('../../utils/common/hash-password');
+const utils = require('../common/hash-password');
 const crypto = require('crypto');
 const space = require('../../services/space/space-put-object');
 const remove = require('../../services/space/space-delete-object');
@@ -85,19 +85,25 @@ const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, tra
  * @throws {Object} Throws an error object with a message and status code if validation fails.
  */
 const validateHandymanProfileDetails = async(handymanInfo, profilePicture, db) => {
+  try {
+    // Check if a handyman with the provided email already exists
+    const isHandymanExists = await db.handymanInfo.findOne({
+      'where':{'email_id':handymanInfo?.emailId.toLowerCase()}
+    });
 
-  // Check if a handyman with the provided email already exists
-  const isHandymanExists = await db.handymanInfo.findOne({
-    'where':{'email_id':handymanInfo?.emailId.toLowerCase()}
-  });
-  if (isHandymanExists) throw {'message':'Handyman already exists with this email Id.', 'status':409};
+    if (isHandymanExists) throw {'message':'Handyman already exists with this email Id.', 'status':409};
 
-  if (profilePicture){
+    if (profilePicture){
     // Validate file format (only JPG, PNG, JPEG allowed)
-    const isValidFileFormat = profilePicture.mimetype.split('/')[1] === 'jpg' || 'png' || 'jpeg';
-    if (!isValidFileFormat) throw {'message':'Upload Image files only', 'status':404};
+      const isValidFileFormat = profilePicture.mimetype.split('/')[1] === 'jpg' || 'png' || 'jpeg';
+      if (!isValidFileFormat) throw {'message':'Upload Image files only', 'status':404};
+    }
+    return true;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error validating profile details: ', error);
+    throw error;
   }
-  return true;
 };
 
 module.exports = {storeHandymanProfileDetails, validateHandymanProfileDetails};

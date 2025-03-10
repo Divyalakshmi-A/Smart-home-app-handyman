@@ -1,7 +1,7 @@
 /**
  * Stores the services provided by handyman in the database.
  *
- * @param {Object} handymanInfo - Handyman's details including address.
+ * @param {Array} validCategoryIds The list of valid categories provided by the handyman.
  * @param {string|number} handymanId - Unique ID of the handyman.
  * @param {Object} db - Database instance containing models.
  * @param {Object} transaction - Database transaction object.
@@ -37,22 +37,29 @@ const storeProvidingServices = async (validCategoryIds, handymanId, db, transact
  * @async
  * @param {Object} handymanInfo - The handyman's information.
  * @param {Object} db - The database connection object.
- * @returns {Promise<number[]>} A promise that resolves to an array of valid service category IDs.
+ * @returns {Array<number>} A promise that resolves to an array of valid service category IDs.
  * @throws {Object} Throws an error object with a message and status code if any service category is invalid.
  */
 const validateServices = async(handymanInfo, db) => {
-  // Fetch valid service categories
-  const isValidService = await db.serviceCategory.findAll({
-    'where':{'category_id':handymanInfo?.providingServices}
-  });
+  try {
+    // Fetch valid service categories
+    const isValidService = await db.serviceCategory.findAll({
+      'where':{'category_id':handymanInfo?.providingServices}
+    });
 
-  // Extract valid category IDs
-  const validCategoryIds = isValidService.map(service => service.category_id);
+    // Extract valid category IDs
+    const validCategoryIds = isValidService.map(service => service.category_id);
 
-  // Check if all provided IDs exist in DB
-  if (handymanInfo?.providingServices.length !== validCategoryIds.length) throw {'message':'Invalid service category', 'status':404};
+    // Check if all provided IDs exist in DB
+    if (handymanInfo?.providingServices.length !== validCategoryIds.length) throw {'message':'Invalid service category', 'status':404};
 
-  return validCategoryIds;
+    return validCategoryIds;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error storing services: ', error);
+    throw error;
+  }
+
 };
 
 module.exports = {storeProvidingServices, validateServices};
