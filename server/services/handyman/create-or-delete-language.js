@@ -1,4 +1,4 @@
-const {validateLanguages, getExistingLanguages, checkDuplicateLanguages, removeLanguages, addLanguages} = require('../../utils/handyman/create-or-delete-language');
+const {validateLanguageCodes, getExistingLanguages, checkDuplicateLanguages, removeLanguages, addLanguages} = require('../../utils/handyman/create-or-delete-language');
 const model = require('../../models/db-connection');
 
 /**
@@ -15,7 +15,7 @@ const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove) =
 
   try {
     // Validate language codes before making changes
-    if (languagesToAdd.length > 0) validateLanguages(languagesToAdd);
+    if (languagesToAdd.length > 0) validateLanguageCodes(languagesToAdd);
 
     // Fetch existing languages
     const {existingLanguageSet, existingLanguageIds, existingLanguages} = await getExistingLanguages(db, handyman_id, transaction);

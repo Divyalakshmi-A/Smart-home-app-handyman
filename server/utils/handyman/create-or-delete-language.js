@@ -5,7 +5,7 @@ const ISO6391 = require('iso-639-1');
  * @param {Array<string>} languages - List of language codes.
  * @throws {object} - If an invalid language is found.
  */
-const validateLanguages = (languages) => {
+const validateLanguageCodes = (languages) => {
   const invalidLanguages = languages.filter(language => !ISO6391.validate(language));
   if (invalidLanguages.length > 0) {
     throw {'status':400, 'message':`Invalid language code(s): ${invalidLanguages.join(', ')}`};
@@ -84,7 +84,7 @@ const addLanguages = async (db, handyman_id, languagesToAdd, transaction) => {
 
 // Export all functions as an object
 module.exports = {
-  validateLanguages,
+  validateLanguageCodes,
   getExistingLanguages,
   checkDuplicateLanguages,
   removeLanguages,
