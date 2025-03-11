@@ -1,3 +1,4 @@
+
 const ajvMethod = require('../../services/common/ajv-validation');
 const handyman = require('../../services/handyman/create-or-update-insurance');
 
@@ -55,8 +56,9 @@ const properties = {
 
 const bodyJSONSchema = {
   'type':'object',
-  'required':['insurance_type_id', 'policy_number', 'issued_date', 'expiry_date', 'liability_proof_path'],
-  'properties':properties
+  'required':['insurance_type_id', 'policy_number', 'issued_date', 'expiry_date'],
+  'properties':properties,
+  'additionalProperties':true
 };
 
 /**
@@ -66,23 +68,19 @@ const createOrUpdateInsuranceAPI = async (req, res) => {
   try {
     const handymanId = req?.handyman?.handyman_id;
     const insuranceData = req.body;
+    const insuranceFile = req.files?.[0] || null;
 
-    const insuranceFile = req.files?.[0] ? {
-      'fieldname':req.files[0].fieldname,
-      'originalname':req.files[0].originalname,
-      'encoding':req.files[0].encoding,
-      'mimetype':req.files[0].mimetype,
-      'size':req.files[0].size,
-      'buffer':req.files[0].buffer.toJSON().data
-    } : null;
-
-    ajvMethod.ajvValidation({...insuranceData, 'liability_proof_path':insuranceFile}, bodyJSONSchema);
+    ajvMethod.ajvValidation({...insuranceData, insuranceFile}, bodyJSONSchema);
 
     const response = await handyman.createOrUpdateInsurance(insuranceFile, insuranceData, handymanId);
 
     return res.status(response.status).json({'message':response.message});
   } catch (error) {
-    return res.status(error.status || 500).json({'error':error.message});
+    // eslint-disable-next-line no-console
+    console.log(error);
+    if (error?.status) return res.status(error.status).json({'error':error.message});
+    else if (error?.message) return res.status(500).json({'error':error.message});
+    else return res.status(422).json({'error':error});
   }
 };
 
