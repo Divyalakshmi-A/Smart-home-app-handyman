@@ -1,11 +1,31 @@
-
 const ajvMethod = require('../../services/common/ajv-validation');
 const handyman = require('../../services/handyman/create-or-update-insurance');
 
 const properties = {
-  'insurance_type_id':{'type':'string'},
-  'policy_number':{'type':'string'},
-  'issued_date':{'type':'string'},
+  'insurance_type_id':{
+    'title':'Insurance Type ID',
+    'type':'string',
+    'examples':['1'],
+    'pattern':'^[0-9]+$'
+  },
+  'policy_number':{
+    'title':'policy Number',
+    'type':'string',
+    'default':'',
+    'examples':[
+      '000123'
+    ],
+    'pattern':'^[a-zA-Z0-9-]+$'
+  },
+  'issued_date':{
+    'title':'Insurance Issued date',
+    'type':'string',
+    'default':'',
+    'examples':[
+      '25-02-2020'
+    ],
+    'pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+  },
   'expiry_date':{'type':'string'},
   'liability_proof_path':{
     '$id':'#root/file',
