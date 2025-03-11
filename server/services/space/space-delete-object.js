@@ -7,11 +7,21 @@ const {s3Client, bucketParams} = require('./space-client');
  */
 const deleteObjectFromSpace = async(Key) => {
   try {
-    // delete the object from s3 bucket
-    await s3Client.deleteObject({...bucketParams, Key});
+    // Space root folder Name
+    const ROOT = process.env.NODE_ENV === 'DEV' ? `${process.env.SPACE_ROOT_FOLDER}-dev` : process.env.SPACE_ROOT_FOLDER;
+
+    // Ignore delete operation for default profile picture
+    const ignore = [`${ROOT}/handyman/profile_pictures/default_pfp.jpg`];
+  
+    /**
+     * Checks if the key is not in the ignore list
+     * If not delete the file from the space
+     * Else ignore it
+     */
+    if (!ignore.includes(Key) ) await s3Client.deleteObject({...bucketParams, Key});
 
     return true;
-  } catch (err){
+  } catch (err) {
     throw new Error(err);
   }
 };
