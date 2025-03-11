@@ -3,12 +3,16 @@ const ISO6391 = require('iso-639-1');
 /**
  * Validate if all languages in the array are valid ISO 639-1 codes.
  * @param {Array<string>} languages - List of language codes.
+ * @returns {boolean} - Returns true if all languages are valid.
  * @throws {object} - If an invalid language is found.
  */
 const validateLanguageCodes = (languages) => {
-  const invalidLanguages = languages.filter(language => !ISO6391.validate(language));
-  if (invalidLanguages.length > 0) {
-    throw {'status':400, 'message':`Invalid language code(s): ${invalidLanguages.join(', ')}`};
+  try {
+    const invalidLanguages = languages.filter(language => !ISO6391.validate(language));
+    if (invalidLanguages.length > 0) throw {'status':400, 'message':`Invalid language code(s): ${invalidLanguages.join(', ')}`};
+    return true;
+  } catch (error) {
+    throw error;
   }
 };
 
@@ -19,29 +23,44 @@ const validateLanguageCodes = (languages) => {
  * @returns {object} - Existing language data.
  */
 const getExistingLanguages = async (db, handyman_id) => {
-  const existingLanguages = await db.handymanLanguage.findAll({
-    'where':{handyman_id},
-    'attributes':['handyman_language_id', 'language'],
-    'raw':true
-  });
+  try {
+    // Fetch all existing languages associated with the handyman from the database
+    const existingLanguages = await db.handymanLanguage.findAll({
+      'where':{handyman_id},
+      'attributes':['handyman_language_id', 'language'],
+      // Fetches plain JavaScript objects instead of Sequelize model instances for better performance.
+      'raw':true
+    });
 
-  return {
-    'existingLanguageSet':new Set(existingLanguages.map(lang => lang.language)),
-    'existingLanguageIds':new Set(existingLanguages.map(lang => lang.handyman_language_id)),
-    existingLanguages
-  };
+    return {
+      // Return a Set of existing languages for quick lookup and to avoid duplicates
+      'existingLanguageSet':new Set(existingLanguages.map(lang => lang.language)),
+ 
+      // Return a Set of existing language IDs to efficiently check for removals
+      'existingLanguageIds':new Set(existingLanguages.map(lang => lang.handyman_language_id)),
+
+      // Return the full list of existing language records for reference or further operations
+      existingLanguages
+    };
+  } catch (error) {
+    throw error;
+  }
 };
 
 /**
  * Check for duplicate languages.
  * @param {Array<string>} languagesToAdd - Languages to add.
  * @param {Set<string>} existingLanguageSet - Set of existing languages.
+ * @returns {boolean} - Returns true if no duplicates found.
  * @throws {object} - If duplicate languages are found.
  */
 const checkDuplicateLanguages = (languagesToAdd, existingLanguageSet) => {
-  const duplicateLanguages = languagesToAdd.filter(lang => existingLanguageSet.has(lang));
-  if (duplicateLanguages.length > 0) {
-    throw {'status':400, 'message':`Duplicate language(s) found: ${duplicateLanguages.join(', ')}`};
+  try {
+    const duplicateLanguages = languagesToAdd.filter(lang => existingLanguageSet.has(lang));
+    if (duplicateLanguages.length > 0) throw {'status':400, 'message':`Duplicate language(s) found: ${duplicateLanguages.join(', ')}`};
+    return true;
+  } catch (error) {
+    throw error;
   }
 };
 
@@ -49,12 +68,16 @@ const checkDuplicateLanguages = (languagesToAdd, existingLanguageSet) => {
  * Ensure languagesToRemove exist in the database.
  * @param {Array<number>} languagesToRemove - List of language IDs to remove.
  * @param {Set<number>} existingLanguageIds - Set of existing language IDs.
+ * @returns {boolean} - Returns true if all languages exist.
  * @throws {object} - If an invalid language ID is found.
  */
 const validateLanguagesToRemove = (languagesToRemove, existingLanguageIds) => {
-  const invalidRemovals = languagesToRemove.filter(langId => !existingLanguageIds.has(langId));
-  if (invalidRemovals.length > 0) {
-    throw {'status':404, 'message':`Language ID(s) not found for this handyman: ${invalidRemovals.join(', ')}`};
+  try {
+    const invalidRemovals = languagesToRemove.filter(langId => !existingLanguageIds.has(langId));
+    if (invalidRemovals.length > 0) throw {'status':404, 'message':`Language ID(s) not found for this handyman: ${invalidRemovals.join(', ')}`};
+    return true;
+  } catch (error) {
+    throw error;
   }
 };
 
@@ -63,12 +86,16 @@ const validateLanguagesToRemove = (languagesToRemove, existingLanguageIds) => {
  * @param {number} currentLanguageCount - Existing language count.
  * @param {Array<string>} languagesToAdd - Languages to add.
  * @param {Array<number>} languagesToRemove - Language IDs to remove.
+ * @returns {boolean} - Returns true if at least one language remains.
  * @throws {object} - If removing all languages.
  */
 const ensureAtLeastOneLanguage = (currentLanguageCount, languagesToAdd, languagesToRemove) => {
-  const remainingLanguagesCount = currentLanguageCount - languagesToRemove.length + languagesToAdd.length;
-  if (remainingLanguagesCount === 0) {
-    throw {'status':400, 'message':'At least one language must be assigned to the handyman.'};
+  try {
+    const remainingLanguagesCount = currentLanguageCount - languagesToRemove.length + languagesToAdd.length;
+    if (remainingLanguagesCount === 0) throw {'status':400, 'message':'At least one language must be assigned to the handyman.'};
+    return true;
+  } catch (error) {
+    throw error;
   }
 };
 
@@ -111,3 +138,5 @@ module.exports = {
   ensureAtLeastOneLanguage,
   updateLanguagesInDB
 };
+
+

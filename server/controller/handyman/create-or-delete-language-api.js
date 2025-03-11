@@ -23,7 +23,7 @@ const bodyJsonSchema = {
     }
   },
   'additionalProperties':false,
-  'allOf':[
+  'allOf':[  
     {
       'not':{
         'properties':{
@@ -37,24 +37,27 @@ const bodyJsonSchema = {
 
 /**
  * Create or Delete handyman languages API.
- * @param {request} req - HTTP request
- * @param {response} res - HTTP response.
- * @returns {Response<JSON>} message
+ * @param {request} req - HTTP request containing handyman ID and languages to modify.
+ * @param {response} res - HTTP response to send the result.
+ * @returns {Response<JSON>} message indicating success or failure.
  */
 const createOrDeleteLanguagesAPI = async (req, res) => {
   try {
+    // Extract the handyman ID from the request object
     const handyman_id = req?.handyman?.handyman_id;
+    
+    // Extract languages to add and remove from the request body
     const {languagesToAdd, languagesToRemove} = req.body;
 
     // Validate the input body against the defined schema
     ajvMethod.ajvValidation(req.body, bodyJsonSchema);
 
-    // Call service function (which handles transactions internally)
+    // Call the service function to update handyman's languages 
     const response = await languageService.updateLanguages(handyman_id, languagesToAdd, languagesToRemove);
 
+    // Return success response with status 200
     return res.status(200).json({...response});
   } catch (err) {
-    // Handle errors and send appropriate response
     if (err?.status) return res.status(err.status).json({'error':err.message});
     else if (err?.message) return res.status(400).json({'error':err.message});
     return res.status(422).json({'error':err});

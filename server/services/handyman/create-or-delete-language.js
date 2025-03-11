@@ -10,18 +10,14 @@ const model = require('../../models/db-connection');
  * @throws {Error} - If validation or database operation fails.
  */
 const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove) => {
-  const db = await model.initializeModels();
-  
-  try {
-    // Validate input: Ensure handyman_id is provided
-    if (!handyman_id) {
-      throw {'status':400, 'message':'Handyman ID is required.'};
-    }
 
+  try {
+    const db = await model.initializeModels();
+    // Validate input: Ensure handyman_id is provided
+    if (!handyman_id) throw {'status':400, 'message':'Handyman ID is required.'};
+    
     // Validate language codes
-    if (languagesToAdd.length > 0) {
-      util.validateLanguageCodes(languagesToAdd);
-    }
+    if (languagesToAdd.length > 0) util.validateLanguageCodes(languagesToAdd);
 
     // Fetch existing languages
     const {existingLanguageSet, existingLanguageIds, existingLanguages} = await util.getExistingLanguages(db, handyman_id);
