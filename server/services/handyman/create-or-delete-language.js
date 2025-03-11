@@ -1,4 +1,4 @@
-const util = require('../../utils/handyman/create-or-delete-language');
+const utils = require('../../utils/handyman/create-or-delete-language');
 const model = require('../../models/db-connection');
 
 /**
@@ -13,34 +13,26 @@ const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove) =
 
   try {
     const db = await model.initializeModels();
-    // Validate input: Ensure handyman_id is provided
-    if (!handyman_id) throw {'status':400, 'message':'Handyman ID is required.'};
     
     // Validate language codes
-    if (languagesToAdd.length > 0) util.validateLanguageCodes(languagesToAdd);
+    if (languagesToAdd.length > 0) utils.validateLanguageCodes(languagesToAdd);
 
     // Fetch existing languages
-    const {existingLanguageSet, existingLanguageIds, existingLanguages} = await util.getExistingLanguages(db, handyman_id);
+    const {existingLanguageSet, existingLanguageIds, existingLanguages} = await utils.getExistingLanguages(db, handyman_id);
 
     // Check for duplicate languages
-    util.checkDuplicateLanguages(languagesToAdd, existingLanguageSet);
+    utils.checkDuplicateLanguages(languagesToAdd, existingLanguageSet);
 
     // Ensure languagesToRemove exist
-    util.validateLanguagesToRemove(languagesToRemove, existingLanguageIds);
+    utils.validateLanguagesToRemove(languagesToRemove, existingLanguageIds);
 
     // Ensure at least one language remains after update
-    util.ensureAtLeastOneLanguage(existingLanguages.length, languagesToAdd, languagesToRemove);
+    utils.ensureAtLeastOneLanguage(existingLanguages.length, languagesToAdd, languagesToRemove);
 
     // Perform database update
-    await util.updateLanguagesInDB(db, handyman_id, languagesToAdd, languagesToRemove);
+    const response = await utils.updateLanguagesInDB(db, handyman_id, languagesToAdd, languagesToRemove);
 
-    // Determine success message
-    let message = 'No changes made.';
-    if (languagesToAdd.length > 0 && languagesToRemove.length > 0) message = 'Languages updated successfully';
-    else if (languagesToAdd.length > 0) message = 'Languages added successfully';
-    else if (languagesToRemove.length > 0) message = 'Languages removed successfully.';
-
-    return {message};
+    return response;
   } catch (error) {
     throw error;
   }

@@ -100,11 +100,14 @@ const ensureAtLeastOneLanguage = (currentLanguageCount, languagesToAdd, language
 };
 
 /**
- * Update languages in the database (NO VALIDATION, ONLY QUERIES)
+ * Updates the languages associated with a handyman in the database.
+ * This function performs database operations without validation.
+ * 
  * @param {object} db - Database instance.
- * @param {number} handyman_id - Handyman ID.
- * @param {Array<string>} languagesToAdd - Languages to add.
- * @param {Array<number>} languagesToRemove - Language IDs to remove.
+ * @param {number} handyman_id - The ID of the handyman.
+ * @param {Array<string>} languagesToAdd - List of languages to add.
+ * @param {Array<number>} languagesToRemove - List of language IDs to remove.
+ * @returns {Promise<{message: string}>} - A message indicating the outcome of the operation.
  */
 const updateLanguagesInDB = async (db, handyman_id, languagesToAdd, languagesToRemove) => {
   const transaction = await db.sequelize.transaction();
@@ -124,6 +127,14 @@ const updateLanguagesInDB = async (db, handyman_id, languagesToAdd, languagesToR
     }
 
     await transaction.commit();
+
+    // Determine success message
+    let message = 'No changes made.';
+    if (languagesToAdd.length > 0 && languagesToRemove.length > 0) message = 'Languages updated successfully';
+    else if (languagesToAdd.length > 0) message = 'Languages added successfully';
+    else if (languagesToRemove.length > 0) message = 'Languages removed successfully.';
+
+    return {message};
   } catch (error) {
     await transaction.rollback();
     throw error;

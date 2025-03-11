@@ -59,7 +59,7 @@ const createOrDeleteLanguageAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Successfully added and removed languages.'
+              'example':'Languages updated successfully'
             }
           }
         }
