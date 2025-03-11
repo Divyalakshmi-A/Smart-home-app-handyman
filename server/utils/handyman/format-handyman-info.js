@@ -110,12 +110,6 @@ const formatHandymanInfo = (handymanInfo) => {
         'end_time':work?.end_time || null,
         'is_available':work?.is_available || false
       })) || [],
-      'work_preference':{
-        'work_preference_id':handymanInfo?.workPreference?.work_preference_id || null,
-        'same_hours_every_day':handymanInfo?.workPreference?.same_hours_every_day || false,
-        'same_hours_week_days':handymanInfo?.workPreference?.same_hours_week_days || false,
-        'emergency_availability':handymanInfo?.workPreference?.emergency_availability || false
-      },
       'credit_card_details':{
         'credit_card_id':handymanInfo?.creditCardDetails?.credit_card_id || null,
         'name_on_card':handymanInfo?.creditCardDetails?.name_on_card || null,
