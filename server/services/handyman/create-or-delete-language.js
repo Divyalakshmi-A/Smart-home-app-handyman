@@ -1,4 +1,4 @@
-const {validateLanguageCodes, getExistingLanguages, checkDuplicateLanguages, removeLanguages, addLanguages} = require('../../utils/handyman/create-or-delete-language');
+const util = require('../../utils/handyman/create-or-delete-language');
 const model = require('../../models/db-connection');
 
 /**
@@ -11,43 +11,43 @@ const model = require('../../models/db-connection');
  */
 const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove) => {
   const db = await model.initializeModels();
-  const transaction = await db.sequelize.transaction();
-
+  
   try {
-    // Validate language codes before making changes
-    if (languagesToAdd.length > 0) validateLanguageCodes(languagesToAdd);
+    // Validate input: Ensure handyman_id is provided
+    if (!handyman_id) {
+      throw {'status':400, 'message':'Handyman ID is required.'};
+    }
+
+    // Validate language codes
+    if (languagesToAdd.length > 0) {
+      util.validateLanguageCodes(languagesToAdd);
+    }
 
     // Fetch existing languages
-    const {existingLanguageSet, existingLanguageIds, existingLanguages} = await getExistingLanguages(db, handyman_id, transaction);
+    const {existingLanguageSet, existingLanguageIds, existingLanguages} = await util.getExistingLanguages(db, handyman_id);
 
     // Check for duplicate languages
-    checkDuplicateLanguages(languagesToAdd, existingLanguageSet);
+    util.checkDuplicateLanguages(languagesToAdd, existingLanguageSet);
 
-    // Ensure at least one language remains
-    const remainingLanguagesCount = existingLanguages.length - languagesToRemove.length + languagesToAdd.length;
-    if (remainingLanguagesCount === 0) throw {'status':400, 'message':'At least one language must be assigned to the handyman.'};
+    // Ensure languagesToRemove exist
+    util.validateLanguagesToRemove(languagesToRemove, existingLanguageIds);
 
-    // Remove languages
-    await removeLanguages(db, handyman_id, languagesToRemove, existingLanguageIds, transaction);
+    // Ensure at least one language remains after update
+    util.ensureAtLeastOneLanguage(existingLanguages.length, languagesToAdd, languagesToRemove);
 
-    // Add new languages
-    await addLanguages(db, handyman_id, languagesToAdd, transaction);
+    // Perform database update
+    await util.updateLanguagesInDB(db, handyman_id, languagesToAdd, languagesToRemove);
 
-    await transaction.commit();
-
+    // Determine success message
     let message = 'No changes made.';
-    if (languagesToAdd.length > 0 && languagesToRemove.length > 0) message = 'Successfully added and removed languages.';
-    else if (languagesToAdd.length > 0) message = 'Successfully added languages.';
-    else if (languagesToRemove.length > 0) message = 'Successfully removed languages.';
+    if (languagesToAdd.length > 0 && languagesToRemove.length > 0) message = 'Languages updated successfully';
+    else if (languagesToAdd.length > 0) message = 'Languages added successfully';
+    else if (languagesToRemove.length > 0) message = 'Languages removed successfully.';
 
     return {message};
   } catch (error) {
-    await transaction.rollback();
-    // Preserve the correct status code if it's already set, otherwise default to 500
-    throw {
-      'status':error.status || 500,  
-      'message':error.message || 'Internal Server Error'
-    };
+    throw error;
   }
 };
-module.exports={updateLanguages};
+
+module.exports = {updateLanguages};
