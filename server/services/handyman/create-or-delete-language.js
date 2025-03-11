@@ -34,6 +34,8 @@ const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove) =
 
     return response;
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error while create or removing handyman languages:', error);
     throw error;
   }
 };
