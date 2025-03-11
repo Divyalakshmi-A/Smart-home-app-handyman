@@ -99,12 +99,6 @@ const getHandymanInfoById = async (handyman_id) => {
           'required':false
         },
         {
-          'model':db.handymanWorkPreference,
-          'as':'workPreference',
-          'attributes':['work_preference_id', 'same_hours_every_day', 'same_hours_week_days', 'emergency_availability'],
-          'required':false
-        },
-        {
           'model':db.creditCardDetails,
           'as':'creditCardDetails',
           'attributes':['credit_card_id', 'name_on_card', 'card_number', 'expiry_date',  'billing_zip_code', 'security_code', 'card_type'],
