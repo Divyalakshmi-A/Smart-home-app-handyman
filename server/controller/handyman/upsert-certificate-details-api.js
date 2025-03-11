@@ -1,0 +1,131 @@
+const ajv = require('../../services/common/ajv-validation');
+const handyman = require('../../services/handyman/upsert-certificate-details');
+
+const properties = {
+  'certification_number':{
+    '$id':'#root/certificateNumber',
+    'title':'certificateNumber',
+    'type':['string', 'null'],
+    'default':'',
+    'examples':[
+      '000123'
+    ],
+    'pattern':'^[a-zA-Z0-9-]+$'
+  },
+  'certificate_issued_date':{
+    '$id':'#root/certificateIssuedDate',
+    'title':'certificateIssuedDate',
+    'type':'string',
+    'default':'',
+    'examples':[
+      '000123'
+    ],
+    'pattern':'^[a-zA-Z0-9-]+$'
+  },
+  'certification_type_id':{
+    '$id':'#root/certificateTypeId',
+    'title':'certificateTypeId',
+    'type':'string',
+    'default':'',
+    'examples':[
+      '000123'
+    ],
+    'pattern':'^[a-zA-Z0-9-]+$'
+  },
+  'certificate_expiry_date':{
+    '$id':'#root/certificateExpiryDate',    
+    'title':'certificateExpiryDate',
+    'type':'string',
+    'default':'',
+    'examples':[
+      '000123'
+    ],
+    'pattern':'^[a-zA-Z0-9-]+$'
+  },
+  'file':{
+    '$id':'#root/file',
+    'type':['object', 'null'],
+    'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
+    'additionalProperties':false,
+    'properties':{
+      'fieldname':{
+        '$id':'#root/file/fieldname',
+        'type':'string'
+      },
+      'originalname':{
+        '$id':'#root/file/originalname',
+        'type':'string'
+      },
+      'encoding':{
+        '$id':'#root/file/encoding',
+        'type':'string'
+      },
+      'mimetype':{
+        '$id':'#root/file/mimetype',
+        'type':'string',
+        'enum':['image/jpeg', 'image/png', 'image/jpg', 'video/mp4']
+      },
+      'size':{
+        '$id':'#root/file/size',
+        'type':'integer'
+      },
+      'buffer':{
+        '$id':'#root/file/buffer',
+        'type':'object',
+        'properties':{
+          'type':{
+            'type':'string',
+            'const':'Buffer'
+          },
+          'data':{
+            'type':'array',
+            'items':{
+              'type':'integer'
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+/**
+ * Create or Update handyman certificate details.
+ * @param {request} req => HTTP request
+ * @param {response} res => HTTP response.
+ * @returns {Response<JSON>} message
+ */
+const reqBodyJsonSchema = {
+  '$id':'#root',
+  'type':'object',
+  'required':['certification_number', 'certification_type_id', 'certificate_issued_date', 'certificate_expiry_date'],
+  'additionalProperties':true,
+  'properties':properties
+};
+
+const upsertCertificateDetailsAPI = async (req, res) => {
+  try {
+    const handyman_id = req?.handyman?.handyman_id;
+    const certificateDetails = req.body;
+    const file = req.files?.[0] || null;
+
+    // If file is not present, remove it from validation to avoid errors
+    const validationData = {...certificateDetails}; 
+
+    if (file) validationData.file = file;
+
+    // Validate the request body using AJV and the defined JSON Schema
+    ajv.ajvValidation(validationData, reqBodyJsonSchema);
+
+    // Create or Update handyman certificate details
+    const response = await handyman.upsertCertificateDetails(handyman_id, certificateDetails, file);
+
+    return res.status(200).json({...response});
+  } catch (error) {
+    if (error?.status) return res.status(error.status).json({'error':error.message}); 
+    else if (error?.message) return res.status(500).json({'error':error.message});
+    else return res.status(422).json({'error':error});
+  }
+};
+
+module.exports = {upsertCertificateDetailsAPI};
