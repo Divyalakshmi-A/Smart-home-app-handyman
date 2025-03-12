@@ -1,3 +1,4 @@
+const moment = require('moment');
 const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/store-insurance-details');
 
@@ -16,10 +17,37 @@ const utils = require('../../utils/handyman/store-insurance-details');
 const createOrUpdateInsurance = async (insuranceFile, insuranceData, handymanId) => {
   // Initialize database models
   const db = await model.initializeModels();
+  let filePath=null;
 
   try {
+    if (!insuranceData.insurance_id) await utils.checkDuplicateInsurance(db, handymanId);
+
+    // Validate insurance type
+    await utils.getInsuranceType(db, insuranceData.insurance_type_id);
+
+    // Check if file is required for new entries
+    if (!insuranceData.insurance_id && !insuranceFile) utils.throwError('Insurance proof file is required for new entries', 400);
+
+    // Convert dates to UTC format
+    const issuedDate = insuranceData.issued_date? moment.utc(insuranceData.issued_date, 'YYYY-MM-DD').toDate() : null;
+    const expiryDate = insuranceData.expiry_date? moment.utc(insuranceData.expiry_date, 'YYYY-MM-DD').toDate() : null;
+
+    // Validate issued and expiry dates
+    utils.validateInsuranceExpiry(issuedDate, expiryDate);
+    
+    // Upload file if provided
+    filePath = await utils.uploadInsuranceFile(insuranceFile, handymanId);
+
+    // Ensure no duplicate insurance exists
+    await utils.ensureInsuranceIdForUpdate(db, insuranceData, handymanId);
+
+    // Fetch existing insurance details if updating
+    const existingInsurance = insuranceData.insurance_id
+      ? await utils.getExistingInsurance(db, handymanId, insuranceData.insurance_id)
+      : null;
+
     // Store or update insurance details in the database
-    const response = await utils.storeHandymanInsuranceDetails(insuranceFile, insuranceData, handymanId, db);
+    const response = await utils.storeHandymanInsuranceDetails(insuranceFile, insuranceData, handymanId, db, issuedDate, expiryDate, filePath, existingInsurance);
 
     // Check if the operation was successful and return appropriate messages
     if (response) return {'message':'Insurance Details updated successfully', 'status':200};

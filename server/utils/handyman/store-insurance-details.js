@@ -17,19 +17,15 @@ const throwError = (message, status) => {
  * @param {Object} db - Database instance.
  * @param {number} insuranceTypeId - ID of the insurance type.
  * @returns {Promise<Object>} - The insurance type object.
+ * @throws {Object} - Throws an error if the insurance type is not found.
  */
 const getInsuranceType = async (db, insuranceTypeId) => {
-  try {
-    const insuranceType = await db.insuranceType.findOne({
-      'where':{'insurance_type_id':insuranceTypeId}
-    });
+  const insuranceType = await db.insuranceType.findOne({
+    'where':{'insurance_type_id':insuranceTypeId}
+  });
 
-    if (!insuranceType) throwError('Invalid Insurance Type', 404);
-
-    return insuranceType;
-  } catch (error) {
-    throw error;
-  }
+  if (!insuranceType) throwError('Invalid Insurance Type', 404);
+  return insuranceType;
 };
 
 /**
@@ -37,34 +33,37 @@ const getInsuranceType = async (db, insuranceTypeId) => {
  * @param {Object} insuranceFile - Uploaded file object.
  * @param {number} handymanId - Handyman's unique ID.
  * @returns {Promise<string|null>} - The uploaded file path or null if no file is provided.
+ * @throws {Object} - Throws an error if the file format is not allowed.
  */
 const uploadInsuranceFile = async (insuranceFile, handymanId) => {
   if (!insuranceFile) return null;
-  try {
-    const allowedFormats = ['pdf', 'jpg', 'png', 'jpeg'];
-    const fileExtension = insuranceFile?.mimetype.split('/')[1];
 
-    if (!allowedFormats.includes(fileExtension)) throwError('Upload only image or PDF files', 400);
-    
-    insuranceFile.originalname = `${insuranceFile?.originalname.split('.')[0]}-${handymanId}.${fileExtension}`;
-    
-    return await space.putObjectInSpace(insuranceFile, 'handyman/documents/insurance');
-  } catch (error) {
-    throw error;
+  const allowedFormats = ['pdf', 'jpg', 'png', 'jpeg'];
+  const fileExtension = insuranceFile?.mimetype.split('/')[1];
+
+  if (!allowedFormats.includes(fileExtension)) {
+    throwError('Upload only image or PDF files', 400);
   }
+
+  // Renaming the file before uploading
+  insuranceFile.originalname = `${insuranceFile?.originalname.split('.')[0]}-${handymanId}.${fileExtension}`;
+
+  return space.putObjectInSpace(insuranceFile, 'handyman/documents/insurance');
 };
 
 /**
  * Validates the expiry and issued dates of the insurance.
  * @param {Date|null} issuedDate - Issued date of the insurance.
  * @param {Date|null} expiryDate - Expiry date of the insurance.
- * @throws {Object} - Throws an error if the insurance is expired or the issued date is after the expiry date.
- * @returns {void} - Returns nothing if validation passes.
+ * @throws {Object} - Throws an error if the insurance is expired or issued date is after expiry date.
  */
 const validateInsuranceExpiry = (issuedDate, expiryDate) => {
-  if (expiryDate && moment.utc().isAfter(expiryDate)) throwError('Insurance has expired', 400);
-
-  if (issuedDate && expiryDate && issuedDate > expiryDate) throwError('Issued date cannot be after expiry date', 400);
+  if (expiryDate && moment.utc().isAfter(expiryDate)) {
+    throwError('Insurance has expired', 400);
+  }
+  if (issuedDate && expiryDate && issuedDate > expiryDate) {
+    throwError('Issued date cannot be after expiry date', 400);
+  }
 };
 
 /**
@@ -75,31 +74,24 @@ const validateInsuranceExpiry = (issuedDate, expiryDate) => {
  * @returns {Promise<Object|null>} - Returns existing insurance details or null.
  */
 const getExistingInsurance = async (db, handymanId, insuranceId) => {
-  try {
-    return await db.handymanInsurance.findOne({
-      'where':{'handyman_id':handymanId, 'insurance_id':insuranceId}
-    });
-  } catch (error) {
-    throw error;
-  }
+  return db.handymanInsurance.findOne({
+    'where':{'handyman_id':handymanId, 'insurance_id':insuranceId}
+  });
 };
 
 /**
  * Ensures a handyman has only one insurance entry per insurance type.
  * @param {Object} db - Database instance.
  * @param {number} handymanId - Handyman's unique ID.
- * @throws {Object} - Throws an error if a duplicate insurance entry exists.
- * @returns {Promise<void>} - Resolves if no duplicate insurance is found.
+ * @throws {Object} - Throws an error if duplicate insurance exists.
  */
 const checkDuplicateInsurance = async (db, handymanId) => {
-  try {
-    const existingInsurance = await db.handymanInsurance.findOne({
-      'where':{'handyman_id':handymanId}
-    });
+  const existingInsurance = await db.handymanInsurance.findOne({
+    'where':{'handyman_id':handymanId}
+  });
 
-    if (existingInsurance) throwError('Handyman already has insurance', 400);
-  } catch (error) {
-    throw error;
+  if (existingInsurance) {
+    throwError('Handyman already has insurance', 400);
   }
 };
 
@@ -108,19 +100,18 @@ const checkDuplicateInsurance = async (db, handymanId) => {
  * @param {Object} db - Database instance.
  * @param {Object} insuranceData - Insurance data payload.
  * @param {number} handymanId - Handyman's unique ID.
- * @throws {Object} - Throws an error if insurance ID is missing for an update or a duplicate entry exists.
- * @returns {Promise<void>} - Resolves if validation passes.
+ * @throws {Object} - Throws an error if insurance_id is missing for update or duplicate exists.
  */
 const ensureInsuranceIdForUpdate = async (db, insuranceData, handymanId) => {
-  try {
-    if (!insuranceData.insurance_id) {
-      await checkDuplicateInsurance(db, handymanId);
-      return;
-    }
-    const existingInsurance = await getExistingInsurance(db, handymanId, insuranceData.insurance_id);
-    if (!existingInsurance) throwError('Insurance entry not found for update', 400);
-  } catch (error) {
-    throw error;
+  if (!insuranceData.insurance_id) {
+    await checkDuplicateInsurance(db, handymanId);
+    return;
+  }
+
+  const existingInsurance = await getExistingInsurance(db, handymanId, insuranceData.insurance_id);
+
+  if (!existingInsurance) {
+    throwError('Insurance entry not found for update', 400);
   }
 };
 
@@ -139,9 +130,6 @@ const storeHandymanInsuranceDetails = async (insuranceFile, insuranceData, handy
     // Validate insurance type
     await getInsuranceType(db, insuranceData.insurance_type_id);
 
-    // Check if file is required for new entries
-    if (!insuranceData.insurance_id && !insuranceFile) throwError('Insurance proof file is required for new entries', 400);
-    
     // Upload file if provided
     filePath = await uploadInsuranceFile(insuranceFile, handymanId);
 
@@ -191,7 +179,6 @@ const storeHandymanInsuranceDetails = async (insuranceFile, insuranceData, handy
     throw error;
   }
 };
-
 
 module.exports = {
   storeHandymanInsuranceDetails,
