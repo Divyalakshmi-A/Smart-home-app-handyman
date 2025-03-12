@@ -19,9 +19,9 @@ const formatHandymanInfo = (handymanInfo) => {
   };
 
   /**
-   * Retrieves the abbreviation of a state given its name
-   * @param {string} stateName - The name of the state to retrieve the statename.
-   * @returns {string} The statecode of the state if found, otherwise returns the state name.
+   * Retrieves the abbreviation(state_code) of a state given its name
+   * @param {string} stateName - The name of the state to retrieve the state name.
+   * @returns {string} The state code of the state if found, otherwise returns the state name.
    */
   const getStateCode = (stateName) => {
     const state = states.find((s) => s.name.toLowerCase() === stateName?.toLowerCase());
