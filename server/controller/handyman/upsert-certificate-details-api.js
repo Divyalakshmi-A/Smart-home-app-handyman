@@ -89,12 +89,6 @@ const properties = {
   }
 };
 
-/**
- * Create or Update handyman certificate details.
- * @param {request} req => HTTP request
- * @param {response} res => HTTP response.
- * @returns {Response<JSON>} message
- */
 const reqBodyJsonSchema = {
   '$id':'#root',
   'type':'object',
@@ -103,6 +97,12 @@ const reqBodyJsonSchema = {
   'properties':properties
 };
 
+/**
+ * Create or Update handyman certificate details.
+ * @param {request} req => HTTP request
+ * @param {response} res => HTTP response.
+ * @returns {Response<JSON>} message
+ */
 const upsertCertificateDetailsAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;

@@ -27,9 +27,6 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
     // Check if certificate_id is not provided file should be provided
     if (!certificateDetails.certificate_id && !file) throw {'status':400, 'message':'upload the file'};
 
-    // Check if there are any changes
-    if (existingEntry && existingEntry.certificate_id === certificateDetails.certificate_id && !file) throw {'status':400, 'message':'cannot update the certificate'};
-
     // Initialize filePath variable
     let filePath = existingEntry?.certificate_file_path || null;
 
