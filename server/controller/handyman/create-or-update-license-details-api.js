@@ -112,6 +112,8 @@ const createOrUpdateLicenseDetailsAPI = async (req, res) => {
     const handymanLicenseInfo = req.body;
     const licenseFileDocument = req.files?.[0] || null;
 
+    if (req.files?.length > 1) throw {'message':'Limit exceeded. Only one license file can be uploaded', 'status':400};
+
     // Validate the request body using AJV and the defined JSON Schema
     ajvMethod.ajvValidation({...handymanLicenseInfo, licenseFileDocument}, bodyJSONSchema);
 
