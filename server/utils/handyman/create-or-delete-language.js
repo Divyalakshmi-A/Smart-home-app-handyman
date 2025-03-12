@@ -65,6 +65,15 @@ const checkDuplicateLanguages = (languagesToAdd, existingLanguageSet) => {
 };
 
 /**
+ * Remove duplicate languages from the languagesToAdd array.
+ * @param {Array<string>} languagesToAdd - List of languages to add.
+ * @returns {Array<string>} - Returns a unique list of languages.
+ */
+const removeDuplicateLanguagesToAdd = (languagesToAdd) => {
+  return [...new Set(languagesToAdd)];
+};
+
+/**
  * Ensure languagesToRemove exist in the database.
  * @param {Array<number>} languagesToRemove - List of language IDs to remove.
  * @param {Set<number>} existingLanguageIds - Set of existing language IDs.
@@ -147,7 +156,8 @@ module.exports = {
   checkDuplicateLanguages,
   validateLanguagesToRemove,
   ensureAtLeastOneLanguage,
-  updateLanguagesInDB
+  updateLanguagesInDB,
+  removeDuplicateLanguagesToAdd
 };
 
 
