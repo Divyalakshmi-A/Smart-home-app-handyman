@@ -40,6 +40,7 @@ const apiDocs = {
 
   }
 };
+
 module.exports = {
   apiDocs
 };
