@@ -35,8 +35,8 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
      * The results are stored in the filePath variable
      */
     if (file) {
-      const filevalidate = await utils.storeFileInSpace(file, handyman_id);
-      filePath = filevalidate.filePath;
+      const fileValidate = await utils.storeFileInSpace(file, handyman_id);
+      filePath = fileValidate.filePath;
     }
 
 
@@ -53,7 +53,7 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
 
     // Throw error if database operation fails
     if (!result) {
-      throw {'status':500, 'message':'Failed to update certificate details'};
+      throw {'status':400, 'message':'Failed to update certificate details'};
     }
 
     // Delete the old certificate file if a new one was uploaded

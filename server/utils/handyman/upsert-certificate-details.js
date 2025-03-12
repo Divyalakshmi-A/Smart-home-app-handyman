@@ -24,7 +24,7 @@ const storeFileInSpace = async (file, handyman_id) => {
     // Upload new file in Digital Ocean
     filePath = await space.putObjectInSpace(file, 'handyman/documents/certificates');
 
-    if (!filePath) throw {'status':500, 'message':'Failed to upload file'};
+    if (!filePath) throw {'status':400, 'message':'Failed to upload file'};
     
     // Return file path
     return {filePath};
@@ -68,8 +68,19 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
       && (certificateDetails.certificate_expiry_date === existingEntry.certificate_expiry_date)) throw {'status':400, 'message':'There are no changes to update'};
     }
 
-    // Check if the issue date is before the expiry date
-    if (certificateDetails.certificate_issued_date > certificateDetails.certificate_expiry_date) throw {'status':400, 'message':'issue date should be before expiry date'};
+    // Convert certificate issued date and expiry date to UTC Date object
+    const certificateIssuedDate = certificateDetails.certificate_issued_date 
+      ? moment.utc(certificateDetails.certificate_issued_date, 'YYYY-MM-DD').toDate() 
+      : null;
+
+    const certificateExpiryDate = certificateDetails.certificate_expiry_date 
+      ? moment.utc(certificateDetails.certificate_expiry_date, 'YYYY-MM-DD').toDate() 
+      : null;
+
+    // Check if the certificate issue date is after the expiry date
+    if (certificateIssuedDate && certificateExpiryDate && moment.utc(certificateIssuedDate).isAfter(certificateExpiryDate)) {
+      throw {'status':400, 'message':'Issue date should be before expiry date'};
+    }
 
     return existingEntry;
   } catch (error) {

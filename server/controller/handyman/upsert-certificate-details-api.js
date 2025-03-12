@@ -2,6 +2,15 @@ const ajv = require('../../services/common/ajv-validation');
 const handyman = require('../../services/handyman/upsert-certificate-details');
 
 const properties = {
+  'certificate_id':{
+    '$id':'#root/certificateId',
+    'title':'certificateId',
+    'type':'string',
+    'default':'',
+    'examples':[
+      '000123'
+    ]
+  },
   'certification_number':{
     '$id':'#root/certificateNumber',
     'title':'certificateNumber',
@@ -10,7 +19,9 @@ const properties = {
     'examples':[
       '000123'
     ],
-    'pattern':'^[a-zA-Z0-9-]+$'
+    'pattern':'^[a-zA-Z0-9-]+$',
+    'minLength':5,
+    'maxLength':10
   },
   'certificate_issued_date':{
     '$id':'#root/certificateIssuedDate',
@@ -18,9 +29,9 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':[
-      '000123'
+      '25-02-2020'
     ],
-    'pattern':'^[a-zA-Z0-9-]+$'
+    'pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
   },
   'certification_type_id':{
     '$id':'#root/certificateTypeId',
@@ -30,7 +41,8 @@ const properties = {
     'examples':[
       '000123'
     ],
-    'pattern':'^[a-zA-Z0-9-]+$'
+    'pattern':'^[0-9]+$'
+
   },
   'certificate_expiry_date':{
     '$id':'#root/certificateExpiryDate',    
@@ -38,9 +50,9 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':[
-      '000123'
+      '25-02-2020'
     ],
-    'pattern':'^[a-zA-Z0-9-]+$'
+    'pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
   },
   'file':{
     '$id':'#root/file',
