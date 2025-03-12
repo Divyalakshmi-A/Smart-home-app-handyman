@@ -19,7 +19,7 @@ const reqJSONSchema = {
 };  
 
 /**
- * Get all the city for the given state.
+ * Get all the cities for the given state.
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response 
  * @returns {response<Array>} City names
@@ -33,9 +33,9 @@ const getCitiesBasedStatesAPI = async (req, res) => {
     ajv.ajvValidation(req.query, reqJSONSchema);
 
     // Pass the state code to the getCitiesBasedStates function to get the cities
-    const response = await common.getCitiesBasedStates(state_code);
+    const response = await common.getCitiesBasedOnStates(state_code);
 
-    res.status(200).json({...response});
+    return res.status(200).json({...response});
   } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});
     else return res.status(500).json({'error':error.message});

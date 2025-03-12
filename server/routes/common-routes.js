@@ -32,7 +32,7 @@ const commonRoutes = (app) => {
   // Get all languages
   app.get('/api/languages', getAllLanguagesAPI);
 
-  app.get('/api/all-states', getCitiesBasedStatesAPI);
+  app.get('/api/all-cities', getCitiesBasedStatesAPI);
 
   
 };

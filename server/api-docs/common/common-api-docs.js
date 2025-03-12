@@ -19,7 +19,7 @@ const commonAPIPaths = {
   '/license-types':getLicenseTypesAPIDocs,
   '/space/image':serveSpaceImageFileAPIDocs,
   '/languages':getAllLanguagesAPIDocs,
-  '/all-states':getCitiesBasedStatesAPIDocs
+  '/all-cities':getCitiesBasedStatesAPIDocs
 
 };
 

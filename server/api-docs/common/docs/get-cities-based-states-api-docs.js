@@ -36,18 +36,6 @@ const getCitiesBasedStatesAPIDocs = {
           }
         }
       },
-      '400':{
-        'description':'Bad Request - Invalid or missing state code',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'error':{
-              'type':'string',
-              'example':'State code is required'
-            }
-          }
-        }
-      },
       '404':{
         'description':'No Cities Found',
         'schema':{
@@ -55,7 +43,7 @@ const getCitiesBasedStatesAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'No cities found || city is not found for the given state'
+              'example':'State code is required || No cities found || city is not found for the given state'
             }
           }
         }
