@@ -36,7 +36,7 @@ const getCitiesBasedStatesAPIDocs = {
           }
         }
       },
-      '404':{
+      '400':{
         'description':'No Cities Found',
         'schema':{
           'type':'object',
