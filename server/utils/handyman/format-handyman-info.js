@@ -1,4 +1,5 @@
 const ISO6391 = require('iso-639-1');
+const states = require('states-us').states;
 
 /**
  * Get specific handyman details including personal info, address info, identity, licenses, 
@@ -17,6 +18,16 @@ const formatHandymanInfo = (handymanInfo) => {
     return ISO6391.getName(languageCode) || languageCode;
   };
 
+  /**
+   * Retrieves the abbreviation of a state given its name
+   * @param {string} stateName - The name of the state to retrieve the statename.
+   * @returns {string} The statecode of the state if found, otherwise returns the state name.
+   */
+  const getStateCode = (stateName) => {
+    const state = states.find((s) => s.name.toLowerCase() === stateName?.toLowerCase());
+    return state ? state.abbreviation : null;
+  };
+  
   /** 
    * Formats the handyman details into a structured object.
    * Returns all the details if the handyman's status is 'Approved'.
@@ -85,7 +96,8 @@ const formatHandymanInfo = (handymanInfo) => {
     'service_areas':handymanInfo?.serviceAreas?.map((area) => ({
       'service_area_id':area?.service_area_id || null,
       'city':area?.city || null,
-      'state':area?.state || null
+      'state':area?.state || null,
+      'state_code':getStateCode(area?.state) || null
     })) || [],
     'language_proficiencies':handymanInfo?.languageProficiencies?.map((language) => ({
       'language_id':language?.handyman_language_id || null,
@@ -110,7 +122,7 @@ const formatHandymanInfo = (handymanInfo) => {
         'end_time':work?.end_time || null,
         'is_available':work?.is_available || false
       })) || [],
-      'credit_card_details':{
+      'credit_card_details':handymanInfo?.creditCardDetails ? {
         'credit_card_id':handymanInfo?.creditCardDetails?.credit_card_id || null,
         'name_on_card':handymanInfo?.creditCardDetails?.name_on_card || null,
         'card_number':handymanInfo?.creditCardDetails?.card_number || null,
@@ -118,15 +130,15 @@ const formatHandymanInfo = (handymanInfo) => {
         'billing_zip_code':handymanInfo?.creditCardDetails?.billing_zip_code || null,
         'security_code':handymanInfo?.creditCardDetails?.security_code || null,
         'card_type':handymanInfo?.creditCardDetails?.card_type || null  
-      },        
-      'bankDetails':{
+      } : null,
+      'bankDetails':handymanInfo?.bankDetails ? {
         'bankDetail_id':handymanInfo?.bankDetails?.bankDetail_id || null,
         'account_holder_name':handymanInfo?.bankDetails?.account_holder_name || null,
         'bank_name':handymanInfo?.bankDetails?.bank_name || null,
         'routing_number':handymanInfo?.bankDetails?.routing_number || null,
         'account_number':handymanInfo?.bankDetails?.account_number || null,
         'account_type':handymanInfo?.bankDetails?.account_type || null
-      },           
+      } : null,           
       'certificates':handymanInfo?.certificates?.map((cert) => ({
         'certificate_id':cert?.certificate_id || null,
         'certification_number':cert?.certification_number || null,

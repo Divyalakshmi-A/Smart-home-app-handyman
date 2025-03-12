@@ -118,7 +118,8 @@ const getHandymanInfoAPIDocs = {
                 'properties':{
                   'service_area_id':{'type':'integer', 'example':1},
                   'city':{'type':'string', 'example':'Los Angeles'},
-                  'state':{'type':'string', 'example':'California'}
+                  'state':{'type':'string', 'example':'California'},
+                  'state_code':{'type':'string', 'example':'CA'}
                 }
               }
             },
