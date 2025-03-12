@@ -10,6 +10,14 @@ const properties ={
   }
 };
 
+const reqJsonSchema = {
+  'title':'Root',
+  'type':'string',
+  'required':['type'],
+  'properties':properties,
+  'additionalProperties':false
+};
+
 /**
  * Get All government identity type API
  * @param {request} req => HTTP request
@@ -21,7 +29,7 @@ const getIdentityTypesAPI = async (req, res) => {
     const type = req.query.type;
 
     // Ajv validation to prevent XSS attack and spam
-    ajv.ajvValidation(req.query, properties);
+    ajv.ajvValidation(req.query, reqJsonSchema);
 
     const response = await common.getIdentityTypes(type);
 
