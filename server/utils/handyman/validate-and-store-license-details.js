@@ -82,6 +82,10 @@ const validateLicenseDetails = async(licenseDocument, handymanLicenseInfo, db) =
       if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':400};
     }
 
+    // check if the license issued date or expiry date is valid
+    if (!moment(handymanLicenseInfo.licenseIssuedDate, 'YYYY-MM-DD', true).isValid()) throw {'message':'Invalid Issued date', 'status':400};
+    if (!moment(handymanLicenseInfo.licenseExpiryDate, 'YYYY-MM-DD', true).isValid()) throw {'message':'Invalid Expiry date', 'status':400};
+
     // Convert license issued date and expiry date to UTC Date object
     const licenseIssuedDate = handymanLicenseInfo.licenseIssuedDate ? moment.utc(handymanLicenseInfo.licenseIssuedDate, 'YYYY-MM-DD').toDate() : null;
 
