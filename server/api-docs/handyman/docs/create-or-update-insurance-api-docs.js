@@ -19,7 +19,7 @@ const createOrUpdateInsuranceAPIDocs = {
       {
         'name':'insurance_id',
         'in':'formData',
-        'required':false, 
+        'required':false,
         'description':'The insurance ID is required when updating an existing record.',
         'type':'string',
         'example':'1'
@@ -27,7 +27,7 @@ const createOrUpdateInsuranceAPIDocs = {
       {
         'name':'insurance_type_id',
         'in':'formData',
-        'required':true, 
+        'required':true,
         'description':'ID of the insurance type',
         'type':'string',
         'example':'1'
@@ -41,9 +41,9 @@ const createOrUpdateInsuranceAPIDocs = {
         'example':'INS-123456'
       },
       {
-        'name':'issued_date',  
+        'name':'issued_date',
         'in':'formData',
-        'required':true,  
+        'required':true,
         'description':'Insurance issued date (YYYY-MM-DD)',
         'type':'string',
         'format':'date',
@@ -52,14 +52,14 @@ const createOrUpdateInsuranceAPIDocs = {
       {
         'name':'expiry_date',
         'in':'formData',
-        'required':true,  
+        'required':true,
         'description':'Insurance expiry date (YYYY-MM-DD)',
         'type':'string',
         'format':'date',
         'example':'2025-01-01'
       },
       {
-        'name':'liability_proof_path',
+        'name':'insuranceFile',
         'in':'formData',
         'required':false,
         'description':'Upload the insurance proof (JPG, JPEG, PNG, PDF only)',

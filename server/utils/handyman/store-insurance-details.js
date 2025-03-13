@@ -19,13 +19,37 @@ const throwError = (message, status) => {
  * @returns {Promise<Object>} - The insurance type object.
  * @throws {Object} - Throws an error if the insurance type is not found.
  */
-const getInsuranceType = async (db, insuranceTypeId) => {
-  const insuranceType = await db.insuranceType.findOne({
-    'where':{'insurance_type_id':insuranceTypeId}
-  });
+const validateInsuranceType = async (db, insuranceTypeId) => {
+  try {
+    const insuranceType = await db.insuranceType.findOne({
+      'where':{'insurance_type_id':insuranceTypeId}
+    });
 
-  if (!insuranceType) throwError('Invalid Insurance Type', 404);
-  return insuranceType;
+    if (!insuranceType) throwError('Invalid Insurance Type', 404);
+
+    return insuranceType;
+  } catch (error) {
+    throwError(error.message || 'Failed to validate insurance type', error.status || 500);
+  }
+};
+
+/**
+ * Validates the expiry and issued dates of the insurance.
+ * @param {Date|null} issuedDate - Issued date of the insurance.
+ * @param {Date|null} expiryDate - Expiry date of the insurance.
+ * @throws {Object} - Throws an error if the insurance is expired or issued date is after expiry date.
+ */
+const validateInsuranceExpiry = (issuedDate, expiryDate) => {
+  try {
+    if (expiryDate && moment.utc().isAfter(expiryDate)) {
+      throwError('Insurance has expired', 400);
+    }
+    if (issuedDate && expiryDate && issuedDate > expiryDate) {
+      throwError('Issued date cannot be after expiry date', 400);
+    }
+  } catch (error) {
+    throwError(error.message || 'Invalid insurance dates', error.status || 500);
+  }
 };
 
 /**
@@ -36,47 +60,21 @@ const getInsuranceType = async (db, insuranceTypeId) => {
  * @throws {Object} - Throws an error if the file format is not allowed.
  */
 const uploadInsuranceFile = async (insuranceFile, handymanId) => {
-  if (!insuranceFile) return null;
+  try {
+    if (!insuranceFile) return null;
 
-  const allowedFormats = ['pdf', 'jpg', 'png', 'jpeg'];
-  const fileExtension = insuranceFile?.mimetype.split('/')[1];
+    const fileExtension = insuranceFile?.mimetype?.split('/')[1];
+    if (!fileExtension) {
+      throwError('Invalid file format', 400);
+    }
 
-  if (!allowedFormats.includes(fileExtension)) {
-    throwError('Upload only image or PDF files', 400);
+    // Rename the file for uniqueness
+    insuranceFile.originalname = `${insuranceFile?.originalname.split('.')[0]}-${handymanId}.${fileExtension}`;
+
+    return await space.putObjectInSpace(insuranceFile, 'handyman/documents/insurance');
+  } catch (error) {
+    throwError(error.message || 'Failed to upload insurance file', error.status || 500);
   }
-
-  // Renaming the file before uploading
-  insuranceFile.originalname = `${insuranceFile?.originalname.split('.')[0]}-${handymanId}.${fileExtension}`;
-
-  return space.putObjectInSpace(insuranceFile, 'handyman/documents/insurance');
-};
-
-/**
- * Validates the expiry and issued dates of the insurance.
- * @param {Date|null} issuedDate - Issued date of the insurance.
- * @param {Date|null} expiryDate - Expiry date of the insurance.
- * @throws {Object} - Throws an error if the insurance is expired or issued date is after expiry date.
- */
-const validateInsuranceExpiry = (issuedDate, expiryDate) => {
-  if (expiryDate && moment.utc().isAfter(expiryDate)) {
-    throwError('Insurance has expired', 400);
-  }
-  if (issuedDate && expiryDate && issuedDate > expiryDate) {
-    throwError('Issued date cannot be after expiry date', 400);
-  }
-};
-
-/**
- * Retrieves existing insurance details for a given handyman.
- * @param {Object} db - Database instance.
- * @param {number} handymanId - Handyman's unique ID.
- * @param {number} insuranceId - Insurance ID.
- * @returns {Promise<Object|null>} - Returns existing insurance details or null.
- */
-const getExistingInsurance = async (db, handymanId, insuranceId) => {
-  return db.handymanInsurance.findOne({
-    'where':{'handyman_id':handymanId, 'insurance_id':insuranceId}
-  });
 };
 
 /**
@@ -86,32 +84,47 @@ const getExistingInsurance = async (db, handymanId, insuranceId) => {
  * @throws {Object} - Throws an error if duplicate insurance exists.
  */
 const checkDuplicateInsurance = async (db, handymanId) => {
-  const existingInsurance = await db.handymanInsurance.findOne({
-    'where':{'handyman_id':handymanId}
-  });
+  try {
+    const existingInsurance = await db.handymanInsurance.findOne({
+      'where':{'handyman_id':handymanId}
+    });
 
-  if (existingInsurance) {
-    throwError('Handyman already has insurance', 400);
+    if (existingInsurance) {
+      throwError('Handyman already has insurance', 400);
+    }
+  } catch (error) {
+    throwError(error.message || 'Failed to check duplicate insurance', error.status || 500);
   }
 };
 
 /**
  * Ensures insurance ID exists for updates or prevents duplicate entries.
+ * If an insurance ID is provided, it checks if it exists.
+ * If no insurance ID is provided, it checks for duplicate insurance entries.
+ * 
  * @param {Object} db - Database instance.
  * @param {Object} insuranceData - Insurance data payload.
  * @param {number} handymanId - Handyman's unique ID.
  * @throws {Object} - Throws an error if insurance_id is missing for update or duplicate exists.
  */
 const ensureInsuranceIdForUpdate = async (db, insuranceData, handymanId) => {
-  if (!insuranceData.insurance_id) {
-    await checkDuplicateInsurance(db, handymanId);
-    return;
-  }
+  try {
+    const existingInsurance = insuranceData.insurance_id
+      ? await db.handymanInsurance.findOne({
+        'where':{'handyman_id':handymanId, 'insurance_id':insuranceData.insurance_id}
+      })
+      : null;
 
-  const existingInsurance = await getExistingInsurance(db, handymanId, insuranceData.insurance_id);
+    if (!insuranceData.insurance_id) {
+      await checkDuplicateInsurance(db, handymanId);
+      return;
+    }
 
-  if (!existingInsurance) {
-    throwError('Insurance entry not found for update', 400);
+    if (!existingInsurance) throwError('Insurance entry not found for update', 400);
+
+    return existingInsurance;
+  } catch (error) {
+    throwError(error.message || 'Failed to validate insurance ID for update', error.status || 500);
   }
 };
 
@@ -124,33 +137,9 @@ const ensureInsuranceIdForUpdate = async (db, insuranceData, handymanId) => {
  * @returns {Promise<Object>} - Returns stored or updated insurance details.
  * @throws {Object} - Throws an error if the operation fails.
  */
-const storeHandymanInsuranceDetails = async (insuranceFile, insuranceData, handymanId, db) => {
-  let filePath = null;
+const storeHandymanInsuranceDetails = async (insuranceData, handymanId, db, issuedDate, expiryDate, existingInsurance, insuranceFile) => {
   try {
-    // Validate insurance type
-    await getInsuranceType(db, insuranceData.insurance_type_id);
-
-    // Upload file if provided
-    filePath = await uploadInsuranceFile(insuranceFile, handymanId);
-
-    // Convert dates to UTC format
-    const issuedDate = insuranceData.issued_date
-      ? moment.utc(insuranceData.issued_date, 'YYYY-MM-DD').toDate()
-      : null;
-    const expiryDate = insuranceData.expiry_date
-      ? moment.utc(insuranceData.expiry_date, 'YYYY-MM-DD').toDate()
-      : null;
-
-    // Validate issued and expiry dates
-    validateInsuranceExpiry(issuedDate, expiryDate);
-
-    // Ensure no duplicate insurance exists
-    await ensureInsuranceIdForUpdate(db, insuranceData, handymanId);
-
-    // Fetch existing insurance details if updating
-    const existingInsurance = insuranceData.insurance_id
-      ? await getExistingInsurance(db, handymanId, insuranceData.insurance_id)
-      : null;
+    let filePath = await uploadInsuranceFile(insuranceFile, handymanId);
 
     const finalFilePath = filePath || existingInsurance?.liability_proof_path || null;
 
@@ -183,10 +172,9 @@ const storeHandymanInsuranceDetails = async (insuranceFile, insuranceData, handy
 module.exports = {
   storeHandymanInsuranceDetails,
   throwError,
-  getInsuranceType,
+  validateInsuranceType,
   uploadInsuranceFile,
-  validateInsuranceExpiry,
-  getExistingInsurance,
   ensureInsuranceIdForUpdate,
+  validateInsuranceExpiry,
   checkDuplicateInsurance
 };
