@@ -48,10 +48,9 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
       && existingLicenseDetails.license_type_id === +handymanLicenseInfo.licenseType
       && existingLicenseDetails.license_number === handymanLicenseInfo.licenseNumber
       && existingLicenseDetails.license_issued_date === handymanLicenseInfo.licenseIssuedDate
-      && existingLicenseDetails.license_expiry_date === handymanLicenseInfo.licenseExpiryDate
-      && existingLicenseDetails.license_file_path === handymanLicenseInfo.license_file_path;
+      && existingLicenseDetails.license_expiry_date === handymanLicenseInfo.licenseExpiryDate;
 
-    if (handymanLicenseInfo?.licenseId && noChanges) throw {'message':'No changes in license detail', 'status':400};
+    if (handymanLicenseInfo?.licenseId && noChanges && !licenseFileDocument) throw {'message':'No changes in license detail to update', 'status':400};
 
     // Calls the function to validate the license details
     const {licenseIssuedDate, licenseExpiryDate}= await utils.validateLicenseDetails(licenseFileDocument, handymanLicenseInfo, db);

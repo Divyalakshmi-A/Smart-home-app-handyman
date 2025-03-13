@@ -6,7 +6,8 @@ const properties = {
     '$id':'#root/licenseId',
     'title':'License ID',
     'type':'string',
-    'examples':[1]
+    'examples':[1],
+    'pattern':'^[0-9]+$'
   },
   'licenseType':{
     '$id':'#root/licenseDetails/licenseType',
@@ -25,10 +26,10 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':[
-      '000123'
+      'F236123'
     ],
     'pattern':'^[a-zA-Z0-9-]+$',
-    'minLength':5,
+    'minLength':3,
     'maxLength':10
   },
   'licenseIssuedDate':{
