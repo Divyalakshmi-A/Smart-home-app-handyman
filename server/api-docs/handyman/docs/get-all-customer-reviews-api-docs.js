@@ -9,7 +9,7 @@ const getAllCustomerReviewsAPIDocs = {
     'summary':'Get All Customer Reviews',
     'description':'Fetches all customer reviews for a specific handyman.',
     'produces':['application/json'],
-    'parameters':[
+    'parameters':[ 
       {
         'name':'Authorization',
         'in':'header',
@@ -27,7 +27,7 @@ const getAllCustomerReviewsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'Reviews':{
+            'reviews':{
               'type':'array',
               'items':{
                 'type':'object',
@@ -58,14 +58,27 @@ const getAllCustomerReviewsAPIDocs = {
                     'description':'ID of the rating given by the customer.'
                   },
                   'rating':{
-                    'type':'integer',
-                    'example':5,
-                    'description':'Rating given by the customer.'
+                    'type':'number',
+                    'format':'float',
+                    'example':4.5,
+                    'description':'Rating given by the customer (with decimal values).'
                   },
                   'review':{
                     'type':'string',
                     'example':'Great service!',
                     'description':'Customer review text.'
+                  },
+                  'createdAt':{
+                    'type':'string',
+                    'format':'date-time',
+                    'example':'2024-02-20T15:30:00Z',
+                    'description':'Timestamp when the review was created.'
+                  },
+                  'updatedAt':{
+                    'type':'string',
+                    'format':'date-time',
+                    'example':'2024-02-21T10:15:00Z',
+                    'description':'Timestamp when the review was last updated.'
                   }
                 }
               }
@@ -83,8 +96,8 @@ const getAllCustomerReviewsAPIDocs = {
               'example':404
             },
             'message':{
-              'type':'string',
-              'example':'No customer reviews found'
+              'type':'array',
+              'example':[]
             }
           }
         }
