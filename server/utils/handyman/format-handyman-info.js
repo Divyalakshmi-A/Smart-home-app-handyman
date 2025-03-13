@@ -19,7 +19,7 @@ const formatHandymanInfo = (handymanInfo) => {
   };
 
   /**
-    * Retrieves the abbreviation(state_code) of a state based on state name
+   * Retrieves the abbreviation(state_code) of a state based on state name
    * @param {string} stateName - The name of the state to retrieve the state code.
    * @returns {string} The state code of the state if found, otherwise returns null.
    */
