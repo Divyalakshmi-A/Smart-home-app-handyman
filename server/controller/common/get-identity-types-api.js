@@ -1,7 +1,7 @@
 const common = require('../../services/common/get-identity-type');
 const ajv = require('../../services/common/ajv-validation');
 
-const properties ={
+const properties = {
   'type':{
     'title':'Type',
     'type':'string',
@@ -12,8 +12,8 @@ const properties ={
 
 const reqJsonSchema = {
   'title':'Root',
-  'type':'string',
-  'required':['type'],
+  'type':'object', 
+  'required':['type'], 
   'properties':properties,
   'additionalProperties':false
 };
@@ -26,17 +26,17 @@ const reqJsonSchema = {
  */
 const getIdentityTypesAPI = async (req, res) => {
   try {
-    const type = req.query.type;
+    const {type} = req.query;
 
     // Ajv validation to prevent XSS attack and spam
     ajv.ajvValidation(req.query, reqJsonSchema);
 
     const response = await common.getIdentityTypes(type);
 
-    res.status(200).json({...response});
+    return res.status(200).json(response);
   } catch (error) {
-    if (error?.status) return res.status(error.status).json({'error':error.message});
-    else return res.status(500).json({'error':error.message});
+    const status = error?.status || 500;
+    return res.status(status).json({'error':error.message || 'Internal Server Error'});
   }
 };
 

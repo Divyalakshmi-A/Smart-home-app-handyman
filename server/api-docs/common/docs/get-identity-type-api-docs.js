@@ -1,12 +1,12 @@
 const {internalServerResponse} = require('../../common-responses');
 
 /**
- * Get identity type Details API swagger document
+ * Get identity type Details API Swagger document
  */
 const getIdentityTypeDetailsAPIDocs = {
   'get':{
     'tags':['Common'],
-    'summary':'Get all government Id types',
+    'summary':'Get all government ID types',
     'description':'Fetches a list of all available identity types based on the specified type (Business or Individual).',
     'produces':['application/json'],
     'parameters':[
@@ -15,11 +15,9 @@ const getIdentityTypeDetailsAPIDocs = {
         'name':'type',
         'required':true,
         'description':'Type of identity (Business or Individual).',
-        'schema':{
-          'type':'string',
-          'enum':['Business', 'Individual'],
-          'example':'Business'
-        }
+        'type':'string',
+        'enum':['Business', 'Individual'],
+        'example':'Business'
       }
     ],
     'responses':{
@@ -33,18 +31,9 @@ const getIdentityTypeDetailsAPIDocs = {
               'items':{
                 'type':'object',
                 'properties':{
-                  'identity_type_id':{
-                    'type':'integer',
-                    'example':1
-                  },
-                  'identity_type':{
-                    'type':'string',
-                    'example':'SSN'
-                  },
-                  'type':{
-                    'type':'string',
-                    'example':'Individual'
-                  }
+                  'identity_type_id':{'type':'integer', 'example':1},
+                  'identity_type':{'type':'string', 'example':'SSN'},
+                  'type':{'type':'string', 'example':'Individual'}
                 }
               }
             }
@@ -52,14 +41,11 @@ const getIdentityTypeDetailsAPIDocs = {
         }
       },
       '404':{
-        'description':'Bad Request',
+        'description':'Not Found - No identity types found',
         'schema':{
           'type':'object',
           'properties':{
-            'error':{
-              'type':'string',
-              'example':'Invalid type provided. Allowed values are Business or Individual.'
-            }
+            'error':{'type':'string', 'example':'No identity types found for the given type.'}
           }
         }
       },

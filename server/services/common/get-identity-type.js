@@ -2,7 +2,7 @@ const model = require('../../models/db-connection');
 
 /**
  * Get all government identity types from the database based on the type.
- * @param {string} type - Type of identity (business or individual).
+ * @param {string} type - Type of identity (Business or Individual).
  * @returns {Array<object>} Returns filtered government identity types.
  */
 const getIdentityTypes = async (type) => {
@@ -16,7 +16,9 @@ const getIdentityTypes = async (type) => {
       'where':{'type':type}
     });
 
-    if (!identityTypeDetails) throw {'message':'No identity types found', 'status':404};
+    if (!identityTypeDetails.length) {
+      throw {'message':'No identity types found for the given type.', 'status':404};
+    }
 
     return {identityTypeDetails};
   } catch (error) {
