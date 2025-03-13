@@ -19,12 +19,12 @@ const formatHandymanInfo = (handymanInfo) => {
   };
 
   /**
-   * Retrieves the abbreviation(state_code) of a state given its name
+    * Retrieves the abbreviation(state_code) of a state based on state name
    * @param {string} stateName - The name of the state to retrieve the state name.
-   * @returns {string} The state code of the state if found, otherwise returns the state name.
+   * @returns {string} The state code of the state if found, otherwise returns null.
    */
   const getStateCode = (stateName) => {
-    const state = states.find((s) => s.name.toLowerCase() === stateName?.toLowerCase());
+    const state = states.find((s) => s.name.toLowerCase().trim() === stateName?.toLowerCase().trim());
     return state ? state.abbreviation : null;
   };
   
@@ -122,15 +122,6 @@ const formatHandymanInfo = (handymanInfo) => {
         'end_time':work?.end_time || null,
         'is_available':work?.is_available || false
       })) || [],
-      'credit_card_details':handymanInfo?.creditCardDetails ? {
-        'credit_card_id':handymanInfo?.creditCardDetails?.credit_card_id || null,
-        'name_on_card':handymanInfo?.creditCardDetails?.name_on_card || null,
-        'card_number':handymanInfo?.creditCardDetails?.card_number || null,
-        'expiry_date':handymanInfo?.creditCardDetails?.expiry_date || null,
-        'billing_zip_code':handymanInfo?.creditCardDetails?.billing_zip_code || null,
-        'security_code':handymanInfo?.creditCardDetails?.security_code || null,
-        'card_type':handymanInfo?.creditCardDetails?.card_type || null  
-      } : null,
       'bankDetails':handymanInfo?.bankDetails ? {
         'bankDetail_id':handymanInfo?.bankDetails?.bankDetail_id || null,
         'account_holder_name':handymanInfo?.bankDetails?.account_holder_name || null,
