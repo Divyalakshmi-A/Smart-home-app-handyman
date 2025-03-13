@@ -128,7 +128,8 @@ const getHandymanInfoAPIDocs = {
                 'type':'object',
                 'properties':{
                   'handyman_language_id':{'type':'integer', 'example':1},
-                  'language':{'type':'string', 'example':'English'}
+                  'language_code':{'type':'string', 'example':'en'},
+                  'language_name':{'type':'string', 'example':'English'}
                 }
               }
             },
@@ -153,15 +154,6 @@ const getHandymanInfoAPIDocs = {
                   'end_time':{'type':'string', 'example':'17:00:00'},
                   'is_available':{'type':'boolean', 'example':true}
                 } 
-              }
-            },
-            'work_preferences':{
-              'type':'object',
-              'properties':{
-                'work_preference_id':{'type':'integer', 'example':1},
-                'same_hours_every_day':{'type':'boolean', 'example':true},
-                'same_hours_week_days':{'type':'boolean', 'example':false},
-                'emergency_availability':{'type':'boolean', 'example':true}
               }
             },
             'credit_card_details':{

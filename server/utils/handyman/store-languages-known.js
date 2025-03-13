@@ -8,8 +8,6 @@
  * @returns {Promise<Object>} - Returns the stored languages known by handyman.
  * @throws {Error} - Throws an error if language storage fails.
  */
-
-
 const storeLanguagesKnown = async(handymanInfo, handymanId, db, transaction) => {
   try {
     // Prepare bulk insert data

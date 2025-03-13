@@ -1,3 +1,5 @@
+const ISO6391 = require('iso-639-1');
+
 /**
  * Get specific handyman details including personal info, address info, identity, licenses, 
  * service area, work hours, pricing, certifications, and bank details.
@@ -5,6 +7,15 @@
  * @returns {object} - A structured object containing detailed handyman information.
  */
 const formatHandymanInfo = (handymanInfo) => {
+
+  /**
+   * Retrieves the name of a language given its code
+   * @param {string} languageCode - The code of the language to retrieve the name.
+   * @returns {string} The name of the language if found, otherwise returns the language code.
+   */
+  const getLanguageName = (languageCode) => {
+    return ISO6391.getName(languageCode) || languageCode;
+  };
 
   /** 
    * Formats the handyman details into a structured object.
@@ -78,7 +89,8 @@ const formatHandymanInfo = (handymanInfo) => {
     })) || [],
     'language_proficiencies':handymanInfo?.languageProficiencies?.map((language) => ({
       'language_id':language?.handyman_language_id || null,
-      'language':language?.language || null
+      'language_code':language?.language || null,
+      'language_name':getLanguageName(language?.language) || null
     })) || []
   };
 
@@ -98,12 +110,6 @@ const formatHandymanInfo = (handymanInfo) => {
         'end_time':work?.end_time || null,
         'is_available':work?.is_available || false
       })) || [],
-      'work_preference':{
-        'work_preference_id':handymanInfo?.workPreference?.work_preference_id || null,
-        'same_hours_every_day':handymanInfo?.workPreference?.same_hours_every_day || false,
-        'same_hours_week_days':handymanInfo?.workPreference?.same_hours_week_days || false,
-        'emergency_availability':handymanInfo?.workPreference?.emergency_availability || false
-      },
       'credit_card_details':{
         'credit_card_id':handymanInfo?.creditCardDetails?.credit_card_id || null,
         'name_on_card':handymanInfo?.creditCardDetails?.name_on_card || null,
@@ -134,7 +140,6 @@ const formatHandymanInfo = (handymanInfo) => {
       })) || [],
       'insurance':handymanInfo?.insurances?.map((insurance) => ({
         'insurance_id':insurance?.insurance_id || null,
-        'insurance_provider':insurance?.insurance_provider || null,
         'policy_number':insurance?.policy_number || null,
         'insurance_type_id':insurance?.insurance_type_id || null,
         'insurance_type':insurance?.insuranceType?.insurance_type || null,
