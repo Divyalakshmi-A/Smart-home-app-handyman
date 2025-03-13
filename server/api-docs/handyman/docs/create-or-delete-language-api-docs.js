@@ -83,7 +83,7 @@ const createOrDeleteLanguageAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Language ID 190 not found for this handyman.'
+              'example':'Language ID(s) not found for this handyman : 123'
             }
           }
         }
