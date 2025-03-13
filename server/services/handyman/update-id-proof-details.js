@@ -80,8 +80,8 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
      */
     let identity_file_path = null; 
     if (file) { 
-      const filevalidate = await utils.storeFileInSpace(file, handyman_id);
-      identity_file_path = filevalidate.identity_file_path;
+      const fileValidate = await utils.storeFileInSpace(file, handyman_id);
+      identity_file_path = fileValidate.identity_file_path;
     }
     
     if (file) updateData.file_path = identity_file_path;
