@@ -1,6 +1,6 @@
-const moment = require('moment');
 const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/store-insurance-details');
+const remove = require('../../services/space/space-delete-object');
 
 /**
  * Creates or updates a handyman's insurance details.
@@ -19,30 +19,47 @@ const createOrUpdateInsurance = async (insuranceFile, insuranceData, handymanId)
     // Initialize database models
     const db = await model.initializeModels();
 
-    if (!insuranceData.insurance_id) await utils.checkDuplicateInsurance(db, handymanId);
+    const whereClause = {
+      'handyman_id':handymanId
+    };
 
-    // Validate insurance type
-    await utils.validateInsuranceType(db, insuranceData.insurance_type_id);
+    // Check with Insurance id if it is present
+    if (insuranceData?.insurance_id) whereClause['insurance_id'] = insuranceData.insurance_id;
 
-    // Check if file is required for new entries
-    if (!insuranceData.insurance_id && !insuranceFile) utils.throwError('Insurance proof file is required for new entries', 400);
+    const existingInsuranceDetails =  await db.handymanInsurance.findOne({
+      'where':whereClause,
+      'attributes':['liability_proof_path']
+    });
 
-    const issuedDate = insuranceData.issued_date ? moment.utc(insuranceData.issued_date, 'YYYY-MM-DD').toDate() : null;
-    const expiryDate = insuranceData.expiry_date ? moment.utc(insuranceData.expiry_date, 'YYYY-MM-DD').toDate() : null;
+    // Check if the Insurance already exists for the handyman
+    if (!insuranceData.insurance_id && existingInsuranceDetails) throw {'message':'Insurance already exists for this handyman', 'status':400};
 
-    // Validate issued and expiry dates
-    utils.validateInsuranceExpiry(issuedDate, expiryDate);
+    // Check if the insurance type is valid for this handyman
+    if (insuranceData.insurance_id && !existingInsuranceDetails) throw {'message':'Insurance entry not found for update', 'status':400};
+ 
+    // Include the existing Insurance file path if the license file is not uploaded
+    if (!insuranceFile) insuranceData['liability_proof_path'] = existingInsuranceDetails?.liability_proof_path;
 
-    // Ensure no duplicate insurance exists
-    const existingInsurance = await utils.ensureInsuranceIdForUpdate(db, insuranceData, handymanId);
+    const response = await utils.storeHandymanInsuranceDetails(insuranceFile, insuranceData, handymanId, db);
 
-    // Store or update insurance details in the database
-    const response = await utils.storeHandymanInsuranceDetails(insuranceData, handymanId, db, issuedDate, expiryDate, existingInsurance, insuranceFile);
+    if (insuranceData.insurance_id && response.handymanInsuranceDetail){
+    
+      // Check if the Insurance file is uploaded
+      if (insuranceFile){
+        // Delete the existing Insurance file from Digital Ocean Space
+        try {
+          await remove.deleteObjectFromSpace(existingInsuranceDetails.liability_proof_path);
+          // eslint-disable-next-line no-console
+          console.log(`File ${existingInsuranceDetails.liability_proof_path} is deleted from S3`);
+        } catch (deleteError) {
+          // eslint-disable-next-line no-console
+          console.error('Failed to delete uploaded file:', deleteError);
+        }
+      }
+      return {'message':'Insurance Details updated successfully', 'status':200};
 
-    // Check if the operation was successful and return appropriate messages
-    if (response) return {'message':'Insurance Details updated successfully', 'status':200};
-    else if (response.handymanInsuranceDetail) return {'message':'Insurance Details Added successfully', 'status':200};
-    else utils.throwError('Failed to update Insurance details', 400);
+    } else if (response.handymanInsuranceDetail)  return {'message':'Insurance Details Added successfully', 'status':200};
+    else throw {'message':'Failed to update Insurance details', 'status':400};
 
   } catch (error) {
     // eslint-disable-next-line no-console
