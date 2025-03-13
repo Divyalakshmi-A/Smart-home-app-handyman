@@ -20,8 +20,8 @@ const properties = {
       '000123'
     ],
     'pattern':'^[a-zA-Z0-9-]+$',
-    'minLength':5,
-    'maxLength':10
+    'minLength':3,
+    'maxLength':20
   },
   'certificate_issued_date':{
     '$id':'#root/certificateIssuedDate',
@@ -97,7 +97,9 @@ const properties = {
           }
         }
       }
-    }
+    },
+    'minItems':1,
+    'maxItems':1
   }
 };
 
