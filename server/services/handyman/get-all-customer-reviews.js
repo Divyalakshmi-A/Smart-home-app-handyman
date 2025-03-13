@@ -16,7 +16,7 @@ const getAllCustomerReviews = async (handyman_id) => {
      * 'include': Fetches related data from associated tables.
      * 'as': Aliases are used to properly reference the associated tables.
      * The resulting data is formatted into a structured object.
-     * Review details includes service_id, first name, last name, category, rating_id, rating and review.
+     * Review details includes service_id, first name, last name, category, rating_id, rating, review, createdAt and updatedAt
      */
     const reviewDetails = await db.handymanServices.findAll({
       'attributes':['service_id'],
@@ -53,7 +53,7 @@ const getAllCustomerReviews = async (handyman_id) => {
 
     /** 
       * Array to store  customer reviews details
-      * Includes customer review details like service_id, first name, last name, category, rating_id, rating and review
+      * Includes customer review details like service_id, first name, last name, category, rating_id, rating, review, createdAt and updatedAt
      */
     const customerReviews = reviewDetails?.length > 0
       ? reviewDetails.flatMap(service => service.bookings.map(booking => ({

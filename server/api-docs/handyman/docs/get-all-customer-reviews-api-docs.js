@@ -86,17 +86,12 @@ const getAllCustomerReviewsAPIDocs = {
           }
         }
       },
-      '404':{
+      '204':{
         'description':'There are no customer reviews for the handyman.',
         'schema':{
           'type':'object',
           'properties':{
-            'status':{
-              'type':'integer',
-              'example':404
-            },
-            'message':{
-              'type':'array',
+            'reviews':{
               'example':[]
             }
           }
