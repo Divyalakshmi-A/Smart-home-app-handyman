@@ -35,8 +35,8 @@ const getIdentityTypesAPI = async (req, res) => {
 
     return res.status(200).json(response);
   } catch (error) {
-    const status = error?.status || 500;
-    return res.status(status).json({'error':error.message || 'Internal Server Error'});
+    if (error?.status) return res.status(error.status).json({'error':error.message});
+    else return res.status(500).json({'error':error.message});
   }
 };
 

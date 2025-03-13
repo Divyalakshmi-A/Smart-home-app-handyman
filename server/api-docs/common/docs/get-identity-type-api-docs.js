@@ -40,7 +40,7 @@ const getIdentityTypeDetailsAPIDocs = {
           }
         }
       },
-      '404':{
+      '400':{
         'description':'Not Found - No identity types found',
         'schema':{
           'type':'object',

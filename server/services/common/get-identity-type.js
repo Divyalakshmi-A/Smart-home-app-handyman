@@ -16,9 +16,7 @@ const getIdentityTypes = async (type) => {
       'where':{'type':type}
     });
 
-    if (!identityTypeDetails.length) {
-      throw {'message':'No identity types found for the given type.', 'status':404};
-    }
+    if (!identityTypeDetails.length) throw {'message':'No identity types found for the given type.', 'status':400};
 
     return {identityTypeDetails};
   } catch (error) {
