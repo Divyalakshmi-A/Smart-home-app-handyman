@@ -1,4 +1,22 @@
 const common = require('../../services/common/get-identity-type');
+const ajv = require('../../services/common/ajv-validation');
+
+const properties ={
+  'type':{
+    'title':'Type',
+    'type':'string',
+    'examples':['Business', 'Individual'],
+    'enum':['Business', 'Individual']
+  }
+};
+
+const reqJsonSchema = {
+  'title':'Root',
+  'type':'string',
+  'required':['type'],
+  'properties':properties,
+  'additionalProperties':false
+};
 
 /**
  * Get All government identity type API
@@ -8,7 +26,12 @@ const common = require('../../services/common/get-identity-type');
  */
 const getIdentityTypesAPI = async (req, res) => {
   try {
-    const response = await common.getIdentityTypes();
+    const type = req.query.type;
+
+    // Ajv validation to prevent XSS attack and spam
+    ajv.ajvValidation(req.query, reqJsonSchema);
+
+    const response = await common.getIdentityTypes(type);
 
     res.status(200).json({...response});
   } catch (error) {

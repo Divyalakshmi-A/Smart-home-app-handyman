@@ -12,8 +12,11 @@ const createOrUpdateBaseCharges = async (handyman_id, baseChargesDetails) => {
     // Initialize database models
     const db = await model.initializeModels();
 
-    // check if base charges are less than $200
-    if (baseChargesDetails?.base_charge > 300) throw {'message':'Very High Base Charge, Please choose less than $200', 'status':400};
+    // check if base charges are greater than $10
+    if (baseChargesDetails?.base_charge < 10) throw {'message':'Very Low base Charge, Please give $10 or above', 'status':400};
+
+    // check if base charges are less than $300
+    if (baseChargesDetails?.base_charge > 300) throw {'message':'Very High Base Charge, Please choose less than or equal to $300', 'status':400};
 
     // Check if the service is provided by the handyman.
     const isValidServiceId = await db.handymanServices.findOne({

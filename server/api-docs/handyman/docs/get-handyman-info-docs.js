@@ -156,15 +156,6 @@ const getHandymanInfoAPIDocs = {
                 } 
               }
             },
-            'work_preferences':{
-              'type':'object',
-              'properties':{
-                'work_preference_id':{'type':'integer', 'example':1},
-                'same_hours_every_day':{'type':'boolean', 'example':true},
-                'same_hours_week_days':{'type':'boolean', 'example':false},
-                'emergency_availability':{'type':'boolean', 'example':true}
-              }
-            },
             'credit_card_details':{
               'type':'object',
               'properties':{
