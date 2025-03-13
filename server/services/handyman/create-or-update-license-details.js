@@ -26,7 +26,7 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
 
     const existingLicenseDetails =  await db.handymanLicense.findOne({
       'where':whereClause,
-      'attributes':['license_file_path']
+      'attributes':['license_number', 'license_type_id', 'license_issued_date', 'license_expiry_date', 'license_file_path']
     });
 
     if (!handymanLicenseInfo.licenseId){
@@ -42,6 +42,16 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
 
     // Include the existing license file path if the license file is not uploaded
     if (!licenseFileDocument)handymanLicenseInfo['license_file_path'] = existingLicenseDetails?.license_file_path;
+
+    // Check if any changes are made
+    const noChanges = existingLicenseDetails
+      && existingLicenseDetails.license_type_id === +handymanLicenseInfo.licenseType
+      && existingLicenseDetails.license_number === handymanLicenseInfo.licenseNumber
+      && existingLicenseDetails.license_issued_date === handymanLicenseInfo.licenseIssuedDate
+      && existingLicenseDetails.license_expiry_date === handymanLicenseInfo.licenseExpiryDate
+      && existingLicenseDetails.license_file_path === handymanLicenseInfo.license_file_path;
+
+    if (handymanLicenseInfo?.licenseId && noChanges) throw {'message':'No changes in license detail', 'status':400};
 
     // Calls the function to validate the license details
     const {licenseIssuedDate, licenseExpiryDate}= await utils.validateLicenseDetails(licenseFileDocument, handymanLicenseInfo, db);
