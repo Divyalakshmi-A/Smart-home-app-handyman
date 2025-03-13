@@ -44,7 +44,7 @@ const storeCreditCardAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Credit Card added successfully'
+              'example':'Credit card details added successfully'
             }
           }
         }
