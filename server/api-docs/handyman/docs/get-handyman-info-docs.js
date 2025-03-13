@@ -1,4 +1,10 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+const {HandymanAddressProps} = require('../../schema/handyman-address');
+const {HandymanIdentityProps} = require('../../schema/handyman-identity');
+const {HandymanInfoProps} = require('../../schema/handyman-info');
+const {HandymanServicesProps} = require('../../schema/handyman-services');
+const {IdentityTypeProps} = require('../../schema/identity-type');
+const {ServiceCategoryProps} = require('../../schema/service-categories');
 
 /**
  * Get Handyman Info API swagger document
@@ -30,15 +36,15 @@ const getHandymanInfoAPIDocs = {
             'handyman_info':{
               'type':'object',
               'properties':{
-                'handyman_id':{'type':'integer', 'example':23},
-                'first_name':{'type':'string', 'example':'Poomathi'},
-                'last_name':{'type':'string', 'example':'kumar'},
-                'email':{'type':'string', 'example':'poomathi.k@kaaviansys.com'},
-                'comment':{'type':'string', 'example':'Good Handyman'},
-                'contact_number':{'type':'string', 'example':'(123) 456-7890'},
-                'alternate_contact_number':{'type':'string', 'example':'(123) 456-7890'},
-                'profile_picture_path':{'type':'string', 'example':'smart-home-app/handyman/profile-pictures/default_pfp.jpg'},
-                'years_of_experience':{'type':'integer', 'example':1},
+                'handyman_id':HandymanInfoProps.handyman_id,
+                'first_name':HandymanInfoProps.first_name,
+                'last_name':HandymanInfoProps.last_name,
+                'email_id':HandymanInfoProps.email_id,
+                'comment':HandymanInfoProps.comment,
+                'contact_number':HandymanInfoProps.contact_number,
+                'alternate_contact_number':HandymanInfoProps.alternate_contact_number,
+                'profile_picture_path':HandymanInfoProps.profile_picture_path,
+                'years_of_experience':HandymanInfoProps.year_of_experience,
                 'about_me':{'type':'string', 'example':'Experienced handyman specializing in repairs, maintenance, and smart home device installations, delivering reliable and efficient service for homes and businesses.'},
                 'status':{'type':'string', 'example':'Approved'},
                 'business_name':{'type':'string', 'example':'null'},
@@ -47,16 +53,29 @@ const getHandymanInfoAPIDocs = {
                 'type':{'type':'string', 'example':'Individual'}             
               }
             },
+            'addressDetails':{
+              'type':'object',
+              'properties':{
+                'address_id':HandymanAddressProps.address_id,
+                'address_line1':HandymanAddressProps.address_line1, 
+                'address_line2':HandymanAddressProps.address_line2, 
+                'state':HandymanAddressProps.state, 
+                'city':HandymanAddressProps.city,
+                'postal_code':HandymanAddressProps.postal_code,
+                'country':HandymanAddressProps.country, 
+                'land_mark':HandymanAddressProps.land_mark
+              }
+            },
             'identityDetails':{
               'type':'object',
               'properties':{
                 'identity_id':{'type':'integer', 'example':7},
-                'identity_number':{'type':'string', 'example':'A1234567'},
-                'issued_date':{'type':'string', 'example':'2020-01-15T00:00:00.000Z'},
-                'expiry_date':{'type':'string', 'example':'2025-01-15T00:00:00.000Z'},
-                'file_path':{'type':'string', 'example':'uploads/identity/23-id.jpg'},
-                'identity_type_id':{'type':'integer', 'example':1},
-                'identity_type':{'type':'string', 'example':'Driver License'}
+                'identity_number':HandymanIdentityProps.identity_number,
+                'issued_date':HandymanIdentityProps.issued_date,
+                'expiry_date':HandymanIdentityProps.expiry_date,
+                'file_path':HandymanIdentityProps.file_path,
+                'identity_type_id':HandymanIdentityProps.identity_type_id,
+                'identity_type':IdentityTypeProps.identity_type
               }
             },
             'licenseDetails':{
@@ -81,11 +100,11 @@ const getHandymanInfoAPIDocs = {
               'items':{
                 'type':'object',
                 'properties':{
-                  'service_id':{'type':'integer', 'example':24},
+                  'service_id':HandymanServicesProps.service_id,
                   'is_active':{'type':'boolean', 'example':true},
-                  'category_id':{'type':'integer', 'example':1},
-                  'category':{'type':'string', 'example':'Smart Home Device Installation & setup'},
-                  'file_path':{'type':'string', 'example':'smart-home-app/handyman/services/smart-home-device-installation-setup.svg'},
+                  'category_id':HandymanServicesProps.category_id,
+                  'category':ServiceCategoryProps.category,
+                  'file_path':ServiceCategoryProps.file_path,
                   'price_id':{'type':'integer', 'example':null},
                   'base_charge':{'type':'number', 'example':null},
                   'base_charge_type':{'type':'string', 'example':null}
@@ -99,7 +118,8 @@ const getHandymanInfoAPIDocs = {
                 'properties':{
                   'service_area_id':{'type':'integer', 'example':1},
                   'city':{'type':'string', 'example':'Los Angeles'},
-                  'state':{'type':'string', 'example':'California'}
+                  'state':{'type':'string', 'example':'California'},
+                  'state_code':{'type':'string', 'example':'CA'}
                 }
               }
             },
@@ -109,7 +129,8 @@ const getHandymanInfoAPIDocs = {
                 'type':'object',
                 'properties':{
                   'handyman_language_id':{'type':'integer', 'example':1},
-                  'language':{'type':'string', 'example':'English'}
+                  'language_code':{'type':'string', 'example':'en'},
+                  'language_name':{'type':'string', 'example':'English'}
                 }
               }
             },
@@ -134,27 +155,6 @@ const getHandymanInfoAPIDocs = {
                   'end_time':{'type':'string', 'example':'17:00:00'},
                   'is_available':{'type':'boolean', 'example':true}
                 } 
-              }
-            },
-            'work_preferences':{
-              'type':'object',
-              'properties':{
-                'work_preference_id':{'type':'integer', 'example':1},
-                'same_hours_every_day':{'type':'boolean', 'example':true},
-                'same_hours_week_days':{'type':'boolean', 'example':false},
-                'emergency_availability':{'type':'boolean', 'example':true}
-              }
-            },
-            'credit_card_details':{
-              'type':'object',
-              'properties':{
-                'credit_card_id':{'type':'integer', 'example':1},
-                'name_on_card':{'type':'string', 'example':'Livingston'},
-                'card_number':{'type':'string', 'example':'589632147563'},
-                'expiry_date':{'type':'string', 'example':'2026-02-24'},
-                'billing_zip_code':{'type':'string', 'example':'90001'},
-                'security_code':{'type':'string', 'example':'256'},
-                'card_type':{'type':'string', 'example':'Visa'}
               }
             },
             'bankDetails':{

@@ -24,6 +24,11 @@ const getHandymanInfoById = async (handyman_id) => {
       ],
       'include':[
         {
+          'model':db.handymanAddress,
+          'as':'addresses',
+          'attributes':['address_id', 'address_line1', 'address_line2', 'state', 'city', 'postal_code', 'country', 'land_mark']
+        },
+        {
           'model':db.handymanIdentity,
           'as':'identityDetails',
           'attributes':['identity_id', 'identity_number', 'issued_date', 'expiry_date',  'file_path'],
@@ -51,6 +56,7 @@ const getHandymanInfoById = async (handyman_id) => {
         },
         {
           'model':db.handymanServices,
+          'where':{'is_active':true},
           'as':'services',
           'attributes':['service_id', 'handyman_id', 'is_active'],
           'include':[
@@ -85,24 +91,11 @@ const getHandymanInfoById = async (handyman_id) => {
           'as':'portfolio',
           'attributes':['portfolio_id', 'title', 'description', 'file_path'],
           'required':false
-  
         },
         {
           'model':db.handymanWorkHours,
           'as':'workHours',
           'attributes':['work_id', 'handyman_id', 'day_of_week', 'start_time', 'end_time', 'is_available'],
-          'required':false
-        },
-        {
-          'model':db.handymanWorkPreference,
-          'as':'workPreference',
-          'attributes':['work_preference_id', 'same_hours_every_day', 'same_hours_week_days', 'emergency_availability'],
-          'required':false
-        },
-        {
-          'model':db.creditCardDetails,
-          'as':'creditCardDetails',
-          'attributes':['credit_card_id', 'name_on_card', 'card_number', 'expiry_date',  'billing_zip_code', 'security_code', 'card_type'],
           'required':false
         },
         {
@@ -127,7 +120,7 @@ const getHandymanInfoById = async (handyman_id) => {
         {
           'model':db.handymanInsurance,
           'as':'insurances',
-          'attributes':['insurance_id', 'insurance_provider', 'policy_number', 'insurance_type_id', 'liability_proof_path', 'issued_date', 'expiry_date', 'is_verified'],
+          'attributes':['insurance_id', 'policy_number', 'insurance_type_id', 'liability_proof_path', 'issued_date', 'expiry_date', 'is_verified'],
           'required':false
         }
       ]

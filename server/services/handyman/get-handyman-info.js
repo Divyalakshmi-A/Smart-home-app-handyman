@@ -1,8 +1,9 @@
 const {getHandymanInfoById} = require('../../utils/handyman/get-handyman-info-by-id');
-const {formatHandymanInfo} = require('../../utils/handyman/formats-handyman-info');
+const {formatHandymanInfo} = require('../../utils/handyman/format-handyman-info');
 
 /**
- * Get specific handyman details including personal info, identity, licenses, service area, work hours, portfolio, pricing, certifications, bank details , insurance.
+ * Get specific handyman details including personal info, address info, identity, licenses, 
+ * service area, work hours, portfolio, pricing, certifications, bank details , insurance.
  * @param {number} handyman_id - The unique ID of the handyman.
  * @returns {object} - A structured object containing detailed handyman information.
  */

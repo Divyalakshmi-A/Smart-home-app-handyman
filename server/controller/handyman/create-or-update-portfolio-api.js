@@ -71,7 +71,7 @@ const properties = {
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':['title', 'file'],
+  'required':['title'],
   'properties':properties,
   'additionalProperties':true
 };
@@ -89,8 +89,13 @@ const createOrUpdatePortfolioAPI = async (req, res) => {
     const portfolioDetails = req.body;
     const file = req.files?.[0] || null;
 
+    // If file is not present, remove it from validation to avoid errors
+    const validationData = {...portfolioDetails};
+
+    if (file) validationData.file = file; 
+
     // Validate the request body using AJV and the defined JSON Schema
-    ajvMethod.ajvValidation({...portfolioDetails, file}, bodyJSONSchema);
+    ajvMethod.ajvValidation(validationData, bodyJSONSchema);
 
     // Call the function to create or update handyman portfolio details
     const response = await handyman.createOrUpdatePortfolio(handyman_id, portfolioDetails, file);

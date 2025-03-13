@@ -117,6 +117,16 @@ const properties = {
     'examples':['Near Dominos Pizza'],
     'maxLength':255
   },
+  'year_of_experience':{
+    '$id':'#root/yearsOfExperience',
+    'title':'yearsOfExperience',
+    'type':'string',
+    'default':'',
+    'examples':['1'],
+    'pattern':'^[0-9]+$',
+    'minLength':1,
+    'maxLength':3
+  },
   'file':{
     '$id':'#root/file',
     'type':'object',
@@ -167,7 +177,7 @@ const properties = {
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':['about_me', 'type', 'contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country'],
+  'required':['about_me', 'type', 'contact_number', 'address_line1', 'state', 'city', 'postal_code', 'country', 'year_of_experience'],
   'properties':properties,
   'additionalProperties':false
 };
@@ -184,10 +194,15 @@ const updatePersonalAndAddressInfoAPI = async (req, res) => {
 
     const updatePersonalDetails = req.body;
 
-    const file = req.files?.[0] || null; 
+    const file = req.files?.[0] || null;
+
+    // If file is not present, remove it from validation to avoid errors
+    const validationData = {...updatePersonalDetails};
+
+    if (file) validationData.file = file;
 
     // Validate the request body using AJV and the defined JSON Schema
-    ajvMethod.ajvValidation({...updatePersonalDetails, file}, bodyJSONSchema);
+    ajvMethod.ajvValidation(validationData, bodyJSONSchema);
 
     // Call the function to update the handyman personal info
     const response = await handyman.updatePersonalAndAddressInfo(handyman_id, updatePersonalDetails, file);
