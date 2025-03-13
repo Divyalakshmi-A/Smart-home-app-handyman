@@ -12,7 +12,7 @@ const upsertCertificateDetailsAPIDocs = {
         'name':'Authorization',
         'in':'header',
         'required':true,
-        'description':'Bearer token for authorization',
+        'description':'Bearer token for authorization', 
         'schema':{
           'type':'string',
           'example':'Bearer <token>'
@@ -80,7 +80,7 @@ const upsertCertificateDetailsAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Handyman ID is required || Certificate already verified || No changes to update.'
+              'example':'Handyman ID is required || Certificate already verified || No changes to update || Issue date should be before expiry date.'
             }
           }
         }

@@ -20,8 +20,8 @@ const properties = {
       '000123'
     ],
     'pattern':'^[a-zA-Z0-9-]+$',
-    'minLength':3,
-    'maxLength':20
+    'minLength':5,
+    'maxLength':10
   },
   'certificate_issued_date':{
     '$id':'#root/certificateIssuedDate',
@@ -50,7 +50,7 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':[
-      '25-02-2020'
+      '25-02-2025'
     ],
     'pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
   },
@@ -79,7 +79,8 @@ const properties = {
       },
       'size':{
         '$id':'#root/file/size',
-        'type':'integer'
+        'type':'integer',
+        'minimum':1
       },
       'buffer':{
         '$id':'#root/file/buffer',
@@ -97,9 +98,7 @@ const properties = {
           }
         }
       }
-    },
-    'minItems':1,
-    'maxItems':1
+    }
   }
 };
 
@@ -107,7 +106,7 @@ const reqBodyJsonSchema = {
   '$id':'#root',
   'type':'object',
   'required':['certification_number', 'certification_type_id', 'certificate_issued_date', 'certificate_expiry_date'],
-  'additionalProperties':true,
+  'additionalProperties':false,
   'properties':properties
 };
 
@@ -122,6 +121,9 @@ const upsertCertificateDetailsAPI = async (req, res) => {
     const handyman_id = req?.handyman?.handyman_id;
     const certificateDetails = req.body;
     const file = req.files?.[0] || null;
+
+    // If two or more files are present throws error
+    if (req.files?.length > 1) throw {'status':422, 'message':'Please upload only one file.'};
 
     // If file is not present, remove it from validation to avoid errors
     const validationData = {...certificateDetails}; 
