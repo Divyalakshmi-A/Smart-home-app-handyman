@@ -1,0 +1,92 @@
+const ajvMethod = require('../../services/common/ajv-validation');
+const handyman = require('../../services/handyman/create-or-update-availability');
+
+const properties = {
+  'work_id':{
+    '$id':'#root/work_id', 
+    'title':'Work_id', 
+    'type':['integer', 'null'],
+    'examples':[1],
+    'default':0
+  },
+  'day_of_week':{
+    '$id':'#root/day_of_week', 
+    'title':'Day_of_week', 
+    'type':'string',
+    'enum':['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    'default':'',
+    'examples':['Sunday'],
+    'pattern':'^.*$'
+  },
+  'start_time':{
+    '$id':'#root/start_time', 
+    'title':'Start_time', 
+    'type':'string',
+    'default':'',
+    'format':'time',
+    'examples':['08:00:00'],
+    'pattern':'^.*$'
+  },
+  'end_time':{
+    '$id':'#root/end_time', 
+    'title':'End_time', 
+    'type':'string',
+    'default':'',
+    'format':'time',
+    'examples':['17:00:00'],
+    'pattern':'^.*$'
+  },
+  'is_deleted':{
+    '$id':'#root/is_deleted', 
+    'title':'Is_deleted', 
+    'type':'boolean',
+    'examples':[true],
+    'default':true
+  }
+};
+
+const bodyJsonSchema = {
+  'type':'object',
+  'required':['availability'],
+  'properties':{
+    'preferredServices':{
+      'type':'array',
+      'items':{
+        'type':'object',
+        'required':['work_id', 'day_of_week', 'start_time', 'end_time'],
+        'properties':properties,
+        'additionalProperties':false
+      },
+      'minItems':1
+    }
+  },
+  'additionalProperties':true
+};
+
+/**
+ * Create or Update handyman availability API.
+ * @param {request} req => HTTP request
+ * @param {response} res => HTTP response.
+ * @returns {Response<JSON>} message
+ */
+const createOrUpdateAvailabilityAPI = async (req, res) => {
+  try {
+    const handyman_id = req?.handyman?.handyman_id;
+
+    const {availability} = req.body;
+
+    // Validate the input body
+    ajvMethod.ajvValidation(req.body, bodyJsonSchema);
+
+    // Create or Update handyman availability.
+    const response = await handyman.createOrUpdateAvailability(handyman_id, availability);
+
+    return res.status(200).json({...response});
+  } catch (err) {
+    if (err?.status) return res.status(err.status).json({'error':err.message});
+    else if (err?.message) return res.status(500).json({'error':err.message});
+    else return res.status(422).json({'error':err});
+  }
+};
+
+module.exports = {createOrUpdateAvailabilityAPI};
