@@ -31,7 +31,6 @@ const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove) =
     // Ensure at least one language remains after update
     utils.ensureAtLeastOneLanguage(existingLanguages.length, languagesToAdd, languagesToRemove);
     
-
     // Perform database update
     const response = await utils.updateLanguagesInDB(db, handyman_id, languagesToAdd, languagesToRemove);
 
