@@ -20,7 +20,7 @@ const formatHandymanInfo = (handymanInfo) => {
 
   /**
     * Retrieves the abbreviation(state_code) of a state based on state name
-   * @param {string} stateName - The name of the state to retrieve the state name.
+   * @param {string} stateName - The name of the state to retrieve the state code.
    * @returns {string} The state code of the state if found, otherwise returns null.
    */
   const getStateCode = (stateName) => {
@@ -122,12 +122,6 @@ const formatHandymanInfo = (handymanInfo) => {
         'end_time':work?.end_time || null,
         'is_available':work?.is_available || false
       })) || [],
-      'work_preference':{
-        'work_preference_id':handymanInfo?.workPreference?.work_preference_id || null,
-        'same_hours_every_day':handymanInfo?.workPreference?.same_hours_every_day || false,
-        'same_hours_week_days':handymanInfo?.workPreference?.same_hours_week_days || false,
-        'emergency_availability':handymanInfo?.workPreference?.emergency_availability || false
-      },
       'credit_card_details':{
         'credit_card_id':handymanInfo?.creditCardDetails?.credit_card_id || null,
         'name_on_card':handymanInfo?.creditCardDetails?.name_on_card || null,
