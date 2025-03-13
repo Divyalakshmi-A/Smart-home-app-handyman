@@ -57,7 +57,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
       return {'message':'Handyman info updated successfully.'};
     } catch (error) {
       await transaction.rollback();
-      throw {'status':500, 'message':error.message};
+      throw {'status':error.status, 'message':error.message};
     }
   } catch (error) {
     // eslint-disable-next-line no-console
