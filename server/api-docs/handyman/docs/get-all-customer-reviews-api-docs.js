@@ -68,13 +68,13 @@ const getAllCustomerReviewsAPIDocs = {
                     'example':'Great service!',
                     'description':'Customer review text.'
                   },
-                  'createdAt':{
+                  'created_at':{
                     'type':'string',
                     'format':'date-time',
                     'example':'2024-02-20T15:30:00Z',
                     'description':'Timestamp when the review was created.'
                   },
-                  'updatedAt':{
+                  'updated_at':{
                     'type':'string',
                     'format':'date-time',
                     'example':'2024-02-21T10:15:00Z',

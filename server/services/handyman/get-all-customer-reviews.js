@@ -62,10 +62,10 @@ const getAllCustomerReviews = async (handyman_id) => {
         'service_id':service.service_id || null,
         'category':service.serviceCategory?.category || null,
         'rating_id':booking.rating?.[0]?.rating_id || null,
-        'rating':booking.rating?.[0]?.rating ? parseFloat(booking.rating?.[0]?.rating)  : null,
+        'rating':booking.rating?.[0]?.rating ? parseFloat(booking.rating?.[0]?.rating)  : 0,
         'review':booking.rating?.[0]?.review || null,
-        'createdAt':booking.rating?.[0]?.createdAt || null,
-        'updatedAt':booking.rating?.[0]?.updatedAt || null
+        'created_at':booking.rating?.[0]?.createdAt || null,
+        'updated_at':booking.rating?.[0]?.updatedAt || null
       }))
       )
       : [];
