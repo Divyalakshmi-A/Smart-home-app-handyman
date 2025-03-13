@@ -17,6 +17,8 @@ const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove) =
     // Validate language codes
     if (languagesToAdd.length > 0) utils.validateLanguageCodes(languagesToAdd);
 
+    utils.validateAndRemoveDuplicates(languagesToAdd, languagesToRemove);
+
     // Fetch existing languages
     const {existingLanguageSet, existingLanguageIds, existingLanguages} = await utils.getExistingLanguages(db, handyman_id);
 
@@ -28,8 +30,7 @@ const updateLanguages = async (handyman_id, languagesToAdd, languagesToRemove) =
 
     // Ensure at least one language remains after update
     utils.ensureAtLeastOneLanguage(existingLanguages.length, languagesToAdd, languagesToRemove);
-
-    languagesToAdd = utils.removeDuplicateLanguagesToAdd(languagesToAdd);
+    
 
     // Perform database update
     const response = await utils.updateLanguagesInDB(db, handyman_id, languagesToAdd, languagesToRemove);

@@ -65,12 +65,33 @@ const checkDuplicateLanguages = (languagesToAdd, existingLanguageSet) => {
 };
 
 /**
- * Remove duplicate languages from the languagesToAdd array.
- * @param {Array<string>} languagesToAdd - List of languages to add.
- * @returns {Array<string>} - Returns a unique list of languages.
+ * Validates and removes duplicate entries from languagesToAdd and languagesToRemove.
+ * Throws an error if duplicates are found.
+ * @param {Array<string>} languagesToAdd  - languagesToAdd 
+ * @param {Array<string} languagesToRemove - languageToRemove arrays.
+ * @returns {Object} - Returns an object with unique values.
  */
-const removeDuplicateLanguagesToAdd = (languagesToAdd) => {
-  return [...new Set(languagesToAdd)];
+const validateAndRemoveDuplicates = (languagesToAdd, languagesToRemove) => {
+  try {
+    // Check for duplicates in languagesToAdd
+    const uniqueLanguageToAdd = [...new Set(languagesToAdd)];
+    if (uniqueLanguageToAdd.length !== languagesToAdd.length) {
+      throw {'status':400, 'message':'Duplicate entries found in languagesToAdd.'};
+    }
+    
+    // Check for duplicates in languagesToRemove
+    const uniqueLanguageToRemove = [...new Set(languagesToRemove)];
+    if (uniqueLanguageToRemove.length !== languagesToRemove.length) {
+      throw {'status':400, 'message':'Duplicate entries found in languagesToRemove.'};
+    }
+
+    return {
+      'languagesToAdd':uniqueLanguageToAdd,
+      'languagesToRemove':uniqueLanguageToRemove
+    };
+  } catch (error) {
+    throw error; 
+  }
 };
 
 /**
@@ -157,7 +178,7 @@ module.exports = {
   validateLanguagesToRemove,
   ensureAtLeastOneLanguage,
   updateLanguagesInDB,
-  removeDuplicateLanguagesToAdd
+  validateAndRemoveDuplicates
 };
 
 
