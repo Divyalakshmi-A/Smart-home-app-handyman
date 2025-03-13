@@ -18,6 +18,10 @@ const identityTypeModel = (sequelize, DataTypes) => {
       'validate':{
         'len':[3, 255]
       }
+    },
+    'type':{
+      'type':DataTypes.ENUM('Individual', 'Business'),
+      'allowNull':false
     }
   }, {'tableName':'identity_type', 'timestamps':true});
 
