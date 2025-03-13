@@ -15,9 +15,7 @@ const storeFileInSpace = async (file, handyman_id) => {
     const fileExtension = file.mimetype.split('/')[1];
 
     // Throw error if file type is invalid
-    if (!validFileFormats.includes(fileExtension)) {
-      throw {'status':400, 'message':'Only PDF, JPG, PNG, and JPEG files are allowed.'};
-    }
+    if (!validFileFormats.includes(fileExtension)) throw {'status':400, 'message':'Only PDF, JPG, PNG, and JPEG files are allowed.'};
 
     // Rename the file for uniqueness
     file.originalname = `${file?.originalname.split('.')[0]}-${handyman_id}.${fileExtension}`;
