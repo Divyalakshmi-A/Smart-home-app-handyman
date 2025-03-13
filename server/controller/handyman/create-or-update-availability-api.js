@@ -23,18 +23,16 @@ const properties = {
     'title':'Start_time', 
     'type':'string',
     'default':'',
-    'format':'time',
     'examples':['08:00:00'],
-    'pattern':'^.*$'
+    'pattern':'^(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$'
   },
   'end_time':{
     '$id':'#root/end_time', 
     'title':'End_time', 
     'type':'string',
     'default':'',
-    'format':'time',
     'examples':['17:00:00'],
-    'pattern':'^.*$'
+    'pattern':'^(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$'
   },
   'is_deleted':{
     '$id':'#root/is_deleted', 
@@ -49,7 +47,7 @@ const bodyJsonSchema = {
   'type':'object',
   'required':['availability'],
   'properties':{
-    'preferredServices':{
+    'availability':{
       'type':'array',
       'items':{
         'type':'object',
@@ -60,7 +58,7 @@ const bodyJsonSchema = {
       'minItems':1
     }
   },
-  'additionalProperties':true
+  'additionalProperties':false
 };
 
 /**
