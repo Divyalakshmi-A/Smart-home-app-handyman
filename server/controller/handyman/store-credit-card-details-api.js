@@ -39,7 +39,7 @@ const storeCreditCardDetailsAPI = async (req, res) => {
     // Call the function to store credit card details
     const response = await handyman.storeCreditCardDetails(handymanDetails, token);
 
-    return res.status(200).json({...response});
+    return res.status(response.status).json({'message':response.message});
   } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});
     else if (error?.message) return res.status(500).json({'error':error.message});

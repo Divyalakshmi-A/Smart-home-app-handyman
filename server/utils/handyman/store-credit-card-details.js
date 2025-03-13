@@ -18,13 +18,14 @@ const storeCreditCardInDb = async(handymanDetail, db) => {
     return storeCreditCard;
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.log(error);
+    console.error('Error storing credit card details in db', error);
 
     // If database storage fails, remove the credit card from Stripe to maintain consistency
-    await stripe.customers.deleteSource(
-      handymanDetail.customer_id,
-      handymanDetail.card_id
-    );
+    await stripe.customers.del(handymanDetail.customer_id)
+      // eslint-disable-next-line no-console
+      .then(() => console.log(`${handymanDetail.customer_id} has been removed from Stripe`))
+      // eslint-disable-next-line no-console
+      .catch(() => console.log('Failed to remove'));
     throw error;
   }
 };

@@ -74,12 +74,12 @@ const handymanRoutes = (app) => {
 
   // Create or Delete handyman Language
   app.put('/api/handyman/languages', verifyToken, createOrDeleteLanguagesAPI);
-  
+
   // Create or Update handyman license details.
   app.put('/api/handyman/license', verifyToken, createOrUpdateLicenseDetailsAPI);
 
   // Store handyman credit card details.
-  app.post('/api/handyman/credit-card-details', verifyToken, storeCreditCardDetailsAPI);
+  app.post('/api/handyman/credit-card', verifyToken, storeCreditCardDetailsAPI);
 
 };
 
