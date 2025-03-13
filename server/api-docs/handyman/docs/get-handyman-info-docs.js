@@ -157,18 +157,6 @@ const getHandymanInfoAPIDocs = {
                 } 
               }
             },
-            'credit_card_details':{
-              'type':'object',
-              'properties':{
-                'credit_card_id':{'type':'integer', 'example':1},
-                'name_on_card':{'type':'string', 'example':'Livingston'},
-                'card_number':{'type':'string', 'example':'589632147563'},
-                'expiry_date':{'type':'string', 'example':'2026-02-24'},
-                'billing_zip_code':{'type':'string', 'example':'90001'},
-                'security_code':{'type':'string', 'example':'256'},
-                'card_type':{'type':'string', 'example':'Visa'}
-              }
-            },
             'bankDetails':{
               'type':'object',
               'properties':{

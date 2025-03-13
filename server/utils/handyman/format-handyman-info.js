@@ -24,8 +24,8 @@ const formatHandymanInfo = (handymanInfo) => {
    * @returns {string} The state code of the state if found, otherwise returns null.
    */
   const getStateCode = (stateName) => {
-    const state = states.find((s) => s.name.toLowerCase().trim() === stateName?.toLowerCase().trim());
-    return state ? state.abbreviation : null;
+    const statecode = states.find((state) => state.name.toLowerCase().trim() === stateName?.toLowerCase().trim());
+    return statecode ? statecode.abbreviation : null;
   };
   
   /** 
@@ -122,14 +122,29 @@ const formatHandymanInfo = (handymanInfo) => {
         'end_time':work?.end_time || null,
         'is_available':work?.is_available || false
       })) || [],
-      'bankDetails':handymanInfo?.bankDetails ? {
+      'work_preference':{
+        'work_preference_id':handymanInfo?.workPreference?.work_preference_id || null,
+        'same_hours_every_day':handymanInfo?.workPreference?.same_hours_every_day || false,
+        'same_hours_week_days':handymanInfo?.workPreference?.same_hours_week_days || false,
+        'emergency_availability':handymanInfo?.workPreference?.emergency_availability || false
+      },
+      'credit_card_details':{
+        'credit_card_id':handymanInfo?.creditCardDetails?.credit_card_id || null,
+        'name_on_card':handymanInfo?.creditCardDetails?.name_on_card || null,
+        'card_number':handymanInfo?.creditCardDetails?.card_number || null,
+        'expiry_date':handymanInfo?.creditCardDetails?.expiry_date || null,
+        'billing_zip_code':handymanInfo?.creditCardDetails?.billing_zip_code || null,
+        'security_code':handymanInfo?.creditCardDetails?.security_code || null,
+        'card_type':handymanInfo?.creditCardDetails?.card_type || null  
+      },        
+      'bankDetails':{
         'bankDetail_id':handymanInfo?.bankDetails?.bankDetail_id || null,
         'account_holder_name':handymanInfo?.bankDetails?.account_holder_name || null,
         'bank_name':handymanInfo?.bankDetails?.bank_name || null,
         'routing_number':handymanInfo?.bankDetails?.routing_number || null,
         'account_number':handymanInfo?.bankDetails?.account_number || null,
         'account_type':handymanInfo?.bankDetails?.account_type || null
-      } : null,           
+      },           
       'certificates':handymanInfo?.certificates?.map((cert) => ({
         'certificate_id':cert?.certificate_id || null,
         'certification_number':cert?.certification_number || null,
