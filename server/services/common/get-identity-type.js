@@ -1,23 +1,25 @@
 const model = require('../../models/db-connection');
 
 /**
- * Get all government identity types from the database.
- * @returns {Array<object>} Returns all government identity types with their IDs.
+ * Get all government identity types from the database based on the type.
+ * @param {string} type - Type of identity (business or individual).
+ * @returns {Array<object>} Returns filtered government identity types.
  */
-const getIdentityTypes = async () => {
+const getIdentityTypes = async (type) => {
   try {
     // Call the function to retrieve the data models
     const db = await model.initializeModels();
-    
-    // Query to get all identity type and their IDs
+
+    // Query to get filtered identity types
     const identityTypeDetails = await db.identityType.findAll({
-      'attributes':['identity_type_id', 'identity_type']
+      'attributes':['identity_type_id', 'identity_type', 'type'],
+      'where':{'type':type}
     });
-    
+
+    if (!identityTypeDetails) throw {'message':'No identity types found', 'status':404};
+
     return {identityTypeDetails};
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error('Error while get government identity type', error);
     throw error;
   }
 };
