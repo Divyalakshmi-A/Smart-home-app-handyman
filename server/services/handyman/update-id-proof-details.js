@@ -49,7 +49,7 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
      * identityTypeValidate include identity_type, type
      * This function returns true if the combination of handyman type and identity type is valid
      */ 
-    if (identity_type_id) await utils.identityTypeValidate(handymanDetails.identityDetails.identity_type, handymanDetails.type);
+    if (identity_type_id) await utils.identityTypeValidate(identity_type_id, handymanDetails.type, db);
 
     /**
      * Prepare update object dynamically
