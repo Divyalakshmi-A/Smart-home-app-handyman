@@ -10,7 +10,6 @@ const properties = {
       'tok_visa'
     ],
     'pattern':'^.{1,255}$'
-
   }
 };
 
@@ -19,7 +18,7 @@ const bodyJSONSchema = {
   'type':'object',
   'required':['token'],
   'properties':properties,
-  'additionalProperties':true
+  'additionalProperties':false
 };
 
 /**

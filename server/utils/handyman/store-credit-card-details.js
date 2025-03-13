@@ -41,7 +41,7 @@ const storeCreditCardInDb = async(handymanDetail, db) => {
  */
 const storeCreditCardDetails = async (handymanDetail, db, token) => {
   try {
-    // Create customer in Stripe
+    // Create customer in stripe and add credit card details using source.
     const customer = await stripe.customers.create({
       'name':handymanDetail?.first_name,
       'email':handymanDetail?.email_id,
@@ -52,16 +52,15 @@ const storeCreditCardDetails = async (handymanDetail, db, token) => {
     handymanDetail.customer_id = customer?.id;
     handymanDetail.card_id = customer?.default_source;
 
-    // Store credit card in the database
+    // Store customer id and credit card id in the database
     const storeCreditCardResponse = await storeCreditCardInDb(handymanDetail, db);
 
-    if (storeCreditCardResponse) return {'message':'Credit card added successfully', 'status':200};
+    if (storeCreditCardResponse) return {'message':'Credit card details added successfully', 'status':200};
 
   } catch (error) {
     // eslint-disable-next-line no-console
     console.log(`Error creating customer in stripe ${error}`);
     throw error;
-
   }
 };
 

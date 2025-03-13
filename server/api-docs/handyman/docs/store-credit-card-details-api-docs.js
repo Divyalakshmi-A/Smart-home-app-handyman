@@ -54,7 +54,7 @@ const storeCreditCardAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Credit card already exists'
             }

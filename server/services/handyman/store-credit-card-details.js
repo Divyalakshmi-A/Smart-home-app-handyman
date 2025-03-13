@@ -23,7 +23,7 @@ const storeCreditCardDetails = async (handymanDetails, token) => {
     return response;
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.log('Error Storing Credit card details: ', error);
+    console.log('Error storing credit card details: ', error);
     throw error;
   }
 };
