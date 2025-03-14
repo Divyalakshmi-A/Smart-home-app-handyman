@@ -9,7 +9,8 @@ const properties = {
     'examples':[
       'tok_visa'
     ],
-    'pattern':'^.{1,255}$'
+    'pattern':'^tok_.+$',
+    'maxLength':50
   }
 };
 

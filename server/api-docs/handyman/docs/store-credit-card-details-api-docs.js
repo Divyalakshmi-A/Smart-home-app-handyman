@@ -6,7 +6,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 const storeCreditCardAPIDocs = {
   'post':{
     'tags':['Handyman'],
-    'summary':'Store handyman credit card',
+    'summary':'Store handyman credit card details',
     'description':'Give Stripe token for credit card',
     'produces':['application/json'],
     'consumes':['application/json'],
@@ -56,7 +56,7 @@ const storeCreditCardAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Credit card already exists'
+              'example':'Credit card details already exists'
             }
           }
         }
