@@ -77,6 +77,7 @@ const properties = {
 };
 
 const bodyJSONSchema = {
+  'title':'Root',
   'type':'object',
   'required':['insurance_type_id', 'policy_number', 'issued_date', 'expiry_date'],
   'properties':properties,
@@ -85,15 +86,9 @@ const bodyJSONSchema = {
 
 /**
  * Create or update insurance details.
- * 
- * @param {Object} req - The request object.
- * @param {Object} req.body - The request body containing insurance details.
- * @param {Object} req.files - The uploaded files.
- * @param {Array} req.files.0 - The uploaded insurance file (if any).
- * @param {Object} req.handyman - The handyman object.
- * @param {string} req.handyman.handyman_id - The handyman's unique identifier.
- * @param {Object} res - The response object.
- * @returns {Promise<Object>} - JSON response with success or error message.
+ * @param {Request} req - HTTP request
+ * @param {Response} res - HTTP response.
+ * @returns {Response<JSON>} Response message
  */
 const createOrUpdateInsuranceAPI = async (req, res) => {
   try {
@@ -112,7 +107,6 @@ const createOrUpdateInsuranceAPI = async (req, res) => {
 
     return res.status(response.status).json({'message':response.message});
   } catch (error) {
-
     if (error?.status) return res.status(error.status).json({'error':error.message});
     else if (error?.message) return res.status(500).json({'error':error.message});
     else return res.status(422).json({'error':error});
