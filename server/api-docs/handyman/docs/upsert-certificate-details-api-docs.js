@@ -80,7 +80,7 @@ const upsertCertificateDetailsAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Handyman ID is required || Certificate already verified || No changes to update || Issue date should be before expiry date.'
+              'example':'Certificate already verified || No changes to update || Issue date should be before expiry date.'
             }
           }
         }

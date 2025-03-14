@@ -43,7 +43,7 @@ const handymanAPIPaths = {
   '/handyman/certificate/{certificate_id}':deleteCertificateAPIDocs,
   '/handyman/identity-proof/{identity_id}':updateIdProofDetailsAPIDocs,
   '/handyman/license':createOrUpdateLicenseDetailsAPIDocs,
-  '/handyman/certificate-details':upsertCertificateDetailsAPIDocs
+  '/handyman/certificate':upsertCertificateDetailsAPIDocs
 
 };
 

@@ -14,14 +14,14 @@ const properties = {
   'certification_number':{
     '$id':'#root/certificateNumber',
     'title':'certificateNumber',
-    'type':['string', 'null'],
+    'type':['string'],
     'default':'',
     'examples':[
       '000123'
     ],
     'pattern':'^[a-zA-Z0-9-]+$',
-    'minLength':5,
-    'maxLength':10
+    'minLength':3,
+    'maxLength':20
   },
   'certificate_issued_date':{
     '$id':'#root/certificateIssuedDate',
@@ -29,7 +29,7 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':[
-      '25-02-2020'
+      '2025-01-25'
     ],
     'pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
   },
@@ -50,7 +50,7 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':[
-      '25-02-2025'
+      '2025-02-25'
     ],
     'pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
   },
@@ -102,7 +102,7 @@ const properties = {
   }
 };
 
-const reqBodyJsonSchema = {
+const bodyJsonSchema = {
   '$id':'#root',
   'type':'object',
   'required':['certification_number', 'certification_type_id', 'certificate_issued_date', 'certificate_expiry_date'],
@@ -131,7 +131,7 @@ const upsertCertificateDetailsAPI = async (req, res) => {
     if (file) validationData.file = file;
 
     // Validate the request body using AJV and the defined JSON Schema
-    ajv.ajvValidation(validationData, reqBodyJsonSchema);
+    ajv.ajvValidation(validationData, bodyJsonSchema);
 
     // Create or Update handyman certificate details
     const response = await handyman.upsertCertificateDetails(handyman_id, certificateDetails, file);

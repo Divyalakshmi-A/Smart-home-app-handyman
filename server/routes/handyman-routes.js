@@ -79,7 +79,7 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman/license', verifyToken, createOrUpdateLicenseDetailsAPI);
 
   // Create or Update Certificate details.
-  app.put('/api/handyman/certificate-details', verifyToken, upsertCertificateDetailsAPI);
+  app.put('/api/handyman/certificate', verifyToken, upsertCertificateDetailsAPI);
 
 };
 

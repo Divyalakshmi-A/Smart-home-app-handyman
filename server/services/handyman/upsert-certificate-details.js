@@ -13,9 +13,6 @@ const remove = require('../../services/space/space-delete-object');
 const upsertCertificateDetails = async (handyman_id, certificateDetails, file) => {
   try {
 
-    // Validate handymanId
-    if (!handyman_id) throw {'status':400, 'message':'Handyman ID is required'};
-
     // Initialize database models
     const db = await model.initializeModels();
 
