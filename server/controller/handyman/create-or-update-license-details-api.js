@@ -3,6 +3,13 @@ const handyman = require('../../services/handyman/create-or-update-license-detai
 const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
+  'licenseId':{
+    '$id':'#root/licenseId',
+    'title':'License ID',
+    'type':'string',
+    'examples':[1],
+    'pattern':'^[0-9]+$'
+  },
   'licenseType':{
     '$id':'#root/licenseDetails/licenseType',
     'title':'License type',
@@ -20,10 +27,10 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':[
-      '000123'
+      'F236123'
     ],
     'pattern':'^[a-zA-Z0-9-]+$',
-    'minLength':5,
+    'minLength':3,
     'maxLength':10
   },
   'licenseIssuedDate':{
@@ -98,7 +105,7 @@ const bodyJSONSchema = {
   'type':'object',
   'required':['licenseType', 'licenseNumber', 'licenseIssuedDate', 'licenseExpiryDate'],
   'properties':properties,
-  'additionalProperties':true
+  'additionalProperties':false
 };
 
 /**
@@ -112,6 +119,9 @@ const createOrUpdateLicenseDetailsAPI = async (req, res) => {
     const handymanId = req?.handyman?.handyman_id;
     const handymanLicenseInfo = req.body;
     const licenseFileDocument = req.files?.[0] || null;
+
+    // Limit the number of files to be uploaded
+    if (req.files?.length > 1) throw {'message':'Limit exceeded. Only one license file can be uploaded', 'status':400};
 
     // Validate the request body using AJV and the defined JSON Schema
     ajvMethod.ajvValidation({...handymanLicenseInfo, licenseFileDocument}, bodyJSONSchema);

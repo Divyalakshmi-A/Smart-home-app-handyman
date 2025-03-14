@@ -84,7 +84,7 @@ const createOrUpdateInsuranceAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Failed to update insurance details || Insurance already exists for this handyman || You cannot update this insurance details'
             }

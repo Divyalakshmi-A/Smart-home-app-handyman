@@ -5,6 +5,7 @@ const {getInsuranceTypesAPI} = require('../controller/common/get-insurance-types
 const {getCertificateTypesAPI} = require('../controller/common/get-certificate-types-api');
 const {serveSpaceImageFile} = require('../controller/common/serve-space-image-file-api');
 const {getAllLanguagesAPI} = require('../controller/handyman/get-all-languages-api');
+const {getCitiesBasedStatesAPI} = require('../controller/common/get-cities-based-states-api');
 
 
 const commonRoutes = (app) => {
@@ -30,6 +31,8 @@ const commonRoutes = (app) => {
 
   // Get all languages
   app.get('/api/languages', getAllLanguagesAPI);
+
+  app.get('/api/all-cities', getCitiesBasedStatesAPI);
 
   
 };

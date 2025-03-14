@@ -39,11 +39,13 @@ const storeFileInSpace = async (file, handyman_id) => {
  * @returns {boolean} True if the combination of handyman type and identity type is valid.
  * @throws {Object} Throws an error if the combination of handyman type and identity type is invalid.
  */
-const identityTypeValidate = async (identity_type, type) => {
+const identityTypeValidate = async (identity_type_id, type, db) => {
   try {
-    if ((!type === 'Business' && !identity_type === 'Employer Identification Number (EIN)')
-      || (!type === 'Individual' && identity_type === 'Employer Identification Number (EIN)')) 
-      throw {'message':'Invalid combination of handyman type and identity type', 'status':404};
+    // To check if the combination of handyman type and identity type is valid
+    const typeValidate = await db.identityType.findOne({'where':{'identity_type_id':identity_type_id, 'type':type}});
+
+    // Throw error if the combination of handyman type and identity type is invalid
+    if (!typeValidate) throw {'message':'Invalid identity type', 'status':400};
     
     return true;
   } catch (error) {

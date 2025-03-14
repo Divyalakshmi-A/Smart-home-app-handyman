@@ -1,5 +1,5 @@
 const model = require('../../models/db-connection');
-const utils = require('../../utils/handyman/store-license-details');
+const utils = require('../../utils/handyman/validate-and-store-license-details');
 const remove = require('../../services/space/space-delete-object');
 
 /**
@@ -26,17 +26,36 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
 
     const existingLicenseDetails =  await db.handymanLicense.findOne({
       'where':whereClause,
-      'attributes':['license_file_path']
+      'attributes':['license_number', 'license_type_id', 'license_issued_date', 'license_expiry_date', 'license_file_path']
     });
 
-    // Check if the license already exists for the handyman
-    if (!handymanLicenseInfo.licenseId && existingLicenseDetails) throw {'message':'License already exists for this handyman', 'status':400};
+    if (!handymanLicenseInfo.licenseId){
+      // Check if the license already exists for the handyman
+      if (existingLicenseDetails) throw {'message':'License already exists for this handyman', 'status':400};
+
+      // Check if the license file is uploaded
+      if (!licenseFileDocument) throw {'message':'License proof document is required', 'status':400};
+    }
 
     // Check if the license type is valid for this handyman
     if (handymanLicenseInfo.licenseId && !existingLicenseDetails) throw {'message':'License Details not found', 'status':400};
 
     // Include the existing license file path if the license file is not uploaded
     if (!licenseFileDocument)handymanLicenseInfo['license_file_path'] = existingLicenseDetails?.license_file_path;
+
+    // Check if any changes are made
+    const noChanges = existingLicenseDetails
+      && existingLicenseDetails.license_type_id === +handymanLicenseInfo.licenseType
+      && existingLicenseDetails.license_number === handymanLicenseInfo.licenseNumber
+      && existingLicenseDetails.license_issued_date === handymanLicenseInfo.licenseIssuedDate
+      && existingLicenseDetails.license_expiry_date === handymanLicenseInfo.licenseExpiryDate;
+
+    if (handymanLicenseInfo?.licenseId && noChanges && !licenseFileDocument) throw {'message':'No changes in license detail to update', 'status':400};
+
+    // Calls the function to validate the license details
+    const {licenseIssuedDate, licenseExpiryDate}= await utils.validateLicenseDetails(licenseFileDocument, handymanLicenseInfo, db);
+    handymanLicenseInfo['licenseIssuedDate'] = licenseIssuedDate;
+    handymanLicenseInfo['licenseExpiryDate'] = licenseExpiryDate;
 
     // Calls the function to create or update the license details
     const response = await utils.storeHandymanLicenseDetails(licenseFileDocument, handymanLicenseInfo, handymanId, db, transaction);

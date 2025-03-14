@@ -76,9 +76,9 @@ const createOrUpdateLicenseDetailsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
-              'example':'Failed to update license details || License already exists for this handyman || You Cannot update this license details'
+              'example':'Failed to update license details || License already exists for this handyman || License proof document is required || License Details not found || License has expired || License issued date is in the future || License expiry date is before issued date || Upload Image or pdf files || Invalid License type'
             }
           }
         }

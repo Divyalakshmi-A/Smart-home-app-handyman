@@ -56,6 +56,7 @@ const getHandymanInfoById = async (handyman_id) => {
         },
         {
           'model':db.handymanServices,
+          'where':{'is_active':true},
           'as':'services',
           'attributes':['service_id', 'handyman_id', 'is_active'],
           'include':[
@@ -98,18 +99,6 @@ const getHandymanInfoById = async (handyman_id) => {
           'required':false
         },
         {
-          'model':db.handymanWorkPreference,
-          'as':'workPreference',
-          'attributes':['work_preference_id', 'same_hours_every_day', 'same_hours_week_days', 'emergency_availability'],
-          'required':false
-        },
-        {
-          'model':db.creditCardDetails,
-          'as':'creditCardDetails',
-          'attributes':['credit_card_id', 'name_on_card', 'card_number', 'expiry_date',  'billing_zip_code', 'security_code', 'card_type'],
-          'required':false
-        },
-        {
           'model':db.handymanBankDetails,
           'as':'bankDetails',
           'attributes':['bankDetail_id', 'account_holder_name', 'bank_name', 'routing_number', 'account_number', 'account_type'],
@@ -131,7 +120,7 @@ const getHandymanInfoById = async (handyman_id) => {
         {
           'model':db.handymanInsurance,
           'as':'insurances',
-          'attributes':['insurance_id', 'insurance_provider', 'policy_number', 'insurance_type_id', 'liability_proof_path', 'issued_date', 'expiry_date', 'is_verified'],
+          'attributes':['insurance_id', 'policy_number', 'insurance_type_id', 'liability_proof_path', 'issued_date', 'expiry_date', 'is_verified'],
           'required':false
         }
       ]

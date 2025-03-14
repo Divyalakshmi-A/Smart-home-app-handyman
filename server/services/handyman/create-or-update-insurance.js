@@ -1,4 +1,5 @@
 const model = require('../../models/db-connection');
+
 const utils = require('../../utils/handyman/store-insurance-details');
 const remove = require('../../services/space/space-delete-object');
 
@@ -16,6 +17,7 @@ const remove = require('../../services/space/space-delete-object');
  */
 const createOrUpdateInsurance = async (insuranceFile, insuranceData, handymanId) => {
   try {
+    
     // Initialize database models
     const db = await model.initializeModels();
 
