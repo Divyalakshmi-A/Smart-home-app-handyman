@@ -163,7 +163,7 @@ const updatePersonalAndAddressInfoAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Only JPG, JPEG, and PNG files are allowed'
             }

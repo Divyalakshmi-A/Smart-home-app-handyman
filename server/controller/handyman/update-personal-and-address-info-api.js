@@ -26,10 +26,12 @@ const properties = {
   },
   'alternate_contact_number':{
     'title':'Alternate Contact Number',
-    'type':'string',
-    'default':'',
-    'examples':['+1 123-456-7890'],
-    'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$'
+    'oneOf':[
+      {'type':'string', 'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$'},
+      {'type':'string', 'enum':['']},
+      {'type':'null'}
+    ],
+    'examples':['+1 123-456-7890']
   },
   'type':{
     'title':'type',
@@ -53,7 +55,7 @@ const properties = {
   },
   'referral_code':{
     'title':'Referral Code',
-    'type':'string',
+    'type':['string', 'null'],
     'examples':['1E4FT5']
   },
   'about_me':{
@@ -73,10 +75,10 @@ const properties = {
   },
   'address_line2':{
     'title':'Address Line2',
-    'type':'string',
+    'type':['string', 'null'],
     'examples':['5/100 Main St'],
-    'pattern':'^.{5,255}$',
-    'minLength':5,
+    'pattern':'^.{0,255}$',
+    'minLength':0,
     'maxLength':255
   },
   'state':{
@@ -113,7 +115,7 @@ const properties = {
   },
   'land_mark':{
     'title':'Landmark',
-    'type':'string',
+    'type':['string', 'null'],
     'examples':['Near Dominos Pizza'],
     'maxLength':255
   },

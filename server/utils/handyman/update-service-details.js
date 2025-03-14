@@ -103,10 +103,16 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
     for (const service of preferredServices) {
       const {service_id, category_id} = service;
       const existingService = serviceDetails.get(category_id);
+    
+      // Validate service_id if provided and ensure it's assigned to the correct category_id
+      if (service_id) {
+        const matchingService = existingServices.find(service => service.service_id === service_id);
+        
+        if (!matchingService) throw {'status':400, 'message':'Service ID does not exist.'};
+                
+        if (matchingService.category_id !== category_id)  throw {'status':400, 'message':'Service ID does not match the assigned category.'};
+      }
 
-      // Validate service_id if provided
-      if (service_id && !existingServices.some(service => service.service_id === service_id)) throw {'status':400, 'message':'Service ID does not exist.'};
-            
       /**
        * Case 1:
        * If the category exists but is currently inactive, reactivate it.

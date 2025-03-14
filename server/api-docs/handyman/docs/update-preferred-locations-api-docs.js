@@ -74,7 +74,7 @@ const updatePreferredLocationsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Invalid state. (OR) The city LosAngeles does not belong to the state NewYork. (OR) Location already exists.'
             }

@@ -39,7 +39,16 @@ const updatePreferredLocations = async (handyman_id, preferredLocations, db, tra
           state,
           city
         });
-      } else if (service_area_id) deletePreferredLocations.push(service_area_id);
+      } else if (service_area_id) {
+        // Validate service_area_id before deleting
+        const existingServiceArea = await db.handymanServiceArea.findOne({
+          'where':{service_area_id, handyman_id}
+        });
+  
+        if (!existingServiceArea) throw {'status':400, 'message':'Invalid service area ID.'};
+            
+        deletePreferredLocations.push(service_area_id);
+      }
     }
 
     // Bulk insert new records
