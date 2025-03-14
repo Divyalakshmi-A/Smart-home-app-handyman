@@ -1,4 +1,3 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 /**
  * Stores credit card details in the database
@@ -9,6 +8,8 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
  * @throws {Error} - Throws an error if database storage fails.
  */
 const storeCreditCardInDb = async(handymanDetail, db) => {
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+
   try {
     const storeCreditCard = await db.creditCardDetails.create({
       'handyman_id':handymanDetail?.handyman_id,
