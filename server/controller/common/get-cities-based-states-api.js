@@ -6,7 +6,7 @@ const properties = {
     'title':'State Code',
     'type':'string',
     'examples':['CA', 'NY'],
-    'pattern':'^[A-Z]{2}$',
+    'pattern':'^[a-zA-Z]{2}$',
     'minLength':2,
     'maxLength':2
   }
