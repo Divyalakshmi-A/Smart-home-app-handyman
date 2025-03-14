@@ -80,19 +80,7 @@ const upsertCertificateDetailsAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Certificate already verified || No changes to update || Issue date should be before expiry date.'
-            }
-          }
-        }
-      },
-      '404':{
-        'description':'Not Found',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'message':{
-              'type':'string',
-              'example':'Certificate not found.'
+              'example':'Certificate already verified || There are no changes to update || Issue date should be before expiry date || Invalid Issued date || Invalid Expiry date || Only PDF, JPG, PNG, and JPEG files are allowed || Failed to upload file || upload the file || Failed to update certificate details.'
             }
           }
         }

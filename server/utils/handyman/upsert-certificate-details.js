@@ -27,7 +27,9 @@ const storeFileInSpace = async (file, handyman_id) => {
     
     // Return file path
     return {filePath};
-  } catch (error) {    
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.log(`Error uploading file to Digital Ocean: ${error}`);    
     throw error;
   }
 };
@@ -67,6 +69,10 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
       && (certificateDetails.certificate_expiry_date === existingEntry.certificate_expiry_date)) throw {'status':400, 'message':'There are no changes to update'};
     }
 
+    // check if the certicificate issued date or expiry date is valid
+    if (!moment(certificateDetails.certificate_issued_date, 'YYYY-MM-DD', true).isValid()) throw {'message':'Invalid Issued date', 'status':400};
+    if (!moment(certificateDetails.certificate_expiry_date, 'YYYY-MM-DD', true).isValid()) throw {'message':'Invalid Expiry date', 'status':400};
+
     // Convert certificate issued date and expiry date to UTC Date object
     const certificateIssuedDate = certificateDetails.certificate_issued_date 
       ? moment.utc(certificateDetails.certificate_issued_date, 'YYYY-MM-DD').toDate() 
@@ -77,12 +83,14 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
       : null;
 
     // Check if the certificate issue date is after the expiry date
-    if (certificateIssuedDate && certificateExpiryDate && moment.utc(certificateIssuedDate).isAfter(certificateExpiryDate)) {
-      throw {'status':400, 'message':'Issue date should be before expiry date'};
-    }
+    if (certificateIssuedDate && certificateExpiryDate 
+      && moment.utc(certificateIssuedDate).isAfter(certificateExpiryDate)) throw {'status':400, 
+      'message':'Issue date should be before expiry date'}; 
 
     return existingEntry;
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`Error in inputValidation for CertificateDetails: ${error}`);
     throw error;
   }
 };

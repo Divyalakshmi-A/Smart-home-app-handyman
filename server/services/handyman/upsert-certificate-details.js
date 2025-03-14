@@ -60,6 +60,8 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
 
     return {'message':existingEntry ? 'Certificate details updated successfully' : 'Certificate details added successfully'};
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`Error updating certificate details: ${error}`);
     throw error;
   }
 };

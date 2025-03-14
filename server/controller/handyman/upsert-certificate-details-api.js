@@ -9,7 +9,9 @@ const properties = {
     'default':'',
     'examples':[
       '000123'
-    ]
+    ],
+    'pattern':'^[0-9]+$',
+    'minLength':1
   },
   'certification_number':{
     '$id':'#root/certificateNumber',
@@ -39,10 +41,11 @@ const properties = {
     'type':'string',
     'default':'',
     'examples':[
-      '000123'
+      '1'
     ],
-    'pattern':'^[0-9]+$'
-
+    'pattern':'^[0-9]+$',
+    'minLength':1,
+    'maxLength':2
   },
   'certificate_expiry_date':{
     '$id':'#root/certificateExpiryDate',    
