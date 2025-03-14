@@ -11,6 +11,9 @@ const getCitiesBasedOnStates = async (state_code) => {
     // Intialize the Country Code 
     const country_code = 'US';
 
+    // Convert state_code to uppercase
+    state_code = state_code.toUpperCase();
+
     // Use the package to get the cities by passing the country code and state code
     const city = City.getCitiesOfState(country_code, state_code);
 
