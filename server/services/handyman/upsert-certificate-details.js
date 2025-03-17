@@ -16,6 +16,15 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
     // Initialize database models
     const db = await model.initializeModels();
 
+    // Check if the certificate already exists
+    const existingCertificate = await db.handymanCertificate.findOne({
+      'where':{'handyman_id':handyman_id}
+    });
+
+    // Throw an error if the certificate already exists
+    if (existingCertificate && !certificateDetails.certificate_id) throw {'status':400, 'message':'Certificate already exists for this handyman'};
+
+
     let existingEntry;
 
     // Check if certificate_id is provided if it is provided function will be called to check if there are any changes  
@@ -36,6 +45,7 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
       filePath = fileValidate.filePath;
     }
 
+    if (certificateDetails?.certificate_id && (certificateDetails?.certification_type_id !== existingEntry?.certification_type_id)) throw {'status':400, 'message':'Invalid certification type'};
 
     // Update or insert certificate details in the database
     const result = await db.handymanCertificate.upsert({

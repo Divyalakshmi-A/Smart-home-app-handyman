@@ -78,9 +78,9 @@ const upsertCertificateDetailsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
-              'example':'Certificate already verified || There are no changes to update || Issue date should be before expiry date || Invalid Issued date || Invalid Expiry date || Only PDF, JPG, PNG, and JPEG files are allowed || Failed to upload file || upload the file || Failed to update certificate details.'
+              'example':'Certificate already verified || There are no changes to update || Issue date should be before expiry date || Invalid Issued date || Invalid Expiry date || Only PDF, JPG, PNG, and JPEG files are allowed || Failed to upload file || upload the file || Failed to update certificate details || License has expired || License issued date is in the future || Invalid certification type || Certificate already exists for this handyman.'
             }
           }
         }
