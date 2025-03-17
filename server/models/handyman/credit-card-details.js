@@ -11,37 +11,21 @@ const creditCardDetailsModel = (sequelize, DataTypes) => {
       'primaryKey':true,
       'allowNull':false,
       'autoIncrement':true
-    }, 
+    },
     'handyman_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'name_on_card':{
+    'customer_id':{
       'type':DataTypes.STRING,
       'allowNull':false
     },
-    'card_number':{
+    'card_id':{
       'type':DataTypes.STRING,
-      'allowNull':false
-    },
-    'expiry_date':{
-      'type':DataTypes.STRING,
-      'allowNull':false
-    },
-    'billing_zip_code':{
-      'type':DataTypes.STRING,
-      'allowNull':false
-    },
-    'security_code':{
-      'type':DataTypes.STRING,
-      'allowNull':false
-    },
-    'card_type':{
-      'type':DataTypes.ENUM('Visa', 'MasterCard', 'Rupay'),
       'allowNull':false
     }
   }, {
-    'tableName':'credit_card_details', 
+    'tableName':'credit_card_details',
     'timestamps':true
   });
 

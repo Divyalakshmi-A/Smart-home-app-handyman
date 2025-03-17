@@ -118,7 +118,8 @@ const getHandymanInfoAPIDocs = {
                 'properties':{
                   'service_area_id':{'type':'integer', 'example':1},
                   'city':{'type':'string', 'example':'Los Angeles'},
-                  'state':{'type':'string', 'example':'California'}
+                  'state':{'type':'string', 'example':'California'},
+                  'state_code':{'type':'string', 'example':'CA'}
                 }
               }
             },
@@ -154,27 +155,6 @@ const getHandymanInfoAPIDocs = {
                   'end_time':{'type':'string', 'example':'17:00:00'},
                   'is_available':{'type':'boolean', 'example':true}
                 } 
-              }
-            },
-            'work_preferences':{
-              'type':'object',
-              'properties':{
-                'work_preference_id':{'type':'integer', 'example':1},
-                'same_hours_every_day':{'type':'boolean', 'example':true},
-                'same_hours_week_days':{'type':'boolean', 'example':false},
-                'emergency_availability':{'type':'boolean', 'example':true}
-              }
-            },
-            'credit_card_details':{
-              'type':'object',
-              'properties':{
-                'credit_card_id':{'type':'integer', 'example':1},
-                'name_on_card':{'type':'string', 'example':'Livingston'},
-                'card_number':{'type':'string', 'example':'589632147563'},
-                'expiry_date':{'type':'string', 'example':'2026-02-24'},
-                'billing_zip_code':{'type':'string', 'example':'90001'},
-                'security_code':{'type':'string', 'example':'256'},
-                'card_type':{'type':'string', 'example':'Visa'}
               }
             },
             'bankDetails':{
