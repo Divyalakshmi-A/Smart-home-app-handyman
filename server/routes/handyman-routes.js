@@ -87,9 +87,6 @@ const handymanRoutes = (app) => {
   // Create or Update handyman availability API.
   app.put('/api/handyman/availability', verifyToken, createOrUpdateAvailabilityAPI);
   
-  // Store handyman credit card details.
-  app.post('/api/handyman/credit-card', verifyToken, storeCreditCardDetailsAPI);
-  
   // Create or Update handyman Insurance API
   app.put('/api/handyman/insurance', verifyToken, createOrUpdateInsuranceAPI);
 

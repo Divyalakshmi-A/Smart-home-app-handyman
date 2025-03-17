@@ -50,8 +50,23 @@ const bodyJsonSchema = {
       'type':'array',
       'items':{
         'type':'object',
-        'required':['work_id', 'day_of_week', 'start_time', 'end_time'],
         'properties':properties,
+        'oneOf':[
+          {
+            'required':['work_id', 'day_of_week', 'start_time', 'end_time'],
+            'properties':{
+              'is_deleted':{'const':false}
+            }
+          },
+          {
+            'required':['work_id', 'is_deleted'],
+            'properties':{
+              'day_of_week':{'not':{}},
+              'start_time':{'not':{}},
+              'end_time':{'not':{}}
+            }
+          }
+        ],
         'additionalProperties':false
       },
       'minItems':1

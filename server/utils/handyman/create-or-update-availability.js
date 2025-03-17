@@ -9,10 +9,20 @@ const checkDuplicateEntries = (availabilityList) => {
   try {
     // Initialize a Set to store unique availability keys
     const duplicateCheck = new Set();
+    const deleteCheck = new Set(); 
 
     // Iterate through the list of availability entries
     for (const availability of availabilityList) {
+      if ('is_deleted' in availability && Object.keys(availability).length === 2) {
+        // Handle duplicate delete entries
+        if (deleteCheck.has(availability.work_id)) throw {'status':400, 'message':'Duplicate entry found.'};
+        deleteCheck.add(availability.work_id);
+        continue;
+      }
 
+      // Ensure required properties exist before checking duplicates
+      if (!availability.day_of_week || !availability.start_time || !availability.end_time) throw {'status':400, 'message':'Invalid availability entry.'};
+      
       // Create a unique key for each entry using day_of_week, start_time, and end_time
       const key = `${availability.day_of_week}-${availability.start_time}-${availability.end_time}`;
 
@@ -51,12 +61,12 @@ const fetchExistingAvailability = async (db, handymanId) => {
 /**
  * Validates the provided availability entries against existing ones.
  * Ensures that there are actual changes before updating the database.
- * @param {Array<object>} currentAvailability - Current availability records from the DB.
+ * @param {Array<object>} existingAvailability - Current availability records from the DB.
  * @param {Array<object>} newAvailabilityList - New availability entries from the request.
  * @return {Boolean} - return true when all the validations are pass otherwise return false.
  * @throws {Error} If all entries are unchanged or if any validation fails.
  */
-const validateAvailabilityEntries = (currentAvailability, newAvailabilityList) => {
+const validateAvailabilityEntries = (existingAvailability, newAvailabilityList) => {
   try {
     /**
      * Create a Map to store existing availability records with work_id as key.
@@ -64,13 +74,13 @@ const validateAvailabilityEntries = (currentAvailability, newAvailabilityList) =
      * based on unique keys in this case, work_id while maintaining the insertion order.
      */
     const existingMap = new Map();
-    currentAvailability.forEach(entry => {
+    existingAvailability.forEach(entry => {
       const key = `${entry.day_of_week}-${entry.start_time}-${entry.end_time}`;
       existingMap.set(entry.work_id, {key, 'day_of_week':entry.day_of_week});
     });
   
     // Create a Set to store existing days of the week where availability exists
-    const existingDaySet = new Set(currentAvailability.map(entry => entry.day_of_week));
+    const existingDaySet = new Set(existingAvailability.map(entry => entry.day_of_week));
   
     // Flag to track if there are actual updates
     let hasChanges = false; 
@@ -130,10 +140,11 @@ const validateAvailabilityEntries = (currentAvailability, newAvailabilityList) =
  * @param {object} db - The database connection object.
  * @param {number} handymanId - The Handyman's unique ID.
  * @param {Array<object>} availabilityList - List of availability records, including new, updated, and deleted entries.
+ * @param {Array<object>} existingAvailability - It contains the existing availabilities of the handyman.
  * @returns {object} - A success message if the update is successful.
  * @throws {Error} - Throws an error if any validation or database operation fails.
  */
-const createOrUpdateAvailability = async (db, handymanId, availabilityList, currentAvailability) => {
+const createOrUpdateAvailability = async (db, handymanId, availabilityList, existingAvailability) => {
   // start the transaction.
   const transaction = await db.sequelize.transaction();
   
@@ -142,8 +153,8 @@ const createOrUpdateAvailability = async (db, handymanId, availabilityList, curr
     const upsertData = []; 
     const deleteWorkIds = [];
     
-    // Use the existing currentAvailability to count active availability slots.
-    let activeAvailabilityCount = currentAvailability.length;
+    // Use the existing existingAvailability to count active availability slots.
+    let activeAvailabilityCount = existingAvailability.length;
     
     let newlyActivatedCount = 0, deactivatedCount = 0; 
 
@@ -157,6 +168,7 @@ const createOrUpdateAvailability = async (db, handymanId, availabilityList, curr
      */
     for (const availability of availabilityList) {
       if (availability.is_deleted) {
+        if (!availability.work_id) throw {'status':400, 'message':'Invalid delete request work_id is required.'};
         deleteWorkIds.push(availability.work_id);
         deactivatedCount++;
       } else {
