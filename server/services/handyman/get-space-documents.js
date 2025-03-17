@@ -35,10 +35,8 @@ const getSpaceDocuments = async (handyman_id, type, Id) => {
       return {'license':license};
     case 'certificate':
       const certificate = await db.handymanCertificate.findOne({
-        // Only retrieve certificate_file_path attribute
         'attributes':['certificate_file_path'], 
         'where':{
-          // Ensure certificate belongs to handyman
           'certificate_id':Id,
           'handyman_id':handyman_id
         }
@@ -64,7 +62,7 @@ const getSpaceDocuments = async (handyman_id, type, Id) => {
       identity = await space.getObjectFromSpace(identityDetails?.identityDetails?.file_path);
       const identityFile = identityDetails?.identityDetails?.file_path.split('.')[1];
       if (identityFile === 'pdf') {
-        identity = `data:application/pdf;base64,${identity}`;
+        identity = `data:application/pdf;base64,${identity.buffer}`;
       }
       return {'identity':identity};
     default:
