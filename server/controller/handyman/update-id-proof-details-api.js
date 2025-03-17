@@ -98,7 +98,10 @@ const updateIdProofDetailsAPI = async (req, res) => {
 
     // Get the file from the request
     const file = req.files?.[0];
-    
+
+    // If two or more files are present throws error
+    if (req.files?.length > 1) throw {'status':422, 'message':'Please upload only one file.'};
+
     // Validate the request body using AJV and the defined JSON Schema
     ajvMethod.ajvValidation({...req.body, identity_id, file}, bodyJSONSchema);
     
