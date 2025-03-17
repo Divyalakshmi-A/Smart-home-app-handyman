@@ -4,7 +4,7 @@ const handyman = require('../../services/handyman/get-all-customer-reviews');
  * Get All Customer Review API
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response.
- * @returns {response<JSON>} It returns the array of customer reviews details it contains userfirstname, userlastname, review, rating, category, service_id
+ * @returns {response<JSON>} It returns the array of customer reviews details it contains userfirstname, userlastname, review, rating, category, service_id, createdAt and updatedAt
  */
 const getAllCustomerReviewsAPI = async(req, res) => {
   try {

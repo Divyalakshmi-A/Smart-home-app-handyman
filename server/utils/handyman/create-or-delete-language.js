@@ -65,6 +65,34 @@ const checkDuplicateLanguages = (languagesToAdd, existingLanguageSet) => {
 };
 
 /**
+ * Validates duplicate entries in the given languages and their corresponding IDs.
+ * Throws an error if duplicates are found.
+ * 
+ * @param {Array<string>} languagesToAdd - Array of language names to be added.
+ * @param {Array<string>} languagesToRemove - Array of language IDs to be removed.
+ * @returns {boolean} - Returns true if no duplicates are found.
+ * @throws {Object} - Throws an error object with status and message if duplicates exist.
+ */
+const validateDuplicateLanguageEntries = (languagesToAdd, languagesToRemove) => {
+  try {
+    // Check for duplicates in languagesToAdd
+    const uniqueLanguageToAdd = [...new Set(languagesToAdd)];
+    if (uniqueLanguageToAdd.length !== languagesToAdd.length) 
+      throw {'status':400, 'message':'Duplicate entries found in languagesToAdd.'};
+    
+    // Check for duplicates in languagesToRemove
+    const uniqueLanguageToRemove = [...new Set(languagesToRemove)];
+    if (uniqueLanguageToRemove.length !== languagesToRemove.length) 
+      throw {'status':400, 'message':'Duplicate entries found in languagesToRemove.'};
+
+    return true;
+  } catch (error) {
+    throw error; 
+  }
+};
+
+
+/**
  * Ensure languagesToRemove exist in the database.
  * @param {Array<number>} languagesToRemove - List of language IDs to remove.
  * @param {Set<number>} existingLanguageIds - Set of existing language IDs.
@@ -147,7 +175,8 @@ module.exports = {
   checkDuplicateLanguages,
   validateLanguagesToRemove,
   ensureAtLeastOneLanguage,
-  updateLanguagesInDB
+  updateLanguagesInDB,
+  validateDuplicateLanguageEntries
 };
 
 

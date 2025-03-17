@@ -17,6 +17,7 @@ const bodyJSONSchema = {
     'state',
     'postalCode',
     'providingServices',
+    'serviceAreas',
     'govtIdType',
     'govtIdNumber',
     'languagesKnown',
