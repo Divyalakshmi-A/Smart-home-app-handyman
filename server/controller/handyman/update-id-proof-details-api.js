@@ -15,7 +15,9 @@ const properties = {
     'type':['string'],
     'default':'',
     'examples':['123456789'],
-    'pattern':'^.{1,20}$'
+    'pattern':'^[a-zA-Z0-9-]+$',
+    'minLength':5,
+    'maxLength':20
   },
   'identity_type_id':{
     '$id':'#root/identity_type_id',
