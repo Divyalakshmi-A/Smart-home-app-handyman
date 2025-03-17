@@ -99,12 +99,6 @@ const getHandymanInfoById = async (handyman_id) => {
           'required':false
         },
         {
-          'model':db.creditCardDetails,
-          'as':'creditCardDetails',
-          'attributes':['credit_card_id', 'name_on_card', 'card_number', 'expiry_date',  'billing_zip_code', 'security_code', 'card_type'],
-          'required':false
-        },
-        {
           'model':db.handymanBankDetails,
           'as':'bankDetails',
           'attributes':['bankDetail_id', 'account_holder_name', 'bank_name', 'routing_number', 'account_number', 'account_type'],
