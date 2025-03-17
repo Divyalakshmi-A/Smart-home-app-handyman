@@ -33,14 +33,12 @@ const validateRegistrationInput = async (handymanInfo, handymanFileDetails) => {
   // Ensure that personal name fields are not provided for Business type
   if (handymanInfo.type === 'Business' && (handymanInfo.firstName || handymanInfo.lastName)) throw {'message':'First name and Last Name are not required for Business type', 'status':422};
 
-  let licenseProofDocuments;
+  const licenseProofDocuments = handymanFileDetails.find((file) => file.fieldname === 'licenseProof');
 
   // Check if license proof is provided if any of licenseDetails are provided.
-  if (handymanInfo.licenseDetails) {
-    licenseProofDocuments = handymanFileDetails.find((file) => file.fieldname === 'licenseProof');
+  if (handymanInfo.licenseDetails && !licenseProofDocuments) throw {'message':'Please upload the license proof document', 'status':400};
 
-    if (!licenseProofDocuments) throw {'message':'Please upload the license proof document', 'status':400};
-  }
+  if (licenseProofDocuments && !handymanInfo.licenseDetails) throw {'message':'Please provide all the license details', 'status':400};
 
   // Find the profile picture from the uploaded files
   const profilePicture = handymanFileDetails.find((file) => file.fieldname === 'profilePicture');

@@ -85,7 +85,6 @@ const bodyJSONSchema = {
 const createOrUpdatePortfolioAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;
-   
     const portfolioDetails = req.body;
     const file = req.files?.[0] || null;
 
