@@ -28,8 +28,8 @@ const storeHandymanInsuranceDetails = async (insuranceFile, insuranceData, handy
       'insurance_type_id':insuranceData?.insurance_type_id,
       'handyman_id':handymanId,
       'policy_number':insuranceData?.policy_number,
-      'issued_date':insuranceData?.issuedDate,
-      'expiry_date':insuranceData?.expiryDate,
+      'issued_date':insuranceData?.issued_date,
+      'expiry_date':insuranceData?.expiry_date,
       'liability_proof_path':filePath ? filePath : insuranceData?.liability_proof_path
     });
    

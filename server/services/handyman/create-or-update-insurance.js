@@ -40,8 +40,6 @@ const createOrUpdateInsurance = async (insuranceFile, insuranceData, handymanId)
       if (!insuranceFile) throw {'message':'Insurance proof document is required', 'status':400};
     }
 
-    if (!insuranceData.insurance_id && !insuranceFile) throw {'message':'Insurance proof document is required for new entries', 'status':400};
-
     // Check if the insurance type is valid for this handyman
     if (insuranceData.insurance_id && !existingInsuranceDetails) throw {'message':'Insurance entry not found for update', 'status':400};
  

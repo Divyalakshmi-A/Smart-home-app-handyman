@@ -81,7 +81,7 @@ const bodyJSONSchema = {
   'type':'object',
   'required':['insurance_type_id', 'policy_number', 'issued_date', 'expiry_date'],
   'properties':properties,
-  'additionalProperties':true
+  'additionalProperties':false
 };
 
 /**

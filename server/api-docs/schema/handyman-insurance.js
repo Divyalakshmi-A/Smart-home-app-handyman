@@ -1,4 +1,5 @@
 const {HandymanInfoProps} = require('./handyman-info');
+const {InsuranceTypeProps}= require('./insurance-type');
 
 const HandymanInsuranceProps = {
   'insurance_id':{
@@ -12,9 +13,9 @@ const HandymanInsuranceProps = {
     'example':HandymanInfoProps['handyman_id'].example
   },
   'insurance_type_id':{
-    'type':'integer',
+    'type':InsuranceTypeProps['insurance_type_id'].type, 
     'required':true,
-    'example':1
+    'example':InsuranceTypeProps['insurance_type_id'].example
   },
   'policy_number':{
     'type':'string',
@@ -23,7 +24,8 @@ const HandymanInsuranceProps = {
   },
   'liability_proof_path':{
     'type':'string',
-    'example':'/uploads/insurance/certificate.jpg'
+    'example':'/uploads/insurance/certificate.jpg',
+    'required':true
   },
   'issued_date':{
     'type':'string',
@@ -43,7 +45,7 @@ const HandymanInsuranceProps = {
   },
   'comment':{
     'type':'string',
-    'required':true
+    'example':'Approved by admin'
   }
 };
 
