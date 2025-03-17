@@ -1,6 +1,4 @@
 const {HandymanInfoProps} = require('./handyman-info');
-
-
 const HandymanCertificateProps = {
   'certificate_id':{
     'type':'integer',

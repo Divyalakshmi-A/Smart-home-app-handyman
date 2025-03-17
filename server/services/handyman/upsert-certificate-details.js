@@ -49,14 +49,10 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
     });
 
     // Throw error if database operation fails
-    if (!result) {
-      throw {'status':400, 'message':'Failed to update certificate details'};
-    }
+    if (!result) throw {'status':400, 'message':'Failed to update certificate details'};
 
     // Delete the old certificate file if a new one was uploaded
-    if (existingEntry?.certificate_file_path && file) {
-      await remove.deleteObjectFromSpace(existingEntry.certificate_file_path);
-    }
+    if (existingEntry?.certificate_file_path && file) await remove.deleteObjectFromSpace(existingEntry.certificate_file_path);
 
     return {'message':existingEntry ? 'Certificate details updated successfully' : 'Certificate details added successfully'};
   } catch (error) {
