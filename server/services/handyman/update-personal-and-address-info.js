@@ -19,7 +19,9 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
 
     // Fetch existing handyman
     const existingHandyman = await db.handymanInfo.findOne({
-      'attributes':['profile_picture_path'],
+      'attributes':['profile_picture_path', 'year_of_experience', 'referral_code', 
+        'about_me', 'alternate_contact_number', 'contact_number', 'business_type', 
+        'business_name', 'last_name', 'first_name', 'type'],
       'where':{handyman_id}
     });
 

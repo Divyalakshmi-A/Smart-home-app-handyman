@@ -57,7 +57,7 @@ const validateZipcode = async (updatePersonalDetails) => {
  * @throws {Error} Throws an error if the database update fails.
  * @returns {Promise<void>} Resolves when the update is successful.
  */
-const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction) => {
+const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandymanInfo) => {
   try {
     // Validate required fields based on type
     if (updatePersonalDetails.type === 'Individual') {
@@ -67,7 +67,7 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
     } else throw {'status':400, 'message':'Invalid type. Type must be either Individual or Business.'};
     
     // Fetch existing handyman details
-    const existingHandymanInfo = await db.handymanInfo.findOne({'where':{handyman_id}});
+    // const existingHandymanInfo = await db.handymanInfo.findOne({'where':{handyman_id}});
     const existingHandymanAddress = await db.handymanAddress.findOne({'where':{handyman_id}});
 
     if (!existingHandymanInfo || !existingHandymanAddress) throw {'status':404, 'message':'Handyman not found.'};
