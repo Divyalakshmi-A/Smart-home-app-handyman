@@ -20,6 +20,7 @@ const {createOrUpdateBaseChargesAPI} = require('../controller/handyman/create-or
 const {createOrUpdateLicenseDetailsAPI} = require('../controller/handyman/create-or-update-license-details-api');
 const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-certificate-details-api');
 const {storeCreditCardDetailsAPI} = require('../controller/handyman/store-credit-card-details-api');
+const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -84,6 +85,9 @@ const handymanRoutes = (app) => {
 
   // Create or Update Certificate details.
   app.put('/api/handyman/certificate', verifyToken, upsertCertificateDetailsAPI);
+
+  // Get space documents API
+  app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
 
 };
 

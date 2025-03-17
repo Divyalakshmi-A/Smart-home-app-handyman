@@ -4,9 +4,9 @@ const getSpaceDocumentsAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;
    
-    const docsDetails = req.body;
+    const {type, Id} = req.body;
 
-    const response = await handyman.getSpaceDocuments(handyman_id, docsDetails);
+    const response = await handyman.getSpaceDocuments(handyman_id, type, Id);
 
     return res.status(200).json({...response});
   } catch (err) {
@@ -16,4 +16,4 @@ const getSpaceDocumentsAPI = async (req, res) => {
   }
 };
 
-module.exports = getSpaceDocumentsAPI;
+module.exports = {getSpaceDocumentsAPI};
