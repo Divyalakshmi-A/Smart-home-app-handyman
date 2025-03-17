@@ -36,7 +36,7 @@ const bodyJSONSchema = {
   'type':'object',
   'required':['service_id', 'base_charge', 'base_charge_type'],
   'properties':properties,
-  'additionalProperties':true
+  'additionalProperties':false
 };
 
 /**
