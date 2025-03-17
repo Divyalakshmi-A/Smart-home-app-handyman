@@ -10,6 +10,7 @@ const {HandymanServicesSchema} =require('../api-docs/schema/handyman-services');
 const {IdentityTypeSchema} =require('../api-docs/schema/identity-type');
 const {ServiceCategorySchema} =require('../api-docs/schema/service-categories');
 const {HandymanLanguageSchema} = require('../api-docs/schema/handyman-languages');
+const {HandymanCertificateSchema} =require('../api-docs/schema/handyman-certification');
 
 // Setup DEV and DIT environment host to serve swagger API documentation
 const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3002' : process.env.PRODUCTION_URL;
@@ -38,7 +39,8 @@ const apiDocs = {
     ...HandymanServicesSchema,
     ...HandymanLanguageSchema,
     ...IdentityTypeSchema,
-    ...ServiceCategorySchema
+    ...ServiceCategorySchema,
+    ...HandymanCertificateSchema
 
   }
 };

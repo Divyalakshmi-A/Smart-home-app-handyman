@@ -6,11 +6,7 @@ const HandymanLanguageProps = {
     'required':true,
     'example':1
   },
-  'handyman_id':{
-    'type':HandymanInfoProps['handyman_id'].type,
-    'required':HandymanInfoProps['handyman_id'].required,
-    'example':HandymanInfoProps['handyman_id'].example
-  },
+  'handyman_id':HandymanInfoProps['handyman_id'],
   'language':{
     'type':'string',
     'required':true,
