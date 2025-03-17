@@ -16,7 +16,7 @@ const getAllCustomerReviews = async (handyman_id) => {
      * 'include': Fetches related data from associated tables.
      * 'as': Aliases are used to properly reference the associated tables.
      * The resulting data is formatted into a structured object.
-     * Review details includes service_id, first name, last name, category, rating_id, rating and review.
+     * Review details includes service_id, first name, last name, category, rating_id, rating, review, createdAt and updatedAt
      */
     const reviewDetails = await db.handymanServices.findAll({
       'attributes':['service_id'],
@@ -37,7 +37,7 @@ const getAllCustomerReviews = async (handyman_id) => {
             {
               'model':db.customerRating,
               'as':'rating',
-              'attributes':['rating', 'review', 'rating_id'],
+              'attributes':['rating', 'review', 'rating_id', 'createdAt', 'updatedAt'],
               'required':true
             }
           ]
@@ -51,27 +51,27 @@ const getAllCustomerReviews = async (handyman_id) => {
       ]
     });
 
-    // Throw error if no customer reviews found
-    if (!reviewDetails || reviewDetails.length === 0) throw {'status':404, 'message':'No customer reviews found'};
-
     /** 
       * Array to store  customer reviews details
-      * Includes customer review details like service_id, first name, last name, category, rating_id, rating and review
+      * Includes customer review details like service_id, first name, last name, category, rating_id, rating, review, createdAt and updatedAt
      */
-    const customerReviews = reviewDetails.flatMap(service => service.bookings.map(booking => {
-      return ({
+    const customerReviews = reviewDetails?.length > 0
+      ? reviewDetails.flatMap(service => service.bookings.map(booking => ({
         'first_name':booking.user?.first_name || null,
         'last_name':booking.user?.last_name || null,
         'service_id':service.service_id || null,
         'category':service.serviceCategory?.category || null,
-        'rating_id':booking.rating?.[0].rating_id || null,
-        'rating':booking.rating?.[0].rating || null,
-        'review':booking.rating?.[0].review || null
-      });
-    })
-    );
+        'rating_id':booking.rating?.[0]?.rating_id || null,
+        'rating':booking.rating?.[0]?.rating ? parseFloat(booking.rating?.[0]?.rating)  : 0,
+        'review':booking.rating?.[0]?.review || null,
+        'created_at':booking.rating?.[0]?.createdAt || null,
+        'updated_at':booking.rating?.[0]?.updatedAt || null
+      }))
+      )
+      : [];
+  
 
-    return {'Reviews':customerReviews};
+    return {'reviews':customerReviews};
 
   } catch (error) {
     // eslint-disable-next-line no-console

@@ -66,7 +66,7 @@ const updateIdProofDetailsAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'No valid fields provided for update || Identity Proof is already verified || There is no changes to update.'
+              'example':'No valid fields provided for update || Identity Proof is already verified || There is no changes to update || Invalid identity type.'
             }
           }
         }

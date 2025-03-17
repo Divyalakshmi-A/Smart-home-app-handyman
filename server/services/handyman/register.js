@@ -1,13 +1,14 @@
 const common = require('./send-otp');
-const store = require('../../utils/handyman/store-document');
+const identity = require('../../utils/handyman/validate-and-store-document');
 const model = require('../../models/db-connection');
-const handyman = require('../../utils/handyman/store-handyman-details');
-const address = require('../../utils/handyman/store-address-details');
-const service = require('../../utils/handyman/store-service-provided-by-handyman');
+const handyman = require('../../utils/handyman/validate-and-store-handyman-profile-details');
+const address = require('../../utils/handyman/validate-and-store-address-details');
+const service = require('../../utils/handyman/validate-and-store-service-provided-by-handyman');
 const languagesKnown = require('../../utils/handyman/store-languages-known');
-const licenses = require('../../utils/handyman/store-license-details');
+const licenses = require('../../utils/handyman/validate-and-store-license-details');
 const serviceArea = require('../../services/handyman/update-preferred-locations');
 const remove = require('../../services/space/space-delete-object');
+const validate = require('../../utils/handyman/validate-registraiton-input');
 
 /**
  * Handles the registration process for a handyman.
@@ -32,13 +33,11 @@ const remove = require('../../services/space/space-delete-object');
  * @param {string} handymanInfo.country - Country of the handyman.
  * @param {Object} handymanInfo.licenseDetails - Handyman's license details.(licenseType, licenseNumber, licenseIssuedDate, licenseExpiryDate),
  * @param {Array<string>} handymanInfo.serviceAreas - List of service areas the handyman prefers.
- * @param {Object} idProofDocuments - Government ID proof document.
- * @param {Object} licenseProofDocuments - License proof document.
- * @param {Object} profilePicture - Profile picture of the handyman.
+ * @param {Object} handymanFileDetails - Uploaded files for the registration process.
  * @returns {Object} Response object containing a message and token after successful registration.
  * @throws {Object} Throws an error object if the registration fails.
  */
-const register = async (handymanInfo, idProofDocuments, licenseProofDocuments, profilePicture) => {
+const register = async (handymanInfo, handymanFileDetails) => {
   // Initialize database models
   const db = await model.initializeModels();
 
@@ -50,6 +49,32 @@ const register = async (handymanInfo, idProofDocuments, licenseProofDocuments, p
   try {
     // Validate password and confirm password
     if (handymanInfo.password === handymanInfo.confirmPassword) {
+
+      // Calls the function to validate the files uploaded.
+      const {idProofDocuments, licenseProofDocuments, profilePicture} = await validate.validateRegistrationInput(handymanInfo, handymanFileDetails);
+
+      // Validate handyman profile details
+      await handyman.validateHandymanProfileDetails(handymanInfo, profilePicture, db);
+
+      // Validate address city and state
+      await address.validateAddress(handymanInfo);
+
+      // validate service category
+      const validCategoryIds = await service.validateServices(handymanInfo, db);
+
+      // Validate govt Id type
+      await identity.validateGovtIdType(handymanInfo, db);
+
+      // Validate govt proof document
+      if (idProofDocuments) await identity.validateGovtIdProof(idProofDocuments);
+
+      // Validate license details
+      if (handymanInfo?.licenseDetails) {
+        const {licenseIssuedDate, licenseExpiryDate} = await licenses.validateLicenseDetails(licenseProofDocuments, handymanInfo.licenseDetails, db);
+        handymanInfo.licenseDetails['licenseIssuedDate'] = licenseIssuedDate;
+        handymanInfo.licenseDetails['licenseExpiryDate'] = licenseExpiryDate;
+      }
+
       // Store handyman basic details
       const storeHandymanDetailResponse = await handyman.storeHandymanProfileDetails(handymanInfo, profilePicture, db, transaction);
 
@@ -65,7 +90,7 @@ const register = async (handymanInfo, idProofDocuments, licenseProofDocuments, p
       await address.storeAddress(handymanInfo, handymanId, db, transaction);
 
       // Store services provided by the handyman
-      await service.storeProvidingServices(handymanInfo, handymanId, db, transaction);
+      await service.storeProvidingServices(validCategoryIds, handymanId, db, transaction);
 
       // Store preferred locations of the handyman
       await serviceArea.updatePreferredLocations(handymanId, handymanInfo?.serviceAreas, db, transaction);
@@ -74,7 +99,7 @@ const register = async (handymanInfo, idProofDocuments, licenseProofDocuments, p
       await languagesKnown.storeLanguagesKnown(handymanInfo, handymanId, db, transaction);
 
       // Store government ID document
-      const storeIdProofResponse = await store.storeGovernmentIdDocuments(idProofDocuments, handymanInfo, handymanId, db, transaction);
+      const storeIdProofResponse = await identity.storeGovernmentIdDocuments(idProofDocuments, handymanInfo, handymanId, db, transaction);
       // Store handyman id proof document to delete from S3 incase of failure
       files.push(storeIdProofResponse?.filePath);
 

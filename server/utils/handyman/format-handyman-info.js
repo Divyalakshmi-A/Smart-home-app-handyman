@@ -1,4 +1,5 @@
 const ISO6391 = require('iso-639-1');
+const states = require('states-us').states;
 
 /**
  * Get specific handyman details including personal info, address info, identity, licenses, 
@@ -17,6 +18,16 @@ const formatHandymanInfo = (handymanInfo) => {
     return ISO6391.getName(languageCode) || languageCode;
   };
 
+  /**
+   * Retrieves the abbreviation(state_code) of a state based on state name
+   * @param {string} stateName - The name of the state to retrieve the state code.
+   * @returns {string} The state code of the state if found, otherwise returns null.
+   */
+  const getStateCode = (stateName) => {
+    const statecode = states.find((state) => state.name.toLowerCase().trim() === stateName?.toLowerCase().trim());
+    return statecode ? statecode.abbreviation : null;
+  };
+  
   /** 
    * Formats the handyman details into a structured object.
    * Returns all the details if the handyman's status is 'Approved'.
@@ -85,7 +96,8 @@ const formatHandymanInfo = (handymanInfo) => {
     'service_areas':handymanInfo?.serviceAreas?.map((area) => ({
       'service_area_id':area?.service_area_id || null,
       'city':area?.city || null,
-      'state':area?.state || null
+      'state':area?.state || null,
+      'state_code':getStateCode(area?.state) || null
     })) || [],
     'language_proficiencies':handymanInfo?.languageProficiencies?.map((language) => ({
       'language_id':language?.handyman_language_id || null,
@@ -110,12 +122,6 @@ const formatHandymanInfo = (handymanInfo) => {
         'end_time':work?.end_time || null,
         'is_available':work?.is_available || false
       })) || [],
-      'work_preference':{
-        'work_preference_id':handymanInfo?.workPreference?.work_preference_id || null,
-        'same_hours_every_day':handymanInfo?.workPreference?.same_hours_every_day || false,
-        'same_hours_week_days':handymanInfo?.workPreference?.same_hours_week_days || false,
-        'emergency_availability':handymanInfo?.workPreference?.emergency_availability || false
-      },
       'credit_card_details':{
         'credit_card_id':handymanInfo?.creditCardDetails?.credit_card_id || null,
         'name_on_card':handymanInfo?.creditCardDetails?.name_on_card || null,

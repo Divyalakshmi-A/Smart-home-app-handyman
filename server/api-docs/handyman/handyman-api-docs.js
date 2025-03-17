@@ -15,8 +15,12 @@ const {updatePreferredLocationsAPIDocs} = require('../handyman/docs/update-prefe
 const {updateIdProofDetailsAPIDocs} = require('../handyman/docs/update-id-proof-details-api-docs');
 const {updateServiceDetailsAPIDocs} = require('./docs/update-service-details-api-docs');
 const {createOrUpdateBaseChargeAPIDocs} = require('../handyman/docs/create-or-update-base-charges-api-docs');
+const {createOrDeleteLanguageAPIDocs} = require('../handyman/docs/create-or-delete-language-api-docs');
 const {deleteCertificateAPIDocs} = require('../handyman/docs/delete-certificate-api-docs');
 const {createOrUpdateLicenseDetailsAPIDocs} = require('./docs/create-or-update-license-details-api-docs');
+const {createOrUpdateInsuranceAPIDocs} = require('./docs/create-or-update-insurance-api-docs');
+const {upsertCertificateDetailsAPIDocs} = require('./docs/upsert-certificate-details-api-docs');
+const {storeCreditCardAPIDocs} = require('../handyman/docs/store-credit-card-details-api-docs');
 
 /**
  * Handyman API documents lists
@@ -35,11 +39,15 @@ const handymanAPIPaths = {
   '/handyman/license/{license_id}':deleteLicenseDetailsAPIDocs,
   '/handyman/info':getHandymanInfoAPIDocs,
   '/handyman/preferred-locations':updatePreferredLocationsAPIDocs,
-  '/handyman/services':updateServiceDetailsAPIDocs,
   '/handyman/base-charges':createOrUpdateBaseChargeAPIDocs,
+  '/handyman/Languages':createOrDeleteLanguageAPIDocs,
+  '/handyman/services':updateServiceDetailsAPIDocs,
   '/handyman/certificate/{certificate_id}':deleteCertificateAPIDocs,
   '/handyman/identity-proof/{identity_id}':updateIdProofDetailsAPIDocs,
-  '/handyman/license':createOrUpdateLicenseDetailsAPIDocs
+  '/handyman/license':createOrUpdateLicenseDetailsAPIDocs,
+  '/handyman/insurance':createOrUpdateInsuranceAPIDocs,
+  '/handyman/certificate':upsertCertificateDetailsAPIDocs,
+  '/handyman/credit-card':storeCreditCardAPIDocs
 
 };
 
