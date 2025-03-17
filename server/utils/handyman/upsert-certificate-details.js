@@ -52,12 +52,10 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
      * If certificate_id is not provided, existingEntry will be null
      */
   try {
-
-   
     let existingEntry = null;
     existingEntry = await db.handymanCertificate.findOne({
       'where':{'handyman_id':handyman_id, 'certificate_id':certificateDetails?.certificate_id}
-    });
+    }); 
 
     // Throw an error if the certificate does not exist or does not belong to the handyman
     if (!existingEntry) throw {'status':400, 'message':'Certificate not found or does not belong to the specified handyman'};
@@ -106,4 +104,22 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
   }
 };
 
-module.exports = {storeFileInSpace, inputValidation};
+const typeIdValidation = async (certificateDetails, db) => {
+  try {
+    // Check if the certificate type is valid
+    const typeId = await db.certificationType.findOne({
+      'where':{'certification_type_id':certificateDetails?.certification_type_id}
+    });
+    
+    // Throw an error if the certificate type is not found
+    if (!typeId) throw {'status':400, 'message':'Certificate type not found'};
+
+    return true;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`Error in typeIdValidation for CertificateDetails: ${error}`);
+    throw error;
+  }
+};
+
+module.exports = {storeFileInSpace, inputValidation, typeIdValidation};
