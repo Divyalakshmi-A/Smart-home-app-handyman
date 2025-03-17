@@ -51,22 +51,26 @@ const fetchExistingAvailability = async (db, handymanId) => {
 /**
  * Validates the provided availability entries against existing ones.
  * Ensures that there are actual changes before updating the database.
- * @param {Array<object>} existingEntries - Existing availability records from the DB.
+ * @param {Array<object>} currentAvailability - Current availability records from the DB.
  * @param {Array<object>} newAvailabilityList - New availability entries from the request.
  * @return {Boolean} - return true when all the validations are pass otherwise return false.
  * @throws {Error} If all entries are unchanged or if any validation fails.
  */
-const validateAvailabilityEntries = (existingEntries, newAvailabilityList) => {
+const validateAvailabilityEntries = (currentAvailability, newAvailabilityList) => {
   try {
-    // Create a Map to store existing availability records with work_id as key
+    /**
+     * Create a Map to store existing availability records with work_id as key.
+     * A Map is used here because it provides efficient lookups, insertions, and deletions
+     * based on unique keys in this case, work_id while maintaining the insertion order.
+     */
     const existingMap = new Map();
-    existingEntries.forEach(entry => {
+    currentAvailability.forEach(entry => {
       const key = `${entry.day_of_week}-${entry.start_time}-${entry.end_time}`;
       existingMap.set(entry.work_id, {key, 'day_of_week':entry.day_of_week});
     });
   
     // Create a Set to store existing days of the week where availability exists
-    const existingDaySet = new Set(existingEntries.map(entry => entry.day_of_week));
+    const existingDaySet = new Set(currentAvailability.map(entry => entry.day_of_week));
   
     // Flag to track if there are actual updates
     let hasChanges = false; 
@@ -105,9 +109,7 @@ const validateAvailabilityEntries = (existingEntries, newAvailabilityList) => {
         hasChanges = true;
   
         // Prevent moving an entry to another day if an entry for that day already exists
-        if (existingWorkEntry.day_of_week !== availability.day_of_week && existingDaySet.has(availability.day_of_week)) {
-          throw {'status':400, 'message':`Availability for ${availability.day_of_week} already exists`};
-        }
+        if (existingWorkEntry.day_of_week !== availability.day_of_week && existingDaySet.has(availability.day_of_week)) throw {'status':400, 'message':`Availability for ${availability.day_of_week} already exists`};
       }
   
       // Ensure start_time is earlier than end_time
@@ -131,7 +133,7 @@ const validateAvailabilityEntries = (existingEntries, newAvailabilityList) => {
  * @returns {object} - A success message if the update is successful.
  * @throws {Error} - Throws an error if any validation or database operation fails.
  */
-const createOrUpdateAvailability = async (db, handymanId, availabilityList) => {
+const createOrUpdateAvailability = async (db, handymanId, availabilityList, currentAvailability) => {
   // start the transaction.
   const transaction = await db.sequelize.transaction();
   
@@ -140,8 +142,8 @@ const createOrUpdateAvailability = async (db, handymanId, availabilityList) => {
     const upsertData = []; 
     const deleteWorkIds = [];
     
-    // Count the current active availability slots for the handyman
-    let activeAvailabilityCount = await db.handymanWorkHours.count({'where':{'handyman_id':handymanId}});
+    // Use the existing currentAvailability to count active availability slots.
+    let activeAvailabilityCount = currentAvailability.length;
     
     let newlyActivatedCount = 0, deactivatedCount = 0; 
 
@@ -153,7 +155,6 @@ const createOrUpdateAvailability = async (db, handymanId, availabilityList) => {
      *   and push it into the `upsertData` array, while incrementing `newlyActivatedCount` 
      *   to track newly added or updated availabilities.
      */
-
     for (const availability of availabilityList) {
       if (availability.is_deleted) {
         deleteWorkIds.push(availability.work_id);
@@ -164,6 +165,9 @@ const createOrUpdateAvailability = async (db, handymanId, availabilityList) => {
       }
     }
 
+    // Ensure that at least one active availability slot remains
+    if (activeAvailabilityCount - deactivatedCount + newlyActivatedCount <= 0) throw {'status':400, 'message':'Handyman must have at least one availability slot.'};
+  
     // Delete marked availability entries
     if (deleteWorkIds.length > 0) await db.handymanWorkHours.destroy({'where':{'work_id':deleteWorkIds}, transaction});
     
@@ -179,9 +183,6 @@ const createOrUpdateAvailability = async (db, handymanId, availabilityList) => {
       });
     }
 
-    // Ensure that at least one active availability slot remains
-    if (activeAvailabilityCount - deactivatedCount + newlyActivatedCount <= 0) throw {'status':400, 'message':'Handyman must have at least one availability slot.'};
-  
     // Commit the transaction.
     await transaction.commit();
     return {'message':'Availability details updated successfully.'};

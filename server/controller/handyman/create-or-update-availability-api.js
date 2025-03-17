@@ -15,8 +15,7 @@ const properties = {
     'type':'string',
     'enum':['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
     'default':'',
-    'examples':['Sunday'],
-    'pattern':'^.*$'
+    'examples':['Sunday']
   },
   'start_time':{
     '$id':'#root/start_time', 

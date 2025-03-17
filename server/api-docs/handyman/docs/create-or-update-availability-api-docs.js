@@ -2,7 +2,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 
 const createOrUpdateAvailabilityAPIDocs = {
   'put':{
-    'tags':['Availability'],
+    'tags':['Handyman'],
     'summary':'Create or Update Availability',
     'description':'API to Create or Update availability details.',
     'produces':['application/json'],
