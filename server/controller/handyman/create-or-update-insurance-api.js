@@ -1,3 +1,4 @@
+
 const ajvMethod = require('../../services/common/ajv-validation');
 const handyman = require('../../services/handyman/create-or-update-insurance');
 
@@ -18,8 +19,8 @@ const properties = {
     'title':'Policy Number',
     'type':'string',
     'default':'',
-    'examples':['000123'],
-    'pattern':'^[a-zA-Z0-9-]+$'
+    'examples':['000123456'],
+    'pattern':'^[a-zA-Z0-9-]{8,10}$'
   },
   'issued_date':{  
     'title':'Insurance Issued Date',
@@ -100,7 +101,7 @@ const createOrUpdateInsuranceAPI = async (req, res) => {
   try {
     const handymanId = req?.handyman?.handyman_id;
     const insuranceData = {...req.body};
-    const insuranceFile = req.files?.[0] || [];
+    const insuranceFile = req.files?.[0] || null;
 
     // Ensure only one file is uploaded
     if (req.files.length > 1) return res.status(400).json({'error':'Only one file can be uploaded'});
