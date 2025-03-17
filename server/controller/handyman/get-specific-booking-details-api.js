@@ -26,19 +26,24 @@ const paramsJSONSchema = {
  */
 const getSpecificBookingDetailsAPI = async (req, res) => {
   try {
-    // Get the booking id from the params
+    // Get the booking ID from request parameters
     const {booking_id} = req.params;
 
-    // Get handyman related data
-    const userDetails = req?.handyman;
+    // Extract handyman ID from the authenticated token
+    const handyman_id = req?.handyman?.handyman_id; 
+
+    if (!handyman_id) {
+      return res.status(401).json({'error':'Unauthorized. Handyman ID is missing.'});
+    }
 
     // Validate request parameters against JSON schema
     ajvMethod.ajvValidation(req.params, paramsJSONSchema);
 
-    // passing the userDetails and booking id to the booking details query
-    const response = await handyman.getSpecificBookingDetails(booking_id, userDetails);
+    // Pass handyman ID along with booking ID to fetch details
+    const response = await handyman.getSpecificBookingDetails(booking_id, handyman_id);
+    
     return res.status(200).json({...response});
-  } catch (err){
+  } catch (err) {
     if (err?.status) return res.status(err.status).json({'error':err.message});
     else if (err?.message) return res.status(500).json({'error':err.message});
     else return res.status(422).json({'error':err});
