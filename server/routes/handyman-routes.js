@@ -86,6 +86,9 @@ const handymanRoutes = (app) => {
   // Store handyman credit card details.
   app.post('/api/handyman/credit-card', verifyApprovedHandyman, storeCreditCardDetailsAPI);
 
+  // Create or Update Certificate details.
+  app.put('/api/handyman/certificate', verifyToken, upsertCertificateDetailsAPI);
+
 };
 
 module.exports = {handymanRoutes};
