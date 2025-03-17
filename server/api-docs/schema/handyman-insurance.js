@@ -7,16 +7,8 @@ const HandymanInsuranceProps = {
     'required':true,
     'example':1
   },
-  'handyman_id':{
-    'type':HandymanInfoProps['handyman_id'].type,
-    'required':true,
-    'example':HandymanInfoProps['handyman_id'].example
-  },
-  'insurance_type_id':{
-    'type':InsuranceTypeProps['insurance_type_id'].type, 
-    'required':true,
-    'example':InsuranceTypeProps['insurance_type_id'].example
-  },
+  'handyman_id':HandymanInfoProps['handyman_id'],
+  'insurance_type_id':InsuranceTypeProps['insurance_type_id'],
   'policy_number':{
     'type':'string',
     'required':true,

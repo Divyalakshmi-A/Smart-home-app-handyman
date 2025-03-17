@@ -2,6 +2,12 @@ const ajvMethod = require('../../services/common/ajv-validation');
 const handyman = require('../../services/handyman/create-or-update-insurance');
 
 const properties = {
+  'insurance_id':{
+    'title':'Insurance ID',
+    'type':'string',
+    'examples':['1'],
+    'pattern':'^[0-9]+$'
+  },
   'insurance_type_id':{
     'title':'Insurance Type ID',
     'type':'string',

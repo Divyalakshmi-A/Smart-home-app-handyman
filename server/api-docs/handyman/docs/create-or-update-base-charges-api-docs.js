@@ -65,7 +65,7 @@ const createOrUpdateBaseChargeAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Failed to update base charges || Cannot update existing service || Invalid price ID || Base charges already exists for this service || This service is not provided by you'
             }
