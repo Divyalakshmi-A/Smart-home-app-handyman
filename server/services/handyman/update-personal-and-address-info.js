@@ -52,7 +52,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
 
     try {
       // Call the separated function to update database records
-      await handyman.updateHandymanInfo(db, handyman_id, updatePersonalDetails, profilePicturePath, transaction);
+      await handyman.updateHandymanInfo(db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandyman);
 
       // Commit transaction
       await transaction.commit();
@@ -60,7 +60,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
       return {'message':'Handyman info updated successfully.'};
     } catch (error) {
       await transaction.rollback();
-      throw {'status':error.status, 'message':error.message};
+      throw error;
     }
   } catch (error) {
     // eslint-disable-next-line no-console

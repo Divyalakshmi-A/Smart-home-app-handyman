@@ -48,15 +48,13 @@ const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, file) => {
     // Prepare current values for comparison
     const currentValues = {
       'title':existingPortfolio?.title || null,
-      'description':existingPortfolio?.description || null,
-      'file_path':existingPortfolio?.file_path || null
+      'description':existingPortfolio?.description || null
     };
  
     // Prepare incoming values for comparison
     const incomingValues = {
       'title':portfolioDetails?.title || null,
-      'description':portfolioDetails?.description || null,
-      'file_path':filePath
+      'description':portfolioDetails?.description || null
     };
 
     /**

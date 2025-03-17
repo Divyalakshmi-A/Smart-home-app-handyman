@@ -30,8 +30,8 @@
     "pg-query-stream": "^4.7.3",
     "sequelize": "^6.37.5",
     "sib-api-v3-sdk": "^8.5.0",
-    "stripe": "^17.7.0",
     "states-us": "^1.1.1",
+    "stripe": "^17.7.0",
     "swagger-ui-express": "^5.0.1",
     "usa-states": "^0.0.6",
     "zipcodes": "^8.0.0"
