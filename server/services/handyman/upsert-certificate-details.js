@@ -35,7 +35,7 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
     // Check if the certificate type is valid
     if ((!certificateDetails.certificate_id && certificateDetails?.certification_type_id) 
       || (certificateDetails?.certificate_id && certificateDetails?.certification_type_id))
-      await utils.typeIdValidation(certificateDetails, db);
+      await utils.certicificateTypeIdValidation(certificateDetails, db);
 
     // Initialize filePath variable
     let filePath = existingEntry?.certificate_file_path || null;

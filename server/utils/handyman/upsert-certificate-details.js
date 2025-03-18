@@ -58,7 +58,7 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
     }); 
 
     // Throw an error if the certificate does not exist or does not belong to the handyman
-    if (!existingEntry) throw {'status':400, 'message':'Certificate not found or does not belong to the specified handyman'};
+    if (!existingEntry) throw {'status':400, 'message':'Certificate not found'};
 
     // Check if the certificate is already verified
     if (existingEntry && existingEntry.is_verified === true) throw {'status':400, 'message':'Certificate already verified'};
@@ -104,22 +104,22 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
   }
 };
 
-const typeIdValidation = async (certificateDetails, db) => {
+const certicificateTypeIdValidation = async (certificateDetails, db) => {
   try {
     // Check if the certificate type is valid
-    const typeId = await db.certificationType.findOne({
+    const certicificateTypeId = await db.certificationType.findOne({
       'where':{'certification_type_id':certificateDetails?.certification_type_id}
     });
     
     // Throw an error if the certificate type is not found
-    if (!typeId) throw {'status':400, 'message':'Certificate type not found'};
+    if (!certicificateTypeId) throw {'status':400, 'message':'Certificate type not found'};
 
     return true;
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error(`Error in typeIdValidation for CertificateDetails: ${error}`);
+    console.error(`Error in certicificateTypeIdValidation for CertificateDetails: ${error}`);
     throw error;
   }
 };
 
-module.exports = {storeFileInSpace, inputValidation, typeIdValidation};
+module.exports = {storeFileInSpace, inputValidation, certicificateTypeIdValidation};
