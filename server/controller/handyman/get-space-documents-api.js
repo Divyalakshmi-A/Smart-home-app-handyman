@@ -21,6 +21,7 @@ const paramJSONSchema = {
   'properties':properties,
   'additionalProperties':false
 };
+
 /**
  * Get documents for Handyman
  * @param {request} req => HTTP request
@@ -38,6 +39,7 @@ const getSpaceDocumentsAPI = async (req, res) => {
     // Validate the input body against the defined schema
     ajvMethod.ajvValidation(req.query, paramJSONSchema);
 
+    // Get documents for Handyman passing handyman_id type and Id 
     const response = await handyman.getSpaceDocuments(handyman_id, type, +Id);
 
     return res.status(200).json({...response});

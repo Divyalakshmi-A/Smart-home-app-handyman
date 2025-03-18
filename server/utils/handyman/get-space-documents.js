@@ -17,10 +17,10 @@ const fileFromSpace = async (file_path) => {
      * Extracts the file extension from the file_path by splitting it at the '.' character 
      * And accessing the last element, which represents the file extension (e.g., 'pdf', 'jpeg').
      */
-    const pdf = file_path.split('.')[file_path.split('.').length - 1];
+    const fileExtension = file_path.split('.')[file_path.split('.').length - 1];
 
     // Convert file to base64 if file type is pdf
-    if (pdf === 'pdf') file = `data:application/pdf;base64,${file.buffer}`;
+    if (fileExtension === 'pdf') file = `data:application/pdf;base64,${file.buffer}`;
     return file;
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -117,6 +117,8 @@ const certificateFile = async (handyman_id, Id, db) => {
         'handyman_id':handyman_id
       }
     });
+
+    // Throw error if certificate file path not found
     if (!certificate) throw {'status':404, 'message':'Certificate filepath not found'};
   
     // Passing the file path to the fileFromSpace function to get the file buffer
@@ -152,6 +154,8 @@ const identityFile = async (handyman_id, Id, db) => {
         }
       ]
     });
+
+    // Throw error if identity file path not found
     if (!identityDetails) throw {'status':400, 'message':'Identity filepath not found'};
    
     // Passing the file path to the fileFromSpace function to get the file buffer
