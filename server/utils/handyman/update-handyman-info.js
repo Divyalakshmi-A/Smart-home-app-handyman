@@ -53,34 +53,30 @@ const validateZipcode = async (updatePersonalDetails) => {
  * @throws {Error} Throws an error if the database update fails.
  * @returns {Promise<void>} Resolves when the update is successful.
  */
-const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandymanInfo) => {
+const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, handymanInfo) => {
   try {
     // Validate required fields based on type
-    if (updatePersonalDetails.type === 'Individual') {
-      if (!updatePersonalDetails.first_name || !updatePersonalDetails.last_name) throw {'status':400, 'message':'First name and last name are required for Individual type.'};
-    } else if (updatePersonalDetails.type === 'Business') {
-      if (!updatePersonalDetails.business_name || !updatePersonalDetails.business_type) throw {'status':400, 'message':'Business name and business type are required for Business type.'};
-    } else throw {'status':400, 'message':'Invalid type. Type must be either Individual or Business.'};
-    
-    // Fetch existing handyman details
-    // const existingHandymanInfo = await db.handymanInfo.findOne({'where':{handyman_id}});
+    if (updatePersonalDetails.type === 'Individual' && (!updatePersonalDetails.first_name || !updatePersonalDetails.last_name)) throw {'status':400, 'message':'First name and last name are required for Individual type.'};
+    else if (updatePersonalDetails.type === 'Business' && (!updatePersonalDetails.business_name || !updatePersonalDetails.business_type)) throw {'status':400, 'message':'Business name and business type are required for Business type.'};
+
+    // Fetch existing handyman address details
     const existingHandymanAddress = await db.handymanAddress.findOne({'where':{handyman_id}});
 
-    if (!existingHandymanInfo || !existingHandymanAddress) throw {'status':404, 'message':'Handyman not found.'};
+    if (!existingHandymanAddress) throw {'status':404, 'message':'Handyman address not found.'};
 
-    // Prepare current values for comparison
-    const currentValues = {
-      'type':existingHandymanInfo.type,
-      'first_name':existingHandymanInfo.first_name,
-      'last_name':existingHandymanInfo.last_name,
-      'business_name':existingHandymanInfo.business_name,
-      'business_type':existingHandymanInfo.business_type,
-      'contact_number':existingHandymanInfo.contact_number,
-      'alternate_contact_number':existingHandymanInfo.alternate_contact_number,
-      'about_me':existingHandymanInfo.about_me,
-      'referral_code':existingHandymanInfo.referral_code,
-      'year_of_experience':existingHandymanInfo.year_of_experience,
-      'profile_picture_path':existingHandymanInfo.profile_picture_path,
+    // Prepare existingValues values for comparison
+    const existingValues = {
+      'type':handymanInfo.type,
+      'first_name':handymanInfo.first_name,
+      'last_name':handymanInfo.last_name,
+      'business_name':handymanInfo.business_name,
+      'business_type':handymanInfo.business_type,
+      'contact_number':handymanInfo.contact_number,
+      'alternate_contact_number':handymanInfo.alternate_contact_number,
+      'about_me':handymanInfo.about_me,
+      'referral_code':handymanInfo.referral_code,
+      'year_of_experience':handymanInfo.year_of_experience,
+      'profile_picture_path':handymanInfo.profile_picture_path,
       'address_line1':existingHandymanAddress.address_line1,
       'address_line2':existingHandymanAddress.address_line2,
       'state':existingHandymanAddress.state,
@@ -113,10 +109,10 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
     };
 
     /**
-     * Check if all current values match the incoming values.
+     * Check if all existing values match the incoming values.
      * This ensures that no update is performed if there are no actual changes
      */
-    const isAllValuesMatch = Object.entries(currentValues).every(
+    const isAllValuesMatch = Object.entries(existingValues).every(
       ([key, value]) => String(value) === String(incomingValues[key]));
 
     if (isAllValuesMatch) throw {'status':400, 'message':'No changes to update.'};
@@ -169,6 +165,5 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
     throw error;
   }
 };
-
 
 module.exports = {updateHandymanInfo, validateZipcode};

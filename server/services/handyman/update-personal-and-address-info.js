@@ -12,19 +12,14 @@ const remove = require('../space/space-delete-object');
  * @returns {Promise<Object>} A success message indicating the handyman's information was updated.
  */
 
-const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, file) => {
+const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, file, handymanInfo) => {
   try {
     // Initialize database models
     const db = await model.initializeModels();
 
     // Fetch existing handyman
-    const existingHandyman = await db.handymanInfo.findOne({
-      'attributes':['profile_picture_path', 'year_of_experience', 'referral_code', 
-        'about_me', 'alternate_contact_number', 'contact_number', 'business_type', 
-        'business_name', 'last_name', 'first_name', 'type'],
-      'where':{handyman_id}
-    });
-
+    const existingHandyman = handymanInfo.profile_picture_path;
+        
     if (!existingHandyman) throw {'status':404, 'message':'Handyman not found'};
 
     // Call the function to Validates whether the given postal code, state, and city belong to each other in the USA.
@@ -54,7 +49,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
 
     try {
       // Call the separated function to update database records
-      await handyman.updateHandymanInfo(db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandyman);
+      await handyman.updateHandymanInfo(db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, handymanInfo);
 
       // Commit transaction
       await transaction.commit();

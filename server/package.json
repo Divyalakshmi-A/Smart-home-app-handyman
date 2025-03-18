@@ -33,7 +33,6 @@
     "states-us": "^1.1.1",
     "stripe": "^17.7.0",
     "swagger-ui-express": "^5.0.1",
-    "us-states": "^0.0.1",
     "usa-states": "^0.0.6",
     "zipcodes": "^8.0.0"
   },
