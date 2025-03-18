@@ -55,7 +55,10 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
     let existingEntry = null;
     existingEntry = await db.handymanCertificate.findOne({
       'where':{'handyman_id':handyman_id, 'certificate_id':certificateDetails?.certificate_id}
-    });
+    }); 
+
+    // Throw an error if the certificate does not exist or does not belong to the handyman
+    if (!existingEntry) throw {'status':400, 'message':'Certificate not found'};
 
     // Check if the certificate is already verified
     if (existingEntry && existingEntry.is_verified === true) throw {'status':400, 'message':'Certificate already verified'};
@@ -72,6 +75,12 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
     // check if the certicificate issued date or expiry date is valid
     if (!moment(certificateDetails.certificate_issued_date, 'YYYY-MM-DD', true).isValid()) throw {'message':'Invalid Issued date', 'status':400};
     if (!moment(certificateDetails.certificate_expiry_date, 'YYYY-MM-DD', true).isValid()) throw {'message':'Invalid Expiry date', 'status':400};
+
+    // Check if the license expiry date is in the past
+    if (certificateDetails.certificate_expiry_date && moment.utc().isAfter(certificateDetails.certificate_expiry_date)) throw {'message':'License has expired', 'status':400};
+    
+    // Check if license issued date is valid
+    if (certificateDetails.certificate_issued_date && moment.utc().isBefore(certificateDetails.certificate_issued_date)) throw {'message':'License issued date is in the future', 'status':400};
 
     // Convert certificate issued date and expiry date to UTC Date object
     const certificateIssuedDate = certificateDetails.certificate_issued_date 
@@ -95,4 +104,22 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
   }
 };
 
-module.exports = {storeFileInSpace, inputValidation};
+const certicificateTypeIdValidation = async (certificateDetails, db) => {
+  try {
+    // Check if the certificate type is valid
+    const certicificateTypeId = await db.certificationType.findOne({
+      'where':{'certification_type_id':certificateDetails?.certification_type_id}
+    });
+    
+    // Throw an error if the certificate type is not found
+    if (!certicificateTypeId) throw {'status':400, 'message':'Certificate type not found'};
+
+    return true;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`Error in certicificateTypeIdValidation for CertificateDetails: ${error}`);
+    throw error;
+  }
+};
+
+module.exports = {storeFileInSpace, inputValidation, certicificateTypeIdValidation};
