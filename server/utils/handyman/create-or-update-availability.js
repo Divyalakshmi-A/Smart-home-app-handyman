@@ -101,7 +101,7 @@ const validateAvailabilityEntries = (existingAvailability, newAvailabilityList) 
     for (const availability of newAvailabilityList) {
       if (availability.is_deleted) {
         const existingWorkEntry = existingMap.get(availability.work_id);
-        if (!existingWorkEntry) throw {'status':400, 'message':'Invalid work ID.'};
+        if (!existingWorkEntry) throw {'status':400, 'message':`Invalid work ID: ${availability.work_id}.`};
         hasChanges = true;
         continue;
       }
@@ -112,7 +112,7 @@ const validateAvailabilityEntries = (existingAvailability, newAvailabilityList) 
       } else {
         const existingWorkEntry = existingMap.get(availability.work_id);
   
-        if (!existingWorkEntry) throw {'status':400, 'message':'Invalid work ID.'};
+        if (!existingWorkEntry) throw {'status':400, 'message':`Invalid work ID: ${availability.work_id}.`};
           
         // Generate a key for the new availability entry
         const newKey = `${availability.day_of_week}-${availability.start_time}-${availability.end_time}`;
