@@ -6,14 +6,13 @@ const properties = {
   'type':{
     'title':'Type',
     'type':'string',
-    'examples':['Portfolio', 'Documents'],
-    'enum':['Portfolio', 'Documents']
+    'examples':['insurance', 'certificate', 'license', 'license']
   },
   'Id':{
     'title':'Id',
-    'type':'string',
-    'examples':['Portfolio', 'Documents'],
-    'enum':['Portfolio', 'Documents']
+    'type':'number',
+    'examples':[1],
+    'pattern':'^[0-9]+$'
   }
 };
 const paramJSONSchema = {

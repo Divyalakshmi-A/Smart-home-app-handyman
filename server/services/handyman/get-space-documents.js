@@ -14,6 +14,9 @@ const getSpaceDocuments = async (handyman_id, type, Id) => {
     // Initialize models
     const db = await dbmodel.initializeModels();
 
+    // Convert type to lowercase
+    type = type.toLowerCase();
+
     // Switch case to handle different document types
     switch (type) {
 
