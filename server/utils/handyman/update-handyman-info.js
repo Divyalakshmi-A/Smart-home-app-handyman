@@ -1,41 +1,39 @@
+const handyman = require('../../utils/handyman/format-handyman-info');
+
 const zipcodes = require('zipcodes');
+const states = require('states-us').states;
+
+// /**
+//  * Retrieves the abbreviation (state_code) of a state based on state name
+//  * @param {string} stateName - The name of the state to retrieve the state code.
+//  * @returns {string} The state code of the state if found, otherwise returns null.
+//  */
+// const getStateCode = (stateName) => {
+//   const state = states.find((s) => s.name.toLowerCase().trim() === stateName?.toLowerCase().trim());
+//   return state ? state.abbreviation : null;
+// };
 
 /**
  * Validates whether the given postal code, state, and city belong to each other in the USA.
- * @param {Object} db - The database instance to query location data.
  * @param {Object} updatePersonalDetails - The object containing personal details.
  * @returns {Promise<boolean>} - Returns true if validation is successful, otherwise throws an error.
  * @throws {Object} - Throws an error if validation fails, with status and message.
  */
 const validateZipcode = async (updatePersonalDetails) => {
   try {
-    // Map of full state names to their abbreviations
-    const stateAbbreviations = {
-      'Alabama':'AL', 'Alaska':'AK', 'Arizona':'AZ', 'Arkansas':'AR', 'California':'CA',
-      'Colorado':'CO', 'Connecticut':'CT', 'Delaware':'DE', 'Florida':'FL', 'Georgia':'GA',
-      'Hawaii':'HI', 'Idaho':'ID', 'Illinois':'IL', 'Indiana':'IN', 'Iowa':'IA', 'Kansas':'KS',
-      'Kentucky':'KY', 'Louisiana':'LA', 'Maine':'ME', 'Maryland':'MD', 'Massachusetts':'MA',
-      'Michigan':'MI', 'Minnesota':'MN', 'Mississippi':'MS', 'Missouri':'MO', 'Montana':'MT',
-      'Nebraska':'NE', 'Nevada':'NV', 'New Hampshire':'NH', 'New Jersey':'NJ', 'New Mexico':'NM',
-      'New York':'NY', 'North Carolina':'NC', 'North Dakota':'ND', 'Ohio':'OH', 'Oklahoma':'OK',
-      'Oregon':'OR', 'Pennsylvania':'PA', 'Rhode Island':'RI', 'South Carolina':'SC', 
-      'South Dakota':'SD', 'Tennessee':'TN', 'Texas':'TX', 'Utah':'UT', 'Vermont':'VT',
-      'Virginia':'VA', 'Washington':'WA', 'West Virginia':'WV', 'Wisconsin':'WI', 'Wyoming':'WY'
-    };
-
     const {postal_code, state, city} = updatePersonalDetails;
 
     // Lookup ZIP code
     const locationData = zipcodes.lookup(parseInt(postal_code));
 
     if (!locationData) throw {'status':400, 'message':'Invalid postal code.'};
-    
-    // Convert state name to abbreviation (if given as full name)
-    const expectedState = stateAbbreviations[state] || state;
+
+    // Convert state name to abbreviation if needed
+    const expectedState = handyman.getStateCode(state) || state;
 
     // Validate state
     if (locationData.state !== expectedState) throw {'status':400, 'message':`Postal code ${postal_code} does not match state ${state}.`};
-    
+  
     // Validate city (ZIP code lookup returns one city, but ZIPs can cover multiple cities)
     if (!locationData.city.toLowerCase().includes(city.toLowerCase())) throw {'status':400, 'message':`City ${city} does not belong to postal code ${postal_code}.`};
     
