@@ -1,4 +1,4 @@
-const {internalServerResponse} = require('../../common-responses');
+const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
 /**
  * Get Cities Based on State API Swagger Documentation
@@ -17,7 +17,7 @@ const getCitiesBasedStatesAPIDocs = {
         'required':true,
         'type':'string',
         'example':'CA',
-        'pattern':'^[A-Z]{2}$'
+        'pattern':'^[a-zA-Z]{2}$'
       }
     ],
     'responses':{
@@ -26,7 +26,7 @@ const getCitiesBasedStatesAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'Cities':{
+            'cities':{
               'type':'array',
               'items':{
                 'type':'string',
@@ -43,11 +43,12 @@ const getCitiesBasedStatesAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'State code is required || No cities found || city is not found for the given state'
+              'example':'State code is required || Invalid state code || city is not found for the given state'
             }
           }
         }
       },
+      '422':validationErrorResponse,
       '500':internalServerResponse
     }
   }

@@ -35,6 +35,38 @@ const storeFileInSpace = async (file, handyman_id) => {
 };
 
 /**
+ * Checks if the issued date and expiry date are valid
+ * @param {string} issuedDate - The issued date of the certificate. 
+ * @param {string} expiryDate - The expiry date of the certificate.
+ * @returns {boolean} - Returns true if the issued date and expiry date are valid.
+ * @throws {Error} - Throws an error if the issued date or expiry date is invalid. 
+ */
+const dateValidation = async (issuedDate, expiryDate) => {
+  try {
+    // check if the issued date or expiry date is valid
+    if (!moment(issuedDate, 'YYYY-MM-DD', true).isValid()) throw new Error('Invalid Issued Date.');
+    if (!moment(expiryDate, 'YYYY-MM-DD', true).isValid()) throw new Error('Invalid Expiry Date.');
+
+    // check if the issued date or expiry date is in the future or past and license is not expired
+    if (moment.utc().isAfter(expiryDate)) throw new Error('License has expired.');
+    if (moment.utc().isBefore(issuedDate)) throw new Error('License issued date is in the future.');
+
+    // Convert issued date and expiry date to UTC Date object
+    const certificateIssuedDate = moment.utc(issuedDate, 'YYYY-MM-DD').toDate();
+    const certificateExpiryDate = moment.utc(expiryDate, 'YYYY-MM-DD').toDate();
+
+    // check if the issued date is before the expiry date
+    if (moment.utc(certificateIssuedDate).isAfter(certificateExpiryDate)) throw new Error('Issue date should be before expiry date.');
+
+    return true;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`Error in dateValidation: ${error.message}`);
+    throw error;
+  }
+};
+
+/**
  * Validate the input data and update the certificate details
  * @param {string} handyman_id 
  * @param {Array<object>} certificateDetails - An array of certificate details containing certification_number, certification_type_id, certificate_issued_date, certificate_expiry_date, and certificate_file_path.
@@ -55,7 +87,10 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
     let existingEntry = null;
     existingEntry = await db.handymanCertificate.findOne({
       'where':{'handyman_id':handyman_id, 'certificate_id':certificateDetails?.certificate_id}
-    });
+    }); 
+
+    // Throw an error if the certificate does not exist or does not belong to the handyman
+    if (!existingEntry) throw {'status':400, 'message':'Certificate not found'};
 
     // Check if the certificate is already verified
     if (existingEntry && existingEntry.is_verified === true) throw {'status':400, 'message':'Certificate already verified'};
@@ -69,24 +104,9 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
       && (certificateDetails.certificate_expiry_date === existingEntry.certificate_expiry_date)) throw {'status':400, 'message':'There are no changes to update'};
     }
 
-    // check if the certicificate issued date or expiry date is valid
-    if (!moment(certificateDetails.certificate_issued_date, 'YYYY-MM-DD', true).isValid()) throw {'message':'Invalid Issued date', 'status':400};
-    if (!moment(certificateDetails.certificate_expiry_date, 'YYYY-MM-DD', true).isValid()) throw {'message':'Invalid Expiry date', 'status':400};
-
-    // Convert certificate issued date and expiry date to UTC Date object
-    const certificateIssuedDate = certificateDetails.certificate_issued_date 
-      ? moment.utc(certificateDetails.certificate_issued_date, 'YYYY-MM-DD').toDate() 
-      : null;
-
-    const certificateExpiryDate = certificateDetails.certificate_expiry_date 
-      ? moment.utc(certificateDetails.certificate_expiry_date, 'YYYY-MM-DD').toDate() 
-      : null;
-
-    // Check if the certificate issue date is after the expiry date
-    if (certificateIssuedDate && certificateExpiryDate 
-      && moment.utc(certificateIssuedDate).isAfter(certificateExpiryDate)) throw {'status':400, 
-      'message':'Issue date should be before expiry date'}; 
-
+    // Check if the dates are valid and not in the future or past dates for certificate_issued_date and certificate_expiry_date
+    await dateValidation(certificateDetails.certificate_issued_date, certificateDetails.certificate_expiry_date);
+   
     return existingEntry;
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -95,4 +115,29 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
   }
 };
 
-module.exports = {storeFileInSpace, inputValidation};
+/**
+ * Check if the certificate type is valid
+ * @param {Array<object>} certificateDetails - An array of certificate details containing certification_number, certification_type_id, certificate_issued_date, certificate_expiry_date, and certificate_file_path.
+ * @param {Object} db - Database instance containing models. 
+ * @returns {boolean} - Returns true if the certificate type is valid.
+ * @throws {Error} - Throws an error if the certificate type is invalid.
+ */
+const certicificateTypeIdValidation = async (certificateDetails, db) => {
+  try {
+    // Check if the certificate type is valid
+    const certicificateTypeId = await db.certificationType.findOne({
+      'where':{'certification_type_id':certificateDetails?.certification_type_id}
+    });
+    
+    // Throw an error if the certificate type is not found
+    if (!certicificateTypeId) throw {'status':400, 'message':'Invalid certificate type'};
+
+    return true;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`Error in certicificateTypeIdValidation for CertificateDetails: ${error}`);
+    throw error;
+  }
+};
+
+module.exports = {storeFileInSpace, inputValidation, certicificateTypeIdValidation, dateValidation};

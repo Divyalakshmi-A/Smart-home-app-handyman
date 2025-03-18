@@ -18,7 +18,6 @@ const {updateIdProofDetailsAPI} = require('../controller/handyman/update-id-proo
 const {updateServiceDetailsAPI} = require('../controller/handyman/update-service-details-api');
 const {createOrUpdateBaseChargesAPI} = require('../controller/handyman/create-or-update-base-charges-api');
 const {createOrUpdateLicenseDetailsAPI} = require('../controller/handyman/create-or-update-license-details-api');
-const {getSpecificBookingDetailsAPI} = require('../controller/handyman/get-specific-booking-details-api');
 const {createOrUpdateInsuranceAPI} = require('../controller/handyman/create-or-update-insurance-api');
 const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-certificate-details-api');
 const {storeCreditCardDetailsAPI} = require('../controller/handyman/store-credit-card-details-api');
@@ -84,9 +83,6 @@ const handymanRoutes = (app) => {
   // Create or Update handyman license details.
   app.put('/api/handyman/license', verifyToken, createOrUpdateLicenseDetailsAPI);
 
-  // Get All Booking Details for Specific Handyman
-  app.get('/api/handyman/booking-details/:booking_id', verifyToken, getSpecificBookingDetailsAPI);
-  
   // Create or Update handyman Insurance API
   app.put('/api/handyman/insurance', verifyToken, createOrUpdateInsuranceAPI);
 
