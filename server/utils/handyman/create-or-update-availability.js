@@ -100,6 +100,8 @@ const validateAvailabilityEntries = (existingAvailability, newAvailabilityList) 
      */
     for (const availability of newAvailabilityList) {
       if (availability.is_deleted) {
+        const existingWorkEntry = existingMap.get(availability.work_id);
+        if (!existingWorkEntry) throw {'status':400, 'message':'Invalid work ID.'};
         hasChanges = true;
         continue;
       }
