@@ -16,6 +16,11 @@ const updatePreferredLocations = async (handyman_id, preferredLocations, db, tra
     const createPreferredLocations = [];
     const deletePreferredLocations = [];
 
+    // Fetch existing preferred locations count for the handyman
+    const existingLocationsCount = await db.handymanServiceArea.count({
+      'where':{handyman_id}
+    });
+
     // Validate each preferred location's postal code
     for (const location of preferredLocations) {
       // Call this function to validate state along with city.
@@ -50,7 +55,11 @@ const updatePreferredLocations = async (handyman_id, preferredLocations, db, tra
         deletePreferredLocations.push(service_area_id);
       }
     }
-
+    
+    // Ensure at least one preferred location remains
+    const remainingLocationsCount = existingLocationsCount - deletePreferredLocations.length;
+    if (remainingLocationsCount === 0 && createPreferredLocations.length === 0) throw {'status':400, 'message':'You must have at least one preferred location.'};
+        
     // Bulk insert new records
     if (createPreferredLocations.length > 0) await db.handymanServiceArea.bulkCreate(createPreferredLocations, {transaction});
 

@@ -196,7 +196,7 @@ const updatePersonalAndAddressInfoAPI = async (req, res) => {
 
     const updatePersonalDetails = req.body;
     
-    const handymanInfo = req.handyman;
+    const existingHandymanInfo = req.handyman;
 
     const file = req.files?.[0] || null;
 
@@ -209,7 +209,7 @@ const updatePersonalAndAddressInfoAPI = async (req, res) => {
     ajvMethod.ajvValidation(validationData, bodyJSONSchema);
 
     // Call the function to update the handyman personal info
-    const response = await handyman.updatePersonalAndAddressInfo(handyman_id, updatePersonalDetails, file, handymanInfo);
+    const response = await handyman.updatePersonalAndAddressInfo(handyman_id, updatePersonalDetails, file, existingHandymanInfo);
 
     return res.status(200).json({...response});
   } catch (error) {

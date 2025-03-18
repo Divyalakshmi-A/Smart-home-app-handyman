@@ -50,10 +50,11 @@ const validateZipcode = async (updatePersonalDetails) => {
  * @param {Object} updatePersonalDetails - The details to be updated, such as name, email, and address.
  * @param {string|null} profilePicturePath - The updated profile picture path or null if unchanged.
  * @param {Object} transaction - The Sequelize transaction object for atomic updates.
+ * @param {Array<object>} existingHandymanInfo - It contains the handyman details
  * @throws {Error} Throws an error if the database update fails.
  * @returns {Promise<void>} Resolves when the update is successful.
  */
-const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, handymanInfo) => {
+const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandymanInfo) => {
   try {
     // Validate required fields based on type
     if (updatePersonalDetails.type === 'Individual' && (!updatePersonalDetails.first_name || !updatePersonalDetails.last_name)) throw {'status':400, 'message':'First name and last name are required for Individual type.'};
@@ -66,17 +67,17 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
 
     // Prepare existingValues values for comparison
     const existingValues = {
-      'type':handymanInfo.type,
-      'first_name':handymanInfo.first_name,
-      'last_name':handymanInfo.last_name,
-      'business_name':handymanInfo.business_name,
-      'business_type':handymanInfo.business_type,
-      'contact_number':handymanInfo.contact_number,
-      'alternate_contact_number':handymanInfo.alternate_contact_number,
-      'about_me':handymanInfo.about_me,
-      'referral_code':handymanInfo.referral_code,
-      'year_of_experience':handymanInfo.year_of_experience,
-      'profile_picture_path':handymanInfo.profile_picture_path,
+      'type':existingHandymanInfo.type,
+      'first_name':existingHandymanInfo.first_name,
+      'last_name':existingHandymanInfo.last_name,
+      'business_name':existingHandymanInfo.business_name,
+      'business_type':existingHandymanInfo.business_type,
+      'contact_number':existingHandymanInfo.contact_number,
+      'alternate_contact_number':existingHandymanInfo.alternate_contact_number,
+      'about_me':existingHandymanInfo.about_me,
+      'referral_code':existingHandymanInfo.referral_code,
+      'year_of_experience':existingHandymanInfo.year_of_experience,
+      'profile_picture_path':existingHandymanInfo.profile_picture_path,
       'address_line1':existingHandymanAddress.address_line1,
       'address_line2':existingHandymanAddress.address_line2,
       'state':existingHandymanAddress.state,
