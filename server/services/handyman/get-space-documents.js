@@ -1,70 +1,39 @@
 const dbmodel = require('../../models/db-connection');
-const space = require('../../services/space/space-get-object');
+const utils = require('../../utils/handyman/get-space-documents');
 
+/**
+ * Get document file from Digital Ocean
+ * @param {number} handyman_id - The unique ID of the handyman.
+ * @param {string} type - The type of document to retrieve.
+ * @param {number} Id - The unique ID of the document.
+ * @returns {Object} - An object containing the document file.
+ * @throws {Object} Throws an error if the document file is not found.
+ */
 const getSpaceDocuments = async (handyman_id, type, Id) => {
   try {
+    // Initialize models
     const db = await dbmodel.initializeModels();
 
+    // Switch case to handle different document types
     switch (type) {
+
+    // Get insurance file
     case 'insurance':
-      const insuranceDetails = await db.handymanInsurance.findOne({
-        'attributes':['liability_proof_path'],
-        'where':{
-          'insurance_id':Id,
-          'handyman_id':handyman_id
-        }
-      });
-      if (!insuranceDetails) throw {'status':404, 'message':'Insurance details not found'};
-      const result = await space.getObjectFromSpace(insuranceDetails?.liability_proof_path);
-      return {'insurance':result};
+      return await utils.insuranceFile(handyman_id, Id, db);
+
+    // Get license file
     case 'license': 
-      const licenseDetails = await db.handymanLicense.findOne({
-        'attributes':['license_file_path'],
-        'where':{
-          'license_id':Id,
-          'handyman_id':handyman_id
-        }
-      });
-      let license = null;
-      if (!licenseDetails) throw {'status':404, 'message':'License details not found'};
-      license = await space.getObjectFromSpace(licenseDetails?.license_file_path);
-      const pdf = licenseDetails?.license_file_path.split('.')[1];
-      if (pdf === 'pdf') {
-        license = `data:application/pdf;base64,${buffer}`;  
-      }  
-      return {'license':license};
+      return await utils.licenseFile(handyman_id, Id, db);
+
+    // Get certificate file
     case 'certificate':
-      const certificate = await db.handymanCertificate.findOne({
-        'attributes':['certificate_file_path'], 
-        'where':{
-          'certificate_id':Id,
-          'handyman_id':handyman_id
-        }
-      });
-      if (!certificate) throw {'status':404, 'message':'Certificate not found'};
-      const certificateFile = await space.getObjectFromSpace(certificate?.certificate_file_path);
-      return {'certificate':certificateFile};
+      return await utils.certificateFile(handyman_id, Id, db);
+
+    // Get identity file
     case 'identity':
-      const identityDetails = await db.handymanInfo.findOne({
-        'where':{'handyman_id':handyman_id},
-        'attributes':['status', 'type'],
-        'include':[
-          {
-            'model':db.handymanIdentity,
-            'as':'identityDetails',
-            'where':{'identity_id':Id},
-            'attributes':['file_path']
-          }
-        ]
-      });
-      let identity = null;
-      if (!identityDetails) throw {'status':404, 'message':'Identity details not found'};
-      identity = await space.getObjectFromSpace(identityDetails?.identityDetails?.file_path);
-      const identityFile = identityDetails?.identityDetails?.file_path.split('.')[1];
-      if (identityFile === 'pdf') {
-        identity = `data:application/pdf;base64,${identity.buffer}`;
-      }
-      return {'identity':identity};
+      return await utils.identityFile(handyman_id, Id, db);
+
+    // Invalid document type
     default:
       return {'status':400, 'message':'Invalid document type'};
     }

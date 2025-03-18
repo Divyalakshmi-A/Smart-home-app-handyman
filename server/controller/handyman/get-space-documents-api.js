@@ -1,10 +1,44 @@
 const handyman = require('../../services/handyman/get-space-documents');
+const ajvMethod = require('../../services/common/ajv-validation');
 
+
+const properties = {
+  'type':{
+    'title':'Type',
+    'type':'string',
+    'examples':['Portfolio', 'Documents'],
+    'enum':['Portfolio', 'Documents']
+  },
+  'Id':{
+    'title':'Id',
+    'type':'string',
+    'examples':['Portfolio', 'Documents'],
+    'enum':['Portfolio', 'Documents']
+  }
+};
+const paramJSONSchema = {
+  'title':'Root',
+  'type':'object',  
+  'required':['type', 'Id'],
+  'properties':properties,
+  'additionalProperties':false
+};
+/**
+ * Get documents for Handyman
+ * @param {request} req => HTTP request
+ * @param {response} res => HTTP response.
+ * @returns {response<JSON>} Handyman Documents
+ */
 const getSpaceDocumentsAPI = async (req, res) => {
   try {
+    // Extracting handyman_id from the request object
     const handyman_id = req?.handyman?.handyman_id;
    
+    // Extracting type and Id from the request body
     const {type, Id} = req.body;
+
+    // Validate the input body against the defined schema
+    ajvMethod.ajvValidation(req.body, paramJSONSchema);
 
     const response = await handyman.getSpaceDocuments(handyman_id, type, Id);
 
