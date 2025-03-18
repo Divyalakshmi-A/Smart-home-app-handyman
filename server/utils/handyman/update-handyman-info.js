@@ -1,17 +1,15 @@
-const handyman = require('../../utils/handyman/format-handyman-info');
-
 const zipcodes = require('zipcodes');
 const states = require('states-us').states;
 
-// /**
-//  * Retrieves the abbreviation (state_code) of a state based on state name
-//  * @param {string} stateName - The name of the state to retrieve the state code.
-//  * @returns {string} The state code of the state if found, otherwise returns null.
-//  */
-// const getStateCode = (stateName) => {
-//   const state = states.find((s) => s.name.toLowerCase().trim() === stateName?.toLowerCase().trim());
-//   return state ? state.abbreviation : null;
-// };
+/**
+ * Retrieves the abbreviation (state_code) of a state based on state name
+ * @param {string} stateName - The name of the state to retrieve the state code.
+ * @returns {string} The state code of the state if found, otherwise returns null.
+ */
+const getStateCode = (stateName) => {
+  const state = states.find((s) => s.name.toLowerCase().trim() === stateName?.toLowerCase().trim());
+  return state ? state.abbreviation : null;
+};
 
 /**
  * Validates whether the given postal code, state, and city belong to each other in the USA.
@@ -29,7 +27,7 @@ const validateZipcode = async (updatePersonalDetails) => {
     if (!locationData) throw {'status':400, 'message':'Invalid postal code.'};
 
     // Convert state name to abbreviation if needed
-    const expectedState = handyman.getStateCode(state) || state;
+    const expectedState = getStateCode(state) || state;
 
     // Validate state
     if (locationData.state !== expectedState) throw {'status':400, 'message':`Postal code ${postal_code} does not match state ${state}.`};
