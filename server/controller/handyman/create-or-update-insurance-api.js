@@ -18,8 +18,10 @@ const properties = {
     'title':'Policy Number',
     'type':'string',
     'default':'',
-    'examples':['000123'],
-    'pattern':'^[a-zA-Z0-9-]+$'
+    'examples':['POL1234566'],
+    'pattern':'^[a-zA-Z0-9-]{8,13}$',
+    'minLength':8,
+    'maxLength':13
   },
   'issued_date':{  
     'title':'Insurance Issued Date',
@@ -100,7 +102,7 @@ const createOrUpdateInsuranceAPI = async (req, res) => {
   try {
     const handymanId = req?.handyman?.handyman_id;
     const insuranceData = {...req.body};
-    const insuranceFile = req.files?.[0] || [];
+    const insuranceFile = req.files?.[0] || null;
 
     // Ensure only one file is uploaded
     if (req.files.length > 1) return res.status(400).json({'error':'Only one file can be uploaded'});
