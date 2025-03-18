@@ -4,14 +4,19 @@ const model = require('../../models/db-connection');
  * Get specific handyman details including personal info, ratings, pricing, service area, working hours, certification, and customer reviews.
  * @param {number} booking_id - ID of the service.
  * @param {number} handyman_id - ID of the handyman.
- * @returns {object} - A structured booking details object.
+ * @returns {object} - A structured object containing an specific Hanyman booking information
  */
 const getSpecificBookingDetails = async (booking_id, handyman_id) => {
   try {
-    // Initialize database models
     const db = await model.initializeModels();
 
-    // Query to retrieve specific booking details
+    /**
+     * Query to retrieve handyman specific booking details.
+     * 'where': Filters the handyman based  on service ID and booking ID.
+     * 'attributes': Selects specific fields to fetch.
+     * 'include': Fetches related data from associated tables.
+     * 'as': Aliases are used for proper reference to associated tables.
+     */
     const BookingDetails = await db.handymanServices.findOne({
       'attributes':['service_id', 'handyman_id', 'category_id', 'is_active'],
       'where':{handyman_id},
@@ -62,9 +67,13 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
     });
    
     if (!BookingDetails || !BookingDetails.bookings?.length) {
-      throw {'status':404, 'message':'Booking not found or unauthorized.'};
+      throw {'status':404, 'message':'Booking not found for this Handyman'};
     }
-    
+
+    /** 
+   * Formats the  specific handyman  booking details into a structured object.
+   * Includes handymanbooking details, addressDetails, invoice details, services, payment details, invoice_cost_breakdown, user_rating.
+   */
     const specificBookingDetails = {
       'booking_id':BookingDetails.bookings[0].booking_id,
       'user_id':BookingDetails.bookings[0].user_id,
@@ -105,7 +114,6 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
               'transaction_number':BookingDetails?.bookings[0]?.invoices?.paymentDetails?.transaction_number || null
             }
             : null,
-
           'invoice_cost_breakdown':BookingDetails?.bookings[0]?.invoices?.costBreakdown?.length > 0
             ? BookingDetails.bookings[0].invoices.costBreakdown.map(cost => ({
               'description':cost.description,
@@ -114,7 +122,6 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             : []
         }
         : null,
-
       'user_rating':BookingDetails?.bookings[0]?.rating?.map(userrating => ({
         'user_first_name':BookingDetails?.bookings[0]?.user?.first_name,
         'user_last_name':BookingDetails?.bookings[0]?.user?.last_name,
