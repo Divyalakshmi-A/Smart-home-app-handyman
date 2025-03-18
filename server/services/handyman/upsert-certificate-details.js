@@ -34,8 +34,14 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
 
     // Check if the certificate type is valid
     if ((!certificateDetails.certificate_id && certificateDetails?.certification_type_id) 
-      || (certificateDetails?.certificate_id && certificateDetails?.certification_type_id))
+      || (certificateDetails?.certificate_id && certificateDetails?.certification_type_id)) {
+    // To check if the certificate type is valid pass certificateDetails and db to the function
       await utils.certicificateTypeIdValidation(certificateDetails, db);
+
+      // To check if the date is valid pass certificate_issued_date and certificate_expiry_date to the function
+      await utils.dateValidation(certificateDetails?.certificate_issued_date, certificateDetails?.certificate_expiry_date);
+    }
+     
 
     // Initialize filePath variable
     let filePath = existingEntry?.certificate_file_path || null;
