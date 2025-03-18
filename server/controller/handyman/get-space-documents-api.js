@@ -1,16 +1,15 @@
 const handyman = require('../../services/handyman/get-space-documents');
 const ajvMethod = require('../../services/common/ajv-validation');
 
-
 const properties = {
   'type':{
     'title':'Type',
     'type':'string',
-    'examples':['insurance', 'certificate', 'license', 'license']
+    'examples':['insurance', 'certificate', 'license', 'identity']
   },
   'Id':{
     'title':'Id',
-    'type':'number',
+    'type':'string',
     'examples':[1],
     'pattern':'^[0-9]+$'
   }
@@ -34,12 +33,12 @@ const getSpaceDocumentsAPI = async (req, res) => {
     const handyman_id = req?.handyman?.handyman_id;
    
     // Extracting type and Id from the request body
-    const {type, Id} = req.body;
+    const {type, Id} = req.query;
 
     // Validate the input body against the defined schema
-    ajvMethod.ajvValidation(req.body, paramJSONSchema);
+    ajvMethod.ajvValidation(req.query, paramJSONSchema);
 
-    const response = await handyman.getSpaceDocuments(handyman_id, type, Id);
+    const response = await handyman.getSpaceDocuments(handyman_id, type, +Id);
 
     return res.status(200).json({...response});
   } catch (err) {

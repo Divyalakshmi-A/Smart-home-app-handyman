@@ -38,12 +38,13 @@ const getSpaceDocuments = async (handyman_id, type, Id) => {
 
     // Invalid document type
     default:
-      return {'status':400, 'message':'Invalid document type'};
+      throw {'status':400, 'message':'Invalid document type'};
     }
 
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(`Error getting ${type} file: ${error}`);
+    if (error.name === 'NoSuchKey') throw {'status':400, 'message':'File not found in the space.'};
     throw error;
   }
 };

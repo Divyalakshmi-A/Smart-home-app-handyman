@@ -10,11 +10,8 @@ const fileFromSpace = async (file_path) => {
     // Initialize variables
     let file = null;
 
-    
     // Get file from Digital Ocean Space
     file = await space.getObjectFromSpace(file_path);
-
-    if (!file) throw {'status':404, 'message':'File not found in space'};
 
     /**
      * Extracts the file extension from the file_path by splitting it at the '.' character 
@@ -52,7 +49,7 @@ const insuranceFile = async (handyman_id, Id, db) => {
     });
 
     // Throw error if insurance file path not found
-    if (!insuranceDetails) throw {'status':404, 'message':'Insurance filepath not found'};
+    if (!insuranceDetails) throw {'status':400, 'message':'Insurance filepath not found'};
 
     // Passing the file path to the fileFromSpace function to get the file buffer
     const insuranceFile = await fileFromSpace(insuranceDetails?.liability_proof_path);
@@ -86,12 +83,12 @@ const licenseFile = async (handyman_id, Id, db) => {
     });
 
     // Throw error if license file path not found
-    if (!licenseDetails) throw {'status':404, 'message':'License filepath not found'};
+    if (!licenseDetails) throw {'status':400, 'message':'License filepath not found'};
 
     // Passing the file path to the fileFromSpace function to get the file buffer
     const licenseFile = await fileFromSpace(licenseDetails?.license_file_path);
 
-    if (!licenseFile) throw {'status':404, 'message':'License file not found'};
+    if (!licenseFile) throw {'status':400, 'message':'License file not found'};
      
     return {'license':licenseFile};
   } catch (error) {
@@ -124,6 +121,7 @@ const certificateFile = async (handyman_id, Id, db) => {
   
     // Passing the file path to the fileFromSpace function to get the file buffer
     const certificateFile = await fileFromSpace(certificate?.certificate_file_path);   
+
     return {'certificate':certificateFile};
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -145,7 +143,6 @@ const identityFile = async (handyman_id, Id, db) => {
     // Get identity file path from database
     const identityDetails = await db.handymanInfo.findOne({
       'where':{'handyman_id':handyman_id},
-      'attributes':['status', 'type'],
       'include':[
         {
           'model':db.handymanIdentity,
@@ -155,7 +152,7 @@ const identityFile = async (handyman_id, Id, db) => {
         }
       ]
     });
-    if (!identityDetails) throw {'status':404, 'message':'Identity filepath not found'};
+    if (!identityDetails) throw {'status':400, 'message':'Identity filepath not found'};
    
     // Passing the file path to the fileFromSpace function to get the file buffer
     const identity = await fileFromSpace(identityDetails?.identityDetails?.file_path);
