@@ -42,6 +42,8 @@ const getSpaceDocuments = async (handyman_id, type, Id) => {
     }
 
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`Error getting ${type} file: ${error}`);
     throw error;
   }
 };

@@ -1,11 +1,43 @@
 const space = require('../../services/space/space-get-object');
 
 /**
+ * Gets file from Digital Ocean Space and converts to base64
+ * @param {string} file_path - The file path in the Digital Ocean Space. 
+ * @returns {string} Buffer 
+ */
+const fileFromSpace = async (file_path) => {
+  try {
+    // Initialize variables
+    let file = null;
+
+    // Get file from Digital Ocean Space
+    file = await space.getObjectFromSpace(file_path);
+
+    if (!file) throw {'status':404, 'message':'File not found in space'};
+
+    /**
+     * Extracts the file extension from the file_path by splitting it at the '.' character 
+     * And accessing the last element, which represents the file extension (e.g., 'pdf', 'jpeg').
+     */
+    const pdf = file_path.split('.')[file_path.split('.').length - 1];
+
+    // Convert file to base64 if file type is pdf
+    if (pdf === 'pdf') file = `data:application/pdf;base64,${file.buffer}`;
+    return file;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(`Error getting file from space: ${error}`);
+    throw error;
+  } 
+};
+
+/**
  * Gets insurance file to display
  * @param {number} handyman_id - The unique ID of the handyman.
  * @param {number} Id - The unique ID of the insurance.
  * @param {Object} db - Database instance containing models.
  * @returns {Object} - An object containing the insurance file.
+ * @throws {Error} Throws an error if the insurance file is not found.
  */
 const insuranceFile = async (handyman_id, Id, db) => {
   try {
@@ -19,20 +51,10 @@ const insuranceFile = async (handyman_id, Id, db) => {
     });
 
     // Throw error if insurance file path not found
-    if (!insuranceDetails) throw {'status':404, 'message':'Insurance details not found'};
+    if (!insuranceDetails) throw {'status':404, 'message':'Insurance filepath not found'};
 
-    // Initialize a variable to store the insurance file
-    let insuranceFile = null;
-
-    // Get the insurance file from Digital Ocean
-    insuranceFile = await space.getObjectFromSpace(insuranceDetails?.liability_proof_path);
-
-    // Check if the file is a PDF
-    const pdf = insuranceDetails?.liability_proof_path.split('.')[insuranceDetails?.liability_proof_path.split('.').length - 1];
-    console.log("pdf: ", pdf);
-
-    // If the file is a PDF, convert it to base64
-    if (pdf === 'pdf') insuranceFile = `data:application/pdf;base64,${insuranceFile.buffer}`;
+    // Passing the file path to the fileFromSpace function to get the file buffer
+    const insuranceFile = await fileFromSpace(insuranceDetails?.liability_proof_path);
 
     return {'insurance':insuranceFile};
   } catch (error) {
@@ -48,6 +70,7 @@ const insuranceFile = async (handyman_id, Id, db) => {
  * @param {number} Id - The unique ID of the insurance.
  * @param {Object} db - Database instance containing models.
  * @returns {Object} - An object containing the license file.
+ * @throws {Error} Throws an error if the license file is not found.
  */
 const licenseFile = async (handyman_id, Id, db) => {
   try {
@@ -60,18 +83,14 @@ const licenseFile = async (handyman_id, Id, db) => {
         'handyman_id':handyman_id
       }
     });
-    // Initialize a variable to store the license file
-    let licenseFile = null;
+
     // Throw error if license file path not found
-    if (!licenseDetails) throw {'status':404, 'message':'License details not found'};
+    if (!licenseDetails) throw {'status':404, 'message':'License filepath not found'};
 
-    // Get the license file from Digital Ocean
-    licenseFile = await space.getObjectFromSpace(licenseDetails?.license_file_path);
-    // Check if the file is a PDF
-    const pdf = licenseDetails?.license_file_path.split('.')[licenseDetails?.license_file_path.split('.').length - 1];
+    // Passing the file path to the fileFromSpace function to get the file buffer
+    const licenseFile = await fileFromSpace(licenseDetails?.license_file_path);
 
-    // If the file is a PDF, convert it to base64
-    if (pdf === 'pdf') licenseFile = `data:application/pdf;base64,${license.buffer}`;  
+    if (!licenseFile) throw {'status':404, 'message':'License file not found'};
      
     return {'license':licenseFile};
   } catch (error) {
@@ -87,6 +106,7 @@ const licenseFile = async (handyman_id, Id, db) => {
  * @param {number} Id - The unique ID of the insurance.
  * @param {Object} db - Database instance containing models.
  * @returns {Object} - An object containing the certifiate file.
+ * @throws {Error} Throws an error if the certificate file is not found.
  */
 const certificateFile = async (handyman_id, Id, db) => {
   try {
@@ -99,12 +119,10 @@ const certificateFile = async (handyman_id, Id, db) => {
         'handyman_id':handyman_id
       }
     });
-    if (!certificate) throw {'status':404, 'message':'Certificate not found'};
-    let certificateFile = null;
-    certificateFile = await space.getObjectFromSpace(certificate?.certificate_file_path);
-    const pdf = certificate?.certificate_file_path.split('.')[certificate?.certificate_file_path.split('.').length - 1];
-    if (pdf === 'pdf') certificateFile = `data:application/pdf;base64,${certificateFile.buffer}`;  
-    
+    if (!certificate) throw {'status':404, 'message':'Certificate filepath not found'};
+  
+    // Passing the file path to the fileFromSpace function to get the file buffer
+    const certificateFile = await fileFromSpace(certificate?.certificate_file_path);   
     return {'certificate':certificateFile};
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -119,6 +137,7 @@ const certificateFile = async (handyman_id, Id, db) => {
  * @param {number} Id - The unique ID of the insurance.
  * @param {Object} db - Database instance containing models.
  * @returns {Object} - An object containing the identity file.
+ * @throws {Error} Throws an error if the identity file is not found.
  */
 const identityFile = async (handyman_id, Id, db) => {
   try {
@@ -135,11 +154,10 @@ const identityFile = async (handyman_id, Id, db) => {
         }
       ]
     });
-    if (!identityDetails) throw {'status':404, 'message':'Identity details not found'};
-    let identity = null;
-    identity = await space.getObjectFromSpace(identityDetails?.identityDetails?.file_path);
-    const identityFile = identityDetails?.identityDetails?.file_path.split('.')[identityDetails?.identityDetails?.file_path.split('.').length - 1];
-    if (identityFile === 'pdf') identity = `data:application/pdf;base64,${identity.buffer}`;
+    if (!identityDetails) throw {'status':404, 'message':'Identity filepath not found'};
+   
+    // Passing the file path to the fileFromSpace function to get the file buffer
+    const identity = await fileFromSpace(identityDetails?.identityDetails?.file_path);
     
     return {'identity':identity};
   } catch (error) {
