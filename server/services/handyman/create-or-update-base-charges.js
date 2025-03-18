@@ -42,11 +42,11 @@ const createOrUpdateBaseCharges = async (handyman_id, baseChargesDetails) => {
 
       if (!existingBaseChargeForService) throw {'message':'Invalid price ID', 'status':400};
 
-      // Check if no changes were made to the base charge.
-      if (+existingBaseChargeForService.base_charge === baseChargesDetails?.base_charge) throw {'message':'No changes in base charge', 'status':400};
-
       // Check if service base charge can be updated
       if (+baseChargesDetails?.service_id !== existingBaseChargeForService?.service_id) throw {'message':'Cannot update existing service Id', 'status':400};
+      
+      // Check if no changes were made to the base charge.
+      if (+existingBaseChargeForService.base_charge === baseChargesDetails?.base_charge) throw {'message':'No changes in base charge', 'status':400};
     }
 
     // Create or update the base charges for the handyman in handyman_pricing table
