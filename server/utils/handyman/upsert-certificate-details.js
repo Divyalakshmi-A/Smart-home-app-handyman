@@ -130,7 +130,7 @@ const certicificateTypeIdValidation = async (certificateDetails, db) => {
     });
     
     // Throw an error if the certificate type is not found
-    if (!certicificateTypeId) throw {'status':400, 'message':'Certificate type is Invalid'};
+    if (!certicificateTypeId) throw {'status':400, 'message':'Invalid certificate type'};
 
     return true;
   } catch (error) {
