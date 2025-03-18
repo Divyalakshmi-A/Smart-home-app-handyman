@@ -73,7 +73,7 @@ const bodyJSONSchema = {
   'type':'object',
   'required':['title'],
   'properties':properties,
-  'additionalProperties':true
+  'additionalProperties':false
 };
 
 /**

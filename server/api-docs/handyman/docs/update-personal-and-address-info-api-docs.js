@@ -135,6 +135,14 @@ const updatePersonalAndAddressInfoAPIDocs = {
         'type':'string',
         'example':'REF123456',
         'description':'Referral code for the handyman'
+      },
+      {
+        'in':'formData',
+        'name':'type',
+        'type':'string',
+        'example':'Individual',
+        'enum':['Individual', 'Business'],
+        'description':'User\'s type (e.g., Individual or Business).'
       }
     ],
     'responses':{
@@ -155,7 +163,7 @@ const updatePersonalAndAddressInfoAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Only JPG, JPEG, and PNG files are allowed'
             }

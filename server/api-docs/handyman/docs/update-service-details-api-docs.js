@@ -69,7 +69,7 @@ const updateServiceDetailsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Duplicate service exists. (OR) Service Category does not exist.'
             }
