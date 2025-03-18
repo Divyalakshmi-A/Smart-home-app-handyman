@@ -18,6 +18,7 @@ const {updateIdProofDetailsAPI} = require('../controller/handyman/update-id-proo
 const {updateServiceDetailsAPI} = require('../controller/handyman/update-service-details-api');
 const {createOrUpdateBaseChargesAPI} = require('../controller/handyman/create-or-update-base-charges-api');
 const {createOrUpdateLicenseDetailsAPI} = require('../controller/handyman/create-or-update-license-details-api');
+const {createOrUpdateAvailabilityAPI} = require('../controller/handyman/create-or-update-availability-api');
 const {createOrUpdateInsuranceAPI} = require('../controller/handyman/create-or-update-insurance-api');
 const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-certificate-details-api');
 const {storeCreditCardDetailsAPI} = require('../controller/handyman/store-credit-card-details-api');
@@ -88,6 +89,9 @@ const handymanRoutes = (app) => {
 
   // Create or Update Certificate details.
   app.put('/api/handyman/certificate', verifyToken, upsertCertificateDetailsAPI);
+
+  // Create or Update handyman availability API.
+  app.put('/api/handyman/availability', verifyToken, createOrUpdateAvailabilityAPI);
 
 };
 
