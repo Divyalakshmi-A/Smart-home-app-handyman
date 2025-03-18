@@ -19,7 +19,7 @@ const getCitiesBasedOnStates = async (state_code) => {
 
     // If no cities found, throw an error
     if (!city || city.length === 0) {
-      throw {'status':400, 'message':'No cities found'};
+      throw {'status':400, 'message':''};
     }
 
     // Get the cities names alone without the county
