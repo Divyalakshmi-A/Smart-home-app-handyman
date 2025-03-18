@@ -22,6 +22,7 @@ const storeHandymanInsuranceDetails = async (insuranceFile, insuranceData, handy
       // Upload file to Digital Ocean Space and get the file path
       filePath = await space.putObjectInSpace(insuranceFile, 'handyman/documents/insurance');
     }
+    
     // Upsert insurance record
     const handymanInsuranceDetail = await db.handymanInsurance.upsert({
       'insurance_id':insuranceData?.insurance_id || null,
