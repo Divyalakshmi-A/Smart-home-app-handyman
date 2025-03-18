@@ -122,6 +122,9 @@ const validateAvailabilityEntries = (existingAvailability, newAvailabilityList) 
         if (existingWorkEntry.day_of_week !== availability.day_of_week && existingDaySet.has(availability.day_of_week)) throw {'status':400, 'message':`Availability for ${availability.day_of_week} already exists`};
       }
   
+      // Ensure start_time is earlier than end_time
+      if (availability.start_time >= availability.end_time)  throw {'status':400, 'message':'Start time must be earlier than end time.'};
+
       // Convert time strings to Date objects for comparison
       const startTime = new Date(`1970-01-01T${availability.start_time}Z`);
       const endTime = new Date(`1970-01-01T${availability.end_time}Z`);
@@ -131,9 +134,6 @@ const validateAvailabilityEntries = (existingAvailability, newAvailabilityList) 
 
       // Check if start_time is earlier than end_time and has at least 1 hour difference
       if (timeDifference < 1)  throw {'status':400, 'message':'Start time must be at least one hour earlier than end time.'};
-  
-      // Ensure start_time is earlier than end_time
-      if (availability.start_time >= availability.end_time)  throw {'status':400, 'message':'Start time must be earlier than end time.'};
     }
   
     // If no changes were detected, throw an error
