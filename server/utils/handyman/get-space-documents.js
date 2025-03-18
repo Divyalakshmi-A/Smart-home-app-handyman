@@ -7,10 +7,6 @@ const space = require('../../services/space/space-get-object');
  */
 const fileFromSpace = async (file_path) => {
   try {
-
-    console.log(file_path, "file path");
-
-    console.log(await space.getObjectFromSpace(file_path), "file from space");
     // Initialize variables
     let file = null;
 

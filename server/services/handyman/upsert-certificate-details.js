@@ -16,6 +16,14 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
     // Initialize database models
     const db = await model.initializeModels();
 
+    // Check if the certificate already exists
+    const existingCertificate = await db.handymanCertificate.findOne({
+      'where':{'handyman_id':handyman_id}
+    });
+
+    // Throw an error if the certificate already exists
+    if (existingCertificate && !certificateDetails.certificate_id) throw {'status':400, 'message':'Certificate already exists for this handyman'};
+
     let existingEntry;
 
     // Check if certificate_id is provided if it is provided function will be called to check if there are any changes  
@@ -23,6 +31,17 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
 
     // Check if certificate_id is not provided file should be provided
     if (!certificateDetails.certificate_id && !file) throw {'status':400, 'message':'upload the file'};
+
+    // Check if the certificate type is valid
+    if ((!certificateDetails.certificate_id && certificateDetails?.certification_type_id) 
+      || (certificateDetails?.certificate_id && certificateDetails?.certification_type_id)) {
+    // To check if the certificate type is valid pass certificateDetails and db to the function
+      await utils.certicificateTypeIdValidation(certificateDetails, db);
+
+      // To check if the date is valid pass certificate_issued_date and certificate_expiry_date to the function
+      await utils.dateValidation(certificateDetails?.certificate_issued_date, certificateDetails?.certificate_expiry_date);
+    }
+     
 
     // Initialize filePath variable
     let filePath = existingEntry?.certificate_file_path || null;
@@ -35,7 +54,6 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
       const fileValidate = await utils.storeFileInSpace(file, handyman_id);
       filePath = fileValidate.filePath;
     }
-
 
     // Update or insert certificate details in the database
     const result = await db.handymanCertificate.upsert({

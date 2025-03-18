@@ -11,8 +11,6 @@ const utils = require('../../utils/handyman/get-space-documents');
  */
 const getSpaceDocuments = async (handyman_id, type, Id) => {
   try {
-
-    console.log(handyman_id, type, Id, "getSpaceDocuments");
     // Initialize models
     const db = await dbmodel.initializeModels();
 

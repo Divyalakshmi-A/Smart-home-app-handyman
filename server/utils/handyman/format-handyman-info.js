@@ -53,25 +53,29 @@ const formatHandymanInfo = (handymanInfo) => {
       'referral_code':handymanInfo?.referral_code || null,
       'type':handymanInfo?.type || null
     },
-    'addressDetails':{
-      'address_id':handymanInfo?.addresses?.address_id || null, 
-      'address_line1':handymanInfo?.addresses?.address_line1 || null,
-      'address_line2':handymanInfo?.addresses?.address_line2 || null, 
-      'state':handymanInfo?.addresses?.state || null,
-      'city':handymanInfo?.addresses?.city || null,
-      'postal_code':handymanInfo?.addresses?.postal_code || null,
-      'country':handymanInfo?.addresses?.country || null,
-      'land_mark':handymanInfo?.addresses?.land_mark || null
-    },
-    'identityDetails':{ 
-      'identity_id':handymanInfo?.identityDetails?.identity_id || null,
-      'identity_number':handymanInfo?.identityDetails?.identity_number || null,
-      'issued_date':handymanInfo?.identityDetails?.issued_date || null,
-      'expiry_date':handymanInfo?.identityDetails?.expiry_date || null,
-      'file_path':handymanInfo?.identityDetails?.file_path || null,
-      'identity_type_id':handymanInfo?.identityDetails?.identityType?.identity_type_id || null,
-      'identity_type':handymanInfo?.identityDetails?.identityType?.identity_type || null
-    },
+    'addressDetails':handymanInfo?.addresses
+      ? {
+        'address_id':handymanInfo.addresses.address_id || null,
+        'address_line1':handymanInfo.addresses.address_line1 || null,
+        'address_line2':handymanInfo.addresses.address_line2 || null,
+        'state':handymanInfo.addresses.state || null,
+        'city':handymanInfo.addresses.city || null,
+        'postal_code':handymanInfo.addresses.postal_code || null,
+        'country':handymanInfo.addresses.country || null,
+        'land_mark':handymanInfo.addresses.land_mark || null
+      }
+      : null,
+    'identityDetails':handymanInfo?.identityDetails
+      ? {
+        'identity_id':handymanInfo.identityDetails.identity_id || null,
+        'identity_number':handymanInfo.identityDetails.identity_number || null,
+        'issued_date':handymanInfo.identityDetails.issued_date || null,
+        'expiry_date':handymanInfo.identityDetails.expiry_date || null,
+        'file_path':handymanInfo.identityDetails.file_path || null,
+        'identity_type_id':handymanInfo.identityDetails.identityType?.identity_type_id || null,
+        'identity_type':handymanInfo.identityDetails.identityType?.identity_type || null
+      }
+      : null,
     'licenses':handymanInfo?.licenses?.map((license) => ({
       'license_id':license?.license_id || null,
       'license_number':license?.license_number || null,
@@ -80,11 +84,11 @@ const formatHandymanInfo = (handymanInfo) => {
       'license_file_path':license?.license_file_path || null,
       'is_verified':license?.is_verified || false,
       'comment':license?.comment || null,
-      'license_type_id':license?.licenseType ? license.licenseType.license_type_id : null,
+      'license_type_id':license?.licenseType?.license_type_id || null,
       'license_type':license?.licenseType?.license_type || null
     })) || [],
     'services':handymanInfo?.services?.map((service) => ({
-      'service_id':service?.service_id || null, 
+      'service_id':service?.service_id || null,
       'is_active':service?.is_active || false,
       'category_id':service?.serviceCategory?.category_id || null,
       'category':service?.serviceCategory?.category || null,
@@ -122,23 +126,23 @@ const formatHandymanInfo = (handymanInfo) => {
         'end_time':work?.end_time || null,
         'is_available':work?.is_available || false
       })) || [],
-      'credit_card_details':{
-        'credit_card_id':handymanInfo?.creditCardDetails?.credit_card_id || null,
-        'name_on_card':handymanInfo?.creditCardDetails?.name_on_card || null,
-        'card_number':handymanInfo?.creditCardDetails?.card_number || null,
-        'expiry_date':handymanInfo?.creditCardDetails?.expiry_date || null,
-        'billing_zip_code':handymanInfo?.creditCardDetails?.billing_zip_code || null,
-        'security_code':handymanInfo?.creditCardDetails?.security_code || null,
-        'card_type':handymanInfo?.creditCardDetails?.card_type || null  
-      },        
-      'bankDetails':{
-        'bankDetail_id':handymanInfo?.bankDetails?.bankDetail_id || null,
-        'account_holder_name':handymanInfo?.bankDetails?.account_holder_name || null,
-        'bank_name':handymanInfo?.bankDetails?.bank_name || null,
-        'routing_number':handymanInfo?.bankDetails?.routing_number || null,
-        'account_number':handymanInfo?.bankDetails?.account_number || null,
-        'account_type':handymanInfo?.bankDetails?.account_type || null
-      },           
+      'credit_card_details':handymanInfo?.creditCardDetails
+        ? {
+          'credit_card_id':handymanInfo.creditCardDetails.credit_card_id || null,
+          'card_id':handymanInfo.creditCardDetails.card_id || null,
+          'customer_id':handymanInfo.creditCardDetails.customer_id || null
+        }
+        : null,        
+      'bankDetails':handymanInfo?.bankDetails
+        ? {
+          'bankDetail_id':handymanInfo?.bankDetails?.bankDetail_id || null,
+          'account_holder_name':handymanInfo?.bankDetails?.account_holder_name || null,
+          'bank_name':handymanInfo?.bankDetails?.bank_name || null,
+          'routing_number':handymanInfo?.bankDetails?.routing_number || null,
+          'account_number':handymanInfo?.bankDetails?.account_number || null,
+          'account_type':handymanInfo?.bankDetails?.account_type || null
+        }
+        : null,           
       'certificates':handymanInfo?.certificates?.map((cert) => ({
         'certificate_id':cert?.certificate_id || null,
         'certification_number':cert?.certification_number || null,

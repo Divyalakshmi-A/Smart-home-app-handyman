@@ -18,6 +18,8 @@ const {updateIdProofDetailsAPI} = require('../controller/handyman/update-id-proo
 const {updateServiceDetailsAPI} = require('../controller/handyman/update-service-details-api');
 const {createOrUpdateBaseChargesAPI} = require('../controller/handyman/create-or-update-base-charges-api');
 const {createOrUpdateLicenseDetailsAPI} = require('../controller/handyman/create-or-update-license-details-api');
+const {createOrUpdateAvailabilityAPI} = require('../controller/handyman/create-or-update-availability-api');
+const {createOrUpdateInsuranceAPI} = require('../controller/handyman/create-or-update-insurance-api');
 const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-certificate-details-api');
 const {storeCreditCardDetailsAPI} = require('../controller/handyman/store-credit-card-details-api');
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
@@ -65,6 +67,9 @@ const handymanRoutes = (app) => {
   // Get All customer reviews API
   app.get('/api/handyman/customer-reviews', verifyToken, getAllCustomerReviewsAPI);
 
+  // Store handyman credit card details.
+  app.post('/api/handyman/credit-card', verifyToken, storeCreditCardDetailsAPI);
+
   // Update handyman id proof details.
   app.put('/api/handyman/identity-proof/:identity_id', verifyToken, updateIdProofDetailsAPI);
 
@@ -80,8 +85,11 @@ const handymanRoutes = (app) => {
   // Create or Update handyman license details.
   app.put('/api/handyman/license', verifyToken, createOrUpdateLicenseDetailsAPI);
 
-  // Store handyman credit card details.
-  app.post('/api/handyman/credit-card', verifyToken, storeCreditCardDetailsAPI);
+  // Create or Update handyman availability API.
+  app.put('/api/handyman/availability', verifyToken, createOrUpdateAvailabilityAPI);
+  
+  // Create or Update handyman Insurance API
+  app.put('/api/handyman/insurance', verifyToken, createOrUpdateInsuranceAPI);
 
   // Create or Update Certificate details.
   app.put('/api/handyman/certificate', verifyToken, upsertCertificateDetailsAPI);

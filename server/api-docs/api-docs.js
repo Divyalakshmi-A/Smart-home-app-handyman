@@ -9,6 +9,8 @@ const {HandymanIdentitySchema} =require('../api-docs/schema/handyman-identity');
 const {HandymanServicesSchema} =require('../api-docs/schema/handyman-services');
 const {IdentityTypeSchema} =require('../api-docs/schema/identity-type');
 const {ServiceCategorySchema} =require('../api-docs/schema/service-categories');
+const {HandymanInsuranceSchema} = require('../api-docs/schema/handyman-insurance');
+const {InsuranceTypeSchema} = require('../api-docs/schema/insurance-type');
 const {HandymanLanguageSchema} = require('../api-docs/schema/handyman-languages');
 const {HandymanCertificateSchema} =require('../api-docs/schema/handyman-certification');
 
@@ -37,6 +39,10 @@ const apiDocs = {
     ...HandymanAddressSchema,
     ...HandymanIdentitySchema,
     ...HandymanServicesSchema,
+    ...HandymanInsuranceSchema,
+    ...InsuranceTypeSchema,
+    ...IdentityTypeSchema,
+    ...ServiceCategorySchema,
     ...HandymanLanguageSchema,
     ...IdentityTypeSchema,
     ...ServiceCategorySchema,
