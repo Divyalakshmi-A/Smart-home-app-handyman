@@ -123,12 +123,10 @@ const validateAvailabilityEntries = (existingAvailability, newAvailabilityList) 
         // Prevent moving an entry to another day if an entry for that day already exists
         if (existingWorkEntry.day_of_week !== availability.day_of_week && existingDaySet.has(availability.day_of_week)) throw {'status':400, 'message':`Availability for ${availability.day_of_week} already exists`};
       }
-  
-      // Ensure start_time is earlier than end_time
-      if (availability.start_time >= availability.end_time)  throw {'status':400, 'message':'Start time must be earlier than end time.'};
-
-      const startTime = moment(availability.start_time, 'HH:mm:ss');
-      const endTime = moment(availability.end_time, 'HH:mm:ss');
+      
+      // Parse start_time and end_time as UTC to avoid timezone issues.
+      const startTime = moment(availability.start_time, 'HH:mm:ss').utc();
+      const endTime = moment(availability.end_time, 'HH:mm:ss').utc();
 
       // Calculate the difference in hours
       const timeDifference = endTime.diff(startTime, 'hours', true);
