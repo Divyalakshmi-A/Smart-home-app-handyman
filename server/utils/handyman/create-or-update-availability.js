@@ -122,6 +122,16 @@ const validateAvailabilityEntries = (existingAvailability, newAvailabilityList) 
         if (existingWorkEntry.day_of_week !== availability.day_of_week && existingDaySet.has(availability.day_of_week)) throw {'status':400, 'message':`Availability for ${availability.day_of_week} already exists`};
       }
   
+      // Convert time strings to Date objects for comparison
+      const startTime = new Date(`1970-01-01T${availability.start_time}Z`);
+      const endTime = new Date(`1970-01-01T${availability.end_time}Z`);
+
+      // Calculate the difference in milliseconds
+      const timeDifference = (endTime - startTime) / (1000 * 60 * 60);
+
+      // Check if start_time is earlier than end_time and has at least 1 hour difference
+      if (timeDifference < 1)  throw {'status':400, 'message':'Start time must be at least one hour earlier than end time.'};
+  
       // Ensure start_time is earlier than end_time
       if (availability.start_time >= availability.end_time)  throw {'status':400, 'message':'Start time must be earlier than end time.'};
     }
@@ -145,7 +155,7 @@ const validateAvailabilityEntries = (existingAvailability, newAvailabilityList) 
  * @throws {Error} - Throws an error if any validation or database operation fails.
  */
 const createOrUpdateAvailability = async (db, handymanId, availabilityList, existingAvailability) => {
-  // start the transaction.
+  // Start the transaction.
   const transaction = await db.sequelize.transaction();
   
   try {

@@ -42,6 +42,14 @@ const properties = {
   }
 };
 
+/**
+ * One of schemas must be valid for each object. 
+ * Case 1 - The first option requires 'work_id', 'day_of_week', 'start_time', and 'end_time'.
+ * 'is_deleted' property must be false for this option.
+ * Case 2 - The second option requires 'work_id' and 'is_deleted'.  
+ * 'day_of_week', 'start_time', and 'end_time' must not be present in this option.
+ * Reference link for this https://ajv.js.org/
+ */
 const bodyJsonSchema = {
   'type':'object',
   'required':['availability'],
