@@ -1,4 +1,3 @@
-
 const ajvMethod = require('../../services/common/ajv-validation');
 const handyman = require('../../services/handyman/create-or-update-insurance');
 
@@ -19,8 +18,10 @@ const properties = {
     'title':'Policy Number',
     'type':'string',
     'default':'',
-    'examples':['000123456'],
-    'pattern':'^[a-zA-Z0-9-]{8,10}$'
+    'examples':['POL1234566'],
+    'pattern':'^[a-zA-Z0-9-]{8,13}$',
+    'minLength':8,
+    'maxLength':13
   },
   'issued_date':{  
     'title':'Insurance Issued Date',
