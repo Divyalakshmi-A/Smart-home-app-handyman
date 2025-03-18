@@ -24,6 +24,8 @@ const getObjectFromSpace = (Key) => {
         reject(err);
       });
     } catch (err){
+      console.log(err, 'error');
+      
       reject(err);
     }
   });
