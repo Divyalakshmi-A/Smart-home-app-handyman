@@ -103,7 +103,7 @@ const createOrUpdateAvailabilityAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Duplicate entry found. (OR) Availability for Sunday already exists. (OR) Start time must be earlier than end time. (OR) No changes to update. (OR) Start time must be earlier than end time.'
             }
