@@ -78,7 +78,7 @@ const properties = {
       'mimetype':{
         '$id':'#root/file/mimetype',
         'type':'string',
-        'enum':['image/jpeg', 'image/png', 'image/jpg', 'video/mp4']
+        'enum':['image/jpeg', 'image/png', 'image/jpg', 'application/pdf']
       },
       'size':{
         '$id':'#root/file/size',

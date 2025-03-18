@@ -28,7 +28,7 @@ const createOrUpdateInsurance = async (insuranceFile, insuranceData, handymanId)
 
     const existingInsuranceDetails =  await db.handymanInsurance.findOne({
       'where':whereClause,
-      'attributes':['insurance_id', 'insurance_type_id', 'policy_number', 'issued_date', 'expiry_date', 'liability_proof_path']
+      'attributes':['insurance_type_id', 'policy_number', 'issued_date', 'expiry_date', 'liability_proof_path']
     });
 
     // Check if the Insurance already exists for the handyman
@@ -52,7 +52,7 @@ const createOrUpdateInsurance = async (insuranceFile, insuranceData, handymanId)
           && existingInsuranceDetails.policy_number === insuranceData.policy_number
           && existingInsuranceDetails.issued_date === insuranceData.issued_date
           && existingInsuranceDetails.expiry_date === insuranceData.expiry_date;
-    
+          
     if (insuranceData?.insurance_id && noChanges && !insuranceFile) throw {'message':'No changes in insurance detail to update', 'status':400};
     
     // Calls the function to validate the insurance details

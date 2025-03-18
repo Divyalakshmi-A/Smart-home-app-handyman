@@ -18,6 +18,7 @@ const {createOrUpdateBaseChargeAPIDocs} = require('../handyman/docs/create-or-up
 const {createOrDeleteLanguageAPIDocs} = require('../handyman/docs/create-or-delete-language-api-docs');
 const {deleteCertificateAPIDocs} = require('../handyman/docs/delete-certificate-api-docs');
 const {createOrUpdateLicenseDetailsAPIDocs} = require('./docs/create-or-update-license-details-api-docs');
+const {createOrUpdateAvailabilityAPIDocs} = require('../handyman/docs/create-or-update-availability-api-docs');
 const {createOrUpdateInsuranceAPIDocs} = require('./docs/create-or-update-insurance-api-docs');
 const {upsertCertificateDetailsAPIDocs} = require('./docs/upsert-certificate-details-api-docs');
 const {storeCreditCardAPIDocs} = require('../handyman/docs/store-credit-card-details-api-docs');
@@ -45,6 +46,7 @@ const handymanAPIPaths = {
   '/handyman/certificate/{certificate_id}':deleteCertificateAPIDocs,
   '/handyman/identity-proof/{identity_id}':updateIdProofDetailsAPIDocs,
   '/handyman/license':createOrUpdateLicenseDetailsAPIDocs,
+  '/handyman/availability':createOrUpdateAvailabilityAPIDocs,
   '/handyman/insurance':createOrUpdateInsuranceAPIDocs,
   '/handyman/certificate':upsertCertificateDetailsAPIDocs,
   '/handyman/credit-card':storeCreditCardAPIDocs
