@@ -21,8 +21,6 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
     // Fetch existing profile picture path
     const existingProfilePicturePath = existingHandymanInfo?.profile_picture_path;
     
-    if (!existingProfilePicturePath) throw {'status':404, 'message':'Handyman not found'};
-        
     // Call the function to Validates whether the given postal code, state, and city belong to each other in the USA.
     await handyman.validateZipcode(updatePersonalDetails);
 
