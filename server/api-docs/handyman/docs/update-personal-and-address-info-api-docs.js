@@ -165,7 +165,7 @@ const updatePersonalAndAddressInfoAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Only JPG, JPEG, and PNG files are allowed'
+              'example':'Only JPG, JPEG, and PNG files are allowed (OR) No changes to update.'
             }
           }
         }
