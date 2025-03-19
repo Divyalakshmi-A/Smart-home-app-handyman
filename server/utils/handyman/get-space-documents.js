@@ -7,7 +7,6 @@ const space = require('../../services/space/space-get-object');
  */
 const fileFromSpace = async (file_path) => {
   try {
-    // Initialize variables
     let file = null;
 
     // Get file from Digital Ocean Space
@@ -19,7 +18,7 @@ const fileFromSpace = async (file_path) => {
      */
     const fileExtension = file_path.split('.')[file_path.split('.').length - 1];
 
-    // Convert file to base64 if file type is pdf
+    // If file type is PDF, append the mimetype as application/pdf
     if (fileExtension === 'pdf') file = `data:application/pdf;base64,${file.buffer}`;
     return file;
   } catch (error) {
