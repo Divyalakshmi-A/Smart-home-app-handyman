@@ -5,6 +5,13 @@
  */
 const getAllServiceRequestQuery = (status) => {
   try {
+    /**
+       * SQL Query to fetch handyman service requests.
+       * Retrieves booking details, user information, service categories, and handyman pricing.
+       * Fetches invoice details (if available), including amount, tax, and total.
+       * Includes a cost breakdown with descriptions and amounts.
+       * Groups results by booking ID to prevent duplicate entries.
+       */
     let query = `
       SELECT 
         b.booking_id, b.user_id, b.service_id, b.address_line1, b.address_line2, b.address_city,
