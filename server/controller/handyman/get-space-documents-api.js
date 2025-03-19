@@ -5,7 +5,7 @@ const properties = {
   'type':{
     'title':'Type',
     'type':'string',
-    'examples':['insurance', 'certificate', 'license', 'identity']
+    'enum':['insurance', 'certificate', 'license', 'identity']
   },
   'id':{
     'title':'id',
