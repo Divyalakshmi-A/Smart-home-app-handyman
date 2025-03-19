@@ -13,25 +13,21 @@ const remove = require('../space/space-delete-object');
  * @returns {Promise<Object>} A success message indicating the handyman's information was updated.
  */
 
-const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, file) => {
+const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, file, existingHandymanInfo) => {
   try {
     // Initialize database models
     const db = await model.initializeModels();
 
-    // Fetch existing handyman
-    const existingHandymanInfo = await db.handymanInfo.findOne({
-      'attributes':['profile_picture_path', 'year_of_experience', 'referral_code', 
-        'about_me', 'alternate_contact_number', 'contact_number', 'business_type', 
-        'business_name', 'last_name', 'first_name', 'type'],
-      'where':{handyman_id}
-    });
-
-    if (!existingHandymanInfo) throw {'status':404, 'message':'Handyman not found'};
+    // Fetch existing profile picture path
+    const existingProfilePicturePath = existingHandymanInfo?.profile_picture_path;
+    
+    if (!existingProfilePicturePath) throw {'status':404, 'message':'Handyman not found'};
         
     // Call the function to Validates whether the given postal code, state, and city belong to each other in the USA.
     await handyman.validateZipcode(updatePersonalDetails);
 
-    let profilePicturePath = existingHandymanInfo?.profile_picture_path || null;
+    let profilePicturePath = existingProfilePicturePath || null;
+    
     let isFileChanged = false;
 
     // Handle profile picture update
@@ -43,9 +39,11 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
 
       // Delete old profile picture if exists
       if (profilePicturePath) await remove.deleteObjectFromSpace(profilePicturePath);
-      
+
+      const timestamp = Date.now();
+
       // Rename file for uniqueness
-      file.originalname = `${handyman_id}-${file.originalname}`;
+      file.originalname = `${handyman_id}-${timestamp}-${file.originalname}`;
 
       // Upload new file
       profilePicturePath = await space.putObjectInSpace(file, 'handyman/profile-pictures');
