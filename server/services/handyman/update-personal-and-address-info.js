@@ -1,3 +1,6 @@
+const moment = require('moment');
+const ROOT = process.env.NODE_ENV === 'DEV' ? `${process.env.SPACE_ROOT_FOLDER}-dev` : process.env.SPACE_ROOT_FOLDER;
+
 const model = require('../../models/db-connection');
 const handyman =  require('../../utils/handyman/update-handyman-info');
 const space = require('../space/space-put-object');
@@ -24,7 +27,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
     // Call the function to Validates whether the given postal code, state, and city belong to each other in the USA.
     await handyman.validateZipcode(updatePersonalDetails);
 
-    let profilePicturePath = existingProfilePicturePath || null;
+    let profilePicturePath = existingProfilePicturePath || `${ROOT}/handyman/profile_pictures/default_pfp.jpg`;
     
     let isFileChanged = false;
 
@@ -38,8 +41,8 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
       // Delete old profile picture if exists
       if (profilePicturePath) await remove.deleteObjectFromSpace(profilePicturePath);
 
-      const timestamp = Date.now();
-
+      const timestamp = moment().format('YYYYMMDD-HHmmss');
+      
       // Rename file for uniqueness
       file.originalname = `${handyman_id}-${timestamp}-${file.originalname}`;
 
