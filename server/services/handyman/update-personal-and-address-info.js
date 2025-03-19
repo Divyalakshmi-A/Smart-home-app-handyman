@@ -1,5 +1,4 @@
 const moment = require('moment');
-const ROOT = process.env.NODE_ENV === 'DEV' ? `${process.env.SPACE_ROOT_FOLDER}-dev` : process.env.SPACE_ROOT_FOLDER;
 
 const model = require('../../models/db-connection');
 const handyman =  require('../../utils/handyman/update-handyman-info');
@@ -15,9 +14,10 @@ const remove = require('../space/space-delete-object');
  * @throws {Object} Throws an error if the handyman is not found, the file type is invalid, or the database update fails.
  * @returns {Promise<Object>} A success message indicating the handyman's information was updated.
  */
-
 const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, file, existingHandymanInfo) => {
   try {
+    const ROOT = process.env.NODE_ENV === 'DEV' ? `${process.env.SPACE_ROOT_FOLDER}-dev` : process.env.SPACE_ROOT_FOLDER;
+
     // Initialize database models
     const db = await model.initializeModels();
 
@@ -42,7 +42,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
       if (profilePicturePath) await remove.deleteObjectFromSpace(profilePicturePath);
 
       const timestamp = moment().format('YYYYMMDD-HHmmss');
-      
+
       // Rename file for uniqueness
       file.originalname = `${handyman_id}-${timestamp}-${file.originalname}`;
 

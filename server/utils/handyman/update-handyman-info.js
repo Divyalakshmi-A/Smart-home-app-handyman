@@ -51,7 +51,7 @@ const validateZipcode = async (updatePersonalDetails) => {
  * @param {string|null} profilePicturePath - The updated profile picture path or null if unchanged.
  * @param {Object} transaction - The Sequelize transaction object for atomic updates.
  * @param {Array<object>} existingHandymanInfo - It contains the handyman details
- * @param {Boolean} isFileChanged - This boolean returns true when there is any changes in the profile picture path.
+ * @param {Boolean} isFileChanged -  Becomes true when there is any changes in the profile picture path.
  * @throws {Error} Throws an error if the database update fails.
  * @returns {Promise<void>} Resolves when the update is successful.
  */
