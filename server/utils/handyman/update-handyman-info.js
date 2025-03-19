@@ -51,10 +51,11 @@ const validateZipcode = async (updatePersonalDetails) => {
  * @param {string|null} profilePicturePath - The updated profile picture path or null if unchanged.
  * @param {Object} transaction - The Sequelize transaction object for atomic updates.
  * @param {Array<object>} existingHandymanInfo - It contains the handyman details
+ * @param {Boolean} isFileChanged -  Becomes true when there is any changes in the profile picture path.
  * @throws {Error} Throws an error if the database update fails.
  * @returns {Promise<void>} Resolves when the update is successful.
  */
-const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandymanInfo) => {
+const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandymanInfo, isFileChanged) => {
   try {
     // Validate required fields based on type
     if (updatePersonalDetails.type === 'Individual' && (!updatePersonalDetails.first_name || !updatePersonalDetails.last_name)) throw {'status':400, 'message':'First name and last name are required for Individual type.'};
@@ -114,7 +115,7 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
     const isAllValuesMatch = Object.entries(existingValues).every(
       ([key, value]) => String(value) === String(incomingValues[key]));
 
-    if (isAllValuesMatch) throw {'status':400, 'message':'No changes to update.'};
+    if (isAllValuesMatch && !isFileChanged) throw {'status':400, 'message':'No changes to update.'};
 
     // Validate that contact numbers are different
     if (updatePersonalDetails.contact_number === updatePersonalDetails.alternate_contact_number) throw {'status':400, 'message':'Contact number and alternate contact number cannot be the same. Please provide an alternate number.'};
