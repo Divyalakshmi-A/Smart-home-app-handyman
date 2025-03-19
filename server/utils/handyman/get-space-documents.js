@@ -32,24 +32,24 @@ const fileFromSpace = async (file_path) => {
 /**
  * Gets insurance file to display
  * @param {number} handyman_id - The unique ID of the handyman.
- * @param {number} Id - The unique ID of the insurance.
+ * @param {number} id - The unique ID of the insurance.
  * @param {Object} db - Database instance containing models.
  * @returns {Object} - An object containing the insurance file.
  * @throws {Error} Throws an error if the insurance file is not found.
  */
-const insuranceFile = async (handyman_id, Id, db) => {
+const insuranceFile = async (handyman_id, id, db) => {
   try {
     // Get insurance file path from database
     const insuranceDetails = await db.handymanInsurance.findOne({
       'attributes':['liability_proof_path'],
       'where':{
-        'insurance_id':Id,
+        'insurance_id':id,
         'handyman_id':handyman_id
       }
     });
 
     // Throw error if insurance file path not found
-    if (!insuranceDetails) throw {'status':400, 'message':'Insurance filepath not found'};
+    if (!insuranceDetails) throw {'status':400, 'message':'Insurance details not found'};
 
     // Passing the file path to the fileFromSpace function to get the file buffer
     const insuranceFile = await fileFromSpace(insuranceDetails?.liability_proof_path);
@@ -65,25 +65,25 @@ const insuranceFile = async (handyman_id, Id, db) => {
 /**
  * Gets license file to display
  * @param {number} handyman_id - The unique ID of the handyman.
- * @param {number} Id - The unique ID of the insurance.
+ * @param {number} id - The unique ID of the insurance.
  * @param {Object} db - Database instance containing models.
  * @returns {Object} - An object containing the license file.
  * @throws {Error} Throws an error if the license file is not found.
  */
-const licenseFile = async (handyman_id, Id, db) => {
+const licenseFile = async (handyman_id, id, db) => {
   try {
 
     // Get license file path from database
     const licenseDetails = await db.handymanLicense.findOne({
       'attributes':['license_file_path'],
       'where':{
-        'license_id':Id,
+        'license_id':id,
         'handyman_id':handyman_id
       }
     });
 
     // Throw error if license file path not found
-    if (!licenseDetails) throw {'status':400, 'message':'License filepath not found'};
+    if (!licenseDetails) throw {'status':400, 'message':'License details not found'};
 
     // Passing the file path to the fileFromSpace function to get the file buffer
     const licenseFile = await fileFromSpace(licenseDetails?.license_file_path);
@@ -101,25 +101,25 @@ const licenseFile = async (handyman_id, Id, db) => {
 /**
  * Gets certificate file to display
  * @param {number} handyman_id - The unique ID of the handyman.
- * @param {number} Id - The unique ID of the insurance.
+ * @param {number} id - The unique ID of the insurance.
  * @param {Object} db - Database instance containing models.
  * @returns {Object} - An object containing the certifiate file.
  * @throws {Error} Throws an error if the certificate file is not found.
  */
-const certificateFile = async (handyman_id, Id, db) => {
+const certificateFile = async (handyman_id, id, db) => {
   try {
 
     // Get certificate file path from database
     const certificate = await db.handymanCertificate.findOne({
       'attributes':['certificate_file_path'], 
       'where':{
-        'certificate_id':Id,
+        'certificate_id':id,
         'handyman_id':handyman_id
       }
     });
 
     // Throw error if certificate file path not found
-    if (!certificate) throw {'status':404, 'message':'Certificate filepath not found'};
+    if (!certificate) throw {'status':404, 'message':'Certificate details not found'};
   
     // Passing the file path to the fileFromSpace function to get the file buffer
     const certificateFile = await fileFromSpace(certificate?.certificate_file_path);   
@@ -135,12 +135,12 @@ const certificateFile = async (handyman_id, Id, db) => {
 /**
  * Gets identity file to display
  * @param {number} handyman_id - The unique ID of the handyman.
- * @param {number} Id - The unique ID of the insurance.
+ * @param {number} id - The unique ID of the insurance.
  * @param {Object} db - Database instance containing models.
  * @returns {Object} - An object containing the identity file.
  * @throws {Error} Throws an error if the identity file is not found.
  */
-const identityFile = async (handyman_id, Id, db) => {
+const identityFile = async (handyman_id, id, db) => {
   try {
     // Get identity file path from database
     const identityDetails = await db.handymanInfo.findOne({
@@ -149,14 +149,14 @@ const identityFile = async (handyman_id, Id, db) => {
         {
           'model':db.handymanIdentity,
           'as':'identityDetails',
-          'where':{'identity_id':Id},
+          'where':{'identity_id':id},
           'attributes':['file_path']
         }
       ]
     });
 
     // Throw error if identity file path not found
-    if (!identityDetails) throw {'status':400, 'message':'Identity filepath not found'};
+    if (!identityDetails) throw {'status':400, 'message':'Identity details not found'};
    
     // Passing the file path to the fileFromSpace function to get the file buffer
     const identity = await fileFromSpace(identityDetails?.identityDetails?.file_path);

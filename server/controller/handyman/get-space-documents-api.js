@@ -7,8 +7,8 @@ const properties = {
     'type':'string',
     'examples':['insurance', 'certificate', 'license', 'identity']
   },
-  'Id':{
-    'title':'Id',
+  'id':{
+    'title':'id',
     'type':'string',
     'examples':[1],
     'pattern':'^[0-9]+$'
@@ -17,13 +17,13 @@ const properties = {
 const paramJSONSchema = {
   'title':'Root',
   'type':'object',  
-  'required':['type', 'Id'],
+  'required':['type', 'id'],
   'properties':properties,
   'additionalProperties':false
 };
 
 /**
- * Get documents for Handyman
+ * Get documents for Handyman (Identity proof, License, Insurance and certificates)
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response.
  * @returns {response<JSON>} Handyman Documents
@@ -34,13 +34,13 @@ const getSpaceDocumentsAPI = async (req, res) => {
     const handyman_id = req?.handyman?.handyman_id;
    
     // Extracting type and Id from the request body
-    const {type, Id} = req.query;
+    const {type, id} = req.query;
 
     // Validate the input body against the defined schema
     ajvMethod.ajvValidation(req.query, paramJSONSchema);
 
     // Get documents for Handyman passing handyman_id type and Id 
-    const response = await handyman.getSpaceDocuments(handyman_id, type, +Id);
+    const response = await handyman.getSpaceDocuments(handyman_id, type, +id);
 
     return res.status(200).json({...response});
   } catch (err) {

@@ -31,7 +31,7 @@ const getSpaceDocumentsAPIDocs = {
         }
       },
       {
-        'name':'Id',
+        'name':'id',
         'in':'query',
         'required':true,
         'description':'Document ID for retrieval',
@@ -77,7 +77,7 @@ const getSpaceDocumentsAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Invalid document type || Insurance filepath not found || License filepath not found || Certificate filepath not found || Identity filepath not found || File not found in the space.'
+              'example':'Invalid document type || Insurance details not found || License details not found || Certificate details not found || Identity details not found || File not found in the space.'
             }
           }
         }
