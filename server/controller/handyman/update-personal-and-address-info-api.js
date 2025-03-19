@@ -196,8 +196,6 @@ const updatePersonalAndAddressInfoAPI = async (req, res) => {
 
     const updatePersonalDetails = req.body;
     
-    const existingHandymanInfo = req.handyman;
-
     const file = req.files?.[0] || null;
 
     // Limit the number of files to be uploaded
@@ -212,7 +210,7 @@ const updatePersonalAndAddressInfoAPI = async (req, res) => {
     ajvMethod.ajvValidation(validationData, bodyJSONSchema);
 
     // Call the function to update the handyman personal info
-    const response = await handyman.updatePersonalAndAddressInfo(handyman_id, updatePersonalDetails, file, existingHandymanInfo);
+    const response = await handyman.updatePersonalAndAddressInfo(handyman_id, updatePersonalDetails, file);
 
     return res.status(200).json({...response});
   } catch (error) {

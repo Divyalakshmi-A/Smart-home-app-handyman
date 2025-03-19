@@ -13,18 +13,26 @@ const remove = require('../space/space-delete-object');
  * @returns {Promise<Object>} A success message indicating the handyman's information was updated.
  */
 
-const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, file, existingHandymanInfo) => {
+const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, file) => {
   try {
     // Initialize database models
     const db = await model.initializeModels();
 
-    // Fetch profile picture path from existing handyman details.
-    const existingFilePath = existingHandymanInfo.profile_picture_path;
+    // Fetch existing handyman
+    const existingHandymanInfo = await db.handymanInfo.findOne({
+      'attributes':['profile_picture_path', 'year_of_experience', 'referral_code', 
+        'about_me', 'alternate_contact_number', 'contact_number', 'business_type', 
+        'business_name', 'last_name', 'first_name', 'type'],
+      'where':{handyman_id}
+    });
+
+    if (!existingHandymanInfo) throw {'status':404, 'message':'Handyman not found'};
         
     // Call the function to Validates whether the given postal code, state, and city belong to each other in the USA.
     await handyman.validateZipcode(updatePersonalDetails);
 
-    let profilePicturePath = existingFilePath?.profile_picture_path;
+    let profilePicturePath = existingHandymanInfo?.profile_picture_path || null;
+    let isFileChanged = false;
 
     // Handle profile picture update
     if (file) {
@@ -41,6 +49,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
 
       // Upload new file
       profilePicturePath = await space.putObjectInSpace(file, 'handyman/profile-pictures');
+      isFileChanged = true;
     }
 
     // Start transaction
@@ -48,7 +57,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
 
     try {
       // Call the separated function to update database records
-      await handyman.updateHandymanInfo(db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandymanInfo);
+      await handyman.updateHandymanInfo(db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandymanInfo, isFileChanged);
 
       // Commit transaction
       await transaction.commit();
