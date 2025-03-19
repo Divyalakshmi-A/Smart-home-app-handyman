@@ -1,7 +1,7 @@
 /**
- * Generates SQL query for fetching handyman service requests.
+ * Fetches handyman booking details from the database.
  * @param {string} status - The status of the booking ("Pending" or "All").
- * @returns {string} - SQL query string.
+ * @returns {Promise<Stream>} - A query stream for fetching service requests.
  */
 const getAllServiceRequestQuery = (status) => {
   try {
@@ -36,6 +36,11 @@ const getAllServiceRequestQuery = (status) => {
       LEFT JOIN invoice_cost_break_down icb ON i.invoice_id = icb.invoice_id
       WHERE hs.handyman_id = $1 AND hs.is_active=true`;
 
+    /**
+     * Applies a status filter:
+     * If status is "Pending", only fetch bookings with status "Pending".
+     * If status is "All", fetch all bookings except those with status "Pending".
+     */
     if (status === 'Pending') {
       query += ' AND b.booking_status = $2';
     } else {
@@ -43,15 +48,14 @@ const getAllServiceRequestQuery = (status) => {
     }
 
     query += `
+    AND hs.handyman_id = $1
       GROUP BY 
         b.booking_id, b.user_id, b.service_id, b.address_line1, b.address_line2, b.address_city,
         b.country, b.zip_code, b.contact_number, b.alternate_contact_number,
         b.booking_status, b.description,
         u.first_name, u.last_name,
         hp.base_charge, hp.base_charge_type,
-        i.invoice_id, i.invoice_number, i.amount, i.tax, i.total_amount;
-    `;
-
+        i.invoice_id, i.invoice_number, i.amount, i.tax, i.total_amount;`;
     return query;
   } catch (err) {
     throw err;
