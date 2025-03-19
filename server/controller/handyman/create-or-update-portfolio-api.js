@@ -88,6 +88,9 @@ const createOrUpdatePortfolioAPI = async (req, res) => {
     const portfolioDetails = req.body;
     const file = req.files?.[0] || null;
 
+    // Limit the number of files to be uploaded
+    if (req.files?.length > 1) throw {'message':'Limit exceeded. Only one portfolio file can be uploaded', 'status':400};
+
     // If file is not present, remove it from validation to avoid errors
     const validationData = {...portfolioDetails};
 
