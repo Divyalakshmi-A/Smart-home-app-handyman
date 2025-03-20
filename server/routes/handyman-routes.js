@@ -21,7 +21,7 @@ const {createOrUpdateLicenseDetailsAPI} = require('../controller/handyman/create
 const {createOrUpdateAvailabilityAPI} = require('../controller/handyman/create-or-update-availability-api');
 const {createOrUpdateInsuranceAPI} = require('../controller/handyman/create-or-update-insurance-api');
 const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-certificate-details-api');
-const {storeCreditCardDetailsAPI} = require('../controller/handyman/store-credit-card-details-api');
+const {storeCreditCardDetailsAPI} = require('../controller/stripe/store-credit-card-details-api');
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
 const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-intents-api');
 
@@ -68,9 +68,6 @@ const handymanRoutes = (app) => {
   // Get All customer reviews API
   app.get('/api/handyman/customer-reviews', verifyToken, getAllCustomerReviewsAPI);
 
-  // Store handyman credit card details.
-  app.post('/api/handyman/credit-card', verifyToken, storeCreditCardDetailsAPI);
-
   // Update handyman id proof details.
   app.put('/api/handyman/identity-proof/:identity_id', verifyToken, updateIdProofDetailsAPI);
 
@@ -98,9 +95,13 @@ const handymanRoutes = (app) => {
   // Get space documents API
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
 
+  // ---------------------> Stripe API's <--------------------
+  
   // Create setup intent for creating a credit card details
   app.post('/api/handyman/stripe/setup-intents', verifyToken, createSetupIntentsAPI);
 
+  // Store handyman credit card details.
+  app.post('/api/handyman/stripe/credit-card', verifyToken, storeCreditCardDetailsAPI);
 };
 
 module.exports = {handymanRoutes};

@@ -3,8 +3,6 @@ const Stripe = require('stripe');
 /**
  * Creates a SetupIntent to save a payment method for future use.
  * 
- * @async
- * @function createSetupIntents
  * @returns {Promise<Object>} A SetupIntent object containing client_secret and other details.
  * @throws {Error} Throws an error if the SetupIntent creation fails.
  */

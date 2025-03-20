@@ -51,7 +51,7 @@ const handymanAPIPaths = {
   '/handyman/availability':createOrUpdateAvailabilityAPIDocs,
   '/handyman/insurance':createOrUpdateInsuranceAPIDocs,
   '/handyman/certificate':upsertCertificateDetailsAPIDocs,
-  '/handyman/credit-card':storeCreditCardAPIDocs,
+  '/handyman/stripe/credit-card':storeCreditCardAPIDocs,
   '/handyman/documents':getSpaceDocumentsAPIDocs,
   '/handyman/stripe/setup-intents':createSetupIntentsAPIDocs
 };
