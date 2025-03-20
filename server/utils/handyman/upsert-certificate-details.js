@@ -18,7 +18,7 @@ const storeFileInSpace = async (file, handyman_id) => {
     if (!validFileFormats.includes(fileExtension)) throw {'status':400, 'message':'Only PDF, JPG, PNG, and JPEG files are allowed.'};
 
     // Rename the file for uniqueness
-    file.originalname = `${file?.originalname.split('.')[0]}-${handyman_id}.${fileExtension}`;
+    file.originalname = `${file?.originalname.split('.')[0]}-${handyman_id}-${moment().format('YYYYMMDD-HHmmss')}.${fileExtension}`;
 
     // Upload new file in Digital Ocean
     filePath = await space.putObjectInSpace(file, 'handyman/documents/certificates');
