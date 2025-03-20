@@ -12,14 +12,6 @@ const fileFromSpace = async (file_path) => {
     // Get file from Digital Ocean Space
     file = await space.getObjectFromSpace(file_path);
 
-    /**
-     * Extracts the file extension from the file_path by splitting it at the '.' character 
-     * And accessing the last element, which represents the file extension (e.g., 'pdf', 'jpeg').
-     */
-    const fileExtension = file_path.split('.')[file_path.split('.').length - 1];
-
-    // If file type is PDF, append the mimetype as application/pdf
-    if (fileExtension === 'pdf') file = `data:application/pdf;base64,${file.buffer}`;
     return file;
   } catch (error) {
     // eslint-disable-next-line no-console

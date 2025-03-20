@@ -47,25 +47,19 @@ const getSpaceDocumentsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'insurance':{
-              'type':'string',
-              'description':'Base64 encoded insurance file (if applicable)',
-              'example':'data:application/pdf;base64,encoded-data'
-            },
-            'certificate':{
-              'type':'string',
-              'description':'Base64 encoded certificate file (if applicable)',
-              'example':'data:application/pdf;base64,encoded-data'
-            },
-            'license':{
-              'type':'string',
-              'description':'Base64 encoded license file (if applicable)',
-              'example':'data:application/pdf;base64,encoded-data'
-            },
             'identity':{
-              'type':'string',
+              'type':'object',
               'description':'Base64 encoded identity file (if applicable)',
-              'example':'data:application/pdf;base64,encoded-data'
+              'properties':{
+                'type':{
+                  'type':'string',
+                  'example':'image/jpeg'
+                },
+                'buffer':{
+                  'type':'string',
+                  'example':'data:image/jpeg;base64,encoded-data'
+                }
+              }
             }
           }
         }
