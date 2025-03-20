@@ -7,7 +7,7 @@ const createSetupIntentsAPIDocs  = {
   'post':{
     'tags':['Handyman'],
     'summary':'Create Setup Intents',
-    'description':'API to create a Stripe Setup Intent to securely save a payment method for future use.',
+    'description':'API to create a stripe setup intent to securely save a payment method for future use.',
     'produces':['application/json'],
     'consumes':['application/json'],
     'parameters':[
