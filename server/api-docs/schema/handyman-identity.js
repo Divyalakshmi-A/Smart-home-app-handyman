@@ -1,5 +1,6 @@
 const {HandymanInfoProps} = require('./handyman-info');
 const {IdentityTypeProps} =require('./identity-type');
+
 const HandymanIdentityProps = {
   'handymanIdentity_id':{
     'type':'integer',

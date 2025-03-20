@@ -32,10 +32,6 @@ const getSpecificBookingDetailsAPI = async (req, res) => {
     // Extract handyman ID from the authenticated token
     const handyman_id = req?.handyman?.handyman_id; 
 
-    if (!handyman_id) {
-      return res.status(401).json({'error':'Unauthorized. Handyman ID is missing.'});
-    }
-
     // Validate request parameters against JSON schema
     ajvMethod.ajvValidation(req.params, paramsJSONSchema);
 

@@ -12,7 +12,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
 
     /**
      * Query to retrieve handyman specific booking details.
-     * 'where': Filters the handyman based  on service ID and booking ID.
+     * 'where': Filters the handyman based  on  booking ID.
      * 'attributes': Selects specific fields to fetch.
      * 'include': Fetches related data from associated tables.
      * 'as': Aliases are used for proper reference to associated tables.
@@ -41,12 +41,12 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             {
               'model':db.invoiceDetails,
               'as':'invoices',
-              'attributes':['invoice_id', 'amount', 'tax', 'due_date', 'total_amount', 'payment_status'],
+              'attributes':['invoice_id', 'amount', 'tax', 'due_date', 'total_amount', 'payment_status', 'invoice_document', 'invoice_number', 'createdAt'],
               'include':[
                 {
                   'model':db.paymentDetails,
                   'as':'paymentDetails',
-                  'attributes':['payment_id', 'amount', 'payment_method', 'transaction_date', 'transaction_number']
+                  'attributes':['payment_id', 'amount', 'payment_method', 'transaction_date', 'transaction_number', 'createdAt']
                 },
                 {
                   'model':db.invoiceCostBreakdown,
@@ -60,74 +60,76 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
               'as':'rating',
               'attributes':['rating', 'review', 'createdAt', 'updatedAt']
             }
-            
           ]
         }
       ]
     });
    
-    if (!BookingDetails || !BookingDetails.bookings?.length) {
-      throw {'status':404, 'message':'Booking not found for this Handyman'};
-    }
+    if (!BookingDetails) throw {'status':400, 'message':'Booking not found'};
 
-    /** 
-   * Formats the  specific handyman  booking details into a structured object.
-   * Includes handymanbooking details, addressDetails, invoice details, services, payment details, invoice_cost_breakdown, user_rating.
-   */
+    /**
+     * Formats the  specific handyman  booking details into a structured object.
+     * Includes handymanbooking details, addressDetails, invoice details, services, payment details, invoice_cost_breakdown, user_rating.
+     */
+    const bookingInfo = BookingDetails.bookings[0];
     const specificBookingDetails = {
-      'booking_id':BookingDetails.bookings[0].booking_id,
-      'user_id':BookingDetails.bookings[0].user_id,
-      'service_id':BookingDetails.bookings[0].service_id,
-      'address_line1':BookingDetails.bookings[0].address_line1,
-      'address_line2':BookingDetails.bookings[0].address_line2,
-      'address_state':BookingDetails.bookings[0].address_state,
-      'address_city':BookingDetails.bookings[0].address_city,
-      'first_name':BookingDetails.bookings[0].first_name,
-      'last_name':BookingDetails.bookings[0].last_name,
-      'country':BookingDetails.bookings[0].country,
-      'zip_code':BookingDetails.bookings[0].zip_code,
-      'contact_number':BookingDetails.bookings[0].contact_number,
-      'alternate_contact_number':BookingDetails.bookings[0].alternate_contact_number,
-      'service_date':BookingDetails.bookings[0].service_date,
-      'createdAt':BookingDetails.bookings[0].createdAt,
-      'comment':BookingDetails.bookings[0].comment,
-      'updatedAt':BookingDetails.bookings[0].updatedAt,
-      'description':BookingDetails.bookings[0].description,
-      'booking_status':BookingDetails.bookings[0].booking_status,
-      'service_name':BookingDetails.bookings[0].service_name,
+      'booking_id':bookingInfo.booking_id,
+      'user_id':bookingInfo.user_id,
+      'service_id':bookingInfo.service_id,
+      'address_line1':bookingInfo.address_line1,
+      'address_line2':bookingInfo.address_line2,
+      'address_state':bookingInfo.address_state,
+      'address_city':bookingInfo.address_city,
+      'first_name':bookingInfo.first_name,
+      'last_name':bookingInfo.last_name,
+      'country':bookingInfo.country,
+      'zip_code':bookingInfo.zip_code,
+      'contact_number':bookingInfo.contact_number,
+      'alternate_contact_number':bookingInfo.alternate_contact_number,
+      'service_date':bookingInfo.service_date,
+      'created_at':bookingInfo.createdAt,
+      'comment':bookingInfo.comment,
+      'updated_at':bookingInfo.updatedAt,
+      'description':bookingInfo.description,
+      'booking_status':bookingInfo.booking_status,
+      'service_name':bookingInfo.service_name,
 
-      'invoice_details':BookingDetails?.bookings[0]?.invoices && Object.keys(BookingDetails?.bookings[0]?.invoices).length > 0
+      'invoice_details':bookingInfo?.invoices && Object.keys(bookingInfo?.invoices).length > 0
         ? {
-          'invoice_id':BookingDetails?.bookings[0]?.invoices?.invoice_id || null,
-          'amount':BookingDetails?.bookings[0]?.invoices?.amount || null,
-          'payment_status':BookingDetails?.bookings[0]?.invoices?.payment_status || null,
-          'total_amount':BookingDetails?.bookings[0]?.invoices?.total_amount || null,
-          'due_date':BookingDetails?.bookings[0]?.invoices?.due_date || null,
-          'tax':BookingDetails?.bookings[0]?.invoices?.tax || null,
+          'invoice_id':bookingInfo?.invoices?.invoice_id || null,
+          'amount':bookingInfo?.invoices?.amount || null,
+          'payment_status':bookingInfo?.invoices?.payment_status || null,
+          'total_amount':bookingInfo?.invoices?.total_amount || null,
+          'due_date':bookingInfo?.invoices?.due_date || null,
+          'tax':bookingInfo?.invoices?.tax || null,
+          'invoice_document':bookingInfo?.invoices?.invoice_document || null, 
+          'invoice_number':bookingInfo?.invoices?.invoice_number || null, 
+          'createdAt':bookingInfo?.invoices?.createdAt || null,
 
-          'payment_details':BookingDetails?.bookings[0]?.invoices?.paymentDetails && Object.keys(BookingDetails.bookings[0].invoices.paymentDetails).length > 0
+          'payment_details':bookingInfo?.invoices?.paymentDetails && Object.keys(bookingInfo.invoices.paymentDetails).length > 0
             ? {
-              'payment_id':BookingDetails?.bookings[0]?.invoices?.paymentDetails?.payment_id || null,
-              'amount':BookingDetails?.bookings[0]?.invoices?.paymentDetails?.amount || null,
-              'payment_method':BookingDetails?.bookings[0]?.invoices?.paymentDetails?.payment_method || null,
-              'transaction_date':BookingDetails?.bookings[0]?.invoices?.paymentDetails?.transaction_date || null,
-              'transaction_number':BookingDetails?.bookings[0]?.invoices?.paymentDetails?.transaction_number || null
+              'payment_id':bookingInfo?.invoices?.paymentDetails?.payment_id || null,
+              'amount':bookingInfo?.invoices?.paymentDetails?.amount || null,
+              'payment_method':bookingInfo?.invoices?.paymentDetails?.payment_method || null,
+              'transaction_date':bookingInfo?.invoices?.paymentDetails?.transaction_date || null,
+              'transaction_number':bookingInfo?.invoices?.paymentDetails?.transaction_number || null,
+              'createdAt':bookingInfo?.invoices?.paymentDetails?.createdAt || null
             }
             : null,
-          'invoice_cost_breakdown':BookingDetails?.bookings[0]?.invoices?.costBreakdown?.length > 0
-            ? BookingDetails.bookings[0].invoices.costBreakdown.map(cost => ({
-              'description':cost.description,
-              'amount':cost.amount
+          'invoice_items':bookingInfo?.invoices?.costBreakdown?.length > 0
+            ? bookingInfo.invoices.costBreakdown.map(invoiceItem => ({
+              'description':invoiceItem.description,
+              'amount':invoiceItem.amount
             }))
             : []
         }
         : null,
-      'user_rating':BookingDetails?.bookings[0]?.rating?.map(userrating => ({
-        'user_first_name':BookingDetails?.bookings[0]?.user?.first_name,
-        'user_last_name':BookingDetails?.bookings[0]?.user?.last_name,
-        'rating':userrating.rating,
-        'review':userrating.review,
-        'review_created_at':userrating.createdAt
+      'user_rating':bookingInfo?.rating?.map(userRating => ({
+        'first_name':bookingInfo?.user?.first_name,
+        'last_name':bookingInfo?.user?.last_name,
+        'rating':userRating.rating,
+        'review':userRating.review,
+        'review_created_at':userRating.createdAt
       })) || []
     };
 

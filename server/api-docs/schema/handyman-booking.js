@@ -1,0 +1,140 @@
+const {HandymanServicesProps} = require('../schema/handyman-services');
+
+const BookingProps = {
+  'booking_id':{
+    'type':'integer',
+    'required':true,
+    'example':2
+  },
+  'user_id':{
+    'type':'integer',
+    'required':true,
+    'example':2
+  },
+  'service_id':{
+    'type':HandymanServicesProps['service_id'].type,
+    'required':HandymanServicesProps['service_id'].required,
+    'example':HandymanServicesProps['service_id'].example
+  },
+  'address_line1':{
+    'type':'string',
+    'required':true,
+    'example':'456 Elm St'
+  },
+  'address_line2':{
+    'type':'string',
+    'required':false,
+    'example':'Suite 2A'
+  },
+  'address_state':{
+    'type':'string',
+    'required':true,
+    'example':'Texas'
+  },
+  'address_city':{
+    'type':'string',
+    'required':true,
+    'example':'Houston'
+  },
+  'first_name':{
+    'type':'string',
+    'required':true,
+    'example':'Poomathi'
+  },
+  'last_name':{
+    'type':'string',
+    'required':true,
+    'example':'K'
+  },
+  'country':{
+    'type':'string',
+    'required':true,
+    'example':'USA'
+  },
+  'zip_code':{
+    'type':'string',
+    'required':true,
+    'example':'77002'
+  },
+  'contact_number':{
+    'type':'string',
+    'required':true,
+    'example':'321-654-0987'
+  },
+  'alternate_contact_number':{
+    'type':'string',
+    'required':false,
+    'example':'654-321-7890'
+  },
+  'service_date':{
+    'type':'string',
+    'format':'date',
+    'required':true,
+    'example':'2025-02-18'
+  },
+  'created_at':{
+    'type':'string',
+    'format':'date-time',
+    'required':true,
+    'example':'2025-02-11T06:15:05.477Z'
+  },
+  'comment':{
+    'type':'string',
+    'required':false,
+    'nullable':true
+  },
+  'updated_at':{
+    'type':'string',
+    'format':'date-time',
+    'required':true,
+    'example':'2025-02-11T06:15:05.477Z'
+  },
+  'description':{
+    'type':'string',
+    'required':false,
+    'nullable':true
+  },
+  'booking_status':{
+    'type':'string',
+    'required':true,
+    'example':'Completed'
+  },
+  'service_name':{
+    'type':'string',
+    'required':true,
+    'example':'Network & Connectivity'
+  },
+  'invoice_details':{
+    
+  }
+};
+  
+const BookingSchema = {
+  'Booking':{
+    'type':'object',
+    'properties':{
+      ...BookingProps
+    },
+    'required':[
+      'booking_id',
+      'user_id',
+      'service_id',
+      'address_line1',
+      'address_state',
+      'address_city',
+      'first_name',
+      'last_name',
+      'country',
+      'zip_code',
+      'contact_number',
+      'service_date',
+      'created_at',
+      'updated_at',
+      'booking_status',
+      'service_name'
+    ]
+  }
+};
+  
+module.exports = {BookingSchema, BookingProps};
+  

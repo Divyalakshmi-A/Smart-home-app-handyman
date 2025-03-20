@@ -13,6 +13,12 @@ const {HandymanInsuranceSchema} = require('../api-docs/schema/handyman-insurance
 const {InsuranceTypeSchema} = require('../api-docs/schema/insurance-type');
 const {HandymanLanguageSchema} = require('../api-docs/schema/handyman-languages');
 const {HandymanCertificateSchema} =require('../api-docs/schema/handyman-certification');
+const {PaymentDetailsSchema} =require('../api-docs/schema/payment-details');
+const {InvoiceDetailsSchema} =require('../api-docs/schema/invoice-details');
+const {BookingSchema} =require('../api-docs/schema/handyman-booking');
+const {InvoiceCostBreakdownSchema} =require('../api-docs/schema/invoice-cost-breakdown');
+const {CustomerRatingSchema} =require('../api-docs/schema/customer-rating');
+const {UserInfoSchema} = require('../api-docs/schema/user-info');
 
 // Setup DEV and DIT environment host to serve swagger API documentation
 const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3002' : process.env.PRODUCTION_URL;
@@ -46,8 +52,13 @@ const apiDocs = {
     ...HandymanLanguageSchema,
     ...IdentityTypeSchema,
     ...ServiceCategorySchema,
-    ...HandymanCertificateSchema
-
+    ...HandymanCertificateSchema,
+    ...PaymentDetailsSchema,
+    ...InvoiceDetailsSchema,
+    ...BookingSchema,
+    ...InvoiceCostBreakdownSchema,
+    ...CustomerRatingSchema,
+    ...UserInfoSchema
   }
 };
 

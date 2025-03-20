@@ -23,10 +23,13 @@ const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, file) => {
         'attribute':['file_path'],
         'where':{'portfolio_id':portfolioDetails?.portfolio_id}
       });
-    }
 
+      if (!existingPortfolio) throw {'status':404, 'message':'Portfolio not found for this handyman.'};
+    }
     let filePath = existingPortfolio?.file_path || null;
  
+    let isFileChanged = false;
+
     // Handle portfolio image update.
     if (file) {
       // Delete the old portfolio image if exists.
@@ -35,12 +38,35 @@ const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, file) => {
       const timestamp = Date.now();
 
       // Rename file for uniqueness
-      file.originalname = `${handyman_id}.${timestamp}-${file.originalname}`;
+      file.originalname = `${handyman_id}-${timestamp}-${file.originalname}`;
 
       // Upload new file
       filePath = await space.putObjectInSpace(file, 'handyman/portfolio');
-    }
-  
+      isFileChanged = true;
+    } else if (!portfolioDetails.portfolio_id && !file) throw {'status':400, 'message':'File required.'};
+
+    // Prepare current values for comparison
+    const currentValues = {
+      'title':existingPortfolio?.title || null,
+      'description':existingPortfolio?.description || null
+    };
+ 
+    // Prepare incoming values for comparison
+    const incomingValues = {
+      'title':portfolioDetails?.title || null,
+      'description':portfolioDetails?.description || null
+    };
+
+    /**
+     * Check if all current values match the incoming values.
+     * This prevents unnecessary updates when no actual changes exist.
+     */
+    const isAllValuesMatch = Object.entries(currentValues).every(
+      ([key, value]) => String(value) === String(incomingValues[key]));
+ 
+
+    if (isAllValuesMatch && !isFileChanged) throw {'status':400, 'message':'No changes to update.'};
+    
     /**
      * Perform the upsert operation on the portfolio table.
      * This will create data when the portfolio_id is null.

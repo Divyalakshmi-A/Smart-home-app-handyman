@@ -1,14 +1,19 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+const {BookingProps} = require('../../schema/handyman-booking');
+const {InvoiceDetailsProps} = require('../../schema/invoice-details');
+const {paymentDetailsProps} = require('../../schema/payment-details');
+const {InvoiceCostBreakdownProps} =require('../../schema/invoice-cost-breakdown');
+const {CustomerRatingProps} =require('../../schema/customer-rating');
+const {UserInfoProps} =require('../../schema/user-info');
 
 /**
  * Get Specific booking details for Handyman  swagger document
  */
-
-const getspecificbookinghandyman = {
+const getSpecificBookingDetailsAPIDocs = {
   'get':{
     'tags':['Handyman'],
     'summary':'Get specific booking details of handyman',
-    'description':'Fetches detailed information of handyman specific booking ',
+    'description':'Fetches detailed information of handyman specific booking',
     'produces':['application/json'],
     'parameters':[
       {
@@ -27,7 +32,7 @@ const getspecificbookinghandyman = {
         'required':true,
         'description':'Booking id of handyman',
         'schema':{
-          'type':'string',
+          'type':'number',
           'example':'2'
         }
       }
@@ -38,53 +43,58 @@ const getspecificbookinghandyman = {
         'schema':{
           'type':'object',
           'properties':{
-            'booking_id':{'type':'integer', 'example':2},
-            'user_id':{'type':'integer', 'example':2},
-            'service_id':{'type':'integer', 'example':23},
-            'address_line1':{'type':'string', 'example':'456 Elm St'},
-            'address_line2':{'type':'string', 'example':'Suite 2A'},
-            'address_state':{'type':'string', 'example':'Texas'},
-            'address_city':{'type':'string', 'example':'Houston'},
-            'first_name':{'type':'string', 'example':'Poomathi'},
-            'last_name':{'type':'string', 'example':'K'},
-            'country':{'type':'string', 'example':'USA'},
-            'zip_code':{'type':'string', 'example':'77002'},
-            'contact_number':{'type':'string', 'example':'321-654-0987'},
-            'alternate_contact_number':{'type':'string', 'example':'654-321-7890'},
-            'service_date':{'type':'string', 'format':'date', 'example':'2025-02-18'},
-            'createdAt':{'type':'string', 'format':'date-time', 'example':'2025-02-11T06:15:05.477Z'},
-            'comment':{'type':'string', 'nullable':true},
-            'updatedAt':{'type':'string', 'format':'date-time', 'example':'2025-02-11T06:15:05.477Z'},
-            'description':{'type':'string', 'nullable':true},
-            'booking_status':{'type':'string', 'example':'Completed'},
-            'service_name':{'type':'string', 'example':'Network & Connectivity'},
+            'booking_id':BookingProps.booking_id,
+            'user_id':BookingProps.user_id,
+            'service_id':BookingProps.service_id,
+            'address_line1':BookingProps.address_line1,
+            'address_line2':BookingProps.address_line2,
+            'address_state':BookingProps.address_state,
+            'address_city':BookingProps.address_city,
+            'first_name':BookingProps.first_name,
+            'last_name':BookingProps.last_name,
+            'country':BookingProps.country,
+            'zip_code':BookingProps.zip_code,
+            'contact_number':BookingProps.contact_number,
+            'alternate_contact_number':BookingProps.alternate_contact_number,
+            'service_date':BookingProps.service_date,
+            'created_at':BookingProps.created_at,
+            'comment':BookingProps.comment,
+            'updated_at':BookingProps.updated_at,
+            'description':BookingProps.description,
+            'booking_status':BookingProps.booking_status,
+            'service_name':BookingProps.service_name,
             'invoice_details':{
               'type':'object',
               'properties':{
-                'invoice_id':{'type':'integer', 'example':2},
-                'amount':{'type':'string', 'example':'150'},
-                'payment_status':{'type':'string', 'example':'Pending'},
-                'total_amount':{'type':'string', 'example':'165'},
-                'due_date':{'type':'string', 'nullable':true},
-                'tax':{'type':'string', 'example':'15'},
-                'payment_details':{
+                'invoice_id':InvoiceDetailsProps.invoice_id,
+                'invoice_number':InvoiceDetailsProps.invoice_number,
+                'invoice_document':InvoiceDetailsProps.invoice_document,
+                'amount':InvoiceDetailsProps.amount,
+                'payment_status':InvoiceDetailsProps.payment_status,
+                'total_amount':InvoiceDetailsProps.total_amount,
+                'tax':InvoiceDetailsProps.tax,
+                'created_at':InvoiceDetailsProps.created_at,
+                'updated_at':InvoiceDetailsProps.updated_at
+              },
+              'payment_details':{
+                'type':'object',
+                'properties':{
+                  'payment_id':paymentDetailsProps.payment_id,
+                  'amount':paymentDetailsProps.amount,
+                  'payment_method':paymentDetailsProps.payment_method,
+                  'transaction_date':paymentDetailsProps.transaction_date,
+                  'transaction_number':paymentDetailsProps.transaction_number,
+                  'updated_at':paymentDetailsProps.updated_at,
+                  'created_at':paymentDetailsProps.created_at
+                }
+              },
+              'invoice_items':{
+                'type':'array', 
+                'items':{
                   'type':'object',
                   'properties':{
-                    'payment_id':{'type':'integer', 'example':2},
-                    'amount':{'type':'string', 'example':'200'},
-                    'payment_method':{'type':'string', 'example':'paypal'},
-                    'transaction_date':{'type':'string', 'format':'date', 'example':'2025-02-12'},
-                    'transaction_number':{'type':'string', 'example':'189320166'}
-                  }
-                },
-                'invoice_cost_breakdown':{
-                  'type':'array',
-                  'items':{
-                    'type':'object',
-                    'properties':{
-                      'description':{'type':'string', 'example':'material charge'},
-                      'amount':{'type':'string', 'example':'80'}
-                    }
+                    'description':InvoiceCostBreakdownProps.desciption,
+                    'amount':InvoiceCostBreakdownProps.amount
                   }
                 }
               }
@@ -94,28 +104,28 @@ const getspecificbookinghandyman = {
               'items':{
                 'type':'object',
                 'properties':{
-                  'user_first_name':{'type':'string', 'example':'Jane'},
-                  'user_last_name':{'type':'string', 'example':'Smith'},
-                  'rating':{'type':'string', 'example':'5.00'},
-                  'review':{'type':'string', 'example':'good working nice'},
-                  'review_created_at':{'type':'string', 'format':'date-time', 'example':'2025-02-11T06:55:55.872Z'}
+                  'first_name':UserInfoProps.first_name,
+                  'last_name':UserInfoProps.last_name,
+                  'rating':CustomerRatingProps.rating,
+                  'review':CustomerRatingProps.review,
+                  'review_created_at':CustomerRatingProps.created_at
                 }
               }
             }
           }
         }
-      },
-      '500':internalServerResponse,
-      '422':validationErrorResponse,
-      '404':{
-        'description':'Not found',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'error':{
-              'type':'string',
-              'example':'Booking not found for this Handyman'
-            }
+      }
+    },
+    '500':internalServerResponse,
+    '422':validationErrorResponse,
+    '404':{
+      'description':'Not found',
+      'schema':{
+        'type':'object',
+        'properties':{
+          'error':{
+            'type':'string',
+            'example':'Booking not found for this Handyman'
           }
         }
       }
@@ -123,4 +133,4 @@ const getspecificbookinghandyman = {
   }
 };
 
-module.exports = {getspecificbookinghandyman};
+module.exports = {getSpecificBookingDetailsAPIDocs};
