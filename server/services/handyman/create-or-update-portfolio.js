@@ -80,7 +80,7 @@ const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, file) => {
       'file_path':filePath
     });
 
-    return {'message':existingPortfolio ? 'Handyman portfolio updated successfully.' : 'Handyman portfolio added successfully.'};
+    return {'message':existingPortfolio ? 'Portfolio updated successfully.' : 'Portfolio added successfully.'};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error while create or updating handyman portfolio:', error);
