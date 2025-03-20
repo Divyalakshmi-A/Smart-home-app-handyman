@@ -23,6 +23,7 @@ const {createOrUpdateInsuranceAPI} = require('../controller/handyman/create-or-u
 const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-certificate-details-api');
 const {storeCreditCardDetailsAPI} = require('../controller/handyman/store-credit-card-details-api');
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
+const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-intents-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -96,6 +97,9 @@ const handymanRoutes = (app) => {
 
   // Get space documents API
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
+
+  // Create setup intent for creating a credit card details
+  app.post('/api/handyman/stripe/setup-intents', verifyToken, createSetupIntentsAPI);
 
 };
 
