@@ -111,6 +111,30 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
         if (!matchingService) throw {'status':400, 'message':'Service ID does not exist.'};
                 
         if (matchingService.category_id !== category_id)  throw {'status':400, 'message':'Service ID does not match the assigned category.'};
+
+        // Fetch is_active from existing service.
+        const serviceStatus = existingService?.is_active === false;
+           
+        // Prepare current values for comparison
+        const currentValues = {
+          'service_id':existingService?.service_id || null,
+          'category_id':existingService?.category_id || null
+        };
+ 
+        // Prepare incoming values for comparison
+        const incomingValues = {
+          'service_id':service_id || null,
+          'category_id':category_id || null
+        };
+
+        /**
+         * Check if all current values match the incoming values.
+         * This prevents unnecessary updates when no actual changes exist.
+         */
+        const isAllValuesMatch = Object.entries(currentValues).every(
+          ([key, value]) => String(value) === String(incomingValues[key]));
+ 
+        if (isAllValuesMatch && serviceStatus) throw {'status':400, 'message':'No changes to update.'};
       }
 
       /**
