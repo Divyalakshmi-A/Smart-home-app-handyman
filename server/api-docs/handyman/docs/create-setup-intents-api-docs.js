@@ -1,9 +1,12 @@
 const {internalServerResponse} = require('../../common-responses');
 
+/**
+ * Create Setup Intents API Swagger Documentation
+ */
 const createSetupIntentsAPIDocs  = {
   'post':{
     'tags':['Handyman'],
-    'summary':'Create Setup Intent',
+    'summary':'Create Setup Intents',
     'description':'API to create a Stripe Setup Intent to securely save a payment method for future use.',
     'produces':['application/json'],
     'consumes':['application/json'],
