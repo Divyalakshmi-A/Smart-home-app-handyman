@@ -27,9 +27,16 @@ const verifyApprovedHandyman = async (req, res, next) => {
     const decodedData = jwt.verify(token, SECRET_KEY);
 
     // Check if the handyman exists in the database
-    const handymanDetail = await db.handymanInfo.findOne({'where':{'handyman_id':decodedData.handyman_id, 'email_id':decodedData.email_id, 'is_verified':true, 'status':'Approved'}});
+    const handymanDetail = await db.handymanInfo.findOne({
+      'attributes':['status'],
+      'where':{'handyman_id':decodedData.handyman_id, 'email_id':decodedData.email_id, 'is_verified':true}});
 
     if (!handymanDetail) return res.status(404).json({'error':'Handyman not found'});
+
+    // Fetch the handyman status
+    const handymanStatus = handymanDetail?.status;
+ 
+    if (handymanStatus!=='Approved') return res.status(400).json({'error':'Handyman is not approved.'});
 
     // Assign handyman details to the request
     req.handyman = handymanDetail;
