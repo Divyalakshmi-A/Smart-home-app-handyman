@@ -61,7 +61,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
       // Commit transaction
       await transaction.commit();
 
-      return {'message':'Handyman info updated successfully.'};
+      return {'message':'Profile details updated successfully.'};
     } catch (error) {
       await transaction.rollback();
       throw error;

@@ -153,7 +153,7 @@ const updatePersonalAndAddressInfoAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Handyman info updated successfully.'
+              'example':'Profile details updated successfully.'
             }
           }
         }
