@@ -90,10 +90,10 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
     }); 
 
     // Throw an error if the certificate does not exist or does not belong to the handyman
-    if (!existingEntry) throw {'status':400, 'message':'Certificate not found'};
+    if (!existingEntry) throw {'status':400, 'message':'Certificate details not found'};
 
     // Check if the certificate is already verified
-    if (existingEntry && existingEntry.is_verified === true) throw {'status':400, 'message':'Certificate already verified'};
+    if (existingEntry && existingEntry.is_verified === true) throw {'status':400, 'message':'Unable to update because certificate is already verified.'};
 
     // Check if all certificate details are unchanged when no new file is provided
     if (existingEntry) {
