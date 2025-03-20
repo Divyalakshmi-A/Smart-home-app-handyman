@@ -9,6 +9,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
  * @throws {Error} - Throws an error if database storage fails.
  */
 const storeCreditCardInDb = async(handymanDetail, db) => {
+
   try {
     const storeCreditCard = await db.creditCardDetails.create({
       'handyman_id':handymanDetail?.handyman_id,
