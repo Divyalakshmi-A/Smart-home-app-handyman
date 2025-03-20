@@ -23,6 +23,7 @@ const {createOrUpdateInsuranceAPIDocs} = require('./docs/create-or-update-insura
 const {upsertCertificateDetailsAPIDocs} = require('./docs/upsert-certificate-details-api-docs');
 const {getSpaceDocumentsAPIDocs} = require('../handyman/docs/get-space-documents-api-docs');  
 const {creditCardAPIDocs} = require('./docs/credit-card-api-docs');
+const {createSetupIntentsAPIDocs} = require('./docs/create-setup-intents-api-docs');
 
 /**
  * Handyman API documents lists
@@ -51,7 +52,8 @@ const handymanAPIPaths = {
   '/handyman/insurance':createOrUpdateInsuranceAPIDocs,
   '/handyman/certificate':upsertCertificateDetailsAPIDocs,
   '/handyman/documents':getSpaceDocumentsAPIDocs,
-  '/handyman/stripe/credit-card':creditCardAPIDocs
+  '/handyman/stripe/credit-card':creditCardAPIDocs,
+  '/handyman/stripe/setup-intents':createSetupIntentsAPIDocs
 };
 
 module.exports = {
