@@ -22,7 +22,7 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
     });
 
     // Throw an error if the certificate already exists
-    if (existingCertificate && !certificateDetails.certificate_id) throw {'status':400, 'message':'Certificate  already exists for this handyman'};
+    if (existingCertificate && !certificateDetails.certificate_id) throw {'status':400, 'message':'Certificate already exists for this handyman'};
 
     let existingEntry;
 
