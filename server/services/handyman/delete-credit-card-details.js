@@ -1,7 +1,7 @@
 const dbModel = require('../../models/db-connection');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
-const deleteCreditCardDetails = async (handyman_id, credit_card_id) => {
+const deleteCreditCardDetails = async(credit_card_id, handyman_id) => {
   try {
     
     // Initialize database models
@@ -9,18 +9,23 @@ const deleteCreditCardDetails = async (handyman_id, credit_card_id) => {
 
     // Fetch credit card details from the database
     const creditCardDetails = await db.creditCardDetails.findOne({
-      'where':{'credit_card_id':credit_card_id, 'handyman_id':handyman_id},
-      'attributes':['handyman_id', 'customer_id', 'card_id']
+      'where':{'handyman_id':handyman_id, 'credit_card_id':credit_card_id},
+      'attributes':['card_id', 'customer_id']
     });
+    
+    // Throw error if credit card details not found
+    if (!creditCardDetails) throw {'message':'Credit card details not found', 'status':404};
+   
+    console.log(creditCardDetails.customer_id, 'creditCardDetails');
 
     // Delete credit card details from Stripe
     const stripeDeletion =await stripe.customers.del(creditCardDetails?.customer_id);
 
-    console.log(stripeDeletion,'stripeDeletion');
+    console.log(stripeDeletion, 'stripeDeletion');
     if (!stripeDeletion) throw {'message':'Failed to remove credit card details from Stripe', 'status':500};
 
     // Delete credit card details from the database
-    const dbDeletion = await db.handymanCreditCard.destroy({
+    const dbDeletion = await db.creditCardDetails.destroy({
       'where':{'credit_card_id':credit_card_id, 'handyman_id':handyman_id}
     });
 
