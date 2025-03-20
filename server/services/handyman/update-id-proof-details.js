@@ -41,7 +41,7 @@ const updateIdProofDetails = async (identity_id, handyman_id, identity_number, i
     if (!handymanDetails) throw {'message':'Identity details not found', 'status':404};
 
     // Throw error if the identity proof is already verified
-    if (handymanDetails?.status === 'Approved') throw {'message':'Identity Proof is already verified', 'status':400};
+    if (handymanDetails?.status === 'Approved') throw {'message':'Identity proof is already verified', 'status':400};
     
     /**
      * Throw error if the identity type is invalid
