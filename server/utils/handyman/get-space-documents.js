@@ -19,7 +19,7 @@ const fileFromSpace = async (file_path) => {
     const fileExtension = file_path.split('.')[file_path.split('.').length - 1];
 
     // If file type is PDF, append the mimetype as application/pdf
-    if (fileExtension === 'pdf') file = `data:application/pdf;base64,${file.buffer}`;
+    // if (fileExtension === 'pdf') file = `data:application/pdf;base64,${file.buffer}`;
     return file;
   } catch (error) {
     // eslint-disable-next-line no-console
