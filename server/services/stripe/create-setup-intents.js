@@ -1,17 +1,17 @@
 const Stripe = require('stripe');
 
 /**
- * Creates a SetupIntent to save a payment method for future use.
+ * Creates a SetupIntents to save a payment method for future use.
  * 
- * @returns {Promise<Object>} A SetupIntent object containing client_secret and other details.
- * @throws {Error} Throws an error if the SetupIntent creation fails.
+ * @returns {Promise<Object>} A SetupIntents object containing client_secret and other details.
+ * @throws {Error} Throws an error if the SetupIntents creation fails.
  */
 const createSetupIntents = async () => {
   try {
     const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
     
     /**
-     * Create a SetupIntent without a customer
+     * Create a SetupIntents without a customer
      * 
      * The response from this API call includes a `client_secret`, which is required for frontend integration
      * using Stripe.js. This `client_secret` is used to securely collect and confirm payment details on the client side.
