@@ -1,4 +1,4 @@
-const stripe = require('../../services/sripe/get-credit-card-details');
+const stripe = require('../../services/stripe/get-credit-card-details');
 
 /**
  * Get Credit Card Details API
