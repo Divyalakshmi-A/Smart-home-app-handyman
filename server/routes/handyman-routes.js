@@ -24,7 +24,7 @@ const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-cer
 const {storeCreditCardDetailsAPI} = require('../controller/stripe/store-credit-card-details-api');
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
 const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-intents-api');
-const {getCreditCardDetailsAPI} = require('../controller/handyman/get-credit-card-details-api');
+const {getCreditCardDetailsAPI} = require('../controller/stripe/get-credit-card-details-api');
 
 const handymanRoutes = (app) => {
   // login API
