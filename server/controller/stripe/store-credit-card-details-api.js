@@ -1,4 +1,4 @@
-const handyman = require('../../services/handyman/store-credit-card-details');
+const handyman = require('../../services/stripe/store-credit-card-details');
 const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
