@@ -71,7 +71,8 @@ const bodyJsonSchema = {
             'properties':{
               'day_of_week':{'not':{}},
               'start_time':{'not':{}},
-              'end_time':{'not':{}}
+              'end_time':{'not':{}},
+              'is_deleted':{'const':true}
             }
           }
         ],

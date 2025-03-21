@@ -67,11 +67,6 @@ const getAllServiceRequestDetailsAPIDocs = {
                     'example':'Service Completed',
                     'description':'The status of the booking'
                   },
-                  'payment_status':{
-                    'type':'string',
-                    'example':'Payment Completed',
-                    'description':'The status of the payment'
-                  },
                   'address_line1':{
                     'type':'string',
                     'example':'123 dummy st',
@@ -106,11 +101,6 @@ const getAllServiceRequestDetailsAPIDocs = {
                     'type':'string',
                     'example':'0987654321',
                     'description':'The alternate contact number of the user'
-                  },
-                  'service_time':{
-                    'type':'string',
-                    'example':'09:00:00',
-                    'description':'The service time'
                   },
                   'service_date':{
                     'type':'string',

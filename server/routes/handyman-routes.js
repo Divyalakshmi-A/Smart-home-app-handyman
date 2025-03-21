@@ -66,10 +66,7 @@ const handymanRoutes = (app) => {
 
   // Get All customer reviews API
   app.get('/api/handyman/customer-reviews', verifyApprovedHandyman, getAllCustomerReviewsAPI);
-
-  // Store handyman credit card details.
-  app.post('/api/handyman/credit-card', verifyToken, storeCreditCardDetailsAPI);
-
+  
   // Update handyman id proof details.
   app.put('/api/handyman/identity-proof/:identity_id', verifyToken, updateIdProofDetailsAPI);
 
