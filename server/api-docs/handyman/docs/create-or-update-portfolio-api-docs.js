@@ -54,7 +54,7 @@ const createOrUpdatePortfolioAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Handyman portfolio updated successfully. or Handyman portfolio added successfully.'
+              'example':'Portfolio updated successfully. or Portfolio added successfully.'
             }
           }
         }
