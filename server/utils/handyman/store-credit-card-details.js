@@ -66,7 +66,7 @@ const storeCreditCardDetails = async (handymanDetail, db, token) => {
 };
 
 /**
- * Validates if a handyman's credit card details is already stored in the database
+ * Validates if a handyman's credit card details is already stored in the database.
  *
  * @param {Object} handymanDetails - Handyman details containing handyman_id.
  * @param {Object} db - Database instance to check for existing credit card details.
