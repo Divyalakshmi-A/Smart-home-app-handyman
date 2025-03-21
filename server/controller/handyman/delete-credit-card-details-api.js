@@ -34,7 +34,7 @@ const deleteCreditCardDetailsAPI = async (req, res) => {
     // Validate the request parameters using AJV and the defined JSON Schema
     ajvMethod.ajvValidation(req.params, paramsJSONSchema);
 
-    // Call the function to delete credit card details
+    // To delete the credit card details for a specific handyman pass the credit card id and handyman id
     const response = await handyman.deleteCreditCardDetails(credit_card_id, handyman_id);
 
     return res.status(response.status).json({'message':response.message});

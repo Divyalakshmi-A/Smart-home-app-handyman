@@ -37,7 +37,7 @@ const deleteCreditCardDetails = async(credit_card_id, handyman_id) => {
     // Throw error if credit card details not found
     if (!dbDeletion) throw {'message':'Failed to remove credit card details from database', 'status':500};
 
-    return {'message':'Credit card details deleted successfully', 'status':200};
+    return {'message':'Credit card details deleted successfully'};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(`Error deleting credit card details: ${error}`);
