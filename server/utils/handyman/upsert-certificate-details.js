@@ -18,7 +18,7 @@ const storeFileInSpace = async (file, handyman_id) => {
     if (!validFileFormats.includes(fileExtension)) throw {'status':400, 'message':'Only PDF, JPG, PNG, and JPEG files are allowed.'};
 
     // Rename the file for uniqueness
-    file.originalname = `${file?.originalname.split('.')[0]}-${handyman_id}.${fileExtension}`;
+    file.originalname = `${file?.originalname.split('.')[0]}-${handyman_id}-${moment().format('YYYYMMDD-HHmmss')}.${fileExtension}`;
 
     // Upload new file in Digital Ocean
     filePath = await space.putObjectInSpace(file, 'handyman/documents/certificates');
@@ -90,10 +90,10 @@ const inputValidation  = async (handyman_id, certificateDetails, db, file) => {
     }); 
 
     // Throw an error if the certificate does not exist or does not belong to the handyman
-    if (!existingEntry) throw {'status':400, 'message':'Certificate not found'};
+    if (!existingEntry) throw {'status':400, 'message':'Certificate details not found'};
 
     // Check if the certificate is already verified
-    if (existingEntry && existingEntry.is_verified === true) throw {'status':400, 'message':'Certificate already verified'};
+    if (existingEntry && existingEntry.is_verified === true) throw {'status':400, 'message':'Unable to update because certificate is already verified.'};
 
     // Check if all certificate details are unchanged when no new file is provided
     if (existingEntry) {

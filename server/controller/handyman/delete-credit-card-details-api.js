@@ -20,7 +20,7 @@ const paramsJSONSchema = {
 };
 
 /**
- * Delete credit card details from the database and Stripe
+ * Delete credit card details for a specific handyman
  * @param {Request} req - HTTP request 
  * @param {Response} res - HTTP response 
  * @returns {Response<JSON>} Sucess or failure message
