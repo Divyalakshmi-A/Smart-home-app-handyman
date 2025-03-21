@@ -9,7 +9,6 @@ const Stripe = require('stripe');
  * @throws {Error} - Throws an error if database storage fails.
  */
 const storeCreditCardInDb = async(handymanDetail, db) => {
-
   try {
     const storeCreditCard = await db.creditCardDetails.create({
       'handyman_id':handymanDetail?.handyman_id,
