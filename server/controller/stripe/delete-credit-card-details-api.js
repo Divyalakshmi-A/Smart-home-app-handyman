@@ -1,4 +1,4 @@
-const handyman = require('../../services/handyman/delete-credit-card-details');
+const stripe = require('../../services/stripe/delete-credit-card-details');
 const ajvMethod = require('../../services/common/ajv-validation');
 
 // Validation Schema
@@ -35,7 +35,7 @@ const deleteCreditCardDetailsAPI = async (req, res) => {
     ajvMethod.ajvValidation(req.params, paramsJSONSchema);
 
     // To delete the credit card details for a specific handyman pass the credit card id and handyman id
-    const response = await handyman.deleteCreditCardDetails(credit_card_id, handyman_id);
+    const response = await stripe.deleteCreditCardDetails(credit_card_id, handyman_id);
 
     return res.status(response.status).json({'message':response.message});
   } catch (error) {
