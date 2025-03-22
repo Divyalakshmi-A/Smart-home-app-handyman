@@ -7,7 +7,7 @@ const deleteCreditCardDetailsAPIDocs = {
   'delete':{
     'tags':['Handyman'],
     'summary':'Delete credit card details for a specific handyman',
-    'description':'Deletes a specific credit card entry from the database and Stripe if it belongs to the given handyman.',
+    'description':'Delete a specific credit card entry from the database and Stripe if it belongs to the given handyman.',
     'produces':['application/json'],
     'parameters':[
       {
@@ -41,18 +41,14 @@ const deleteCreditCardDetailsAPIDocs = {
           }
         }
       },
-      '404':{
-        'description':'Credit card not found or does not belong to the specified handyman',
+      '400':{
+        'description':'Bad Request',
         'schema':{
           'type':'object',
           'properties':{
-            'status':{
-              'type':'integer',
-              'example':404
-            },
-            'message':{
+            'error':{
               'type':'string',
-              'example':'Credit card not found or does not belong to the specified handyman.'
+              'example':'Credit card details not found.'
             }
           }
         }

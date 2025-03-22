@@ -11,6 +11,7 @@ const properties = {
     'pattern':'^[0-9]+$'
   }
 };
+
 const paramsJSONSchema = {
   'title':'Root', 
   'type':'object',

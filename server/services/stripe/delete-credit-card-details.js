@@ -1,5 +1,6 @@
+const Stripe = require('stripe');
+
 const dbModel = require('../../models/db-connection');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 /**
  * Deletes credit card details for a specific handyman.
@@ -10,6 +11,8 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
  */
 const deleteCreditCardDetails = async(credit_card_id, handyman_id) => {
   try {
+    // Initialize Stripe
+    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
     
     // Initialize database models
     const db = await dbModel.initializeModels();
@@ -21,10 +24,10 @@ const deleteCreditCardDetails = async(credit_card_id, handyman_id) => {
     });
     
     // Throw error if credit card details not found
-    if (!creditCardDetails) throw {'message':'Credit card details not found', 'status':404};
+    if (!creditCardDetails) throw {'message':'Credit card details not found', 'status':400};
 
     // Delete credit card details from Stripe
-    const stripeDeletion =await stripe.customers.del(creditCardDetails?.customer_id);
+    const stripeDeletion = await stripe.customers.del(creditCardDetails?.customer_id);
 
     // Throw error if credit card details not found
     if (!stripeDeletion) throw {'message':'Failed to remove credit card details from Stripe', 'status':500};
