@@ -17,8 +17,9 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
   try {
 
     if (licenseDocument){
+
       // Rename file to include handymanId for uniqueness
-      licenseDocument.originalname = `${licenseDocument?.originalname.split('.')[0]}-${handymanId}.${licenseDocument?.mimetype.split('/')[1]}`;
+      licenseDocument.originalname = `${licenseDocument?.originalname.split('.')[0]}-${handymanId}-${moment().format('YYYYMMDD-HHmmss')}.${licenseDocument?.mimetype.split('/')[1]}`;
 
       // Upload file to Digital Ocean Space and get the file path
       filePath = await space.putObjectInSpace(licenseDocument, 'handyman/documents/licenses');

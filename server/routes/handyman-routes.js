@@ -24,6 +24,7 @@ const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-cer
 const {storeCreditCardDetailsAPI} = require('../controller/stripe/store-credit-card-details-api');
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
 const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-intents-api');
+const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit-card-details-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -102,6 +103,9 @@ const handymanRoutes = (app) => {
 
   // Store handyman credit card details.
   app.post('/api/handyman/stripe/credit-card', verifyToken, storeCreditCardDetailsAPI);
+
+  // Delete handyman credit card details.
+  app.delete('/api/handyman/stripe/credit-card/:credit_card_id', verifyToken, deleteCreditCardDetailsAPI);
 };
 
 module.exports = {handymanRoutes};
