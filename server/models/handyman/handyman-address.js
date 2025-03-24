@@ -64,6 +64,14 @@ const handymanAddressModel = (sequelize, DataTypes) => {
         'validate':{
           'len':[0, 255]
         }
+      },
+      'contact_number':{
+        'type':DataTypes.STRING,
+        'allowNull':true
+      },
+      'alternate_contact_number':{
+        'type':DataTypes.STRING,
+        'allowNull':true
       }
     }, {'tableName':'handyman_address', 'timestamps':true});
   return HandymanAddress;

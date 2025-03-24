@@ -16,11 +16,7 @@ const invoiceDetailsModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'invoice_number':{
-      'type':DataTypes.STRING,
-      'allowNull':false
-    },
-    'amount':{
+    'estimated_duration':{
       'type':DataTypes.DECIMAL,
       'allowNull':false
     },
@@ -32,18 +28,22 @@ const invoiceDetailsModel = (sequelize, DataTypes) => {
       'type':DataTypes.DECIMAL,
       'allowNull':false
     },
-    'invoice_document':{
-      'type':DataTypes.STRING,
-      'allowNull':true
-    },
-    'payment_status':{
-      'type':DataTypes.ENUM('Pending', 'Completed', 'Confirmed'),
-      'allowNull':false,
-      'default':'Pending'
-    },
     'due_date':{
       'type':DataTypes.DATEONLY,
       'allowNull':false
+    },
+    'price_per_hour':{
+      'type':DataTypes.DECIMAL,
+      'allowNull':false
+    },
+    'payment_status':{
+      'type':DataTypes.ENUM('Pending', 'Paid', 'Confirmed'),
+      'allowNull':false,
+      'default':'Pending'
+    },
+    'invoice_document':{
+      'type':DataTypes.STRING,
+      'allowNull':true
     }
   }, {
     'tableName':'invoice_details',
