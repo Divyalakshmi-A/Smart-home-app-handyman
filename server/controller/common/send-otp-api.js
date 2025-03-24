@@ -58,7 +58,7 @@ const sendOtpAPI = async(req, res) => {
     const {handyman_id, is_verified} = jwt.verify(token, process.env.JWT_SECRET);
 
     // Get handyman info from db
-    const getHandymanDetail = await handymanDetail.getHandymanInfoByHandymanId(handyman_id, is_verified);
+    const getHandymanDetail = await handymanDetail.getHandymanInfoByHandymanId(handyman_id);
 
     // Sent OTP to email
     const response = await common.generateAndSendOTP(getHandymanDetail.dataValues.email_id, handyman_id, is_verified, mailTemplateId[template]);
