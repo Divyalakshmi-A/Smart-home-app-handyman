@@ -22,9 +22,9 @@ const properties = {
     'title':'City',
     'type':'string',
     'examples':['Los Angeles'],
-    'pattern':'^(?! )[A-Za-z ]{2,40}$',
+    'pattern':'^(?! )[\\p{L}\'’‘ʻ\\-\\.\\s]{2,50}$',
     'minLength':2,
-    'maxLength':40
+    'maxLength':50
   }
 };
 
