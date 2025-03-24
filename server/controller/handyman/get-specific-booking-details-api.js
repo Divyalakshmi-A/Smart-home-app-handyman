@@ -19,7 +19,7 @@ const paramsJSONSchema = {
 };
 
 /**
- * Get Specific Handyman Details Based on Booking Id.
+ * Get Specific Handyman Details Based on Booking .
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response.
  * @returns {response<JSON>} Specific Booking Details
@@ -32,10 +32,10 @@ const getSpecificBookingDetailsAPI = async (req, res) => {
     // Extract handyman ID from the authenticated token
     const handyman_id = req?.handyman?.handyman_id; 
 
-    // Validate request parameters against JSON schema
+    // Validate the request body using AJV and the defined JSON Schema
     ajvMethod.ajvValidation(req.params, paramsJSONSchema);
 
-    // Pass handyman ID along with booking ID to fetch details
+    // passing the handyman ID and booking ID to the query
     const response = await handyman.getSpecificBookingDetails(booking_id, handyman_id);
     
     return res.status(200).json({...response});
