@@ -24,6 +24,7 @@ const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-cer
 const {storeCreditCardDetailsAPI} = require('../controller/stripe/store-credit-card-details-api');
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
 const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-intents-api');
+const {verifyApprovedHandyman} = require('../middleware/verify-approved-handyman');
 const {getCreditCardDetailsAPI} = require('../controller/stripe/get-credit-card-details-api');
 const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit-card-details-api');
 
@@ -41,25 +42,25 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman-info', verifyToken, updatePersonalAndAddressInfoAPI);
 
   // Update service booking status API
-  app.put('/api/service-booking-status', verifyToken, updateServiceBookingStatusAPI);
+  app.put('/api/service-booking-status', verifyApprovedHandyman, updateServiceBookingStatusAPI);
 
   // Get All service request API
-  app.get('/api/handyman/service-request', verifyToken, getAllServiceRequestAPI);
+  app.get('/api/handyman/service-request', verifyApprovedHandyman, getAllServiceRequestAPI);
 
   // Update handyman preferred locations API
   app.put('/api/handyman/preferred-locations', verifyToken, updatePreferredLocationsAPI);
 
   // Create or Update handyman Portfolio.
-  app.put('/api/handyman/portfolio', verifyToken, createOrUpdatePortfolioAPI);
+  app.put('/api/handyman/portfolio', verifyApprovedHandyman, createOrUpdatePortfolioAPI);
 
   // Delete handyman certificate details
-  app.delete('/api/handyman/certificate/:certificate_id', verifyToken, deleteCertificateAPI);
+  app.delete('/api/handyman/certificate/:certificate_id', verifyApprovedHandyman, deleteCertificateAPI);
 
   // Delete insurance details API
-  app.delete('/api/handyman/insurance/:insurance_id', verifyToken, deleteInsuranceDetailsAPI);
+  app.delete('/api/handyman/insurance/:insurance_id', verifyApprovedHandyman, deleteInsuranceDetailsAPI);
 
   // Delete handyman portfolio.
-  app.delete('/api/handyman/portfolio/:portfolio_id', verifyToken, deletePortfolioAPI);
+  app.delete('/api/handyman/portfolio/:portfolio_id', verifyApprovedHandyman, deletePortfolioAPI);
 
   // Delete the license details
   app.delete('/api/handyman/license/:license_id', verifyToken, deleteLicenseDetailsAPI);
@@ -68,7 +69,7 @@ const handymanRoutes = (app) => {
   app.get('/api/handyman/info', verifyToken, getHandymanInfoAPI);
 
   // Get All customer reviews API
-  app.get('/api/handyman/customer-reviews', verifyToken, getAllCustomerReviewsAPI);
+  app.get('/api/handyman/customer-reviews', verifyApprovedHandyman, getAllCustomerReviewsAPI);
 
   // Update handyman id proof details.
   app.put('/api/handyman/identity-proof/:identity_id', verifyToken, updateIdProofDetailsAPI);
@@ -77,7 +78,7 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman/services', verifyToken, updateServiceDetailsAPI);
 
   // Create or Update handyman base charges API.
-  app.put('/api/handyman/base-charges', verifyToken, createOrUpdateBaseChargesAPI);
+  app.put('/api/handyman/base-charges', verifyApprovedHandyman, createOrUpdateBaseChargesAPI);
 
   // Create or Delete handyman Language
   app.put('/api/handyman/languages', verifyToken, createOrDeleteLanguagesAPI);
@@ -86,30 +87,33 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman/license', verifyToken, createOrUpdateLicenseDetailsAPI);
 
   // Create or Update handyman availability API.
-  app.put('/api/handyman/availability', verifyToken, createOrUpdateAvailabilityAPI);
+  app.put('/api/handyman/availability', verifyApprovedHandyman, createOrUpdateAvailabilityAPI);
   
+  // Store handyman credit card details.
+  app.post('/api/handyman/credit-card', verifyApprovedHandyman, storeCreditCardDetailsAPI);
+
   // Create or Update handyman Insurance API
-  app.put('/api/handyman/insurance', verifyToken, createOrUpdateInsuranceAPI);
+  app.put('/api/handyman/insurance', verifyApprovedHandyman, createOrUpdateInsuranceAPI);
 
   // Create or Update Certificate details.
-  app.put('/api/handyman/certificate', verifyToken, upsertCertificateDetailsAPI);
+  app.put('/api/handyman/certificate', verifyApprovedHandyman, upsertCertificateDetailsAPI);
 
   // Get space documents API
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
 
   // ---------------------> Stripe API's <--------------------
-  
+
   // Create setup intent for creating a credit card details
-  app.post('/api/handyman/stripe/setup-intents', verifyToken, createSetupIntentsAPI);
+  app.post('/api/handyman/stripe/setup-intents', verifyApprovedHandyman, createSetupIntentsAPI);
 
   // Store handyman credit card details.
-  app.post('/api/handyman/stripe/credit-card', verifyToken, storeCreditCardDetailsAPI);
+  app.post('/api/handyman/stripe/credit-card', verifyApprovedHandyman, storeCreditCardDetailsAPI);
 
   // Delete handyman credit card details.
-  app.delete('/api/handyman/stripe/credit-card/:credit_card_id', verifyToken, deleteCreditCardDetailsAPI);
+  app.delete('/api/handyman/stripe/credit-card/:credit_card_id', verifyApprovedHandyman, deleteCreditCardDetailsAPI);
 
   // Get credit card details API
-  app.get('/api/handyman/stripe/credit-card', verifyToken, getCreditCardDetailsAPI);
+  app.get('/api/handyman/stripe/credit-card', verifyApprovedHandyman, getCreditCardDetailsAPI);
 
 };
 
