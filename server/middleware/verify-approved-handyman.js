@@ -39,7 +39,7 @@ const verifyApprovedHandyman = async (req, res, next) => {
     if (!handymanDetail) return res.status(404).json({'error':'Handyman not found'});
     
     // Check approval status
-    if (handymanDetail.status !== 'Approved') return res.status(403).json({'error':'Access is restricted to approved handyman only.'});
+    if (handymanDetail.status !== 'Approved') return res.status(403).json({'error':'Your account is not approved yet. Access is restricted to approved users only.'});
 
     // Attach handyman details to request
     req.handyman = handymanDetail;

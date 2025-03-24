@@ -102,10 +102,10 @@ const handymanRoutes = (app) => {
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details
-  app.post('/api/handyman/stripe/setup-intents', verifyToken, createSetupIntentsAPI);
+  app.post('/api/handyman/stripe/setup-intents', verifyApprovedHandyman, createSetupIntentsAPI);
 
   // Store handyman credit card details.
-  app.post('/api/handyman/stripe/credit-card', verifyToken, storeCreditCardDetailsAPI);
+  app.post('/api/handyman/stripe/credit-card', verifyApprovedHandyman, storeCreditCardDetailsAPI);
 
 };
 
