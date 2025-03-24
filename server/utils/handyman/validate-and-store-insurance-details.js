@@ -17,7 +17,7 @@ const storeHandymanInsuranceDetails = async (insuranceFile, insuranceData, handy
   try {
     if (insuranceFile){
       // Rename file to include handymanId for uniqueness
-      insuranceFile.originalname = `${insuranceFile?.originalname.split('.')[0]}-${handymanId}.${insuranceFile?.mimetype.split('/')[1]}`;
+      insuranceFile.originalname = `${insuranceFile?.originalname.split('.')[0]}-${handymanId}-${moment().format('YYYYMMDD-HHmmss')}.${insuranceFile?.mimetype.split('/')[1]}`;
     
       // Upload file to Digital Ocean Space and get the file path
       filePath = await space.putObjectInSpace(insuranceFile, 'handyman/documents/insurance');
