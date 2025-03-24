@@ -25,13 +25,16 @@ const {storeCreditCardDetailsAPI} = require('../controller/stripe/store-credit-c
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
 const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-intents-api');
 const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit-card-details-api');
-
+const {sendOtpAPI} = require('../controller/common/send-otp-api');
 const handymanRoutes = (app) => {
   // login API
   app.post('/api/login', loginAPI);
 
   // verify handymanEmailId API
   app.post('/api/email-verification', emailVerificationAPI);
+
+  // Resend OTP to email API
+  app.post('/api/otp', sendOtpAPI);
 
   // register handyman API
   app.post('/api/register', registerAPI);
