@@ -125,7 +125,7 @@ const dbModel = async (sequelize) => {
   handymanInfo.hasMany(handymanCertificate, {'foreignKey':'handyman_id', 'as':'certificates'});
   handymanCertificate.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  handymanInfo.hasMany(handymanQuote, {'foreignKey':'handyman_id', 'as':'quotesResponses'});
+  handymanInfo.hasMany(handymanQuote, {'foreignKey':'handyman_id', 'as':'handymanQuote'});
   handymanQuote.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
   handymanInfo.hasOne(handymanIdentity, {'foreignKey':'handyman_id', 'as':'identityDetails'});
@@ -152,7 +152,7 @@ const dbModel = async (sequelize) => {
   invoiceDetails.hasOne(paymentDetails, {'foreignKey':'invoice_id', 'as':'paymentDetails'});
   paymentDetails.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'invoices'});
 
-  invoiceDetails.hasMany(invoiceItem, {'foreignKey':'invoice_id', 'as':'costBreakdown'});
+  invoiceDetails.hasMany(invoiceItem, {'foreignKey':'invoice_id', 'as':'invoiceItem'});
   invoiceItem.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'invoices'});
 
   // ========= USER =========
@@ -163,8 +163,8 @@ const dbModel = async (sequelize) => {
   user.hasMany(priceQuote, {'foreignKey':'user_id', 'as':'priceQuote'});
   priceQuote.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
-  priceQuote.hasMany(handymanQuote, {'foreignKey':'quote_id', 'as':'responses'});
-  handymanQuote.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'quote'});
+  priceQuote.hasMany(handymanQuote, {'foreignKey':'quote_id', 'as':'handymanQuote'});
+  handymanQuote.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
 
 
   // ========= BOOKING =========
@@ -192,8 +192,8 @@ const dbModel = async (sequelize) => {
 
   // ========= SERVICE =========
 
-  handymanQuote.hasMany(handymanQuoteItem, {'foreignKey':'quote_response_id', 'as':'handymanQuotesResponse'});
-  handymanQuoteItem.belongsTo(handymanQuote, {'foreignKey':'quote_response_id', 'as':'userQuotesRequest'});
+  handymanQuote.hasMany(handymanQuoteItem, {'foreignKey':'quote_response_id', 'as':'handymanQuoteItem'});
+  handymanQuoteItem.belongsTo(handymanQuote, {'foreignKey':'quote_response_id', 'as':'handymanQuote'});
 
   handymanServices.hasMany(booking, {'foreignKey':'service_id', 'as':'bookings'});
   booking.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
