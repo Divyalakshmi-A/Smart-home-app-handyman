@@ -49,7 +49,7 @@ const handymanQuoteItemModel = (sequelize, DataTypes) => {
         }
       }
     },
-    {'tableName':'invoice_item', 'timestamps':true}
+    {'tableName':'handyman_quote_item', 'timestamps':true}
   );
 
   return handymanQuoteItem;
