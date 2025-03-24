@@ -28,7 +28,7 @@ const updateServiceBookingStatusAPIDocs = {
       {
         'in':'body',
         'name':'body',
-        'description':'Status of service booking and comment.Comment is required only if the status is "Rejected" or "Cancelled" ',
+        'description':'Status of service booking and comment. Comment is required only if the status is "Rejected" or "Cancelled" ',
         'schema':{
           'type':'object',
           'properties':{
