@@ -128,6 +128,9 @@ const dbModel = async (sequelize) => {
   handymanInfo.hasMany(handymanQuote, {'foreignKey':'handyman_id', 'as':'handymanQuote'});
   handymanQuote.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
+  handymanInfo.hasMany(chat, {'foreignKey':'handyman_id', 'as':'chat'});
+  chat.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
+
   handymanInfo.hasOne(handymanIdentity, {'foreignKey':'handyman_id', 'as':'identityDetails'});
   handymanIdentity.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
@@ -163,6 +166,9 @@ const dbModel = async (sequelize) => {
   user.hasMany(priceQuote, {'foreignKey':'user_id', 'as':'priceQuote'});
   priceQuote.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
+  user.hasMany(chat, {'foreignKey':'user_id', 'as':'chat'});
+  chat.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
+
   priceQuote.hasMany(handymanQuote, {'foreignKey':'quote_id', 'as':'handymanQuote'});
   handymanQuote.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
 
@@ -181,7 +187,7 @@ const dbModel = async (sequelize) => {
   booking.hasOne(serviceProof, {'foreignKey':'booking_id', 'as':'serviceProof'});
   serviceProof.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
 
-  booking.hasOne(chat, {'foreignKey':'booking_id', 'as':'chat'});
+  booking.hasMany(chat, {'foreignKey':'booking_id', 'as':'chat'});
   chat.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
 
   serviceProof.hasMany(serviceCompletionProof, {'foreignKey':'proof_id', 'as':'serviceCompletionProof'});
@@ -203,12 +209,12 @@ const dbModel = async (sequelize) => {
 
   // ========= MESSAGING =========
 
-  message.hasOne(chat, {'foreignKey':'message_id', 'as':'chat'});
-  chat.belongsTo(message, {'foreignKey':'message_id', 'as':'message'});
+  chat.hasMany(message, {'foreignKey':'chat_id', 'as':'message'});
+  message.belongsTo(chat, {'foreignKey':'chat_id', 'as':'chat'});
 
-  chat.belongsTo(user, {'foreignKey':'sender_id', 'as':'senderUser', 'scope':{'sender_type':'user'}});
+  message.belongsTo(user, {'foreignKey':'sender_id', 'as':'senderUser', 'scope':{'sender_type':'user'}});
 
-  chat.belongsTo(handymanInfo, {'foreignKey':'sender_id', 'as':'senderHandyman', 'scope':{'sender_type':'handyman'}});
+  message.belongsTo(handymanInfo, {'foreignKey':'sender_id', 'as':'senderHandyman', 'scope':{'sender_type':'handyman'}});
 
   // ========= ADMIN =========
 
