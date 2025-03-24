@@ -129,7 +129,7 @@ const registerAPIDocs = {
       },
       {
         'in':'formData',
-        'name':'providingServices',
+        'name':'providingServices[]',
         'type':'array',
         'items':{'type':'string', 'example':'1'},
         'description':'Services provided by the handyman.'
@@ -156,7 +156,7 @@ const registerAPIDocs = {
       },
       {
         'in':'formData',
-        'name':'languagesKnown',
+        'name':'languagesKnown[]',
         'type':'array',
         'items':{'type':'string', 'example':'en'},
         'description':'Languages the handyman can speak in languange code.'
@@ -170,13 +170,23 @@ const registerAPIDocs = {
       },
       {
         'in':'formData',
-        'name':'serviceAreas',
+        'name':'serviceAreas[]',
         'type':'array',
         'items':{
           'type':'object',
           'properties':{
-            'state':{'type':'string', 'example':'California'},
-            'city':{'type':'string', 'example':'Los Angeles'}
+            'state':{
+              'in':'formData',
+              'name':'state',
+              'type':'string',
+              'example':'California'
+            },
+            'city':{
+              'in':'formData',
+              'name':'city',
+              'type':'string',
+              'example':'Los Angeles'
+            }
           }
         },
         'collectionFormat':'multi',
