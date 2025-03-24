@@ -1,4 +1,4 @@
-const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+const {internalServerResponse} = require('../../common-responses');
 
 /**
  * Get Credit Card Details API swagger document
@@ -53,7 +53,6 @@ const getCreditCardDetailsAPIDocs = {
         }
       }
     },
-    '422':validationErrorResponse,
     '500':internalServerResponse
   }
 };

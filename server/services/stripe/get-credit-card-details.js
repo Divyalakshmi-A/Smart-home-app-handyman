@@ -1,4 +1,5 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const Stripe = require('stripe');
+
 const dbmodel = require('../../models/db-connection');
 
 /**
@@ -9,6 +10,8 @@ const dbmodel = require('../../models/db-connection');
  */
 const getCreditCardDetails = async (handymanId) => {
   try {
+    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+    
     // Initialize database models
     const db = await dbmodel.initializeModels();
 
