@@ -19,7 +19,7 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
 
     // Fetch existing service booking details and extract raw json data
     const existingServiceBookingDetails = await db.booking.findOne({
-      'attributes':['booking_status', 'service_id', 'service_date', 'service_time'],
+      'attributes':['booking_status', 'service_id', 'service_date'],
       'where':{booking_id},
       'raw':true
     });
