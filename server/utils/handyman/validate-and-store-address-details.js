@@ -49,11 +49,13 @@ const validateAddress = async(handymanInfo) => {
       'state':handymanInfo?.state
     }];
 
+    // Validate postal code for given state and city
     await zipCode.validateZipcode({
       'postal_code':handymanInfo?.postalCode,
       'city':handymanInfo?.city,
       'state':handymanInfo?.state
     });
+
     // Check if the city belongs to the state
     const response = await validate.validateCitiesInStateList(checkCityandState);
     return response;
