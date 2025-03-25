@@ -22,13 +22,16 @@ const getDashboardDetails = async (handyman_id) => {
           {
             'model':db.invoiceDetails,
             'as':'invoices',
-            'required':false
+            'required':false,
+            'where':{
+              'payment_status':['Paid']
+            }
           }
         ]
       }
     ]
   });
-
+ 
   let completed_count = 0;
   let accepted_count = 0;
   let today_earnings = 0;
