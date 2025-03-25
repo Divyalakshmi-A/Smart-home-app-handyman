@@ -1,12 +1,14 @@
+
 const InvoiceDetailsProps = {
   'invoice_id':{'type':'integer', 'example':2},
-  'amount':{'type':'string', 'example':'150'},
-  'payment_status':{'type':'string', 'example':'Pending'},
-  'total_amount':{'type':'string', 'example':'165'},
-  'invoice_number':{'type':'string', 'example':'INV-2025001'},
-  'invoice_document':{'type':'string', 'example':''},
-  'due_date':{'type':'string', 'nullable':true},
-  'tax':{'type':'string', 'example':'15'}
+  'booking_id':{'type':'integer', 'example':1},
+  'duration':{'type':'number', 'example':2.5},
+  'tax':{'type':'number', 'example':15, 'nullable':true},
+  'total_amount':{'type':'number', 'example':165},
+  'due_date':{'type':'string', 'format':'date', 'example':'2023-12-31'},
+  'price_per_hour':{'type':'number', 'example':60},
+  'payment_status':{'type':'string', 'enum':['Pending', 'Paid', 'Confirmed'], 'example':'Pending'},
+  'invoice_document':{'type':'string', 'example':''}
 };
 
 const InvoiceDetailsSchema = {
@@ -15,9 +17,8 @@ const InvoiceDetailsSchema = {
     'properties':{
       ...InvoiceDetailsProps
     },
-    'required':['invoice_id', 'amount', 'payment_status', 'total_amount', 'tax', 'invoice_number', 'invoice_document']
+    'required':['invoice_id', 'booking_id', 'duration', 'total_amount', 'due_date', 'price_per_hour', 'payment_status']
   }
 };
 
 module.exports = {InvoiceDetailsSchema, InvoiceDetailsProps};
-  

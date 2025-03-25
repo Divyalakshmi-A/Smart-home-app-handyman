@@ -1,8 +1,8 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
-const {BookingProps} = require('../../schema/handyman-booking');
+const {BookingProps} = require('../../schema/booking');
 const {InvoiceDetailsProps} = require('../../schema/invoice-details');
 const {paymentDetailsProps} = require('../../schema/payment-details');
-const {InvoiceCostBreakdownProps} =require('../../schema/invoice-cost-breakdown');
+const {InvoiceItemProps} =require('../../schema/invoice-item');
 const {CustomerRatingProps} =require('../../schema/customer-rating');
 const {UserInfoProps} =require('../../schema/user-info');
 
@@ -67,35 +67,41 @@ const getSpecificBookingDetailsAPIDocs = {
               'type':'object',
               'properties':{
                 'invoice_id':InvoiceDetailsProps.invoice_id,
-                'invoice_number':InvoiceDetailsProps.invoice_number,
-                'invoice_document':InvoiceDetailsProps.invoice_document,
-                'amount':InvoiceDetailsProps.amount,
-                'payment_status':InvoiceDetailsProps.payment_status,
-                'total_amount':InvoiceDetailsProps.total_amount,
+                'booking_id':InvoiceDetailsProps.booking_id,
+                'duration':InvoiceDetailsProps.duration,
                 'tax':InvoiceDetailsProps.tax,
-                'created_at':InvoiceDetailsProps.created_at,
-                'updated_at':InvoiceDetailsProps.updated_at
-              },
-              'payment_details':{
+                'total_amount':InvoiceDetailsProps.total_amount,
+                'due_date':InvoiceDetailsProps.due_date,
+                'price_per_hour':InvoiceDetailsProps.price_per_hour,
+                'payment_status':InvoiceDetailsProps.payment_status,
+                'invoice_document':InvoiceDetailsProps.invoice_document
+              }
+            },
+            'payment_details':{
+              'type':'object',
+              'properties':{
+                'payment_id':paymentDetailsProps.payment_id,
+                'amount':paymentDetailsProps.amount,
+                'payment_method':paymentDetailsProps.payment_method,
+                'transaction_date':paymentDetailsProps.transaction_date,
+                'transaction_number':paymentDetailsProps.transaction_number,
+                'updated_at':paymentDetailsProps.updated_at,
+                'created_at':paymentDetailsProps.created_at
+              }
+            },
+            'invoice_items':{
+              'type':'array',
+              'items':{
                 'type':'object',
                 'properties':{
-                  'payment_id':paymentDetailsProps.payment_id,
-                  'amount':paymentDetailsProps.amount,
-                  'payment_method':paymentDetailsProps.payment_method,
-                  'transaction_date':paymentDetailsProps.transaction_date,
-                  'transaction_number':paymentDetailsProps.transaction_number,
-                  'updated_at':paymentDetailsProps.updated_at,
-                  'created_at':paymentDetailsProps.created_at
-                }
-              },
-              'invoice_items':{
-                'type':'array', 
-                'items':{
-                  'type':'object',
-                  'properties':{
-                    'description':InvoiceCostBreakdownProps.desciption,
-                    'amount':InvoiceCostBreakdownProps.amount
-                  }
+                  'invoice_item_id':InvoiceItemProps.invoice_item_id,
+                  'invoice_id':InvoiceItemProps.invoice_id,
+                  'item_name':InvoiceItemProps.item_name,
+                  'unit_cost':InvoiceItemProps.unit_cost,
+                  'quantity':InvoiceItemProps.quantity,
+                  'total_cost':InvoiceItemProps.total_cost,
+                  'created_at':InvoiceItemProps.created_at,
+                  'updated_at':InvoiceItemProps.updated_at
                 }
               }
             },
@@ -114,18 +120,18 @@ const getSpecificBookingDetailsAPIDocs = {
             }
           }
         }
-      }
-    },
-    '500':internalServerResponse,
-    '422':validationErrorResponse,
-    '404':{
-      'description':'Not found',
-      'schema':{
-        'type':'object',
-        'properties':{
-          'error':{
-            'type':'string',
-            'example':'Booking not found for this Handyman'
+      },
+      '500':internalServerResponse,
+      '422':validationErrorResponse,
+      '404':{
+        'description':'Not found',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'Booking not found for this Handyman'
+            }
           }
         }
       }

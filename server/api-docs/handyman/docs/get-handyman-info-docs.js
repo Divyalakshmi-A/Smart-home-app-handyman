@@ -4,7 +4,7 @@ const {HandymanIdentityProps} = require('../../schema/handyman-identity');
 const {HandymanInfoProps} = require('../../schema/handyman-info');
 const {HandymanServicesProps} = require('../../schema/handyman-services');
 const {IdentityTypeProps} = require('../../schema/identity-type');
-const {ServiceCategoryProps} = require('../../schema/service-categories');
+const {ServiceCategoryProps} = require('../../schema/service-category');
 
 /**
  * Get Handyman Info API swagger document

@@ -31,10 +31,10 @@ const validateZipcode = async (updatePersonalDetails) => {
 
     // Validate state
     if (locationData.state !== expectedState) throw {'status':400, 'message':`Postal code ${postal_code} does not match state ${state}.`};
-  
+
     // Validate city (ZIP code lookup returns one city, but ZIPs can cover multiple cities)
     if (!locationData.city.toLowerCase().includes(city.toLowerCase())) throw {'status':400, 'message':`City ${city} does not belong to postal code ${postal_code}.`};
-    
+
     return true;
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -51,10 +51,11 @@ const validateZipcode = async (updatePersonalDetails) => {
  * @param {string|null} profilePicturePath - The updated profile picture path or null if unchanged.
  * @param {Object} transaction - The Sequelize transaction object for atomic updates.
  * @param {Array<object>} existingHandymanInfo - It contains the handyman details
+ * @param {Boolean} isFileChanged -  Becomes true when there is any changes in the profile picture path.
  * @throws {Error} Throws an error if the database update fails.
  * @returns {Promise<void>} Resolves when the update is successful.
  */
-const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandymanInfo) => {
+const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profilePicturePath, transaction, existingHandymanInfo, isFileChanged) => {
   try {
     // Validate required fields based on type
     if (updatePersonalDetails.type === 'Individual' && (!updatePersonalDetails.first_name || !updatePersonalDetails.last_name)) throw {'status':400, 'message':'First name and last name are required for Individual type.'};
@@ -77,7 +78,6 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
       'about_me':existingHandymanInfo.about_me,
       'referral_code':existingHandymanInfo.referral_code,
       'year_of_experience':existingHandymanInfo.year_of_experience,
-      'profile_picture_path':existingHandymanInfo.profile_picture_path,
       'address_line1':existingHandymanAddress.address_line1,
       'address_line2':existingHandymanAddress.address_line2,
       'state':existingHandymanAddress.state,
@@ -99,7 +99,6 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
       'about_me':updatePersonalDetails.about_me,
       'referral_code':updatePersonalDetails.referral_code || null,
       'year_of_experience':updatePersonalDetails.year_of_experience,
-      'profile_picture_path':profilePicturePath,
       'address_line1':updatePersonalDetails.address_line1,
       'address_line2':updatePersonalDetails.address_line2 || null,
       'state':updatePersonalDetails.state,
@@ -116,11 +115,11 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
     const isAllValuesMatch = Object.entries(existingValues).every(
       ([key, value]) => String(value) === String(incomingValues[key]));
 
-    if (isAllValuesMatch) throw {'status':400, 'message':'No changes to update.'};
+    if (isAllValuesMatch && !isFileChanged) throw {'status':400, 'message':'No changes to update.'};
 
     // Validate that contact numbers are different
     if (updatePersonalDetails.contact_number === updatePersonalDetails.alternate_contact_number) throw {'status':400, 'message':'Contact number and alternate contact number cannot be the same. Please provide an alternate number.'};
-    
+
     // Initialize empty object to update individual or business details
     const updateFields = {};
 

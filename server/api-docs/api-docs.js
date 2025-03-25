@@ -8,15 +8,15 @@ const {HandymanAddressSchema} =require('../api-docs/schema/handyman-address');
 const {HandymanIdentitySchema} =require('../api-docs/schema/handyman-identity');
 const {HandymanServicesSchema} =require('../api-docs/schema/handyman-services');
 const {IdentityTypeSchema} =require('../api-docs/schema/identity-type');
-const {ServiceCategorySchema} =require('../api-docs/schema/service-categories');
+const {ServiceCategorySchema} =require('../api-docs/schema/service-category');
 const {HandymanInsuranceSchema} = require('../api-docs/schema/handyman-insurance');
 const {InsuranceTypeSchema} = require('../api-docs/schema/insurance-type');
 const {HandymanLanguageSchema} = require('../api-docs/schema/handyman-languages');
 const {HandymanCertificateSchema} =require('../api-docs/schema/handyman-certification');
 const {PaymentDetailsSchema} =require('../api-docs/schema/payment-details');
 const {InvoiceDetailsSchema} =require('../api-docs/schema/invoice-details');
-const {BookingSchema} =require('../api-docs/schema/handyman-booking');
-const {InvoiceCostBreakdownSchema} =require('../api-docs/schema/invoice-cost-breakdown');
+const {BookingSchema} =require('../api-docs/schema/booking');
+const {InvoiceItemSchema} =require('../api-docs/schema/invoice-item');
 const {CustomerRatingSchema} =require('../api-docs/schema/customer-rating');
 const {UserInfoSchema} = require('../api-docs/schema/user-info');
 
@@ -51,12 +51,11 @@ const apiDocs = {
     ...ServiceCategorySchema,
     ...HandymanLanguageSchema,
     ...IdentityTypeSchema,
-    ...ServiceCategorySchema,
     ...HandymanCertificateSchema,
     ...PaymentDetailsSchema,
     ...InvoiceDetailsSchema,
     ...BookingSchema,
-    ...InvoiceCostBreakdownSchema,
+    ...InvoiceItemSchema,
     ...CustomerRatingSchema,
     ...UserInfoSchema
   }

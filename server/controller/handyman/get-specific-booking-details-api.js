@@ -29,10 +29,10 @@ const getSpecificBookingDetailsAPI = async (req, res) => {
     // Get the booking ID from request parameters
     const {booking_id} = req.params;
 
-    // Extract handyman ID from the authenticated token
+    // Extracting handyman_id from the request object
     const handyman_id = req?.handyman?.handyman_id; 
 
-    // Validate the request body using AJV and the defined JSON Schema
+    // Ajv validation to prevent XSS attack and spam
     ajvMethod.ajvValidation(req.params, paramsJSONSchema);
 
     // passing the handyman ID and booking ID to the query

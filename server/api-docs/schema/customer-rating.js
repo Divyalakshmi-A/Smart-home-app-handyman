@@ -1,4 +1,4 @@
-const {BookingProps} =require('../schema/handyman-booking');
+const {BookingProps} = require('../schema/booking');
 
 const CustomerRatingProps = {
   'rating_id':{
@@ -28,11 +28,7 @@ const CustomerRatingProps = {
     'required':true,
     'example':'2023-01-16T10:00:00Z'
   },
-  'booking_id':{
-    'type':BookingProps['booking_id'].type,
-    'required':BookingProps['booking_id'].required,
-    'example':BookingProps['booking_id'].example
-  }
+  'booking_id':BookingProps['booking_id']
 };
 
 const CustomerRatingSchema = {

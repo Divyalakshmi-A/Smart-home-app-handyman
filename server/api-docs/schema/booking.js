@@ -1,4 +1,4 @@
-const {HandymanServicesProps} = require('../schema/handyman-services');
+const {HandymanServicesProps} = require('./handyman-services');
 
 const BookingProps = {
   'booking_id':{
@@ -11,11 +11,7 @@ const BookingProps = {
     'required':true,
     'example':2
   },
-  'service_id':{
-    'type':HandymanServicesProps['service_id'].type,
-    'required':HandymanServicesProps['service_id'].required,
-    'example':HandymanServicesProps['service_id'].example
-  },
+  'service_id':HandymanServicesProps['service_id'],
   'address_line1':{
     'type':'string',
     'required':true,
