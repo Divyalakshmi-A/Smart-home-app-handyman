@@ -10,7 +10,8 @@ const handymanIdentityModel = (sequelize, DataTypes) => {
       'identity_id':{
         'type':DataTypes.INTEGER,
         'primaryKey':true,
-        'autoIncrement':true
+        'autoIncrement':true,
+        'allowNull':false
       },
       'handyman_id':{
         'type':DataTypes.INTEGER,
