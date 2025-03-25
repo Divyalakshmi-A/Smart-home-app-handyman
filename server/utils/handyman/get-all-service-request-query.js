@@ -40,7 +40,7 @@ const getAllServiceRequestQuery = (status) => {
       LEFT JOIN handyman_pricing hp ON b.service_id = hp.service_id 
       LEFT JOIN invoice_details i ON b.booking_id = i.booking_id
       LEFT JOIN invoice_item icb ON i.invoice_id = icb.invoice_id
-      WHERE hs.handyman_id = 23 AND hs.is_active=true`;
+      WHERE hs.handyman_id = $1 AND hs.is_active=true`;
 
     /**
      * Applies a status filter:
