@@ -63,7 +63,8 @@ const getHandymanInfoAPIDocs = {
                 'city':HandymanAddressProps.city,
                 'postal_code':HandymanAddressProps.postal_code,
                 'country':HandymanAddressProps.country, 
-                'land_mark':HandymanAddressProps.land_mark
+                'land_mark':HandymanAddressProps.land_mark,
+                'state_code':{'type':'string', 'example':'CA'}
               }
             },
             'identityDetails':{
