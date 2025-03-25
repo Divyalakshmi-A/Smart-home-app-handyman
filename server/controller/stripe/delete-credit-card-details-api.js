@@ -38,7 +38,7 @@ const deleteCreditCardDetailsAPI = async (req, res) => {
     // To delete the credit card details for a specific handyman pass the credit card id and handyman id
     const response = await stripe.deleteCreditCardDetails(credit_card_id, handyman_id);
 
-    return res.status(response.status).json({'message':response.message});
+    return res.status(200).json({'message':response.message});
   } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});
     else if (error?.message) return res.status(500).json({'error':error.message});
