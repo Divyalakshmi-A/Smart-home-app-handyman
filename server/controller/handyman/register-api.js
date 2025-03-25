@@ -52,8 +52,6 @@ const registerAPI = async (req, res) => {
     // Extract uploaded files from the request
     const handymanFileDetails = req.files;
 
-    console.log(handymanInfo);
-
     // Sending data to ajv Validation
     ajv.ajvValidation({...handymanInfo, handymanFileDetails}, bodyJSONSchema);
 

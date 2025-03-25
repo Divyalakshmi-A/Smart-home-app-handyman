@@ -1,5 +1,5 @@
 const validate = require('./validate-cities-in-state-list');
-
+const zipCode = require('./update-handyman-info');
 /**
  * Stores the address of a handyman in the database.
  *
@@ -49,6 +49,11 @@ const validateAddress = async(handymanInfo) => {
       'state':handymanInfo?.state
     }];
 
+    await zipCode.validateZipcode({
+      'postal_code':handymanInfo?.postalCode,
+      'city':handymanInfo?.city,
+      'state':handymanInfo?.state
+    });
     // Check if the city belongs to the state
     const response = await validate.validateCitiesInStateList(checkCityandState);
     return response;
