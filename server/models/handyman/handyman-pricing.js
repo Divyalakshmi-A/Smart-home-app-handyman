@@ -15,7 +15,7 @@ const handymanPricingModel = (sequelize, DataTypes) => {
     'service_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
-    },
+    },  
     'base_charge':{
       'type':DataTypes.DECIMAL,
       'allowNull':false
