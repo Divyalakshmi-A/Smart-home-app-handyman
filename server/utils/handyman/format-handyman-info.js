@@ -62,7 +62,8 @@ const formatHandymanInfo = (handymanInfo) => {
         'city':handymanInfo.addresses.city || null,
         'postal_code':handymanInfo.addresses.postal_code || null,
         'country':handymanInfo.addresses.country || null,
-        'land_mark':handymanInfo.addresses.land_mark || null
+        'land_mark':handymanInfo.addresses.land_mark || null,
+        'state_code':getStateCode(handymanInfo.addresses.state) || null
       }
       : null,
     'identityDetails':handymanInfo?.identityDetails
@@ -102,6 +103,7 @@ const formatHandymanInfo = (handymanInfo) => {
       'city':area?.city || null,
       'state':area?.state || null,
       'state_code':getStateCode(area?.state) || null
+      
     })) || [],
     'language_proficiencies':handymanInfo?.languageProficiencies?.map((language) => ({
       'language_id':language?.handyman_language_id || null,
