@@ -49,7 +49,7 @@ const handymanQuotesModel = (sequelize, DataTypes) => {
       'allowNull':false
     }
   }, {
-    'tableName':'handyman_quotes_response', 'timestamps':true});
+    'tableName':'handyman_quote', 'timestamps':true});
 
   return HandymanQuotes;
 };
