@@ -12,7 +12,7 @@ const properties = {
   }
 };
 const paramsJsonSchema = {
-  'title':'Root', 
+  'title':'Root',
   'type':'object',
   'required':['license_id'],
   'properties':properties,
@@ -31,7 +31,7 @@ const deleteLicenseDetailsAPI = async (req, res) => {
     // Get license id from the params
     const {license_id} = req.params;
 
-    // Validate request parameters against JSON schema 
+    // Validate request parameters against JSON schema
     ajv.ajvValidation(req.params, paramsJsonSchema);
 
     // Passing the license id and handyman id for deleting the license

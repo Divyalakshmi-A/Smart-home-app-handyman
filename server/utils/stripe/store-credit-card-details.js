@@ -1,4 +1,4 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const Stripe = require('stripe');
 
 /**
  * Stores credit card details in the database
@@ -41,6 +41,8 @@ const storeCreditCardInDb = async(handymanDetail, db) => {
  */
 const storeCreditCardDetails = async (handymanDetail, db, token) => {
   try {
+    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+    
     // Create customer in stripe and add credit card details using source.
     const customer = await stripe.customers.create({
       'name':handymanDetail?.first_name,
@@ -65,7 +67,7 @@ const storeCreditCardDetails = async (handymanDetail, db, token) => {
 };
 
 /**
- * Validates if a handyman's credit card details is already stored in the database
+ * Validates if a handyman's credit card details is already stored in the database.
  *
  * @param {Object} handymanDetails - Handyman details containing handyman_id.
  * @param {Object} db - Database instance to check for existing credit card details.

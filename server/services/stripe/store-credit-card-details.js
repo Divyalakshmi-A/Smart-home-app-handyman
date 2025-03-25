@@ -1,5 +1,5 @@
 const model = require('../../models/db-connection');
-const utils = require('../../utils/handyman/store-credit-card-details');
+const utils = require('../../utils/stripe/store-credit-card-details');
 
 /**
  * Stores handyman's credit card details.

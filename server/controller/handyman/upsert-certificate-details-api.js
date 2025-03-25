@@ -43,9 +43,7 @@ const properties = {
     'examples':[
       '1'
     ],
-    'pattern':'^[0-9]+$',
-    'minLength':1,
-    'maxLength':2
+    'pattern':'^[0-9]+$'
   },
   'certificate_expiry_date':{
     '$id':'#root/certificateExpiryDate',    
@@ -78,7 +76,7 @@ const properties = {
       'mimetype':{
         '$id':'#root/file/mimetype',
         'type':'string',
-        'enum':['image/jpeg', 'image/png', 'image/jpg', 'video/mp4']
+        'enum':['image/jpeg', 'image/png', 'image/jpg', 'application/pdf']
       },
       'size':{
         '$id':'#root/file/size',

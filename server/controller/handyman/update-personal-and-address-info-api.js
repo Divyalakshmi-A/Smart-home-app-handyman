@@ -26,10 +26,12 @@ const properties = {
   },
   'alternate_contact_number':{
     'title':'Alternate Contact Number',
-    'type':'string',
-    'default':'',
-    'examples':['+1 123-456-7890'],
-    'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$'
+    'oneOf':[
+      {'type':'string', 'pattern':'^(\\+1\\s?)?(\\(?\\d{3}\\)?[-.\\s]?)?\\d{3}[-.\\s]?\\d{4}$'},
+      {'type':'string', 'enum':['']},
+      {'type':'null'}
+    ],
+    'examples':['+1 123-456-7890']
   },
   'type':{
     'title':'type',
@@ -53,7 +55,7 @@ const properties = {
   },
   'referral_code':{
     'title':'Referral Code',
-    'type':'string',
+    'type':['string', 'null'],
     'examples':['1E4FT5']
   },
   'about_me':{
@@ -73,10 +75,10 @@ const properties = {
   },
   'address_line2':{
     'title':'Address Line2',
-    'type':'string',
+    'type':['string', 'null'],
     'examples':['5/100 Main St'],
-    'pattern':'^.{5,255}$',
-    'minLength':5,
+    'pattern':'^.{0,255}$',
+    'minLength':0,
     'maxLength':255
   },
   'state':{
@@ -91,7 +93,7 @@ const properties = {
     'title':'City',
     'type':'string',
     'examples':['Los Angeles'],
-    'pattern':'^(?! )[A-Za-z ]{2,40}$',
+    'pattern':'^(?! )[\\p{L}\'’‘ʻ\\-\\.\\s]{2,50}$',
     'minLength':2,
     'maxLength':40
   },
@@ -113,7 +115,7 @@ const properties = {
   },
   'land_mark':{
     'title':'Landmark',
-    'type':'string',
+    'type':['string', 'null'],
     'examples':['Near Dominos Pizza'],
     'maxLength':255
   },
@@ -194,7 +196,12 @@ const updatePersonalAndAddressInfoAPI = async (req, res) => {
 
     const updatePersonalDetails = req.body;
 
+    const existingHandymanInfo = req.handyman;
+
     const file = req.files?.[0] || null;
+
+    // Limit the number of files to be uploaded
+    if (req.files?.length > 1) throw {'message':'Limit exceeded. Only one profile picture can be uploaded', 'status':400};
 
     // If file is not present, remove it from validation to avoid errors
     const validationData = {...updatePersonalDetails};
@@ -205,7 +212,7 @@ const updatePersonalAndAddressInfoAPI = async (req, res) => {
     ajvMethod.ajvValidation(validationData, bodyJSONSchema);
 
     // Call the function to update the handyman personal info
-    const response = await handyman.updatePersonalAndAddressInfo(handyman_id, updatePersonalDetails, file);
+    const response = await handyman.updatePersonalAndAddressInfo(handyman_id, updatePersonalDetails, file, existingHandymanInfo);
 
     return res.status(200).json({...response});
   } catch (error) {

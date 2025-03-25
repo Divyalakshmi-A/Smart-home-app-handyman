@@ -67,11 +67,6 @@ const getAllServiceRequestDetailsAPIDocs = {
                     'example':'Service Completed',
                     'description':'The status of the booking'
                   },
-                  'payment_status':{
-                    'type':'string',
-                    'example':'Payment Completed',
-                    'description':'The status of the payment'
-                  },
                   'address_line1':{
                     'type':'string',
                     'example':'123 dummy st',
@@ -107,11 +102,6 @@ const getAllServiceRequestDetailsAPIDocs = {
                     'example':'0987654321',
                     'description':'The alternate contact number of the user'
                   },
-                  'service_time':{
-                    'type':'string',
-                    'example':'09:00:00',
-                    'description':'The service time'
-                  },
                   'service_date':{
                     'type':'string',
                     'example':'2025-02-09',
@@ -143,15 +133,15 @@ const getAllServiceRequestDetailsAPIDocs = {
                         'example':1,
                         'description':'The ID of the invoice'
                       },
-                      'invoice_number':{
+                      'duration':{
                         'type':'string',
-                        'example':'INV-2025001',
-                        'description':'The number of the invoice'
+                        'example':'5',
+                        'description':'The duration of the invoice'
                       },
-                      'amount':{
+                      'price_per_hour':{
                         'type':'string',
                         'example':'100',
-                        'description':'The amount of the invoice'
+                        'description':'The price per hour of the invoice'
                       },
                       'tax':{
                         'type':'string',
@@ -163,20 +153,35 @@ const getAllServiceRequestDetailsAPIDocs = {
                         'example':'110',
                         'description':'The total amount of the invoice'
                       },
-                      'cost_breakdown':{
+                      'payment_status':{
+                        'type':'string',
+                        'example':'Paid',
+                        'description':'The payment status of the invoice'
+                      },
+                      'invoice_items':{
                         'type':'array',
                         'items':{
                           'type':'object',
                           'properties':{
-                            'amount':{
-                              'type':'string',
-                              'example':'80',
-                              'description':'The cost amount'
+                            'quantity':{
+                              'type':'integer',
+                              'example':1,
+                              'description':'The quantity of the invoice item'
                             },
-                            'description':{
+                            'item_name':{
                               'type':'string',
-                              'example':'material charge',
-                              'description':'The description of the cost'
+                              'example':'Smart Home Device Installation & setup',
+                              'description':'The name of the invoice item'
+                            },
+                            'unit_cost':{
+                              'type':'string',
+                              'example':'100',
+                              'description':'The unit cost of the invoice item'
+                            },
+                            'total_cost':{
+                              'type':'string',
+                              'example':'100',
+                              'description':'The total cost of the invoice item'
                             }
                           }
                         }

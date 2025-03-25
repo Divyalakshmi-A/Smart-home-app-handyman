@@ -92,6 +92,7 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
     const deletePricingIds = [];
     let deactivatedCount = 0;
     let newlyActivatedCount = 0;
+    let hasChanges = false; 
 
     /**
      * Process the handyman's services for update.
@@ -103,10 +104,16 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
     for (const service of preferredServices) {
       const {service_id, category_id} = service;
       const existingService = serviceDetails.get(category_id);
+    
+      // Validate service_id if provided and ensure it's assigned to the correct category_id
+      if (service_id) {
+        const matchingService = existingServices.find(service => service.service_id === service_id);
+        
+        if (!matchingService) throw {'status':400, 'message':'Service ID does not exist.'};
+                
+        if (matchingService.category_id !== category_id)  throw {'status':400, 'message':'Service ID does not match the assigned category.'};
+      }
 
-      // Validate service_id if provided
-      if (service_id && !existingServices.some(service => service.service_id === service_id)) throw {'status':400, 'message':'Service ID does not exist.'};
-            
       /**
        * Case 1:
        * If the category exists but is currently inactive, reactivate it.
@@ -132,6 +139,7 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
           'is_active':true
         });
         newlyActivatedCount++;
+        hasChanges = true;
       } else if (!existingService) {
         upsertServices.push({
           handyman_id,
@@ -140,7 +148,8 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
           'is_active':true
         });
         newlyActivatedCount++;
-      } else if (service_id) {
+        hasChanges = true;
+      } else if (service_id && existingService.is_active) {
         upsertServices.push({
           handyman_id,
           service_id,
@@ -149,8 +158,12 @@ const updatePreferredServiceDetails = async (db, handyman_id, preferredServices,
         });
         deletePricingIds.push(service_id);
         deactivatedCount++;
-      } else throw {'status':400, 'message':'Invalid Input.'};
+        hasChanges = true;
+      } 
     }
+
+    if (!hasChanges) throw {'status':400, 'message':'No changes to update.'};
+    
     if (newlyActivatedCount === 0){
       if (activeServicesCount - deactivatedCount <= 0) throw {'status':400, 'message':'Handyman must have at least one active service.'};
     }

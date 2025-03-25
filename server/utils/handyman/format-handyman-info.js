@@ -103,7 +103,6 @@ const formatHandymanInfo = (handymanInfo) => {
       'city':area?.city || null,
       'state':area?.state || null,
       'state_code':getStateCode(area?.state) || null
-      
     })) || [],
     'language_proficiencies':handymanInfo?.languageProficiencies?.map((language) => ({
       'language_id':language?.handyman_language_id || null,

@@ -13,8 +13,10 @@ const createOrUpdateInsuranceAPIDocs = {
         'in':'header',
         'required':true,
         'description':'Bearer token for authorization',
-        'type':'string',
-        'example':'Bearer <token>'
+        'schema':{
+          'type':'string',
+          'example':'Bearer <token>'
+        }
       },
       {
         'name':'insurance_id',
