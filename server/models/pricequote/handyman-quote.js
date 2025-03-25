@@ -24,11 +24,15 @@ const handymanQuotesModel = (sequelize, DataTypes) => {
       'type':DataTypes.ENUM('Pending', 'Quoted', 'Accepted', 'Rejected', 'Expired', 'Cancelled'),
       'allowNull':false
     },
-    'estimated_duration':{
+    'duration':{
       'type':DataTypes.DECIMAL,
       'allowNull':false
     },
     'price_per_hour':{
+      'type':DataTypes.DECIMAL,
+      'allowNull':false
+    },
+    'total_cost':{
       'type':DataTypes.DECIMAL,
       'allowNull':true
     },

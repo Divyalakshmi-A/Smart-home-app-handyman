@@ -38,6 +38,7 @@ const {handymanQuotesModel} = require('../models/pricequote/handyman-quote');
 const {handymanQuoteItemModel} = require('../models/pricequote/handyman-quote-items');
 const {priceQuoteModel} = require('../models/pricequote/price-quotes');
 const {portfolioMediaModel} = require('../models/handyman/handyman-portfolio-media');
+const {addressModel} = require('../models/user/address');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -86,6 +87,7 @@ const dbModel = async (sequelize) => {
   const handymanQuoteItem = handymanQuoteItemModel(sequelize, Sequelize.DataTypes);
   const handymanQuote = handymanQuotesModel(sequelize, Sequelize.DataTypes);
   const portfolioMedia = portfolioMediaModel(sequelize, Sequelize.DataTypes);
+  const address = addressModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -193,8 +195,11 @@ const dbModel = async (sequelize) => {
   serviceProof.hasMany(serviceCompletionProof, {'foreignKey':'proof_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(serviceProof, {'foreignKey':'proof_id', 'as':'serviceProof'});
 
-  handymanPortfolio.hasMany(portfolioMedia, {'foreignKey':'portfolio_id', 'as':'handymanPortfolio'});
-  portfolioMedia.belongsTo(handymanPortfolio, {'foreignKey':'portfolio_id', 'as':'portfolioMedia'});
+  handymanPortfolio.hasMany(portfolioMedia, {'foreignKey':'portfolio_id', 'as':'portfolioMedia'});
+  portfolioMedia.belongsTo(handymanPortfolio, {'foreignKey':'portfolio_id', 'as':'handymanPortfolio'});
+  
+  address.hasMany(priceQuote, {'foreignKey':'address_id', 'as':'priceQuote'});
+  priceQuote.belongsTo(address, {'foreignKey':'address_id', 'as':'address'});
 
   // ========= SERVICE =========
 
@@ -231,7 +236,7 @@ const dbModel = async (sequelize) => {
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, customerRating, invoiceDetails,
     paymentDetails, user, adminBankDetails,
-    adminInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia
+    adminInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address
   };
 
   // Sync all models with the database

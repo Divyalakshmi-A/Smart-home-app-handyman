@@ -16,13 +16,13 @@ const invoiceDetailsModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'estimated_duration':{
+    'duration':{
       'type':DataTypes.DECIMAL,
       'allowNull':false
     },
     'tax':{
       'type':DataTypes.DECIMAL,
-      'allowNull':false
+      'allowNull':true
     },
     'total_amount':{
       'type':DataTypes.DECIMAL,

@@ -14,11 +14,11 @@ const handymanQuoteItemModel = (sequelize, DataTypes) => {
       },
       'quote_response_id':{
         'type':DataTypes.INTEGER,
-        'allowNull':true
+        'allowNull':false
       },
       'item_name':{
         'type':DataTypes.STRING,
-        'allowNull':true
+        'allowNull':false
       },
       'unit_cost':{
         'type':DataTypes.DECIMAL(10, 2),
@@ -38,6 +38,13 @@ const handymanQuoteItemModel = (sequelize, DataTypes) => {
         'type':DataTypes.DECIMAL(10, 2),
         'allowNull':false,
         'validate':{
+          /**
+           * The validation works as follows:
+           * - It ensures that unit_cost and quantity are defined.
+           * - Computes the expected total cost (unit_cost * quantity).
+           * - Compares the expected value with the provided total_cost.
+           * - Throws an error if there is a mismatch 
+           */
           isValidTotalCost(value) {
             if (this.unit_cost && this.quantity) {
               const expectedTotal = this.unit_cost * this.quantity;
