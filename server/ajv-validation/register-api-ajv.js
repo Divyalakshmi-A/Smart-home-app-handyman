@@ -46,7 +46,7 @@ const registerationProperties = {
     'examples':[
       'LLC'
     ],
-    'enum':['LLC', 'Sole propriertorship', 'S-CORP', 'C-CORP']
+    'enum':['LLC', 'Sole proprietorship', 'S-CORP', 'C-CORP']
   },
   'aboutMe':{
     '$id':'#root/aboutMe',
