@@ -1,5 +1,6 @@
 const validate = require('./validate-cities-in-state-list');
 const zipCode = require('./update-handyman-info');
+
 /**
  * Stores the address of a handyman in the database.
  *
