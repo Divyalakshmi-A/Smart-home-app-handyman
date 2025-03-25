@@ -71,6 +71,4 @@ const sendOtpAPI = async(req, res) => {
   }
 };
 
-module.exports = {
-  sendOtpAPI
-};
+module.exports = {sendOtpAPI};

@@ -56,6 +56,4 @@ const sendOtpAPIDocs = {
   }
 };
 
-module.exports = {
-  sendOtpAPIDocs
-};
+module.exports = {sendOtpAPIDocs};

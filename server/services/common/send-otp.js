@@ -13,7 +13,7 @@ const hashOTP = require('../../utils/common/hash-password');
  * @param {boolean} isAnsweredTheQuestions - If the handyman attended the preference question it turns false otherwise it turns true
  * @returns {object} A response object containing a message and a token.
  */
-const generateAndSendOTP = async (email_id, handyman_id, is_verified, templateId, isAnsweredTheQuestions) => {
+const generateAndSendOTP = async (email_id, handyman_id, is_verified, templateId) => {
   try {
     // Generate OTP -- numeric 4-digit
     const otp = Math.floor(1000 + Math.random() * 9000).toString();
@@ -29,7 +29,7 @@ const generateAndSendOTP = async (email_id, handyman_id, is_verified, templateId
       const hashedOTP = await hashOTP.hashPassword(otp);
 
       // Create a JWT token with the OTP, handyman ID, email ID  and verification status
-      const tokenData = {handyman_id, is_verified, 'otp':hashedOTP, email_id, 'is_new_handyman':isAnsweredTheQuestions ? false :true};
+      const tokenData = {handyman_id, is_verified, 'otp':hashedOTP, email_id};
       const token = jwt.sign(tokenData, process.env.JWT_SECRET);
 
       // Return success response with token
@@ -40,6 +40,4 @@ const generateAndSendOTP = async (email_id, handyman_id, is_verified, templateId
   }
 };
 
-module.exports = {
-  generateAndSendOTP
-};
+module.exports = {generateAndSendOTP};
