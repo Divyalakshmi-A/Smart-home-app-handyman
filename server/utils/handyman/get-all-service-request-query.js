@@ -21,11 +21,11 @@ const getAllServiceRequestQuery = (status) => {
         hp.base_charge, hp.base_charge_type,
         array_agg(DISTINCT sc.category) AS service_names,
         COALESCE(i.invoice_id, NULL) AS invoice_id,
-        COALESCE(i.duration, NULL) AS invoice_duration,
-        COALESCE(i.price_per_hour, 0) AS invoice_price_per_hour,
-        COALESCE(i.tax, 0) AS invoice_tax,
-        COALESCE(i.total_amount, 0) AS invoice_total_amount,
-        COALESCE(i.payment_status, NULL) AS invoice_payment_status,
+        COALESCE(i.duration, NULL) AS duration,
+        COALESCE(i.price_per_hour, 0) AS price_per_hour,
+        COALESCE(i.tax, 0) AS tax,
+        COALESCE(i.total_amount, 0) AS total_amount,
+        COALESCE(i.payment_status, NULL) AS payment_status,
         COALESCE(
           json_agg(
             DISTINCT jsonb_build_object('total_cost', icb.total_cost,'item_name', icb.item_name, 'quantity', icb.quantity, 'unit_cost', icb.unit_cost)

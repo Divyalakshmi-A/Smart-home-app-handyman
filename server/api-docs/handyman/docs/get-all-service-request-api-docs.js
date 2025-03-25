@@ -158,7 +158,7 @@ const getAllServiceRequestDetailsAPIDocs = {
                         'example':'Paid',
                         'description':'The payment status of the invoice'
                       },
-                      'invoice_item':{
+                      'invoice_items':{
                         'type':'array',
                         'items':{
                           'type':'object',
