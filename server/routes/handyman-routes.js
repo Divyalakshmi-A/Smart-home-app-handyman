@@ -110,6 +110,7 @@ const handymanRoutes = (app) => {
 
   // Get specific Booking details of handyman
   app.get('/api/handyman/bookings/:booking_id', verifyToken, getSpecificBookingDetailsAPI);
+  
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details
