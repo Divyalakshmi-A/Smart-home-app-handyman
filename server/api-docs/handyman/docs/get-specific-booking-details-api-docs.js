@@ -123,14 +123,14 @@ const getSpecificBookingDetailsAPIDocs = {
       },
       '500':internalServerResponse,
       '422':validationErrorResponse,
-      '404':{
+      '400':{
         'description':'Not found',
         'schema':{
           'type':'object',
           'properties':{
             'error':{
               'type':'string',
-              'example':'Booking not found for this Handyman'
+              'example':'Booking not found'
             }
           }
         }

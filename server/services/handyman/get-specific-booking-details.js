@@ -1,7 +1,7 @@
 const model = require('../../models/db-connection');
 
 /**
- * Get specific handyman details including personal info, ratings, pricing, service area, working hours, certification, and customer reviews.
+ * Get specific handyman details including  Bookings, invoice_details, payment_details, invoice_item and user_rating
  * @param {number} booking_id - ID of the service.
  * @param {number} handyman_id - ID of the handyman.
  * @returns {object} - A structured object containing an specific Hanyman booking information
@@ -69,7 +69,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
 
     /**
      * Formats the  specific handyman  booking details into a structured object.
-     * Includes handymanbooking details, addressDetails, invoice details, services, payment details, invoice_cost_breakdown, user_rating.
+     * Includes handymanbooking details, invoice details, payment details, invoice_item, user_rating.
      */
     const bookingInfo = BookingDetails.bookings[0];
     const specificBookingDetails = {
