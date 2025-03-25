@@ -32,7 +32,7 @@ const getAllServiceRequestQuery = (status) => {
 
           ) FILTER (WHERE icb.invoice_id IS NOT NULL),
           '[]'::json
-        ) AS invoice_item
+        ) AS invoice_items
       FROM booking b
       LEFT JOIN "user_info" u ON b.user_id = u.user_id
       LEFT JOIN handyman_services hs ON b.service_id = hs.service_id
