@@ -12,7 +12,6 @@ const {handymanLicenseModel} = require('./handyman/handyman-license');
 const {handymanPortfolioModel} = require('./handyman/handyman-portfolio');
 const {handymanPricingModel} = require('./handyman/handyman-pricing');
 const {handymanProfileModel} = require('./handyman/handyman-profile');
-const {handymanQuotesResponseModel} = require('./handyman/handyman-quotes-response');
 const {handymanServiceAreaModel} = require('./handyman/handyman-service-area');
 const {handymanServicesModel} = require('./handyman/handyman-services');
 const {handymanWorkHoursModel} = require('./handyman/handyman-work-hours');
@@ -28,14 +27,18 @@ const {customerRatingModel} = require('./user/customer-rating');
 const {invoiceDetailsModel} = require('./user/invoice-details');
 const {paymentDetailsModel} = require('./user/payment-details');
 const {userModel} = require('./user/user-info');
-const {userQuotesRequestModel} = require('./user/user-quotes-request');
 const {adminBankDetailsModel} = require('./admin/admin-bank-details');
 const {adminInfoModel} = require('./admin/admin-info');
-const {messageModel} = require('./message/message');
-const {messageMediaModel} = require('./message/message-media');
-const {notificationModel} = require('../models/message/notification');
-const {invoiceCostBreakdownModel} = require('../models/user/invoice-cost-breakdown');
+const {chatModel} = require('./conversation/chat');
+const {messageModel} = require('./conversation/message');
+const {notificationModel} = require('./conversation/notification');
+const {invoiceItemModel} = require('./user/invoice-item');
 const {creditCardDetailsModel} = require('../models/handyman/credit-card-details');
+const {handymanQuotesModel} = require('../models/pricequote/handyman-quote');
+const {handymanQuoteItemModel} = require('../models/pricequote/handyman-quote-items');
+const {priceQuoteModel} = require('../models/pricequote/price-quotes');
+const {portfolioMediaModel} = require('../models/handyman/handyman-portfolio-media');
+const {addressModel} = require('../models/user/address');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -58,7 +61,6 @@ const dbModel = async (sequelize) => {
   const handymanPortfolio = handymanPortfolioModel(sequelize, Sequelize.DataTypes);
   const handymanPricing = handymanPricingModel(sequelize, Sequelize.DataTypes);
   const handymanProfile = handymanProfileModel(sequelize, Sequelize.DataTypes);
-  const handymanQuotesResponse = handymanQuotesResponseModel(sequelize, Sequelize.DataTypes);
   const handymanServiceArea = handymanServiceAreaModel(sequelize, Sequelize.DataTypes);
   const handymanServices = handymanServicesModel(sequelize, Sequelize.DataTypes);
   const handymanWorkHours = handymanWorkHoursModel(sequelize, Sequelize.DataTypes);
@@ -74,14 +76,18 @@ const dbModel = async (sequelize) => {
   const invoiceDetails = invoiceDetailsModel(sequelize, Sequelize.DataTypes);
   const paymentDetails = paymentDetailsModel(sequelize, Sequelize.DataTypes);
   const user = userModel(sequelize, Sequelize.DataTypes);
-  const userQuotesRequest = userQuotesRequestModel(sequelize, Sequelize.DataTypes);
   const adminBankDetails = adminBankDetailsModel(sequelize, Sequelize.DataTypes);
   const adminInfo = adminInfoModel(sequelize, Sequelize.DataTypes);
+  const chat = chatModel(sequelize, Sequelize.DataTypes);
   const message = messageModel(sequelize, Sequelize.DataTypes);
-  const messageMedia = messageMediaModel(sequelize, Sequelize.DataTypes);
   const notification = notificationModel(sequelize, Sequelize.DataTypes);
-  const invoiceCostBreakdown = invoiceCostBreakdownModel(sequelize, Sequelize.DataTypes);
+  const invoiceItem = invoiceItemModel(sequelize, Sequelize.DataTypes);
   const creditCardDetails = creditCardDetailsModel(sequelize, Sequelize.DataTypes);
+  const priceQuote = priceQuoteModel(sequelize, Sequelize.DataTypes);
+  const handymanQuoteItem = handymanQuoteItemModel(sequelize, Sequelize.DataTypes);
+  const handymanQuote = handymanQuotesModel(sequelize, Sequelize.DataTypes);
+  const portfolioMedia = portfolioMediaModel(sequelize, Sequelize.DataTypes);
+  const address = addressModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -118,14 +124,14 @@ const dbModel = async (sequelize) => {
   handymanInfo.hasOne(handymanProfile, {'foreignKey':'handyman_id', 'as':'profile'});
   handymanProfile.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  handymanInfo.hasMany(userQuotesRequest, {'foreignKey':'handyman_id', 'as':'quotesRequest'});
-  userQuotesRequest.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
-
   handymanInfo.hasMany(handymanCertificate, {'foreignKey':'handyman_id', 'as':'certificates'});
   handymanCertificate.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  handymanInfo.hasMany(handymanQuotesResponse, {'foreignKey':'handyman_id', 'as':'quotesResponses'});
-  handymanQuotesResponse.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
+  handymanInfo.hasMany(handymanQuote, {'foreignKey':'handyman_id', 'as':'handymanQuote'});
+  handymanQuote.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
+
+  handymanInfo.hasMany(chat, {'foreignKey':'handyman_id', 'as':'chat'});
+  chat.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
   handymanInfo.hasOne(handymanIdentity, {'foreignKey':'handyman_id', 'as':'identityDetails'});
   handymanIdentity.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
@@ -151,19 +157,22 @@ const dbModel = async (sequelize) => {
   invoiceDetails.hasOne(paymentDetails, {'foreignKey':'invoice_id', 'as':'paymentDetails'});
   paymentDetails.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'invoices'});
 
-  invoiceDetails.hasMany(invoiceCostBreakdown, {'foreignKey':'invoice_id', 'as':'costBreakdown'});
-  invoiceCostBreakdown.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'invoices'});
+  invoiceDetails.hasMany(invoiceItem, {'foreignKey':'invoice_id', 'as':'invoiceItem'});
+  invoiceItem.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'invoices'});
 
   // ========= USER =========
 
   user.hasMany(booking, {'foreignKey':'user_id', 'as':'bookings'});
   booking.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
-  user.hasMany(userQuotesRequest, {'foreignKey':'user_id', 'as':'quoteRequests'});
-  userQuotesRequest.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
+  user.hasMany(priceQuote, {'foreignKey':'user_id', 'as':'priceQuote'});
+  priceQuote.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
-  userQuotesRequest.hasMany(handymanQuotesResponse, {'foreignKey':'quote_id', 'as':'responses'});
-  handymanQuotesResponse.belongsTo(userQuotesRequest, {'foreignKey':'quote_id', 'as':'quote'});
+  user.hasMany(chat, {'foreignKey':'user_id', 'as':'chat'});
+  chat.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
+
+  priceQuote.hasMany(handymanQuote, {'foreignKey':'quote_id', 'as':'handymanQuote'});
+  handymanQuote.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
 
 
   // ========= BOOKING =========
@@ -180,13 +189,22 @@ const dbModel = async (sequelize) => {
   booking.hasOne(serviceProof, {'foreignKey':'booking_id', 'as':'serviceProof'});
   serviceProof.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
 
+  booking.hasMany(chat, {'foreignKey':'booking_id', 'as':'chat'});
+  chat.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
+
   serviceProof.hasMany(serviceCompletionProof, {'foreignKey':'proof_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(serviceProof, {'foreignKey':'proof_id', 'as':'serviceProof'});
 
+  handymanPortfolio.hasMany(portfolioMedia, {'foreignKey':'portfolio_id', 'as':'portfolioMedia'});
+  portfolioMedia.belongsTo(handymanPortfolio, {'foreignKey':'portfolio_id', 'as':'handymanPortfolio'});
+  
+  address.hasMany(priceQuote, {'foreignKey':'address_id', 'as':'priceQuote'});
+  priceQuote.belongsTo(address, {'foreignKey':'address_id', 'as':'address'});
+
   // ========= SERVICE =========
 
-  userQuotesRequest.hasMany(handymanQuotesResponse, {'foreignKey':'quote_id', 'as':'handymanQuotesResponse'});
-  handymanQuotesResponse.belongsTo(userQuotesRequest, {'foreignKey':'quote_id', 'as':'userQuotesRequest'});
+  handymanQuote.hasMany(handymanQuoteItem, {'foreignKey':'quote_response_id', 'as':'handymanQuoteItem'});
+  handymanQuoteItem.belongsTo(handymanQuote, {'foreignKey':'quote_response_id', 'as':'handymanQuote'});
 
   handymanServices.hasMany(booking, {'foreignKey':'service_id', 'as':'bookings'});
   booking.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
@@ -194,18 +212,17 @@ const dbModel = async (sequelize) => {
   handymanServices.hasOne(handymanPricing, {'foreignKey':'service_id', 'as':'handymanPricing'});
   handymanPricing.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
+  handymanServices.hasMany(priceQuote, {'foreignKey':'service_id', 'as':'priceQuote'});
+  priceQuote.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
+
   // ========= MESSAGING =========
 
-  message.hasOne(messageMedia, {'foreignKey':'message_id', 'as':'media'});
-  messageMedia.belongsTo(message, {'foreignKey':'message_id', 'as':'message'});
+  chat.hasMany(message, {'foreignKey':'chat_id', 'as':'message'});
+  message.belongsTo(chat, {'foreignKey':'chat_id', 'as':'chat'});
 
   message.belongsTo(user, {'foreignKey':'sender_id', 'as':'senderUser', 'scope':{'sender_type':'user'}});
 
   message.belongsTo(handymanInfo, {'foreignKey':'sender_id', 'as':'senderHandyman', 'scope':{'sender_type':'handyman'}});
-
-  message.belongsTo(user, {'foreignKey':'receiver_id', 'as':'receiverUser', 'scope':{'receiver_type':'user'}});
-
-  message.belongsTo(handymanInfo, {'foreignKey':'receiver_id', 'as':'receiverHandyman', 'scope':{'receiver_type':'handyman'}});
 
   // ========= ADMIN =========
 
@@ -217,12 +234,12 @@ const dbModel = async (sequelize) => {
     sequelize, handymanInfo, handymanAddress, certificationType, handymanBankDetails,
     handymanCertificate, handymanIdentity, handymanInsurance, handymanLanguage,
     handymanLicense, handymanPortfolio, handymanPricing, handymanProfile,
-    handymanQuotesResponse, handymanServiceArea, handymanServices, handymanWorkHours,
+    handymanServiceArea, handymanServices, handymanWorkHours,
     handymanWorkPreference, identityType, insuranceType,
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, customerRating, invoiceDetails,
-    paymentDetails, user, userQuotesRequest, adminBankDetails,
-    adminInfo, message, messageMedia, notification, invoiceCostBreakdown, creditCardDetails
+    paymentDetails, user, adminBankDetails,
+    adminInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address
   };
 
   // Sync all models with the database

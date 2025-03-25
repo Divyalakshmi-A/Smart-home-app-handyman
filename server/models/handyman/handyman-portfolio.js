@@ -23,10 +23,6 @@ const handymanPortfolioModel = (sequelize, DataTypes) => {
     'description':{
       'type':DataTypes.STRING,
       'allowNull':true
-    },
-    'file_path':{
-      'type':DataTypes.STRING,
-      'allowNull':true
     }
   }, {
     'tableName':'handyman_portfolio', 'timestamps':true});
