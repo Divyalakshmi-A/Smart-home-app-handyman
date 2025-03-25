@@ -27,6 +27,7 @@ const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-inten
 const {verifyApprovedHandyman} = require('../middleware/verify-approved-handyman');
 const {getCreditCardDetailsAPI} = require('../controller/stripe/get-credit-card-details-api');
 const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit-card-details-api');
+const {getDashboardDetailsAPI} = require('../controller/handyman/get-dashboard-details-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -100,6 +101,9 @@ const handymanRoutes = (app) => {
 
   // Get space documents API
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
+
+  // Get dashboard details
+  app.get('/api/handyman/dashboard', verifyApprovedHandyman, getDashboardDetailsAPI);
 
   // ---------------------> Stripe API's <--------------------
 
