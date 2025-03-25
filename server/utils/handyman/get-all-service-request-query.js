@@ -21,27 +21,26 @@ const getAllServiceRequestQuery = (status) => {
         hp.base_charge, hp.base_charge_type,
         array_agg(DISTINCT sc.category) AS service_names,
         COALESCE(i.invoice_id, NULL) AS invoice_id,
-        COALESCE(i.invoice_number, NULL) AS invoice_number,
-        COALESCE(i.amount, 0) AS invoice_amount,
+        COALESCE(i.duration, NULL) AS invoice_duration,
+        COALESCE(i.price_per_hour, 0) AS invoice_price_per_hour,
         COALESCE(i.tax, 0) AS invoice_tax,
-        COALESCE(i.total_amount, 0) AS invoice_total,
+        COALESCE(i.total_amount, 0) AS invoice_total_amount,
+        COALESCE(i.payment_status, NULL) AS invoice_payment_status,
         COALESCE(
           json_agg(
-            DISTINCT jsonb_build_object(
-              'description', icb.description,
-              'amount', icb.amount
-            )
+            DISTINCT jsonb_build_object('total_cost', icb.total_cost,'item_name', icb.item_name, 'quantity', icb.quantity, 'unit_cost', icb.unit_cost)
+
           ) FILTER (WHERE icb.invoice_id IS NOT NULL),
           '[]'::json
-        ) AS cost_breakdown
+        ) AS invoice_item
       FROM booking b
       LEFT JOIN "user_info" u ON b.user_id = u.user_id
       LEFT JOIN handyman_services hs ON b.service_id = hs.service_id
       LEFT JOIN service_category sc ON hs.category_id = sc.category_id
       LEFT JOIN handyman_pricing hp ON b.service_id = hp.service_id 
       LEFT JOIN invoice_details i ON b.booking_id = i.booking_id
-      LEFT JOIN invoice_cost_break_down icb ON i.invoice_id = icb.invoice_id
-      WHERE hs.handyman_id = $1 AND hs.is_active=true`;
+      LEFT JOIN invoice_item icb ON i.invoice_id = icb.invoice_id
+      WHERE hs.handyman_id = 23 AND hs.is_active=true`;
 
     /**
      * Applies a status filter:
@@ -62,7 +61,7 @@ const getAllServiceRequestQuery = (status) => {
         b.booking_status, b.description,
         u.first_name, u.last_name,
         hp.base_charge, hp.base_charge_type,
-        i.invoice_id, i.invoice_number, i.amount, i.tax, i.total_amount;`;
+        i.invoice_id, i.duration, i.price_per_hour, i.tax, i.total_amount, i.payment_status;`;
     return query;
   } catch (err) {
     throw err;
