@@ -34,7 +34,7 @@ const handymanQuotesModel = (sequelize, DataTypes) => {
     },
     'total_cost':{
       'type':DataTypes.DECIMAL,
-      'allowNull':true
+      'allowNull':false
     },
     'tax':{
       'type':DataTypes.DECIMAL,
