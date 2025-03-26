@@ -75,33 +75,33 @@ const getSpecificBookingDetailsAPIDocs = {
                 'price_per_hour':InvoiceDetailsProps.price_per_hour,
                 'payment_status':InvoiceDetailsProps.payment_status,
                 'invoice_document':InvoiceDetailsProps.invoice_document
-              }
-            },
-            'payment_details':{
-              'type':'object',
-              'properties':{
-                'payment_id':PaymentDetailsProps.payment_id,
-                'amount':PaymentDetailsProps.amount,
-                'payment_method':PaymentDetailsProps.payment_method,
-                'transaction_date':PaymentDetailsProps.transaction_date,
-                'transaction_number':PaymentDetailsProps.transaction_number,
-                'updated_at':PaymentDetailsProps.updated_at,
-                'created_at':PaymentDetailsProps.created_at
-              }
-            },
-            'invoice_items':{
-              'type':'array',
-              'items':{
+              },
+              'payment_details':{
                 'type':'object',
                 'properties':{
-                  'invoice_item_id':InvoiceItemProps.invoice_item_id,
-                  'invoice_id':InvoiceItemProps.invoice_id,
-                  'item_name':InvoiceItemProps.item_name,
-                  'unit_cost':InvoiceItemProps.unit_cost,
-                  'quantity':InvoiceItemProps.quantity,
-                  'total_cost':InvoiceItemProps.total_cost,
-                  'created_at':InvoiceItemProps.created_at,
-                  'updated_at':InvoiceItemProps.updated_at
+                  'payment_id':PaymentDetailsProps.payment_id,
+                  'amount':PaymentDetailsProps.amount,
+                  'payment_method':PaymentDetailsProps.payment_method,
+                  'transaction_date':PaymentDetailsProps.transaction_date,
+                  'transaction_number':PaymentDetailsProps.transaction_number,
+                  'updated_at':PaymentDetailsProps.updated_at,
+                  'created_at':PaymentDetailsProps.created_at
+                }
+              },
+              'invoice_items':{
+                'type':'array',
+                'items':{
+                  'type':'object',
+                  'properties':{
+                    'invoice_item_id':InvoiceItemProps.invoice_item_id,
+                    'invoice_id':InvoiceItemProps.invoice_id,
+                    'item_name':InvoiceItemProps.item_name,
+                    'unit_cost':InvoiceItemProps.unit_cost,
+                    'quantity':InvoiceItemProps.quantity,
+                    'total_cost':InvoiceItemProps.total_cost,
+                    'created_at':InvoiceItemProps.created_at,
+                    'updated_at':InvoiceItemProps.updated_at
+                  }
                 }
               }
             },
