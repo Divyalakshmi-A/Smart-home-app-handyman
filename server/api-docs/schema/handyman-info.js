@@ -54,6 +54,11 @@ const HandymanInfoProps = {
     'type':'integer',
     'required':true,
     'example':5
+  },
+  'profile_picture_path':{
+    'type':'string',
+    'required':false,
+    'example':'/images/profile/johndoe.jpg'
   }
 };
 

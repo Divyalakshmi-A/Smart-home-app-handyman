@@ -1,4 +1,6 @@
+const {InvoiceDetailsProps} = require('./invoice-details');
 const PaymentDetailsProps = {
+  'invoice_id':InvoiceDetailsProps['invoice_id'],
   'payment_id':{'type':'integer', 'example':2},
   'amount':{'type':'string', 'example':'200'},
   'payment_method':{'type':'string', 'example':'paypal'},

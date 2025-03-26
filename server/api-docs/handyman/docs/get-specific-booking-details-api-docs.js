@@ -50,7 +50,7 @@ const getSpecificBookingDetailsAPIDocs = {
             'address_line2':BookingProps.address_line2,
             'address_state':BookingProps.address_state,
             'address_city':BookingProps.address_city,
-            'first_name':BookingProps.first_name,
+            'first_name':BookingProps.first_name,    
             'last_name':BookingProps.last_name,
             'country':BookingProps.country,
             'zip_code':BookingProps.zip_code,
@@ -130,7 +130,7 @@ const getSpecificBookingDetailsAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Booking not found'
+              'example':'Booking details not found'
             }
           }
         }

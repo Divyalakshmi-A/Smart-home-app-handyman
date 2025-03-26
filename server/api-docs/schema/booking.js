@@ -16,16 +16,8 @@ const BookingProps = {
   'address_city':AddressProps['city'],
   'first_name':UserInfoProps['first_name'],
   'last_name':UserInfoProps['last_name'],
-  'country':{
-    'type':'string',
-    'required':true,
-    'example':'USA'
-  },
-  'zip_code':{
-    'type':'string',
-    'required':true,
-    'example':'77002'
-  },
+  'country':AddressProps['country'],
+  'zip_code':AddressProps['postal_code'],
   'contact_number':UserInfoProps['contact_number'],
   'alternate_contact_number':UserInfoProps['alternate_number'],
   'service_date':{
