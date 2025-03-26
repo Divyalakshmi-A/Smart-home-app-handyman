@@ -19,7 +19,7 @@ const {BookingSchema} =require('../api-docs/schema/booking');
 const {InvoiceItemSchema} =require('../api-docs/schema/invoice-item');
 const {CustomerRatingSchema} =require('../api-docs/schema/customer-rating');
 const {UserInfoSchema} = require('../api-docs/schema/user-info');
-const { AddressSchema } = require('./schema/address');
+const {AddressSchema} = require('./schema/address');
 
 // Setup DEV and DIT environment host to serve swagger API documentation
 const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3002' : process.env.PRODUCTION_URL;
