@@ -23,6 +23,7 @@ const {createOrUpdateInsuranceAPI} = require('../controller/handyman/create-or-u
 const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-certificate-details-api');
 const {storeCreditCardDetailsAPI} = require('../controller/stripe/store-credit-card-details-api');
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
+const {getSpecificBookingDetailsAPI} = require('../controller/handyman/get-specific-booking-details-api');
 const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-intents-api');
 const {verifyApprovedHandyman} = require('../middleware/verify-approved-handyman');
 const {getCreditCardDetailsAPI} = require('../controller/stripe/get-credit-card-details-api');
@@ -104,6 +105,9 @@ const handymanRoutes = (app) => {
   // Get space documents API
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
 
+  // Get specific Booking details of handyman
+  app.get('/api/handyman/bookings/:booking_id', verifyApprovedHandyman, getSpecificBookingDetailsAPI);
+  
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details
