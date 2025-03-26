@@ -19,7 +19,7 @@ const rejectServiceBooking = async (booking_id, status, db, comment) => {
     const statusUpdationRespose= await update.updateServiceBookingStatus(booking_id, status, db, comment);
 
     // Check if the status update was successful
-    if (statusUpdationRespose[0] === 1) return {'status':200, 'message':'Service booking rejected'};
+    if (statusUpdationRespose[0] === 1) return {'status':200, 'message':'Service booking has been successfully rejected'};
     else throw {'status':400, 'message':'Failed to reject service booking'};
   } catch (error) {
     throw error;

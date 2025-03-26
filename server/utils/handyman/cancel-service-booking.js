@@ -19,7 +19,7 @@ const cancelServiceBooking = async (booking_id, status, db, comment) => {
     const statusUpdationResponse= await cancel.updateServiceBookingStatus(booking_id, status, db, comment);
 
     // Check if the cancellation was successful
-    if (statusUpdationResponse[0] === 1) return {'status':200, 'message':'Service booking cancelled'};
+    if (statusUpdationResponse[0] === 1) return {'status':200, 'message':'Service booking has been successfully cancelled'};
     else throw {'status':400, 'message':'Failed to cancel service booking'};
   } catch (error) {
     throw error;
