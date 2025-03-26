@@ -41,7 +41,7 @@ const registerAPIDocs = {
         'name':'businessType',
         'type':'string',
         'example':'LLC',
-        'enum':['LLC', 'Sole propriertorship', 'S-CORP', 'C-CORP'],
+        'enum':['LLC', 'Sole proprietorship', 'S-CORP', 'C-CORP'],
         'description':'Type of the business.'
       },
       {

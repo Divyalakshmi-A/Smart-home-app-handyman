@@ -56,13 +56,15 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
     case 'Rejected':
       // Allow rejecting only if current status is 'Pending'
       if (currentBookingStatus === 'Pending') response = reject.rejectServiceBooking(booking_id, status, db, comment);
+      else if (currentBookingStatus === 'Rejected') throw {'status':400, 'message':'Service booking is already rejected'};
       else throw {'status':400, 'message':'Service booking cannot be rejected.'};
       break;
 
     case 'Cancelled':
       // Allow cancelling only if current status is 'Accepted'
       if (currentBookingStatus === 'Accepted') response = cancel.cancelServiceBooking(booking_id, status, db, comment);
-      else throw {'status':400, 'message':'Service booking cannot be canceled.'};
+      else if (currentBookingStatus === 'Cancelled') throw {'status':400, 'message':'Service booking is already cancelled'};
+      else throw {'status':400, 'message':'Service booking cannot be cancelled.'};
       break;
 
     default:
