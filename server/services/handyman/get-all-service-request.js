@@ -53,11 +53,12 @@ const getAllServiceRequest = async (handyman_id, status) => {
           'invoice_details':row.invoice_id
             ? {
               'invoice_id':row.invoice_id,
-              'invoice_number':row.invoice_number,
-              'amount':row.invoice_amount,
-              'tax':row.invoice_tax,
-              'total_amount':row.invoice_total,
-              'cost_breakdown':row.cost_breakdown || []
+              'duration':row.duration,
+              'price_per_hour':row.price_per_hour,
+              'tax':row.tax,
+              'total_amount':row.total_amount,
+              'payment_status':row.payment_status,
+              'invoice_items':row.invoice_items || []
             }
             : []
         });
