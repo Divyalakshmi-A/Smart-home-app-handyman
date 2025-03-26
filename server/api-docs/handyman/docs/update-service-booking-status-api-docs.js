@@ -54,7 +54,7 @@ const updateServiceBookingStatusAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':''
+              'example':'Service booking accepted successfully || Service booking has been rejected || Service booking has been cancelled'
             }
           }
         }
