@@ -1,7 +1,8 @@
+const {BookingProps} = require('../schema/booking');
 
 const InvoiceDetailsProps = {
   'invoice_id':{'type':'integer', 'example':2},
-  'booking_id':{'type':'integer', 'example':1},
+  'booking_id':BookingProps['booking_id'],
   'duration':{'type':'number', 'example':2.5},
   'tax':{'type':'number', 'example':15, 'nullable':true},
   'total_amount':{'type':'number', 'example':165},

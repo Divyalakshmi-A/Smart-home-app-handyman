@@ -1,6 +1,6 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 const {HandymanAddressProps} = require('../../schema/handyman-address');
-const {HandymanIdentityProps} = require('../../schema/handyman-identity');
+const {HandymanIdentityProps} = require('../../schema/handyman-identity-details');
 const {HandymanInfoProps} = require('../../schema/handyman-info');
 const {HandymanServicesProps} = require('../../schema/handyman-services');
 const {IdentityTypeProps} = require('../../schema/identity-type');

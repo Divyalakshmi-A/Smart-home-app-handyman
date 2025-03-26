@@ -1,7 +1,7 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 const {BookingProps} = require('../../schema/booking');
 const {InvoiceDetailsProps} = require('../../schema/invoice-details');
-const {paymentDetailsProps} = require('../../schema/payment-details');
+const {PaymentDetailsProps} = require('../../schema/payment-details');
 const {InvoiceItemProps} =require('../../schema/invoice-item');
 const {CustomerRatingProps} =require('../../schema/customer-rating');
 const {UserInfoProps} =require('../../schema/user-info');
@@ -80,13 +80,13 @@ const getSpecificBookingDetailsAPIDocs = {
             'payment_details':{
               'type':'object',
               'properties':{
-                'payment_id':paymentDetailsProps.payment_id,
-                'amount':paymentDetailsProps.amount,
-                'payment_method':paymentDetailsProps.payment_method,
-                'transaction_date':paymentDetailsProps.transaction_date,
-                'transaction_number':paymentDetailsProps.transaction_number,
-                'updated_at':paymentDetailsProps.updated_at,
-                'created_at':paymentDetailsProps.created_at
+                'payment_id':PaymentDetailsProps.payment_id,
+                'amount':PaymentDetailsProps.amount,
+                'payment_method':PaymentDetailsProps.payment_method,
+                'transaction_date':PaymentDetailsProps.transaction_date,
+                'transaction_number':PaymentDetailsProps.transaction_number,
+                'updated_at':PaymentDetailsProps.updated_at,
+                'created_at':PaymentDetailsProps.created_at
               }
             },
             'invoice_items':{

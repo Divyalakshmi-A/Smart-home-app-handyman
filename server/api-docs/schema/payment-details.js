@@ -1,4 +1,4 @@
-const paymentDetailsProps = {
+const PaymentDetailsProps = {
   'payment_id':{'type':'integer', 'example':2},
   'amount':{'type':'string', 'example':'200'},
   'payment_method':{'type':'string', 'example':'paypal'},
@@ -12,10 +12,10 @@ const PaymentDetailsSchema = {
   'PaymentDetails':{
     'type':'object',
     'properties':{
-      ...paymentDetailsProps
+      ...PaymentDetailsProps
     },
     'required':['payment_id', 'amount', 'payment_method', 'transaction_date', 'transaction_number']
   }
 };
 
-module.exports = {PaymentDetailsSchema, paymentDetailsProps};
+module.exports = {PaymentDetailsSchema, PaymentDetailsProps};

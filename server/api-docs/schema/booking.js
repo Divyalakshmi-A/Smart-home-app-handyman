@@ -1,4 +1,6 @@
+const {AddressProps} = require('./address');
 const {HandymanServicesProps} = require('./handyman-services');
+const {UserInfoProps} = require('./user-info');
 
 const BookingProps = {
   'booking_id':{
@@ -6,42 +8,14 @@ const BookingProps = {
     'required':true,
     'example':2
   },
-  'user_id':{
-    'type':'integer',
-    'required':true,
-    'example':2
-  },
+  'user_id':UserInfoProps['user_id'],
   'service_id':HandymanServicesProps['service_id'],
-  'address_line1':{
-    'type':'string',
-    'required':true,
-    'example':'456 Elm St'
-  },
-  'address_line2':{
-    'type':'string',
-    'required':false,
-    'example':'Suite 2A'
-  },
-  'address_state':{
-    'type':'string',
-    'required':true,
-    'example':'Texas'
-  },
-  'address_city':{
-    'type':'string',
-    'required':true,
-    'example':'Houston'
-  },
-  'first_name':{
-    'type':'string',
-    'required':true,
-    'example':'Poomathi'
-  },
-  'last_name':{
-    'type':'string',
-    'required':true,
-    'example':'K'
-  },
+  'address_line1':AddressProps['address_line1'],
+  'address_line2':AddressProps['address_line2'],
+  'address_state':AddressProps['state'],
+  'address_city':AddressProps['city'],
+  'first_name':UserInfoProps['first_name'],
+  'last_name':UserInfoProps['last_name'],
   'country':{
     'type':'string',
     'required':true,
@@ -52,16 +26,8 @@ const BookingProps = {
     'required':true,
     'example':'77002'
   },
-  'contact_number':{
-    'type':'string',
-    'required':true,
-    'example':'321-654-0987'
-  },
-  'alternate_contact_number':{
-    'type':'string',
-    'required':false,
-    'example':'654-321-7890'
-  },
+  'contact_number':UserInfoProps['contact_number'],
+  'alternate_contact_number':UserInfoProps['alternate_number'],
   'service_date':{
     'type':'string',
     'format':'date',
@@ -99,9 +65,6 @@ const BookingProps = {
     'type':'string',
     'required':true,
     'example':'Network & Connectivity'
-  },
-  'invoice_details':{
-    
   }
 };
   

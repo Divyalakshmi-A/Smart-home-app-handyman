@@ -102,14 +102,11 @@ const handymanRoutes = (app) => {
   // Create or Update Certificate details.
   app.put('/api/handyman/certificate', verifyApprovedHandyman, upsertCertificateDetailsAPI);
 
-  // Create or Update handyman availability API.
-  app.put('/api/handyman/availability', verifyToken, createOrUpdateAvailabilityAPI);
-
   // Get space documents API
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
 
   // Get specific Booking details of handyman
-  app.get('/api/handyman/bookings/:booking_id', verifyToken, getSpecificBookingDetailsAPI);
+  app.get('/api/handyman/bookings/:booking_id', verifyApprovedHandyman, getSpecificBookingDetailsAPI);
   
   // ---------------------> Stripe API's <--------------------
 
