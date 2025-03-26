@@ -1,57 +1,65 @@
 const model = require('../../models/db-connection');
-// const utils = require('../../utils/user/create-order');
+const utils = require('../../utils/handyman/create-invoice-details');
 
 /**
- * Handles order creation: stores LineItems, Duration, and Due Date.
+ * Handles order creation: stores invoiceItems, serviceDetails, and Due Date.
  */
-const createInvoiceDetails = async (handymanId) => {
+const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, serviceDetails) => {
   const db = await model.initializeModels();
- // const transaction = await db.sequelize.transaction();
+  const transaction = await db.sequelize.transaction();
 
   try {
-    const bookingDetails = await db.handymanServices.findOne({
-      'handyman_id':handymanId,
-      'attributes':['service_id'],
+    // Fetch booking details along with existing invoices
+    const bookingDetails = await db.booking.findOne({
+      'where':{'booking_id':booking_id},
+      'attributes':['service_id', 'booking_status', 'booking_id'],
       'include':[
         {
-          'model':db.booking,
-          'as':'bookings',
-          'attributes':['booking_id', 'booking_status']
+          'model':db.handymanServices,
+          'as':'handymanServices',
+          'where':{'handyman_id':handymanId}
+        },
+        {
+          'model':db.invoiceDetails,
+          'as':'invoices',
+          'attributes':['booking_id']
         }
       ]
     });
-    
-    if (!bookingDetails) {
-      throw {'status':403, 'message':'No completed bookings found for this handyman'};
+
+    // If invoices exist, throw an error
+    if (bookingDetails && bookingDetails.invoices) {
+      throw {'message':'Invoice already exists for this Booking ID', 'status':401};
     }
+
+    if (!bookingDetails) throw {'message':'Booking details not found or unauthorized access.', 'status':403};
     
-    
-    if (!bookingDetails) {
-      throw {'status':403, 'message':'Invalid booking or unauthorized handyman'};
+    if (bookingDetails.booking_status !== 'Completed') throw {'message':'Invoice generation is only allowed for completed bookings.', 'status':400};
+          
+    const {totalAmount} = utils.calculateTotalAmount(serviceDetails, invoiceItems);
+
+    // Store invoice details with pre-calculated total amount
+    const serviceDetailsData = await utils.storeserviceDetails(serviceDetails, booking_id, totalAmount, db, transaction);
+    const invoice_id = serviceDetailsData.invoice_id; 
+
+    if (invoiceItems && invoiceItems.length > 0) {
+      await utils.storeinvoiceItems(invoice_id, invoiceItems, db, transaction);
     }
-      
-    // // Process LineItems
-    // const lineItemsData = await utils.storeLineItems(LineItems, handymanId, db, transaction);
 
-    // // Process Duration
-    // const durationData = await utils.storeDuration(Duration, handymanId, db, transaction);
-
-    // // Process Due Date
-    // const dueDateData = await utils.storeDueDate(dueDate, handymanId, db, transaction);
-
-    // await transaction.commit();
+    await transaction.commit();
 
     return {
-      'message':'successfully',
+      'message':'Invoice details stored successfully',
       'status':200
-      // 'data':{lineItemsData, durationData, dueDateData}
     };
   } catch (error) {
     await transaction.rollback();
     // eslint-disable-next-line no-console
-    console.error('Error in createOrder:', error);
+    console.error('Error in createInvoiceDetails:', error);
     throw error;
   }
 };
 
 module.exports = {createInvoiceDetails};
+
+

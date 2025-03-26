@@ -102,7 +102,8 @@ const handymanRoutes = (app) => {
   // Get space documents API
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
 
-  app.post('/api/handyman/invoice', verifyToken, createInvoiceDetailsAPI);
+  // Create invoice details API
+  app.post('/api/handyman/invoice/:booking_id', verifyToken, createInvoiceDetailsAPI);
 
   // ---------------------> Stripe API's <--------------------
 
