@@ -31,10 +31,10 @@ const validateZipcode = async (updatePersonalDetails) => {
 
     // Validate state
     if (locationData.state !== expectedState) throw {'status':400, 'message':`Postal code ${postal_code} does not match state ${state}.`};
-  
+
     // Validate city (ZIP code lookup returns one city, but ZIPs can cover multiple cities)
     if (!locationData.city.toLowerCase().includes(city.toLowerCase())) throw {'status':400, 'message':`City ${city} does not belong to postal code ${postal_code}.`};
-    
+
     return true;
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -119,7 +119,7 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
 
     // Validate that contact numbers are different
     if (updatePersonalDetails.contact_number === updatePersonalDetails.alternate_contact_number) throw {'status':400, 'message':'Contact number and alternate contact number cannot be the same. Please provide an alternate number.'};
-    
+
     // Initialize empty object to update individual or business details
     const updateFields = {};
 

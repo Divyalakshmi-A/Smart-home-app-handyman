@@ -7,11 +7,12 @@ const {getLicenseTypesAPIDocs} = require('../common/docs/get-license-types-api-d
 const {serveSpaceImageFileAPIDocs} = require('../common/docs/serve-space-image-file-api-docs');
 const {getAllLanguagesAPIDocs} = require('../common/docs/get-all-languages-api-docs');
 const {getCitiesBasedStatesAPIDocs} = require('../common/docs/get-cities-based-states-api-docs');
-
+const {sendOtpAPIDocs} = require('./docs/send-otp-api-docs');
 /**
  * Handyman API documents lists
  */
 const commonAPIPaths = {
+  '/otp':sendOtpAPIDocs,
   '/service-category':getServiceCategoryDetailsAPIDocs,
   '/identity-type':getIdentityTypeDetailsAPIDocs,
   '/certificate-types':getCertificateTypesAPIDocs,

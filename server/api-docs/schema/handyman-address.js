@@ -6,11 +6,7 @@ const HandymanAddressProps = {
     'required':true,
     'example':1
   },
-  'handyman_id':{
-    'type':HandymanInfoProps['handyman_id'].type,
-    'required':true,
-    'example':HandymanInfoProps['handyman_id'].example
-  },
+  'handyman_id':HandymanInfoProps['handyman_id'],
   'address_line1':{
     'type':'string',
     'required':true,

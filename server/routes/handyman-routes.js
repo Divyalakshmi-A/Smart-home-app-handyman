@@ -23,18 +23,23 @@ const {createOrUpdateInsuranceAPI} = require('../controller/handyman/create-or-u
 const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-certificate-details-api');
 const {storeCreditCardDetailsAPI} = require('../controller/stripe/store-credit-card-details-api');
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
+const {getSpecificBookingDetailsAPI} = require('../controller/handyman/get-specific-booking-details-api');
 const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-intents-api');
 const {verifyApprovedHandyman} = require('../middleware/verify-approved-handyman');
 const {getCreditCardDetailsAPI} = require('../controller/stripe/get-credit-card-details-api');
 const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit-card-details-api');
 const {createInvoiceDetailsAPI} = require('../controller/handyman/create-invoice-details-api');
 
+const {sendOtpAPI} = require('../controller/common/send-otp-api');
 const handymanRoutes = (app) => {
   // login API
   app.post('/api/login', loginAPI);
 
   // verify handymanEmailId API
   app.post('/api/email-verification', emailVerificationAPI);
+
+  // Resend OTP to email API
+  app.post('/api/otp', sendOtpAPI);
 
   // register handyman API
   app.post('/api/register', registerAPI);
@@ -105,6 +110,9 @@ const handymanRoutes = (app) => {
   // Create invoice details API
   app.post('/api/handyman/invoice/:booking_id', verifyToken, createInvoiceDetailsAPI);
 
+  // Get specific Booking details of handyman
+  app.get('/api/handyman/bookings/:booking_id', verifyApprovedHandyman, getSpecificBookingDetailsAPI);
+  
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details
