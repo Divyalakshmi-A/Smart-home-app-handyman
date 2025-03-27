@@ -25,7 +25,7 @@ const messageModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'message':{
-      'type':DataTypes.STRING,
+      'type':DataTypes.TEXT,
       'allowNull':true
     },
     'media_path':{
