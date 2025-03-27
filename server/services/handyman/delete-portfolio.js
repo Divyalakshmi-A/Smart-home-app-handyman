@@ -9,46 +9,59 @@ const space = require('../space/space-delete-object');
  * @returns {Object} An object containing a success message.
  */
 const deletePortfolio = async (portfolio_id, handyman_id) => {
+  // Initialize database models
+  const db = await dbModel.initializeModels();
+
   try {
-    // Initialize database models
-    const db = await dbModel.initializeModels();
-
-    // Fetch portfolio file path from the database
+    // Check if the portfolio exists and belongs to the handyman
     const portfolio = await db.handymanPortfolio.findOne({
-      // Only retrieve file_path attribute
-      'attributes':['file_path'], 
-      'where':{
-        // Ensure portfolio belongs to the handyman
-        'portfolio_id':portfolio_id,
-        'handyman_id':handyman_id
-      }
+      'where':{portfolio_id, handyman_id},
+      'attributes':['portfolio_id'],
+      'include':[
+        {
+          'model':db.portfolioMedia,
+          'as':'portfolioMedia',
+          'attributes':['file_path']
+        }
+      ]
     });
 
-    // Throw an error if the portfolio does not exist or does not belong to the handyman
+    // If portfolio is not found, throw an error
     if (!portfolio) throw {'status':404, 'message':'Portfolio not found or does not belong to the specified handyman'};
-    
-    // Delete the portfolio file from the space (storage) if needed
-    const deletedFile = await space.deleteObjectFromSpace(portfolio?.file_path);
 
-    // Throw an error if the portfolio file deletion fails
-    if (!deletedFile) throw {'status':500, 'message':'Failed to delete portfolio file'};
-    
-    // Delete the portfolio record from the database
-    const response = await db.handymanPortfolio.destroy({
-      'where':{
-        'portfolio_id':portfolio_id,
-        'handyman_id':handyman_id
+    // Extract file path if media exists
+    const filePath = portfolio.portfolioMedia?.length ? portfolio.portfolioMedia[0].file_path : null;
+
+    // Start transaction
+    const transaction = await db.sequelize.transaction();
+
+    try {
+      // Delete portfolio record from database
+      await db.handymanPortfolio.destroy({
+        'where':{portfolio_id, handyman_id},
+        transaction
+      });
+
+      // Delete associated file from space if it exists
+      if (filePath) {
+        const deletedFile = await space.deleteObjectFromSpace(filePath);
+        if (!deletedFile) throw {'status':500, 'message':'Failed to delete portfolio file'};
       }
-    });
 
-    if (!response) throw {'status':500, 'message':'Failed to delete portfolio.'};
-
-    return {'message':'Portfolio deleted successfully'};
+      // Commit transaction
+      await transaction.commit();
+      return {'message':'Portfolio deleted successfully'};
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error('Error in deleting portfolio:', error);
+    console.error('Error fetching portfolio:', error);
     throw error;
   }
 };
 
-module.exports = {deletePortfolio}; 
+module.exports = {deletePortfolio};
+
+

@@ -1,5 +1,5 @@
 const ajv = require('../../services/common/ajv-validation');
-const common = require('../../services/handyman/delete-portfolio');
+const handyman = require('../../services/handyman/delete-portfolio');
 
 const properties = {
   'portfolio_id':{
@@ -33,7 +33,7 @@ const deletePortfolioAPI = async (req, res) => {
     ajv.ajvValidation(req.params, paramJSONSchema);
 
     // This function handles both database record deletion and associated file removal
-    const response = await common.deletePortfolio(portfolio_id, handyman_id);
+    const response = await handyman.deletePortfolio(portfolio_id, handyman_id);
 
     return res.status(200).json({'message':response.message});
   } catch (error) {
