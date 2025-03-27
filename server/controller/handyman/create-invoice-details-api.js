@@ -5,13 +5,12 @@ const bodyJsonSchema = {
   'type':'object',
   'required':[
     'booking_id',
-    'serviceDetails'
+    'invoiceDetails'
   ],
   'properties':{
     'invoiceItems':{
       'title':'invoiceItems', 
       'type':'array',
-      'default':[],
       'items':{
         'title':'Items', 
         'type':'object',
@@ -47,8 +46,8 @@ const bodyJsonSchema = {
         }
       }
     },
-    'serviceDetails':{
-      'title':'Servicedetails', 
+    'invoiceDetails':{
+      'title':'invoiceDetails', 
       'type':'object',
       'required':[
         'duration',
@@ -85,38 +84,35 @@ const bodyJsonSchema = {
 };
 
 /**
- * API handler for creating invoice details.
+ * Create invoice details based on booking_id
  * 
- * @param {Object} req - Request object containing booking details.
- * @param {Object} res - Response object for sending responses.
- * @returns {Promise<void>} - Sends a JSON response with success or error details.
+ * @param {Request} req - HTTP request
+ * @param {Response} res - HTTP response
+ * @returns {Response<JSON>} Response message
  */
 const createInvoiceDetailsAPI = async (req, res) => {
   try {
-    /**
-     * Extracts the handyman ID from the request token.
-     * Retrieves the `booking_id` from request parameters.
-     * Extracts `invoiceItems` and `serviceDetails` from the request body.
-     * Validates the request payload using AJV schema validation.
-     * Calls the `createInvoiceDetails` service to store the invoice data.
-     * Returns the appropriate response based on the service result.
-     */
+    // Extract the handyman ID from the request object (if available)
     const handymanId = req.handyman?.handyman_id;
+    
+    // Extract booking_id from request parameters
     const {booking_id} = req.params;
-    const {invoiceItems, serviceDetails} = req.body;   
+    
+    // Extract invoice details and items from the request body
+    const {invoiceItems, invoiceDetails} = req.body;   
 
-    ajvMethod.ajvValidation({booking_id, invoiceItems, serviceDetails}, bodyJsonSchema);
+    // Validate request data using AJV schema validation
+    ajvMethod.ajvValidation({booking_id, invoiceItems, invoiceDetails}, bodyJsonSchema);
 
-    // Call the createInvoiceDetails service
-    const response = await handyman.createInvoiceDetails(handymanId, booking_id, invoiceItems, serviceDetails);
+    // Call the service function to create invoice details
+    const response = await handyman.createInvoiceDetails(handymanId, booking_id, invoiceItems, invoiceDetails);
 
-    // Send a successful response with the appropriate status and message
-    return res.status(response.status).json({'message':response.message, 'data':response.data});
+    // Send a successful response with status, message, and data
+    return res.status(response.status).json({'message':response.message});
   } catch (error) {
-    // Handle errors and return the appropriate HTTP status code and error message
-    if (error?.status) return res.status(error.status).json({'error':error.message}); 
-    else if (error?.message) return res.status(500).json({'error':error.message}); 
-    else return res.status(422).json({'error':error}); 
+    if (error?.status) return res.status(error.status).json({'error':error.message});
+    else if (error?.message) return res.status(500).json({'error':error.message});
+    else return res.status(422).json({'error':error});
   }
 };
 

@@ -5,18 +5,20 @@ const utils = require('../../utils/handyman/create-invoice-details');
  * @param {number} handymanId - The ID of the handyman associated with the booking.
  * @param {string} booking_id - The unique booking ID.
  * @param {Array} invoiceItems - List of invoice items, including item name, quantity, and unit cost.
- * @param {Object} serviceDetails - Service-related details such as duration, price per hour, and due date.
+ * @param {Object} invoiceDetails - Service-related details such as duration, price per hour, and due date.
  * @returns {Promise<Object>} - A response object with a success message and status.
  * @throws {Object} - Throws an error if any validation fails or a database operation encounters an issue.
  */
-const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, serviceDetails) => {
-  // Initialize database connection and start a transaction
+const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoiceDetails) => {
+  // Initialize database model
   const db = await model.initializeModels();
+
+  // start a transaction
   const transaction = await db.sequelize.transaction();
 
   try {
     /**
-     * The booking has no existing invoice.
+     * The booking does not have an existing invoice.
      * Handles order creation by storing invoice items, service details, and due date.
      * Fetches booking details along with any existing invoices.
      * Ensures an invoice does not already exist for the given booking.
@@ -31,37 +33,36 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, servic
         {
           'model':db.handymanServices,
           'as':'handymanServices',
-          // Ensures the handyman owns this booking
           'where':{'handyman_id':handymanId} 
         },
         {
           'model':db.invoiceDetails,
           'as':'invoices',
-          // Checks if an invoice already exists for the booking
           'attributes':['booking_id'] 
         }
       ]
     });
 
-    // If an invoice already exists, prevent duplicate invoice creation
-    if (bookingDetails && bookingDetails.invoices) throw {'message':'Invoice already exists for this Booking ID', 'status':401};
+    // If an invoice already exists for this booking, prevent duplicate creation
+    if (bookingDetails?.invoices) throw {'message':'Invoice detail already exists', 'status':409};
 
-    // If no booking details are found or access is unauthorized, throw an error
-    if (!bookingDetails) throw {'message':'Booking details not found or unauthorized access.', 'status':403};
+    // If the booking details are missing or the user is unauthorized, throw an error
+    if (!bookingDetails) throw {'message':'Booking detail not found', 'status':400};
 
     // Ensure that invoice generation is only allowed for completed bookings
-    if (bookingDetails.booking_status !== 'Completed') throw {'message':'Invoice generation is only allowed for completed bookings.', 'status':400};
+    if (bookingDetails.booking_status !== 'Completed') throw {'message':'Invoices can only be created once the booking is marked as complete.', 'status':400};
 
     // Calculate total invoice amount including service duration cost and item costs
-    const {totalAmount, pricePerHour, duration} = utils.calculateTotalAmount(serviceDetails, invoiceItems);
+    const {totalAmount, pricePerHour, duration} = utils.calculateTotalAmount(invoiceDetails, invoiceItems);
 
     // Store invoice details in the database
-    const serviceDetailsInfo = await utils.storeserviceDetails(serviceDetails, booking_id, totalAmount, pricePerHour, duration, db, transaction);
-    // Extract invoice_id from serviceDetailsInfo
-    const invoice_id = serviceDetailsInfo.invoice_id;
+    const invoiceDetailsInfo = await utils.storeInvoiceDetails(invoiceDetails, booking_id, totalAmount, pricePerHour, duration, db, transaction);
+
+    // Extract invoice_id from invoiceDetailsInfo
+    const invoice_id = invoiceDetailsInfo.invoice_id;
 
     // If there are invoice items, store them in the database
-    if (invoiceItems && invoiceItems.length > 0) await utils.storeinvoiceItems(invoice_id, invoiceItems, db, transaction);
+    if (invoiceItems && invoiceItems.length > 0) await utils.storeInvoiceItems(invoice_id, invoiceItems, db, transaction);
 
     // Commit the transaction upon successful execution
     await transaction.commit();
@@ -71,7 +72,7 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, servic
     // Rollback transaction in case of an error
     await transaction.rollback();
     // eslint-disable-next-line no-console
-    console.error('Error in createInvoiceDetails:', error);
+    console.error('Error while creating invoice details:', error);
     throw error;
   }
 };

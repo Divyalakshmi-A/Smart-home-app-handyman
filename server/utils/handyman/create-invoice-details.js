@@ -2,20 +2,26 @@ const moment = require('moment');
 
 /**
  * Calculates the total amount for an invoice, including duration and line items.
- * @param {Object} serviceDetails - The details of the service.
+ * @param {Object} invoiceDetails - The details of the service.
  * @param {Array} invoiceItems - The list of line items.
  * @returns {Object} - The calculated totals.
  */
-const calculateTotalAmount = (serviceDetails, invoiceItems) => {
+const calculateTotalAmount = (invoiceDetails, invoiceItems) => {
   try {
     // Convert price_per_hour and duration to a number before calculations
-    const pricePerHour = parseFloat(serviceDetails.price_per_hour) || 0;
-    const duration = parseFloat(serviceDetails.duration) || 0;
+    const pricePerHour = parseFloat(invoiceDetails.price_per_hour) || 0;
+    const duration = parseFloat(invoiceDetails.duration) || 0;
 
     // Calculate duration cost
     const totalDurationPrice = duration * pricePerHour;
 
-    // Calculate total line item cost (if any)
+    /**
+     * Calculate the total cost of all invoice items
+     * `reduce` iterates over `invoiceItems` to sum up the cost of each item
+     * Each item's total cost is calculated as `quantity * unit_cost`
+     *`parseFloat(item.unit_cost) || 0` ensures `unit_cost` is a valid number
+     * The initial value of `sum` is set to 0 to handle cases where `invoiceItems` is empty
+     */
     const totalItemCost = invoiceItems?.reduce((sum, item) => {
       const unitCost = parseFloat(item.unit_cost) || 0;
       return sum + (item.quantity * unitCost);
@@ -32,7 +38,7 @@ const calculateTotalAmount = (serviceDetails, invoiceItems) => {
 
 /**
  * Stores service details in the database.
- * @param {Object} serviceDetails - The details of the service.
+ * @param {Object} invoiceDetails - The details of the service.
  * @param {string} booking_id - The booking ID.
  * @param {number} totalAmount - The total calculated amount.
  * @param {number} pricePerHour - The hourly price.
@@ -41,10 +47,10 @@ const calculateTotalAmount = (serviceDetails, invoiceItems) => {
  * @param {Object} transaction - The transaction instance.
  * @returns {Promise<Object>} - The stored service details.
  */
-const storeserviceDetails = async (serviceDetails, booking_id, totalAmount, pricePerHour, duration, db, transaction) => {
+const storeInvoiceDetails = async (invoiceDetails, booking_id, totalAmount, pricePerHour, duration, db, transaction) => {
   try {
     // Convert due date to UTC for comparison
-    const dueDate = moment.utc(serviceDetails.due_date, 'YYYY-MM-DD').toDate();
+    const dueDate = moment.utc(invoiceDetails.due_date, 'YYYY-MM-DD').toDate();
 
     // Check if due date is in the past  
     if (moment.utc().isAfter(dueDate)) throw {'message':'Due date cannot be in the past.', 'status':400};
@@ -53,16 +59,16 @@ const storeserviceDetails = async (serviceDetails, booking_id, totalAmount, pric
     const totalAmountFormatted = parseFloat(totalAmount).toFixed(2);
 
     // Store invoice details with calculated total amount
-    const serviceDetailsInfo = await db.invoiceDetails.create({
+    const invoiceDetailsInfo = await db.invoiceDetails.create({
       booking_id,
       'payment_status':'Pending',
       'duration':duration,
       'price_per_hour':pricePerHour,
-      'due_date':serviceDetails.due_date,
+      'due_date':invoiceDetails.due_date,
       'total_amount':totalAmountFormatted
     }, {transaction});
 
-    return serviceDetailsInfo;
+    return invoiceDetailsInfo;
   } catch (error) {
     throw error;
   }
@@ -76,7 +82,7 @@ const storeserviceDetails = async (serviceDetails, booking_id, totalAmount, pric
  * @param {Object} transaction - The transaction instance.
  * @returns {Promise<void>} - Resolves when items are stored.
  */
-const storeinvoiceItems = async (invoice_id, invoiceItems, db, transaction) => {
+const storeInvoiceItems = async (invoice_id, invoiceItems, db, transaction) => {
   try {
     // Check if there are invoice items to store
     if (invoiceItems && invoiceItems.length > 0) {
@@ -94,12 +100,23 @@ const storeinvoiceItems = async (invoice_id, invoiceItems, db, transaction) => {
         };
       });
 
-      // Bulk insert line items into the database
+      /**
+       * bulkCreate efficiently inserts multiple records at once
+       * invoiceItemsDetails contains an array of objects, each representing an invoice item
+       * Fields being inserted:
+       * invoice_id : The ID of the associated invoice
+       * description : Description of the item/service
+       * quantity : Number of units for the item
+       * unit_cost : Price per unit of the item
+       * total_cost : Computed as `quantity * unit_cost
+       * { transaction } ensures atomicity, meaning if any insert fails, all operations are rolled back
+       */
       await db.invoiceItem.bulkCreate(invoiceItemsDetails, {transaction});
+
     }
   } catch (error) {
     throw error;
   }
 };
 
-module.exports = {storeinvoiceItems, storeserviceDetails, calculateTotalAmount};
+module.exports = {storeInvoiceItems, storeInvoiceDetails, calculateTotalAmount};

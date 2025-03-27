@@ -35,7 +35,7 @@ const createInvoiceDetailsAPIDocs = {
         'description':'Invoice details including service details and invoice items.',
         'schema':{
           'type':'object',
-          'required':['serviceDetails'],
+          'required':['invoiceDetails'],
           'properties':{
             'invoiceItems':{
               'type':'array',
@@ -59,7 +59,7 @@ const createInvoiceDetailsAPIDocs = {
                 }
               }
             },
-            'serviceDetails':{
+            'invoiceDetails':{
               'type':'object',
               'required':['duration', 'price_per_hour', 'due_date'],
               'properties':{
@@ -84,7 +84,7 @@ const createInvoiceDetailsAPIDocs = {
     ],
     'responses':{
       '200':{
-        'description':'Success',
+        'description':'Invoice created successfully.',
         'schema':{
           'type':'object',
           'properties':{
@@ -96,43 +96,37 @@ const createInvoiceDetailsAPIDocs = {
         }
       },
       '400':{
-        'description':'Bad Request',
+        'description':'Invalid Request',
         'schema':{
           'type':'object',
           'properties':{
             'error':{
               'type':'string',
-              'example':'Invoice generation is only allowed for completed bookings. || Due date cannot be in the past.'
+              'example':'Booking detail not found || Invoices can only be created once the booking is marked as complete. '
             }
           }
         }
       },
-      '401':{
-        'description':'Unauthorized',
+      '409':{
+        'description':'Conflict',
         'schema':{
           'type':'object',
           'properties':{
             'error':{
               'type':'string',
-              'example':'Invoice already exists for this Booking ID'
+              'example':'Invoice detail already exists'
             }
           }
         }
       },
-      '403':{
-        'description':'Forbidden',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'error':{
-              'type':'string',
-              'example':'Booking details not found or unauthorized access.'
-            }
-          }
-        }
+      '422':{
+        'description':'Validation Error',
+        'schema':validationErrorResponse
       },
-      '422':validationErrorResponse,
-      '500':internalServerResponse
+      '500':{
+        'description':'Internal Server Error',
+        'schema':internalServerResponse
+      }
     }
   }
 };
