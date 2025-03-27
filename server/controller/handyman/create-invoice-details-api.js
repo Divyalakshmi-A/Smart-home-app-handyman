@@ -1,5 +1,5 @@
 const ajvMethod = require('../../services/common/ajv-validation');
-const OrderService = require('../../services/handyman/create-invoice-details');
+const handyman = require('../../services/handyman/create-invoice-details');
 
 const bodyJsonSchema = {
   'type':'object',
@@ -25,7 +25,7 @@ const bodyJsonSchema = {
             'title':'Item_name', 
             'type':'string',
             'default':'',
-            'pattern':'^[a-zA-Z !$]+$',
+            'pattern':'^[a-zA-Z0-9 $&()\\-_.#,]+$',
             'examples':[
               'camera fixing !'
             ]
@@ -58,11 +58,9 @@ const bodyJsonSchema = {
       'properties':{
         'duration':{ 
           'title':'Duration', 
-          'type':'number',
-          'examples':[
-            2.5
-          ],
-          'default':0.0
+          'type':'string',
+          'pattern':'^(\\d{1,2}(\\.\\d{1,2})?)$',
+          'examples':['12.50']
         },
         'price_per_hour':{
           'title':'Price_per_hour',
@@ -89,19 +87,19 @@ const bodyJsonSchema = {
 /**
  * API handler for creating invoice details.
  * 
- * @param {Object} req - Express request object containing booking details.
- * @param {Object} res - Express response object for sending responses.
+ * @param {Object} req - Request object containing booking details.
+ * @param {Object} res - Response object for sending responses.
  * @returns {Promise<void>} - Sends a JSON response with success or error details.
  */
 const createInvoiceDetailsAPI = async (req, res) => {
   try {
     /**
-     * - Extracts the handyman ID from the request token.
-     * - Retrieves the `booking_id` from request parameters.
-     * - Extracts `invoiceItems` and `serviceDetails` from the request body.
-     * - Validates the request payload using AJV schema validation.
-     * - Calls the `createInvoiceDetails` service to store the invoice data.
-     * - Returns the appropriate response based on the service result.
+     * Extracts the handyman ID from the request token.
+     * Retrieves the `booking_id` from request parameters.
+     * Extracts `invoiceItems` and `serviceDetails` from the request body.
+     * Validates the request payload using AJV schema validation.
+     * Calls the `createInvoiceDetails` service to store the invoice data.
+     * Returns the appropriate response based on the service result.
      */
     const handymanId = req.handyman?.handyman_id;
     const {booking_id} = req.params;
@@ -110,7 +108,7 @@ const createInvoiceDetailsAPI = async (req, res) => {
     ajvMethod.ajvValidation({booking_id, invoiceItems, serviceDetails}, bodyJsonSchema);
 
     // Call the createInvoiceDetails service
-    const response = await OrderService.createInvoiceDetails(handymanId, booking_id, invoiceItems, serviceDetails);
+    const response = await handyman.createInvoiceDetails(handymanId, booking_id, invoiceItems, serviceDetails);
 
     // Send a successful response with the appropriate status and message
     return res.status(response.status).json({'message':response.message, 'data':response.data});

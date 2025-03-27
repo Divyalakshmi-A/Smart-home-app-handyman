@@ -8,7 +8,7 @@ const moment = require('moment');
  */
 const calculateTotalAmount = (serviceDetails, invoiceItems) => {
   try {
-    // Convert price_per_hour to a number before calculations
+    // Convert price_per_hour and duration to a number before calculations
     const pricePerHour = parseFloat(serviceDetails.price_per_hour) || 0;
     const duration = parseFloat(serviceDetails.duration) || 0;
 
@@ -81,6 +81,7 @@ const storeinvoiceItems = async (invoice_id, invoiceItems, db, transaction) => {
     // Check if there are invoice items to store
     if (invoiceItems && invoiceItems.length > 0) {
       const invoiceItemsDetails = invoiceItems.map(item => {
+        // Convert unitCost to a number before calculations
         const unitCost = parseFloat(item.unit_cost).toFixed(2);
         const totalCost = (item.quantity * parseFloat(item.unit_cost)).toFixed(2);
 

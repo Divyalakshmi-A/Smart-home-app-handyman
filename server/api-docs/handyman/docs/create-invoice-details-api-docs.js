@@ -64,8 +64,8 @@ const createInvoiceDetailsAPIDocs = {
               'required':['duration', 'price_per_hour', 'due_date'],
               'properties':{
                 'duration':{
-                  'type':'number',
-                  'example':2.5
+                  'type':'string',
+                  'example':'12.5'
                 },
                 'price_per_hour':{
                   'type':'string',
@@ -90,7 +90,7 @@ const createInvoiceDetailsAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Invoice details stored successfully'
+              'example':'Invoice details added successfully'
             }
           }
         }
@@ -102,7 +102,7 @@ const createInvoiceDetailsAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Invoice generation is only allowed for completed bookings.'
+              'example':'Invoice generation is only allowed for completed bookings. || Due date cannot be in the past.'
             }
           }
         }
