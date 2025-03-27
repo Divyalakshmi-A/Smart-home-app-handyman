@@ -16,6 +16,7 @@ const encryptMessage = async (message) => {
 
     // Hex encode the encrypted message
     encrypted += cipher.final('hex');
+    
     return encrypted;
   } catch (error) {
     // eslint-disable-next-line no-console

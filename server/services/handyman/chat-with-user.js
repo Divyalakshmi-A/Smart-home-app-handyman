@@ -20,7 +20,7 @@ const chatWithUser = async (chat_id, handyman_id, message) => {
     });
 
     // Throw error if chat not found
-    if (!chatExist) throw {'message':'Chat not found', 'status':400};
+    if (!chatExist) throw {'message':'Chat is not enable', 'status':400};
 
     // Encrypting the message
     const messageEncrypt = await utils.encryptMessage(message);

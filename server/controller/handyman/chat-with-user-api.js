@@ -38,7 +38,7 @@ const chatWithUserAPI = async (req, res) => {
     // Validate the request body using AJV and the defined JSON Schema
     ajvMethod.ajvValidation(req.body, bodyJSONSchema);
 
-    // Call the function to chat with user
+    // Function call to send a message
     const response = await handyman.chatWithUser(chat_id, handyman_id, message);
 
     return res.status(200).json({'message':response.message});

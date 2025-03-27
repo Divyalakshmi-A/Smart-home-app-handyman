@@ -61,7 +61,7 @@ const chatWithUserAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Chat not found'
+              'example':'Chat is not enable'
             }
           }
         }
