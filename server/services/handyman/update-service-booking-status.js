@@ -49,20 +49,21 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
     switch (status) {
     case 'Accepted':
       // Allow accepting only if current status is 'Pending'
-      if (currentBookingStatus === 'Pending') response = accept.acceptServiceBooking(booking_id, serviceDate, status, db);
+      if (currentBookingStatus === 'Pending') response = await accept.acceptServiceBooking(booking_id, serviceDate, status, db);
+      else if (currentBookingStatus === 'Accepted') throw {'status':400, 'message':'Service booking is already accepted'};
       else throw {'status':400, 'message':'Service booking cannot be accepted.'};
       break;
 
     case 'Rejected':
       // Allow rejecting only if current status is 'Pending'
-      if (currentBookingStatus === 'Pending') response = reject.rejectServiceBooking(booking_id, status, db, comment);
+      if (currentBookingStatus === 'Pending') response = await reject.rejectServiceBooking(booking_id, status, db, comment);
       else if (currentBookingStatus === 'Rejected') throw {'status':400, 'message':'Service booking is already rejected'};
       else throw {'status':400, 'message':'Service booking cannot be rejected.'};
       break;
 
     case 'Cancelled':
       // Allow cancelling only if current status is 'Accepted'
-      if (currentBookingStatus === 'Accepted') response = cancel.cancelServiceBooking(booking_id, status, db, comment);
+      if (currentBookingStatus === 'Accepted') response = await cancel.cancelServiceBooking(booking_id, status, db, comment);
       else if (currentBookingStatus === 'Cancelled') throw {'status':400, 'message':'Service booking is already cancelled'};
       else throw {'status':400, 'message':'Service booking cannot be cancelled.'};
       break;

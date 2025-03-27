@@ -204,7 +204,7 @@ const registerationProperties = {
       'type':'string',
       'default':'',
       'examples':[
-        'DeviceConfiguration'
+        '1'
       ],
       'pattern':'^[0-9]+$',
       'minLength':1,

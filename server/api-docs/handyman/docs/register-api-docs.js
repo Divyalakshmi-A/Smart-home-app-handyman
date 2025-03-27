@@ -247,7 +247,7 @@ const registerAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Password and confirm password are not the same || Id proof is required || Invalid service category || Invalid government ID type || Location already exists || Upload PDF or Image files only || License has expired || License issued date is in the future || License expiry date is before issued date || Please upload the license proof document'
             }
@@ -259,7 +259,7 @@ const registerAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'User already exists with this email Id.'
             }

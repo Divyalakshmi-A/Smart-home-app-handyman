@@ -1,5 +1,5 @@
 const {HandymanInfoProps} = require('./handyman-info');
-const {ServiceCategoryProps} = require('./service-categories');
+const {ServiceCategoryProps} = require('./service-category');
 
 const HandymanServicesProps = {
   'service_id':{
@@ -7,16 +7,8 @@ const HandymanServicesProps = {
     'required':true,
     'example':1
   },
-  'handyman_id':{
-    'type':HandymanInfoProps['handyman_id'].type,
-    'required':HandymanInfoProps['handyman_id'].required,
-    'example':HandymanInfoProps['handyman_id'].example
-  },
-  'category_id':{
-    'type':ServiceCategoryProps['category_id'].type,
-    'required':ServiceCategoryProps['category_id'].required,
-    'example':ServiceCategoryProps['category_id'].example
-  }
+  'handyman_id':HandymanInfoProps['handyman_id'],
+  'category_id':ServiceCategoryProps['category_id']
 };
 
 const HandymanServicesSchema = {
