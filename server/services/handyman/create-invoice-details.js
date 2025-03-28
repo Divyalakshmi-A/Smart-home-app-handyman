@@ -13,7 +13,7 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
   // Initialize database model
   const db = await model.initializeModels();
 
-  // start a transaction
+  // Start a transaction
   const transaction = await db.sequelize.transaction();
 
   try {
@@ -50,7 +50,7 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     if (!bookingDetails) throw {'message':'Booking detail not found', 'status':400};
 
     // Ensure that invoice generation is only allowed for completed bookings
-    if (bookingDetails.booking_status !== 'Completed') throw {'message':'Invoices can only be created once the booking is marked as complete.', 'status':400};
+    if (bookingDetails.booking_status !== 'Completed') throw {'message':'Invoices can only be created once the booking is marked as completed', 'status':400};
 
     // Calculate total invoice amount including service duration cost and item costs
     const {totalAmount, pricePerHour, duration} = utils.calculateTotalAmount(invoiceDetails, invoiceItems);
