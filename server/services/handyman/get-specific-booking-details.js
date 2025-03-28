@@ -1,3 +1,5 @@
+const {Sequelize} = require('sequelize');
+
 const model = require('../../models/db-connection');
 
 /**
@@ -68,13 +70,15 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
                 {
                   'model':db.message,
                   'as':'message',
-                  'where':{'sender_type':'handyman', 'read_status':'Unread'},
+                  'where':{'sender_type':'user', 'read_status':'Unread'},
                   'attributes':[
-                    [Sequelize.literal('(SELECT COUNT(*) FROM "message" WHERE "message"."chat_id" = "chat"."chat_id" AND "message"."sender_type" = \'handyman\' AND "message"."read_status" = \'Unread\')'), 'count']
+                    [Sequelize.fn('COUNT', Sequelize.col('message.message_id')), 'unread_count']
                   ]
                 }
-              ]
+              ],
+              'group':['chat.chat_id', 'message.chat_id']
             }
+            
           ]
         }
       ]
