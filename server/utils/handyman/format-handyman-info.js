@@ -113,11 +113,10 @@ const formatHandymanInfo = (handymanInfo) => {
 
   const formatHandymanInfo = handymanInfo.status === 'Approved' 
     ? {...handymanData, 
-      'portfolio':handymanInfo?.portfolio?.map((portfolio) => ({
-        'portfolio_id':portfolio?.portfolio_id || null,
-        'title':portfolio?.title || null,
-        'description':portfolio?.description || null,
-        'file_path':portfolio?.file_path || null
+      'portfolio':handymanInfo?.portfolio?.map(portfolio => ({
+        'title':portfolio.title,
+        'description':portfolio.description,
+        'file_paths':portfolio.portfolioMedia?.map(media => media.file_path) || []
       })) || [],
       'work_hours':handymanInfo?.workHours?.map((work) => ({
         'work_id':work?.work_id || null,

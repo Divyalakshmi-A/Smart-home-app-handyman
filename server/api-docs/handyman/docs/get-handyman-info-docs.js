@@ -5,6 +5,10 @@ const {HandymanInfoProps} = require('../../schema/handyman-info');
 const {HandymanServicesProps} = require('../../schema/handyman-services');
 const {IdentityTypeProps} = require('../../schema/identity-type');
 const {ServiceCategoryProps} = require('../../schema/service-category');
+const {HandymanPortfolioProps} = require('../../schema/handyman-portfolio');
+const {HandymanInsuranceProps} = require('../../schema/handyman-insurance');
+const {InsuranceTypeProps} = require('../../schema/insurance-type');
+const {HandymanPortfolioMediaProps} = require('../../schema/handyman-portfolio-media');
 
 /**
  * Get Handyman Info API swagger document
@@ -50,19 +54,19 @@ const getHandymanInfoAPIDocs = {
                 'business_name':{'type':'string', 'example':'null'},
                 'business_type':{'type':'string', 'example':'null'},
                 'referral_code':{'type':'string', 'example':'null'},
-                'type':{'type':'string', 'example':'Individual'}             
+                'type':{'type':'string', 'example':'Individual'}
               }
             },
             'addressDetails':{
               'type':'object',
               'properties':{
                 'address_id':HandymanAddressProps.address_id,
-                'address_line1':HandymanAddressProps.address_line1, 
-                'address_line2':HandymanAddressProps.address_line2, 
-                'state':HandymanAddressProps.state, 
+                'address_line1':HandymanAddressProps.address_line1,
+                'address_line2':HandymanAddressProps.address_line2,
+                'state':HandymanAddressProps.state,
                 'city':HandymanAddressProps.city,
                 'postal_code':HandymanAddressProps.postal_code,
-                'country':HandymanAddressProps.country, 
+                'country':HandymanAddressProps.country,
                 'land_mark':HandymanAddressProps.land_mark,
                 'state_code':{'type':'string', 'example':'CA'}
               }
@@ -136,12 +140,15 @@ const getHandymanInfoAPIDocs = {
               }
             },
             'portfolio':{
-              'type':'object',
-              'properties':{
-                'portfolio_id':{'type':'integer', 'example':1},
-                'title':{'type':'string', 'example':'Smart Home Device Installation & setup'},
-                'file_path':{'type':'string', 'example':'smart-home-app/handyman/portfolio/23-portfolio1.jpg'},
-                'description':{'type':'string', 'example':'Smart Home Device Installation & setup'}
+              'type':'array',
+              'items':{
+                'type':'object',
+                'properties':{
+                  'portfolio_id':HandymanPortfolioProps.portfolio_id,
+                  'title':HandymanPortfolioProps.title,
+                  'description':HandymanPortfolioProps.description,
+                  'file_path':HandymanPortfolioMediaProps.file_path
+                }
               }
             },
             'work_hours':{
@@ -199,15 +206,16 @@ const getHandymanInfoAPIDocs = {
               'items':{
                 'type':'object',
                 'properties':{
-                  'insurance_id':{'type':'integer', 'example':1},
-                  'insurance_provider':{'type':'string', 'example':'State Farm'},
-                  'policy_number':{'type':'string', 'example':'POL12345'},
-                  'insurance_type_id':{'type':'integer', 'example':1},
-                  'liability_proof_path':{'type':'string', 'example':'uploads/insurance/23-insurance.jpg'},
-                  'issued_date':{'type':'string', 'example':'2020-06-15'},
-                  'expiry_date':{'type':'string', 'example':'2025-06-15'},
-                  'is_verified':{'type':'boolean', 'example':true},
-                  'comment':{'type':'string', 'example':'null'}
+                  'insurance_id':HandymanInsuranceProps.insurance_id,
+                  'insurance_provider':HandymanInsuranceProps.insurance_provider,
+                  'policy_number':HandymanInsuranceProps.policy_number,
+                  'insurance_type_id':InsuranceTypeProps.insurance_type_id,
+                  'insurance_type':InsuranceTypeProps.insurance_type,
+                  'liability_proof_path':HandymanInsuranceProps.liability_proof_path,
+                  'issued_date':HandymanInsuranceProps.issued_date,
+                  'expiry_date':HandymanInsuranceProps.expiry_date,
+                  'is_verified':HandymanInsuranceProps.is_verified,
+                  'comment':HandymanInsuranceProps.comment
                 }  
               }
             }
