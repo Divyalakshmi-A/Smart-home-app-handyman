@@ -1,95 +1,83 @@
+const {Op, fn, col, literal} = require('sequelize');
 const moment = require('moment');
-const dbmodel = require('../../models/db-connection');
 
+const model = require('../../models/db-connection');
+
+/**
+ * Fetches handyman dashboard details, including:
+ * - Total active services, completed & upcoming bookings
+ * - Today's earnings and monthly revenue
+ * - Average rating
+ * @param {number} handyman_id - Unique ID of the handyman
+ * @returns {Promise<object>} - Returns formatted dashboard details
+ * @throws {Error} - Throws an error if the database query fails
+ */
 const getDashboardDetails = async (handyman_id) => {
   try {
-    const db = await dbmodel.initializeModels();
+    const db = await model.initializeModels();
+    const today = moment().format('YYYY-MM-DD');
+    const startOfMonth = moment().startOf('month').format('YYYY-MM-DD');
 
-    const dashboardDetails = await db.handymanInfo.findAll({
-      'where':{
-        'handyman_id':handyman_id,
-        'is_active':true
-      },
+    /**
+     * Generates a query to fetch handyman dashboard details by aggregating:
+     * - Total services, completed & upcoming bookings
+     * - Earnings (daily & monthly)
+     * - Average rating
+     * 
+     * The `fn` and `literal` functions are used to construct raw SQL expressions for aggregating data,
+     * such as counting services, summing earnings, and calculating averages.
+     */
+    const dashboardDetails = await db.handymanInfo.findOne({
+      'where':{handyman_id, 'is_active':true},
+      'attributes':[
+        [fn('COUNT', col('services.bookings.booking_id')), 'total_services'],
+        [fn('SUM', literal('CASE WHEN "services->bookings"."booking_status" = \'Completed\' THEN 1 ELSE 0 END')), 'total_completed_bookings'],
+        [fn('SUM', literal('CASE WHEN "services->bookings"."booking_status" = \'Accepted\' THEN 1 ELSE 0 END')), 'total_upcoming_bookings'],
+        [fn('COALESCE',
+          fn('SUM',
+            literal(`CASE WHEN "services->bookings->invoices"."payment_status" = 'Paid' AND DATE("services->bookings->invoices"."createdAt") = '${today}'
+             THEN "services->bookings->invoices"."total_amount" ELSE 0 END`)), 
+          0), 
+        'today_earnings'],
+        [fn('COALESCE',
+          fn('SUM', 
+            literal(`CASE WHEN "services->bookings->invoices"."payment_status" = 'Paid' AND DATE("services->bookings->invoices"."createdAt") >= '${startOfMonth}'
+               THEN "services->bookings->invoices"."total_amount" ELSE 0 END`)),
+          0), 
+        'month_earnings'],
+        col('profile.rating_average')
+      ],
       'include':[
         {
           'model':db.handymanServices,
           'as':'services',
           'required':false,
+          'attributes':[],
           'include':[
             {
               'model':db.booking,
               'as':'bookings',
               'required':false,
-              'where':{
-                'booking_status':{[db.Sequelize.Op.in]:['Completed', 'Accepted']}
-              },
-              'include':[
-                {
-                  'model':db.invoiceDetails,
-                  'as':'invoices',
-                  'required':false,
-                  'where':{
-                    'payment_status':'Paid'
-                  }
-                }
-              ]
+              'attributes':[],
+              'where':{'booking_status':{[Op.in]:['Completed', 'Accepted']}},
+              'include':[{'model':db.invoiceDetails, 'as':'invoices', 'required':false, 'attributes':[]}]
             }
           ]
         },
-        {
-          'model':db.handymanProfile,
-          'as':'profile',
-          'attributes':['handyman_profile_id', 'rating_average', 'review_count'],
-          'required':false
-        }
-      ]
+        {'model':db.handymanProfile, 'as':'profile', 'attributes':[]}
+      ],
+      'group':['profile.rating_average'],
+      'raw':true
     });
 
-    let completed_count = 0;
-    let accepted_count = 0;
-    let today_earnings = 0;
-    let monthly_earnings = 0;
-
-    for (const handyman of dashboardDetails) {
-      const services = handyman?.services || [];
-
-      for (const service of services) {
-        const bookings = service?.bookings || [];
-
-        for (const booking of bookings) {
-          if (booking.booking_status === 'Completed') {
-            completed_count++;
-          } else if (booking.booking_status === 'Accepted') {
-            accepted_count++;
-          }
-          const invoice = booking?.invoices;
-          if (invoice && invoice.payment_status === 'Paid') {
-            const invoiceDate = moment(invoice.createdAt);
-            const today = moment().startOf('day');
-            const startOfMonth = moment().startOf('month');
-
-            if (invoiceDate.isSame(today, 'day')) {
-              today_earnings += parseFloat(invoice.total_amount);
-            }
-
-            if (invoiceDate.isSameOrAfter(startOfMonth)) {
-              monthly_earnings += parseFloat(invoice.total_amount);
-            }
-          }
-        }
-      }
-    }
-
-    const formatDashboardDetails = {
-      'total_active_services':dashboardDetails.length,
-      'total_completed_bookings':completed_count,
-      'total_upcomming_bookings':accepted_count,
-      'today_earnings':today_earnings,
-      'month_earnings':monthly_earnings,
-      'rating_average':parseInt(dashboardDetails[0]?.profile?.rating_average || 0)
+    return {
+      'total_active_services':parseInt(dashboardDetails?.total_services || 0),
+      'total_completed_bookings':parseInt(dashboardDetails?.total_completed_bookings || 0),
+      'total_upcoming_bookings':parseInt(dashboardDetails?.total_upcoming_bookings || 0),
+      'today_earnings':parseFloat(dashboardDetails?.today_earnings || 0),
+      'monthly_revenue':parseFloat(dashboardDetails?.month_earnings || 0),
+      'rating_average':parseInt(dashboardDetails?.rating_average || 0)
     };
-
-    return formatDashboardDetails;
   } catch (error) {
     throw error;
   }
