@@ -10,6 +10,7 @@ const properties = {
     'pattern':'^[0-9]+$'
   }
 };
+
 const paramJSONSchema = {
   'title':'Root',
   'type':'object',
@@ -29,6 +30,7 @@ const deletePortfolioAPI = async (req, res) => {
   try {
     const {portfolio_id} = req.params;
     const handyman_id = req.handyman?.handyman_id;
+    
     // Sending data to AJV validation
     ajv.ajvValidation(req.params, paramJSONSchema);
 

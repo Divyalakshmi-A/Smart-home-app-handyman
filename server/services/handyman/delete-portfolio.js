@@ -13,7 +13,10 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
   const db = await dbModel.initializeModels();
 
   try {
-    // Check if the portfolio exists and belongs to the handyman
+    /**
+     * Fetch portfolio details along with associated media files
+     * To ensure the portfolio exists and belongs to the handyman.
+     */
     const portfolioDetails = await db.handymanPortfolio.findOne({
       'where':{portfolio_id, handyman_id},
       'attributes':['portfolio_id'],
@@ -29,9 +32,8 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
     // If portfolio is not found, throw an error
     if (!portfolioDetails) throw {'status':404, 'message':'Portfolio not found'};
 
-    // Extract file path if media exists
     // Extract all file paths if media exists
-    const filePaths = portfolio.portfolioMedia?.map(media => media.file_path) || [];
+    const filePaths = portfolioDetails.portfolioMedia?.map(media => media.file_path) || [];
 
     // Start transaction
     const transaction = await db.sequelize.transaction();
@@ -46,6 +48,7 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
       // Delete associated files from space if they exist
       if (filePaths.length) {
         await Promise.all(filePaths.map(async (filePath) => {
+          // Deleting file from object storage
           const deletedFile = await space.deleteObjectFromSpace(filePath);
           if (!deletedFile) throw {'status':500, 'message':`Failed to delete portfolio file: ${filePath}`};
         }));
@@ -53,8 +56,10 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
 
       // Commit transaction
       await transaction.commit();
+
       return {'message':'Portfolio deleted successfully'};
     } catch (error) {
+      // Rollback transaction if error occurs
       await transaction.rollback();
       throw error;
     }
@@ -66,5 +71,4 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
 };
 
 module.exports = {deletePortfolio};
-
 
