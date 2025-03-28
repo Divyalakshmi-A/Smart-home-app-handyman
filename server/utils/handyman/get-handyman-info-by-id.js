@@ -95,7 +95,7 @@ const getHandymanInfoById = async (handyman_id) => {
             {
               'model':db.portfolioMedia,
               'as':'portfolioMedia',
-              'attributes':['file_path'],
+              'attributes':['portfolio_media_id', 'file_path'],
               'required':false
             }
           ]

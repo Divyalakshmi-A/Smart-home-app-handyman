@@ -147,7 +147,16 @@ const getHandymanInfoAPIDocs = {
                   'portfolio_id':HandymanPortfolioProps.portfolio_id,
                   'title':HandymanPortfolioProps.title,
                   'description':HandymanPortfolioProps.description,
-                  'file_path':HandymanPortfolioMediaProps.file_path
+                  'media':{
+                    'type':'array',
+                    'items':{
+                      'type':'object',
+                      'properties':{
+                        'portfolio_media_id':HandymanPortfolioMediaProps.portfolio_media_id,
+                        'file_path':HandymanPortfolioMediaProps.file_path
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -219,7 +228,6 @@ const getHandymanInfoAPIDocs = {
                 }  
               }
             }
-
           }
         }
       },
