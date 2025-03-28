@@ -50,15 +50,15 @@ const HandymanInfoProps = {
     'default':false,
     'example':false
   },
-  'profile_picture_path':{
-    'type':'string',
-    'required':false,
-    'example':'/uploads/handyman/john_doe.png'
-  },
   'year_of_experience':{
     'type':'integer',
     'required':true,
     'example':5
+  },
+  'profile_picture_path':{
+    'type':'string',
+    'required':false,
+    'example':'/images/profile/johndoe.jpg'
   }
 };
 

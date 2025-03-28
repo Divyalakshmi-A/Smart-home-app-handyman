@@ -54,7 +54,7 @@ const updateServiceBookingStatusAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':''
+              'example':'Service booking accepted successfully || Service booking has been rejected || Service booking has been cancelled'
             }
           }
         }
@@ -64,7 +64,7 @@ const updateServiceBookingStatusAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Service booking cannot be accepted. || Service booking cannot be rejected. || Service booking cannot be canceled. || Service booking is expired || Failed to Accept service booking || Failed to cancel service booking || Failed to reject service booking'
             }
@@ -76,7 +76,7 @@ const updateServiceBookingStatusAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'Invalid booking id || This service booking is not for you || Please add comment for rejecting booking || please add comment for cancelling booking'
             }

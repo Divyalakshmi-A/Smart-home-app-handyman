@@ -1,10 +1,10 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 const {HandymanAddressProps} = require('../../schema/handyman-address');
-const {HandymanIdentityProps} = require('../../schema/handyman-identity');
+const {HandymanIdentityProps} = require('../../schema/handyman-identity-details');
 const {HandymanInfoProps} = require('../../schema/handyman-info');
 const {HandymanServicesProps} = require('../../schema/handyman-services');
 const {IdentityTypeProps} = require('../../schema/identity-type');
-const {ServiceCategoryProps} = require('../../schema/service-categories');
+const {ServiceCategoryProps} = require('../../schema/service-category');
 
 /**
  * Get Handyman Info API swagger document
@@ -63,7 +63,8 @@ const getHandymanInfoAPIDocs = {
                 'city':HandymanAddressProps.city,
                 'postal_code':HandymanAddressProps.postal_code,
                 'country':HandymanAddressProps.country, 
-                'land_mark':HandymanAddressProps.land_mark
+                'land_mark':HandymanAddressProps.land_mark,
+                'state_code':{'type':'string', 'example':'CA'}
               }
             },
             'identityDetails':{

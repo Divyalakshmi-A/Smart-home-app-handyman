@@ -1,26 +1,19 @@
 const {HandymanInfoProps} = require('./handyman-info');
 const {IdentityTypeProps} =require('./identity-type');
+
 const HandymanIdentityProps = {
   'handymanIdentity_id':{
     'type':'integer',
     'required':true,
     'example':1
   },
-  'handyman_id':{
-    'type':HandymanInfoProps['handyman_id'].type,
-    'required':HandymanInfoProps['handyman_id'].required,
-    'example':HandymanInfoProps['handyman_id'].example
-  },
+  'handyman_id':HandymanInfoProps['handyman_id'],
   'identity_number':{
     'type':'string',
     'required':true,
     'example':'A1234567'
   },
-  'identity_type_id':{
-    'type':IdentityTypeProps['identity_type_id'].type,
-    'required':IdentityTypeProps['identity_type_id'].required,
-    'example':IdentityTypeProps['identity_type_id'].example
-  },
+  'identity_type_id':IdentityTypeProps['identity_type_id'],
   'issued_date':{
     'type':'string',
     'format':'date',

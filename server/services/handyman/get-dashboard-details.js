@@ -24,7 +24,7 @@ const getDashboardDetails = async (handyman_id) => {
      * - Earnings (daily & monthly)
      * - Average rating
      * 
-     * The `fn` and `literal` functions are used to construct raw SQL expressions for aggregating data,
+     * * The `fn` and `literal` functions are used to construct raw SQL expressions for aggregating data,
      * such as counting services, summing earnings, and calculating averages.
      */
     const dashboardDetails = await db.handymanInfo.findOne({
