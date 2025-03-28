@@ -14,7 +14,7 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
 
   try {
     // Check if the portfolio exists and belongs to the handyman
-    const portfolio = await db.handymanPortfolio.findOne({
+    const portfolioDetails = await db.handymanPortfolio.findOne({
       'where':{portfolio_id, handyman_id},
       'attributes':['portfolio_id'],
       'include':[
@@ -27,10 +27,11 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
     });
 
     // If portfolio is not found, throw an error
-    if (!portfolio) throw {'status':404, 'message':'Portfolio not found or does not belong to the specified handyman'};
+    if (!portfolioDetails) throw {'status':404, 'message':'Portfolio not found'};
 
     // Extract file path if media exists
-    const filePath = portfolio.portfolioMedia?.length ? portfolio.portfolioMedia[0].file_path : null;
+    // Extract all file paths if media exists
+    const filePaths = portfolio.portfolioMedia?.map(media => media.file_path) || [];
 
     // Start transaction
     const transaction = await db.sequelize.transaction();
@@ -42,10 +43,12 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
         transaction
       });
 
-      // Delete associated file from space if it exists
-      if (filePath) {
-        const deletedFile = await space.deleteObjectFromSpace(filePath);
-        if (!deletedFile) throw {'status':500, 'message':'Failed to delete portfolio file'};
+      // Delete associated files from space if they exist
+      if (filePaths.length) {
+        await Promise.all(filePaths.map(async (filePath) => {
+          const deletedFile = await space.deleteObjectFromSpace(filePath);
+          if (!deletedFile) throw {'status':500, 'message':`Failed to delete portfolio file: ${filePath}`};
+        }));
       }
 
       // Commit transaction
@@ -57,7 +60,7 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
     }
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error('Error fetching portfolio:', error);
+    console.error('Error while deleting portfolio : ', error);
     throw error;
   }
 };
