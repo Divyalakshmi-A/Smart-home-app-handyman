@@ -6,7 +6,7 @@ const space = require('../space/space-delete-object');
  * @param {number} portfolio_id - The ID of the portfolio to be deleted.
  * @param {number} handyman_id - The ID of the handyman to verify ownership.
  * @throws {Error} Throws an error if the deletion fails.
- * @returns {Object} An object containing a success message.
+ * @returns {Promise<Object>} A message indicating success or failure.
  */
 const deletePortfolio = async (portfolio_id, handyman_id) => {
   // Initialize database models
@@ -47,8 +47,12 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
 
       // Delete associated files from space if they exist
       if (filePaths.length) {
+        /* 
+         * Deleting multiple files from object storage in parallel.
+         * If any deletion fails, an error is thrown with the corresponding file path.
+         * Deleting file from object storage
+         */
         await Promise.all(filePaths.map(async (filePath) => {
-          // Deleting file from object storage
           const deletedFile = await space.deleteObjectFromSpace(filePath);
           if (!deletedFile) throw {'status':500, 'message':`Failed to delete portfolio file: ${filePath}`};
         }));

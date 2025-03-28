@@ -1,6 +1,7 @@
 const ajv = require('../../services/common/ajv-validation');
 const handyman = require('../../services/handyman/delete-portfolio');
 
+// Validation Schema
 const properties = {
   'portfolio_id':{
     '$id':'#root/portfolio_id', 
