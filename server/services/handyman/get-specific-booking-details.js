@@ -59,6 +59,21 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
               'model':db.customerRating,
               'as':'rating',
               'attributes':['rating', 'review', 'createdAt', 'updatedAt']
+            },
+            {
+              'model':db.chat,
+              'as':'chat',
+              'attributes':['chat_id'],
+              'include':[
+                {
+                  'model':db.message,
+                  'as':'message',
+                  'where':{'sender_type':'handyman', 'read_status':'Unread'},
+                  'attributes':[
+                    [Sequelize.literal('(SELECT COUNT(*) FROM "message" WHERE "message"."chat_id" = "chat"."chat_id" AND "message"."sender_type" = \'handyman\' AND "message"."read_status" = \'Unread\')'), 'count']
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -133,7 +148,13 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
         'review':userRating.review,
         'review_created_at':userRating.createdAt,
         'review_updated_at':userRating.updatedAt
-      })) || []
+      })) || [],
+      'chat':bookingInfo?.chat?.length > 0 
+        ? bookingInfo.chat.map(chat => ({
+          'chat_id':chat.chat_id,
+          'count':chat?.message?.[0]?.dataValues?.count || 0
+        }))
+        : []
     };
 
     return specificBookingDetails;
