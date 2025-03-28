@@ -110,7 +110,7 @@ const certificateFile = async (handyman_id, id, db) => {
     });
 
     // Throw error if certificate file path not found
-    if (!certificate) throw {'status':404, 'message':'Certificate details not found'};
+    if (!certificate) throw {'status':400, 'message':'Certificate details not found'};
   
     // Passing the file path to the fileFromSpace function to get the file buffer
     const certificateFile = await fileFromSpace(certificate?.certificate_file_path);   
