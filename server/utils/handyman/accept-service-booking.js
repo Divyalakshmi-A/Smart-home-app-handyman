@@ -1,5 +1,6 @@
-const update = require('./update-service-booking-status');
 const moment = require('moment');
+
+const update = require('./update-service-booking-status');
 
 /**
  * Accepts a service booking if the booking date is today or in the future.
@@ -12,7 +13,6 @@ const moment = require('moment');
  * @returns {Promise<object>} - The result of the status update.
  * @throws {Error} - Throws an error if the booking is expired or update fails.
  */
-
 const acceptServiceBooking = async (booking_id, serviceDate, status, db) => {
   try {
 
@@ -30,7 +30,7 @@ const acceptServiceBooking = async (booking_id, serviceDate, status, db) => {
     // Update the booking status as "Accepted"
     const statusUpdationResponse= await update.updateServiceBookingStatus(booking_id, status, db);
 
-    if (statusUpdationResponse[0] === 1) return {'status':200, 'message':'Service booking accepted'};
+    if (statusUpdationResponse[0] === 1) return {'status':200, 'message':'Service booking accepted successfully'};
     else throw {'status':400, 'message':'Failed to Accept service booking'};
   } catch (error) {
     // eslint-disable-next-line no-console

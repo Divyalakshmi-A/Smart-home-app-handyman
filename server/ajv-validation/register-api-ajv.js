@@ -155,7 +155,7 @@ const registerationProperties = {
     'examples':[
       'Los Angeles'
     ],
-    'pattern':'^(?! )[A-Za-z ]{2,40}$',
+    'pattern':'^(?! )[\\p{L}\'’‘ʻ\\-\\.\\s]{2,50}$',
     'minLength':2,
     'maxLength':40
   },
@@ -204,7 +204,7 @@ const registerationProperties = {
       'type':'string',
       'default':'',
       'examples':[
-        'DeviceConfiguration'
+        '1'
       ],
       'pattern':'^[0-9]+$',
       'minLength':1,
@@ -287,7 +287,7 @@ const registerationProperties = {
           'examples':[
             'Los Angeles'
           ],
-          'pattern':'^(?! )[A-Za-z ]{2,40}$',
+          'pattern':'^(?! )[\\p{L}\'’‘ʻ\\-\\.\\s]{2,50}$',
           'minLength':2,
           'maxLength':40
         },
