@@ -118,20 +118,27 @@ const getSpecificBookingDetailsAPIDocs = {
                   'review_created_at':CustomerRatingProps.created_at
                 }
               }
+            },
+            'chat':{
+              'type':'object',
+              'properties':{
+                'chat_id':{'type':'integer', 'example':5},
+                'count':{'type':'integer', 'example':2}
+              }
             }
           }
-        }
-      },
-      '500':internalServerResponse,
-      '422':validationErrorResponse,
-      '400':{
-        'description':'Not found',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'error':{
-              'type':'string',
-              'example':'Booking details not found'
+        },
+        '500':internalServerResponse,
+        '422':validationErrorResponse,
+        '400':{
+          'description':'Not found',
+          'schema':{
+            'type':'object',
+            'properties':{
+              'error':{
+                'type':'string',
+                'example':'Booking details not found'
+              }
             }
           }
         }
