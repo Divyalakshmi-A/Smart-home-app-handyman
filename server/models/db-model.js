@@ -28,7 +28,7 @@ const {invoiceDetailsModel} = require('./user/invoice-details');
 const {paymentDetailsModel} = require('./user/payment-details');
 const {userModel} = require('./user/user-info');
 const {adminBankDetailsModel} = require('./admin/admin-bank-details');
-const {adminInfoModel} = require('./admin/admin-info');
+const {adminLoginInfoModel} = require('./admin/admin-login-info');
 const {chatModel} = require('./conversation/chat');
 const {messageModel} = require('./conversation/message');
 const {notificationModel} = require('./conversation/notification');
@@ -77,7 +77,7 @@ const dbModel = async (sequelize) => {
   const paymentDetails = paymentDetailsModel(sequelize, Sequelize.DataTypes);
   const user = userModel(sequelize, Sequelize.DataTypes);
   const adminBankDetails = adminBankDetailsModel(sequelize, Sequelize.DataTypes);
-  const adminInfo = adminInfoModel(sequelize, Sequelize.DataTypes);
+  const adminLoginInfo = adminLoginInfoModel(sequelize, Sequelize.DataTypes);
   const chat = chatModel(sequelize, Sequelize.DataTypes);
   const message = messageModel(sequelize, Sequelize.DataTypes);
   const notification = notificationModel(sequelize, Sequelize.DataTypes);
@@ -226,8 +226,8 @@ const dbModel = async (sequelize) => {
 
   // ========= ADMIN =========
 
-  adminInfo.hasOne(adminBankDetails, {'foreignKey':'admin_id', 'as':'adminBankDetail'});
-  adminBankDetails.belongsTo(adminInfo, {'foreignKey':'admin_id', 'as':'admin'});
+  adminLoginInfo.hasOne(adminBankDetails, {'foreignKey':'admin_id', 'as':'adminBankDetail'});
+  adminBankDetails.belongsTo(adminLoginInfo, {'foreignKey':'admin_id', 'as':'admin'});
 
   const db = {
     Sequelize,
@@ -239,7 +239,7 @@ const dbModel = async (sequelize) => {
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, customerRating, invoiceDetails,
     paymentDetails, user, adminBankDetails,
-    adminInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address
+    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address
   };
 
   // Sync all models with the database

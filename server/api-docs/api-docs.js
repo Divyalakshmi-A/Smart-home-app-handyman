@@ -53,7 +53,6 @@ const apiDocs = {
     ...IdentityTypeSchema,
     ...ServiceCategorySchema,
     ...HandymanLanguageSchema,
-    ...IdentityTypeSchema,
     ...HandymanCertificateSchema,
     ...PaymentDetailsSchema,
     ...InvoiceDetailsSchema,
