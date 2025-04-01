@@ -28,6 +28,7 @@ const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-inten
 const {verifyApprovedHandyman} = require('../middleware/verify-approved-handyman');
 const {getCreditCardDetailsAPI} = require('../controller/stripe/get-credit-card-details-api');
 const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit-card-details-api');
+const {createInvoiceDetailsAPI} = require('../controller/handyman/create-invoice-details-api');
 const {sendOtpAPI} = require('../controller/common/send-otp-api');
 const {chatWithUserAPI} = require('../controller/handyman/chat-with-user-api');
 const handymanRoutes = (app) => {
@@ -105,6 +106,9 @@ const handymanRoutes = (app) => {
 
   // Get space documents API
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
+
+  // Create invoice details API
+  app.post('/api/handyman/invoice/:booking_id', verifyToken, createInvoiceDetailsAPI);
 
   // Get specific Booking details of handyman
   app.get('/api/handyman/bookings/:booking_id', verifyApprovedHandyman, getSpecificBookingDetailsAPI);
