@@ -18,7 +18,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
      * 'attributes': Selects specific fields to fetch.
      * 'include': Fetches related data from associated tables.
      * 'as': Aliases are used for proper reference to associated tables.
-     * 'Sequelize.literal': Uses a subquery to count unread messages sent by a handyman.
+     * 'Sequelize.literal': Uses a subquery to count unread messages sent by a user.
      */
     const BookingDetails = await db.handymanServices.findOne({
       'attributes':['service_id', 'handyman_id', 'category_id', 'is_active'],
@@ -120,7 +120,6 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'description':bookingInfo.description,
       'booking_status':bookingInfo.booking_status,
       'service_name':bookingInfo.service_name,
-      
       'invoice_details':bookingInfo?.invoices && Object.keys(bookingInfo?.invoices).length > 0
         ? {
           'invoice_id':bookingInfo?.invoices?.invoice_id || null,
