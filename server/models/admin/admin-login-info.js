@@ -5,7 +5,7 @@
  * @returns {object} - The defined Sequelize model for admin information.
  */
 const adminLoginInfoModel = (sequelize, DataTypes) => {
-  const AdminInfo = sequelize.define('AdminLoginInfo', {
+  const AdminLoginInfo = sequelize.define('AdminLoginInfo', {
     'admin_id':{
       'type':DataTypes.INTEGER,
       'primaryKey':true,
@@ -29,7 +29,7 @@ const adminLoginInfoModel = (sequelize, DataTypes) => {
     'timestamps':true
   });
 
-  return AdminInfo;
+  return AdminLoginInfo;
 };
 
 module.exports = {adminLoginInfoModel};
