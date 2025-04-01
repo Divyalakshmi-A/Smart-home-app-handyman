@@ -30,7 +30,7 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
     });
 
     // If portfolio is not found, throw an error
-    if (!portfolioDetails) throw {'status':404, 'message':'Portfolio not found'};
+    if (!portfolioDetails) throw {'status':404, 'message':'Portfolio details not found'};
 
     // Extract all file paths if media exists
     const filePaths = portfolioDetails.portfolioMedia?.map(media => media.file_path) || [];
@@ -45,16 +45,16 @@ const deletePortfolio = async (portfolio_id, handyman_id) => {
         transaction
       });
 
-      // Delete associated files from space if they exist
+      /**
+       * Using Promise.all to delete multiple files concurrently:
+       * - When multiple asynchronous operations (like deleting files) are independent and can be performed simultaneously.
+       * - Promise.all is used to initiate all operations at once.
+       * - If any deletion operation fails (i.e., the promise rejects), Promise.all will reject immediately, allowing for prompt error handling.
+       */
       if (filePaths.length) {
-        /* 
-         * Deleting multiple files from object storage in parallel.
-         * If any deletion fails, an error is thrown with the corresponding file path.
-         * Deleting file from object storage
-         */
         await Promise.all(filePaths.map(async (filePath) => {
           const deletedFile = await space.deleteObjectFromSpace(filePath);
-          if (!deletedFile) throw {'status':500, 'message':`Failed to delete portfolio file: ${filePath}`};
+          if (!deletedFile) throw {'status':500, 'message':'Failed to delete portfolio media file'};
         }));
       }
 
