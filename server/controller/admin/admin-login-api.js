@@ -44,10 +44,13 @@ const adminLoginAPI = async (req, res) => {
 
     ajvMethod.ajvValidation(req.body, bodyDataJSONSchema);
 
-    const response = await service.adminLoginService(email_Id, password);
+    const response = await service.adminLogin(email_Id, password);
 
     res.status(200).json({...response});
   } catch (error) {
+    console.log(error);
+    if (error?.status) res.status(error.status).json({'error':error.message});
+    else res.status(500).json({'error':error});
     res.status(422).json({'error':error});
   }
 };

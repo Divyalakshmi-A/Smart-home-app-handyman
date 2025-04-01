@@ -6,30 +6,30 @@
  */
 const adminInfoModel = (sequelize, DataTypes) => {
   const AdminInfo = sequelize.define('AdminInfo', {
-    'admin_id': {
-      'type': DataTypes.INTEGER,
-      'primaryKey': true,
-      'allowNull': false,
-      'autoIncrement': true
+    'admin_id':{
+      'type':DataTypes.INTEGER,
+      'primaryKey':true,
+      'allowNull':false,
+      'autoIncrement':true
     },
-    'email_id': {
-      'type': DataTypes.STRING,
-      'allowNull': false,
-      'unique': true,
-      'validate': {
-        isEmail: true
+    'email_id':{
+      'type':DataTypes.STRING,
+      'allowNull':false,
+      'unique':true,
+      'validate':{
+        'isEmail':true
       }
     },
-    'password': {
-      'type': DataTypes.STRING,
-      'allowNull': false
+    'password':{
+      'type':DataTypes.STRING,
+      'allowNull':false
     }
   }, {
-    'tableName': 'admin_info',
-    'timestamps': true
+    'tableName':'admin_info',
+    'timestamps':true
   });
 
   return AdminInfo;
 };
 
-module.exports = { adminInfoModel };
+module.exports = {adminInfoModel};
