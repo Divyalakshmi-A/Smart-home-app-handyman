@@ -66,18 +66,40 @@ const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, files = []
      */
     if (removedMediaIds.length) {
       const existingFiles = existingPortfolio?.portfolioMedia || [];
-      const mediaToDelete = existingFiles.filter(media => removedMediaIds.includes(media.portfolio_media_id));
+    
+      // Convert removedMediaIds to numbers.
+      const removedMediaIdsNum = removedMediaIds.map(id => Number(id)).filter(id => !isNaN(id));
+    
+      if (!removedMediaIdsNum.length)  throw {'status':400, 'message':'Invalid portfolio media IDs provided.'};
+        
+      // Filter only media that exist in the database
+      const mediaToDelete = existingFiles.filter(media => removedMediaIdsNum.includes(media.portfolio_media_id));
+      const existingMediaIds = mediaToDelete.map(media => media.portfolio_media_id);
       const filePathsToDelete = mediaToDelete.map(media => media.file_path);
-
-      // If no matching files are found for deletion, throw an error
-      if (filePathsToDelete.length === 0) throw {'status':404, 'message':'No matching media files found for the provided portfolioMediaId.'};
-      
-      for (const filePath of filePathsToDelete) {
+    
+      // Check if any removedMediaIds do not exist in DB
+      const invalidMediaIds = removedMediaIdsNum.filter(id => !existingMediaIds.includes(id));
+      if (invalidMediaIds.length) throw {'status':404, 'message':`Portfolio media IDs not found: ${invalidMediaIds.join(', ')}`};
+          
+      //  Delete media from cloud storage
+      for (const filePath of filePathsToDelete) {      
         await remove.deleteObjectFromSpace(filePath);
       }
-      // Delete the media records from the database
-      await db.portfolioMedia.destroy({'where':{'portfolio_media_id':removedMediaIds}, transaction});
+    
+      //  Delete media records from the database
+      await db.portfolioMedia.destroy({'where':{'portfolio_media_id':existingMediaIds}, transaction});
     }
+    
+    // Ensure that at least one file exists in the portfolio
+    const existingFileCount = await db.portfolioMedia.count({'where':{portfolio_id}, transaction});
+    const totalFileCount = existingFileCount + files.length;
+
+    // Ensure total media files do not exceed the limit 10
+    const MAX_FILES = 10;
+    if (totalFileCount > MAX_FILES) throw {'status':400, 'message':`File limit exceeded. Maximum ${MAX_FILES} files are allowed.`};
+  
+    // Ensure that at least one file exists in the portfolio
+    if (totalFileCount < 1) throw {'status':400, 'message':'At least one portfolio file is required.'};
 
     //  Upload new media files to the portfolio
     let uploadedFiles = [];
@@ -93,11 +115,6 @@ const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, files = []
       await db.portfolioMedia.bulkCreate(uploadedFiles, {transaction});
     }
 
-    // Ensure that at least one file exists in the portfolio
-    const updatedFileCount = await db.portfolioMedia.count({'where':{portfolio_id}, transaction});
-
-    if (updatedFileCount < 1) throw {'status':400, 'message':'At least one portfolio file is required.'};
-    
     // Prepare current values for comparison
     const currentValues = {
       'title':existingPortfolio?.title || null,
