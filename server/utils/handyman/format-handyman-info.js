@@ -95,7 +95,7 @@ const formatHandymanInfo = (handymanInfo) => {
       'category':service?.serviceCategory?.category || null,
       'file_path':service?.serviceCategory?.file_path || null,
       'price_id':service?.handymanPricing?.price_id || null,
-      'base_charge':service?.handymanPricing?.base_charge || null,
+      'base_charge':parseInt(service?.handymanPricing?.base_charge || 'N/A' ),
       'base_charge_type':service?.handymanPricing?.base_charge_type || null
     })) || [],
     'service_areas':handymanInfo?.serviceAreas?.map((area) => ({
