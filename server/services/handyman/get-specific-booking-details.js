@@ -91,7 +91,6 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       ]
     });
     
-   
     if (!BookingDetails) throw {'status':400, 'message':'Booking not found'};
 
     /**
