@@ -1,5 +1,6 @@
 const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/create-invoice-details');
+const {invoiceEmitter} = require('../../utils/invoice/invoice-services');
 
 /**
  * @param {number} handymanId - The ID of the handyman associated with the booking.
@@ -53,7 +54,7 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     if (bookingDetails.booking_status !== 'Completed') throw {'message':'Invoices can only be created once the booking is marked as completed', 'status':400};
 
     // Calculate total invoice amount including service duration cost and item costs
-    const {totalAmount, pricePerHour, duration} = utils.calculateTotalAmount(invoiceDetails, invoiceItems);
+    const {totalAmount, totalDurationPrice, totalItemCost, pricePerHour, duration} = utils.calculateTotalAmount(invoiceDetails, invoiceItems);
 
     // Store invoice details in the database
     const invoiceDetailsInfo = await utils.storeInvoiceDetails(invoiceDetails, booking_id, totalAmount, pricePerHour, duration, db, transaction);
@@ -66,6 +67,7 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
 
     // Commit the transaction upon successful execution
     await transaction.commit();
+    invoiceEmitter.emit('start', {handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, totalItemCost});
 
     return {'message':'Invoice details added successfully', 'status':200};
   } catch (error) {

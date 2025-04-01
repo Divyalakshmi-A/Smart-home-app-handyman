@@ -100,6 +100,7 @@ const storeInvoiceItems = async (invoice_id, invoiceItems, db, transaction) => {
         };
       });
 
+
       /**
        * Bulk create efficiently inserts multiple records at once
        * invoiceItemsDetails contains an array of objects, each representing an invoice item
