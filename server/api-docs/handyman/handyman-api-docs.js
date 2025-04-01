@@ -2,13 +2,63 @@
 const {loginAPIDocs} = require('./docs/login-api-docs');
 const {emailVerificationAPIDocs} = require('./docs/email-verification-api-docs');
 const {registerAPIDocs} = require('./docs/register-api-docs');
+const {updatePersonalAndAddressInfoAPIDocs} = require('./docs/update-personal-and-address-info-api-docs');
+const {updateServiceBookingStatusAPIDocs} = require('./docs/update-service-booking-status-api-docs');
+const {getAllServiceRequestDetailsAPIDocs} = require('./docs/get-all-service-request-api-docs');
+const {createOrUpdatePortfolioAPIDocs} = require('./docs/create-or-update-portfolio-api-docs');
+const {deleteInsuranceDetailsAPIDocs} = require('./docs/delete-insurance-details-api-docs');
+const {deletePortfolioAPIDocs} = require('./docs/delete-portfolio-api-docs');
+const {getAllCustomerReviewsAPIDocs} = require('./docs/get-all-customer-reviews-api-docs');
+const {deleteLicenseDetailsAPIDocs} = require('./docs/delete-license-details-api-docs');
+const {getHandymanInfoAPIDocs} = require('./docs/get-handyman-info-docs');
+const {updatePreferredLocationsAPIDocs} = require('../handyman/docs/update-preferred-locations-api-docs');
+const {updateIdProofDetailsAPIDocs} = require('../handyman/docs/update-id-proof-details-api-docs');
+const {updateServiceDetailsAPIDocs} = require('./docs/update-service-details-api-docs');
+const {createOrUpdateBaseChargeAPIDocs} = require('../handyman/docs/create-or-update-base-charges-api-docs');
+const {createOrDeleteLanguageAPIDocs} = require('../handyman/docs/create-or-delete-language-api-docs');
+const {deleteCertificateAPIDocs} = require('../handyman/docs/delete-certificate-api-docs');
+const {createOrUpdateLicenseDetailsAPIDocs} = require('./docs/create-or-update-license-details-api-docs');
+const {createOrUpdateAvailabilityAPIDocs} = require('../handyman/docs/create-or-update-availability-api-docs');
+const {createOrUpdateInsuranceAPIDocs} = require('./docs/create-or-update-insurance-api-docs');
+const {upsertCertificateDetailsAPIDocs} = require('./docs/upsert-certificate-details-api-docs');
+const {getSpecificBookingDetailsAPIDocs} = require('../handyman/docs/get-specific-booking-details-api-docs');
+const {getSpaceDocumentsAPIDocs} = require('../handyman/docs/get-space-documents-api-docs');  
+const {creditCardAPIDocs} = require('./docs/credit-card-api-docs');
+const {createSetupIntentsAPIDocs} = require('./docs/create-setup-intents-api-docs');
+const {deleteCreditCardDetailsAPIDocs} = require('./docs/delete-credit-card-details-api-docs');
+const {createInvoiceDetailsAPIDocs}=require('./docs/create-invoice-details-api-docs');
 /**
  * Handyman API documents lists
  */
 const handymanAPIPaths = {
   '/login':loginAPIDocs,
   '/email-verification':emailVerificationAPIDocs,
-  '/register':registerAPIDocs
+  '/register':registerAPIDocs,
+  '/handyman-info':updatePersonalAndAddressInfoAPIDocs,
+  '/service-booking-status':updateServiceBookingStatusAPIDocs,
+  '/handyman/service-request':getAllServiceRequestDetailsAPIDocs,
+  '/handyman/portfolio':createOrUpdatePortfolioAPIDocs,
+  '/handyman/portfolio/{portfolio_id}':deletePortfolioAPIDocs,
+  '/handyman/insurance/{insurance_id}':deleteInsuranceDetailsAPIDocs,
+  '/handyman/customer-reviews':getAllCustomerReviewsAPIDocs,
+  '/handyman/license/{license_id}':deleteLicenseDetailsAPIDocs,
+  '/handyman/info':getHandymanInfoAPIDocs,
+  '/handyman/preferred-locations':updatePreferredLocationsAPIDocs,
+  '/handyman/base-charges':createOrUpdateBaseChargeAPIDocs,
+  '/handyman/Languages':createOrDeleteLanguageAPIDocs,
+  '/handyman/services':updateServiceDetailsAPIDocs,
+  '/handyman/certificate/{certificate_id}':deleteCertificateAPIDocs,
+  '/handyman/identity-proof/{identity_id}':updateIdProofDetailsAPIDocs,
+  '/handyman/license':createOrUpdateLicenseDetailsAPIDocs,
+  '/handyman/availability':createOrUpdateAvailabilityAPIDocs,
+  '/handyman/insurance':createOrUpdateInsuranceAPIDocs,
+  '/handyman/certificate':upsertCertificateDetailsAPIDocs,
+  '/handyman/bookings/{booking_id}':getSpecificBookingDetailsAPIDocs,
+  '/handyman/documents':getSpaceDocumentsAPIDocs,
+  '/handyman/stripe/credit-card':creditCardAPIDocs,
+  '/handyman/stripe/setup-intents':createSetupIntentsAPIDocs,
+  '/handyman/stripe/credit-card/{credit_card_id}':deleteCreditCardDetailsAPIDocs,
+  '/handyman/invoice/{booking_id}':createInvoiceDetailsAPIDocs
 };
 
 module.exports = {

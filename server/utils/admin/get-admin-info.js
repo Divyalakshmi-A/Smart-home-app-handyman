@@ -12,7 +12,7 @@ const getAdminInfo = async (email_Id) => {
     const db = await model.initializeModels();
 
     // Db query to get admin information based on email ID
-    const response = await db.adminInfo.findOne({
+    const response = await db.admin_login_info.findOne({
       'where':{
         'email_id':email_Id
       }

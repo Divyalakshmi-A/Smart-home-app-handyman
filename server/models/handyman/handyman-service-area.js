@@ -16,10 +16,6 @@ const handymanServiceAreaModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'service_id':{
-      'type':DataTypes.INTEGER,
-      'allowNull':false
-    },
     'state':{
       'type':DataTypes.STRING,
       'allowNull':false
@@ -27,26 +23,6 @@ const handymanServiceAreaModel = (sequelize, DataTypes) => {
     'city':{
       'type':DataTypes.STRING,
       'allowNull':false
-    },
-    'country':{
-      'type':DataTypes.STRING,
-      'allowNull':false
-    },
-    'zip_code':{
-      'type':DataTypes.STRING,
-      'allowNull':false
-    },
-    'radius':{
-      'type':DataTypes.DECIMAL,
-      'allowNull':false
-    },
-    'lat':{
-      'type':DataTypes.FLOAT,
-      'allowNull':true
-    },
-    'lng':{
-      'type':DataTypes.FLOAT,
-      'allowNull':true
     }
   }, {
     'tableName':'handyman_service_area', 'timestamps':true});

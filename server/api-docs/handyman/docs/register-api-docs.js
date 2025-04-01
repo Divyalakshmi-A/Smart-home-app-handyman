@@ -9,6 +9,14 @@ const registerAPIDocs = {
     'parameters':[
       {
         'in':'formData',
+        'name':'type',
+        'type':'string',
+        'example':'Individual',
+        'enum':['Individual', 'Business'],
+        'description':'User\'s type (e.g., Individual or Business).'
+      },
+      {
+        'in':'formData',
         'name':'firstName',
         'type':'string',
         'example':'Livingston',
@@ -20,6 +28,27 @@ const registerAPIDocs = {
         'type':'string',
         'example':'Immanual',
         'description':'User\'s last name (alphabets only).'
+      },
+      {
+        'in':'formData',
+        'name':'businessName',
+        'type':'string',
+        'example':'ABC corps pvt.ltd.',
+        'description':'Enter name of the company'
+      },
+      {
+        'in':'formData',
+        'name':'businessType',
+        'type':'string',
+        'example':'LLC',
+        'enum':['LLC', 'Sole proprietorship', 'S-CORP', 'C-CORP'],
+        'description':'Type of the business.'
+      },
+      {
+        'in':'formData',
+        'name':'profilePicture',
+        'type':'file',
+        'description':'Profile picture or logo of the company(JPG, JPEG, PNG only).'
       },
       {
         'in':'formData',
@@ -100,7 +129,7 @@ const registerAPIDocs = {
       },
       {
         'in':'formData',
-        'name':'providingServices',
+        'name':'providingServices[]',
         'type':'array',
         'items':{'type':'string', 'example':'1'},
         'description':'Services provided by the handyman.'
@@ -123,21 +152,77 @@ const registerAPIDocs = {
         'in':'formData',
         'name':'govtIdProof',
         'type':'file',
-        'description':'Government id proof document (pdf only).'
+        'description':'Government id proof document (PDF, JPG, JPEG, PNG only).'
       },
       {
         'in':'formData',
-        'name':'languagesKnown',
+        'name':'languagesKnown[]',
         'type':'array',
-        'items':{'type':'string', 'example':'English'},
-        'description':'Languages the handyman can speak.'
+        'items':{'type':'string', 'example':'en'},
+        'description':'Languages the handyman can speak in languange code.'
       },
       {
         'in':'formData',
-        'name':'yearOfExperience',
+        'name':'yearsOfExperience',
         'type':'string',
         'example':'5',
         'description':'Years of experience in the field.'
+      },
+      {
+        'in':'formData',
+        'name':'serviceAreas[]',
+        'type':'array',
+        'items':{
+          'type':'object',
+          'properties':{
+            'state':{
+              'in':'formData',
+              'name':'state',
+              'type':'string',
+              'example':'California'
+            },
+            'city':{
+              'in':'formData',
+              'name':'city',
+              'type':'string',
+              'example':'Los Angeles'
+            }
+          }
+        },
+        'collectionFormat':'multi',
+        'description':'Areas where services are provided.'
+      },
+      {
+        'in':'formData',
+        'name':'licenseProof',
+        'type':'file',
+        'description':'License proof document(PDF, JPG, JPEG, PNG only).'
+      },
+      {
+        'in':'formData',
+        'name':'licenseDetails',
+        'type':'object',
+        'properties':{
+          'licenseType':{'type':'string', 'example':'1'},
+          'licenseNumber':{'type':'string', 'example':'123456'},
+          'licenseIssuedDate':{'type':'string', 'example':'2021-02-21'},
+          'licenseExpiryDate':{'type':'string', 'example':'2024-03-23'}
+        },
+        'description':'Details of the handyman\'s license.'
+      },
+      {
+        'in':'formData',
+        'name':'aboutMe',
+        'type':'string',
+        'example':'I\'m your go-to problem-solver for all things related to home repairs and maintenance. Whether it\'s fixing a leaky faucet, patching drywall, installing shelves, or even doing small electrical or plumbing jobs — I handle it all.',
+        'description':'Brief description about the handyman.'
+      },
+      {
+        'in':'formData',
+        'name':'isBackgroundCheck',
+        'type':'boolean',
+        'example':true,
+        'description':'Indicates if a background check has been completed.'
       }
     ],
     'responses':{
@@ -162,21 +247,9 @@ const registerAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
-              'example':'Password and confirm password are not the same'
-            }
-          }
-        }
-      },
-      '404':{
-        'description':'404 error response',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'message':{
-              'type':'string',
-              'example':'Invalid service category || Upload PDF files only || Invalid government ID type'
+              'example':'Password and confirm password are not the same || Id proof is required || Invalid service category || Invalid government ID type || Location already exists || Upload PDF or Image files only || License has expired || License issued date is in the future || License expiry date is before issued date || Please upload the license proof document'
             }
           }
         }
@@ -186,7 +259,7 @@ const registerAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'User already exists with this email Id.'
             }

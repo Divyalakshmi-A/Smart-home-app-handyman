@@ -19,6 +19,11 @@ const handymanServicesModel = (sequelize, DataTypes) => {
     'category_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
+    },
+    'is_active':{
+      'type':DataTypes.BOOLEAN,
+      'allowNull':false,
+      'default':true
     }
   }, {
     'tableName':'handyman_services', 'timestamps':true

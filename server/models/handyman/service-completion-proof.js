@@ -16,8 +16,8 @@ const serviceCompletionProofModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'service_id':{
-      'type':DataTypes.INTEGER,
+    'proof_file_path':{
+      'type':DataTypes.STRING,
       'allowNull':false
     }
   }, {

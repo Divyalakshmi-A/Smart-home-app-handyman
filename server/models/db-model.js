@@ -12,7 +12,6 @@ const {handymanLicenseModel} = require('./handyman/handyman-license');
 const {handymanPortfolioModel} = require('./handyman/handyman-portfolio');
 const {handymanPricingModel} = require('./handyman/handyman-pricing');
 const {handymanProfileModel} = require('./handyman/handyman-profile');
-const {handymanQuotesResponseModel} = require('./handyman/handyman-quotes-response');
 const {handymanServiceAreaModel} = require('./handyman/handyman-service-area');
 const {handymanServicesModel} = require('./handyman/handyman-services');
 const {handymanWorkHoursModel} = require('./handyman/handyman-work-hours');
@@ -24,16 +23,22 @@ const {serviceCategoryModel} = require('./handyman/service-category');
 const {serviceCompletionProofModel} = require('./handyman/service-completion-proof');
 const {serviceProofModel} = require('./handyman/service-proof');
 const {bookingModel} = require('./user/booking');
-const {bookedServicesModel} = require('./user/booked-services');
 const {customerRatingModel} = require('./user/customer-rating');
 const {invoiceDetailsModel} = require('./user/invoice-details');
 const {paymentDetailsModel} = require('./user/payment-details');
 const {userModel} = require('./user/user-info');
-const {userQuotesRequestModel} = require('./user/user-quotes-request');
 const {adminBankDetailsModel} = require('./admin/admin-bank-details');
-const {adminInfoModel} = require('./admin/admin-info');
-const {messageModel} = require('./message/message');
-const {messageMediaModel} = require('./message/message-media');
+const {adminLoginInfoModel} = require('./admin/admin-login-info');
+const {chatModel} = require('./conversation/chat');
+const {messageModel} = require('./conversation/message');
+const {notificationModel} = require('./conversation/notification');
+const {invoiceItemModel} = require('./user/invoice-item');
+const {creditCardDetailsModel} = require('../models/handyman/credit-card-details');
+const {handymanQuotesModel} = require('../models/pricequote/handyman-quote');
+const {handymanQuoteItemModel} = require('../models/pricequote/handyman-quote-items');
+const {priceQuoteModel} = require('../models/pricequote/price-quotes');
+const {portfolioMediaModel} = require('../models/handyman/handyman-portfolio-media');
+const {addressModel} = require('../models/user/address');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -56,7 +61,6 @@ const dbModel = async (sequelize) => {
   const handymanPortfolio = handymanPortfolioModel(sequelize, Sequelize.DataTypes);
   const handymanPricing = handymanPricingModel(sequelize, Sequelize.DataTypes);
   const handymanProfile = handymanProfileModel(sequelize, Sequelize.DataTypes);
-  const handymanQuotesResponse = handymanQuotesResponseModel(sequelize, Sequelize.DataTypes);
   const handymanServiceArea = handymanServiceAreaModel(sequelize, Sequelize.DataTypes);
   const handymanServices = handymanServicesModel(sequelize, Sequelize.DataTypes);
   const handymanWorkHours = handymanWorkHoursModel(sequelize, Sequelize.DataTypes);
@@ -68,20 +72,26 @@ const dbModel = async (sequelize) => {
   const serviceCompletionProof = serviceCompletionProofModel(sequelize, Sequelize.DataTypes);
   const serviceProof = serviceProofModel(sequelize, Sequelize.DataTypes);
   const booking = bookingModel(sequelize, Sequelize.DataTypes);
-  const bookedServices = bookedServicesModel(sequelize, Sequelize.DataTypes);
   const customerRating = customerRatingModel(sequelize, Sequelize.DataTypes);
   const invoiceDetails = invoiceDetailsModel(sequelize, Sequelize.DataTypes);
   const paymentDetails = paymentDetailsModel(sequelize, Sequelize.DataTypes);
   const user = userModel(sequelize, Sequelize.DataTypes);
-  const userQuotesRequest = userQuotesRequestModel(sequelize, Sequelize.DataTypes);
   const adminBankDetails = adminBankDetailsModel(sequelize, Sequelize.DataTypes);
-  const adminInfo = adminInfoModel(sequelize, Sequelize.DataTypes);
+  const adminLoginInfo = adminLoginInfoModel(sequelize, Sequelize.DataTypes);
+  const chat = chatModel(sequelize, Sequelize.DataTypes);
   const message = messageModel(sequelize, Sequelize.DataTypes);
-  const messageMedia = messageMediaModel(sequelize, Sequelize.DataTypes);
+  const notification = notificationModel(sequelize, Sequelize.DataTypes);
+  const invoiceItem = invoiceItemModel(sequelize, Sequelize.DataTypes);
+  const creditCardDetails = creditCardDetailsModel(sequelize, Sequelize.DataTypes);
+  const priceQuote = priceQuoteModel(sequelize, Sequelize.DataTypes);
+  const handymanQuoteItem = handymanQuoteItemModel(sequelize, Sequelize.DataTypes);
+  const handymanQuote = handymanQuotesModel(sequelize, Sequelize.DataTypes);
+  const portfolioMedia = portfolioMediaModel(sequelize, Sequelize.DataTypes);
+  const address = addressModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
-  handymanInfo.hasMany(handymanAddress, {'foreignKey':'handyman_id', 'as':'addresses'});
+  handymanInfo.hasOne(handymanAddress, {'foreignKey':'handyman_id', 'as':'addresses'});
   handymanAddress.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
   handymanInfo.hasMany(handymanLanguage, {'foreignKey':'handyman_id', 'as':'languageProficiencies'});
@@ -99,9 +109,6 @@ const dbModel = async (sequelize) => {
   handymanInfo.hasOne(handymanWorkPreference, {'foreignKey':'handyman_id', 'as':'workPreference'});
   handymanWorkPreference.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  handymanInfo.hasMany(handymanPricing, {'foreignKey':'handyman_id', 'as':'pricing'});
-  handymanPricing.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
-
   handymanInfo.hasMany(handymanServiceArea, {'foreignKey':'handyman_id', 'as':'serviceAreas'});
   handymanServiceArea.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
@@ -114,136 +121,125 @@ const dbModel = async (sequelize) => {
   handymanInfo.hasOne(handymanBankDetails, {'foreignKey':'handyman_id', 'as':'bankDetails'});
   handymanBankDetails.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  handymanInfo.hasMany(customerRating, {'foreignKey':'handyman_id', 'as':'ratings'});
-  customerRating.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
-
   handymanInfo.hasOne(handymanProfile, {'foreignKey':'handyman_id', 'as':'profile'});
   handymanProfile.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
-
-  handymanInfo.hasMany(booking, {'foreignKey':'handyman_id', 'as':'bookings'});
-  booking.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
-
-  handymanInfo.hasMany(userQuotesRequest, {'foreignKey':'handyman_id', 'as':'quotesRequest'});
-  userQuotesRequest.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
-
-  handymanInfo.hasMany(invoiceDetails, {'foreignKey':'handyman_id', 'as':'invoices'});
-  invoiceDetails.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
   handymanInfo.hasMany(handymanCertificate, {'foreignKey':'handyman_id', 'as':'certificates'});
   handymanCertificate.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  handymanInfo.hasMany(handymanQuotesResponse, {'foreignKey':'handyman_id', 'as':'quotesResponses'});
-  handymanQuotesResponse.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
+  handymanInfo.hasMany(handymanQuote, {'foreignKey':'handyman_id', 'as':'handymanQuote'});
+  handymanQuote.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  handymanInfo.hasMany(handymanIdentity, {'foreignKey':'handyman_id', 'as':'identityDetails'});
+  handymanInfo.hasMany(chat, {'foreignKey':'handyman_id', 'as':'chat'});
+  chat.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
+
+  handymanInfo.hasOne(handymanIdentity, {'foreignKey':'handyman_id', 'as':'identityDetails'});
   handymanIdentity.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  handymanInfo.hasMany(serviceProof, {'foreignKey':'handyman_id', 'as':'serviceProofs'});
-  serviceProof.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
+  handymanInfo.hasOne(creditCardDetails, {'foreignKey':'handyman_id', 'as':'creditCardDetails'});
+  creditCardDetails.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
-  identityType.hasOne(handymanIdentity, {'foreignKey':'identity_type_id', 'as':'handymanIdentity'});
+  identityType.hasMany(handymanIdentity, {'foreignKey':'identity_type_id', 'as':'handymanIdentity'});
   handymanIdentity.belongsTo(identityType, {'foreignKey':'identity_type_id', 'as':'identityType'});
 
-  certificationType.hasOne(handymanCertificate, {'foreignKey':'certification_type_id', 'as':'handymanCertificate'});
+  certificationType.hasMany(handymanCertificate, {'foreignKey':'certification_type_id', 'as':'handymanCertificate'});
   handymanCertificate.belongsTo(certificationType, {'foreignKey':'certification_type_id', 'as':'certificationType'});
 
-  licenseType.hasOne(handymanLicense, {'foreignKey':'license_type_id', 'as':'handymanLicense'});
+  licenseType.hasMany(handymanLicense, {'foreignKey':'license_type_id', 'as':'handymanLicense'});
   handymanLicense.belongsTo(licenseType, {'foreignKey':'license_type_id', 'as':'licenseType'});
 
-  insuranceType.hasOne(handymanInsurance, {'foreignKey':'insurance_type_id', 'as':'handymanInsurance'});
+  insuranceType.hasMany(handymanInsurance, {'foreignKey':'insurance_type_id', 'as':'handymanInsurance'});
   handymanInsurance.belongsTo(insuranceType, {'foreignKey':'insurance_type_id', 'as':'insuranceType'});
 
-  serviceCategory.hasOne(handymanServices, {'foreignKey':'category_id', 'as':'handymanServices'});
+  serviceCategory.hasMany(handymanServices, {'foreignKey':'category_id', 'as':'handymanServices'});
   handymanServices.belongsTo(serviceCategory, {'foreignKey':'category_id', 'as':'serviceCategory'});
 
-  invoiceDetails.hasMany(paymentDetails, {'foreignKey':'invoice_id', 'as':'paymentDetails'});
+  invoiceDetails.hasOne(paymentDetails, {'foreignKey':'invoice_id', 'as':'paymentDetails'});
   paymentDetails.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'invoices'});
 
+  invoiceDetails.hasMany(invoiceItem, {'foreignKey':'invoice_id', 'as':'invoiceItem'});
+  invoiceItem.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'invoices'});
 
   // ========= USER =========
 
   user.hasMany(booking, {'foreignKey':'user_id', 'as':'bookings'});
   booking.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
-  user.hasMany(invoiceDetails, {'foreignKey':'user_id', 'as':'invoices'});
-  invoiceDetails.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
+  user.hasMany(priceQuote, {'foreignKey':'user_id', 'as':'priceQuote'});
+  priceQuote.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
-  user.hasMany(userQuotesRequest, {'foreignKey':'user_id', 'as':'quoteRequests'});
-  userQuotesRequest.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
+  user.hasMany(chat, {'foreignKey':'user_id', 'as':'chat'});
+  chat.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
-  user.hasMany(paymentDetails, {'foreignKey':'user_id', 'as':'payment'});
-  paymentDetails.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
-
-  user.hasMany(customerRating, {'foreignKey':'user_id', 'as':'ratings'});
-  customerRating.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
-
-  userQuotesRequest.hasMany(handymanQuotesResponse, {'foreignKey':'quote_id', 'as':'responses'});
-  handymanQuotesResponse.belongsTo(userQuotesRequest, {'foreignKey':'quote_id', 'as':'quote'});
+  priceQuote.hasMany(handymanQuote, {'foreignKey':'quote_id', 'as':'handymanQuote'});
+  handymanQuote.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
 
 
   // ========= BOOKING =========
 
-  booking.hasMany(bookedServices, {'foreignKey':'booking_id', 'as':'bookedServices'});
-  bookedServices.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
-
-  booking.hasMany(paymentDetails, {'foreignKey':'booking_id', 'as':'payment'});
-  paymentDetails.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
-
-  booking.hasMany(invoiceDetails, {'foreignKey':'booking_id', 'as':'invoices'});
+  booking.hasOne(invoiceDetails, {'foreignKey':'booking_id', 'as':'invoices'});
   invoiceDetails.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
 
   booking.hasMany(customerRating, {'foreignKey':'booking_id', 'as':'rating'});
   customerRating.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
 
-  booking.hasMany(serviceProof, {'foreignKey':'booking_id', 'as':'serviceProof'});
+  booking.hasMany(notification, {'foreignKey':'booking_id', 'as':'notification'});
+  notification.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
+
+  booking.hasOne(serviceProof, {'foreignKey':'booking_id', 'as':'serviceProof'});
   serviceProof.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
 
-  serviceProof.hasOne(serviceCompletionProof, {'foreignKey':'proof_id', 'as':'serviceCompletionProof'});
+  booking.hasMany(chat, {'foreignKey':'booking_id', 'as':'chat'});
+  chat.belongsTo(booking, {'foreignKey':'booking_id', 'as':'booking'});
+
+  serviceProof.hasMany(serviceCompletionProof, {'foreignKey':'proof_id', 'as':'serviceCompletionProof'});
   serviceCompletionProof.belongsTo(serviceProof, {'foreignKey':'proof_id', 'as':'serviceProof'});
+
+  handymanPortfolio.hasMany(portfolioMedia, {'foreignKey':'portfolio_id', 'as':'portfolioMedia'});
+  portfolioMedia.belongsTo(handymanPortfolio, {'foreignKey':'portfolio_id', 'as':'handymanPortfolio'});
+  
+  address.hasMany(priceQuote, {'foreignKey':'address_id', 'as':'priceQuote'});
+  priceQuote.belongsTo(address, {'foreignKey':'address_id', 'as':'address'});
 
   // ========= SERVICE =========
 
-  handymanServices.hasMany(handymanServiceArea, {'foreignKey':'service_id', 'as':'handymanServiceArea'});
-  handymanServiceArea.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
+  handymanQuote.hasMany(handymanQuoteItem, {'foreignKey':'quote_response_id', 'as':'handymanQuoteItem'});
+  handymanQuoteItem.belongsTo(handymanQuote, {'foreignKey':'quote_response_id', 'as':'handymanQuote'});
 
-  handymanServices.hasMany(serviceCompletionProof, {'foreignKey':'service_id', 'as':'serviceCompletionProof'});
-  serviceCompletionProof.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
+  handymanServices.hasMany(booking, {'foreignKey':'service_id', 'as':'bookings'});
+  booking.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
-  handymanServices.hasMany(bookedServices, {'foreignKey':'service_id', 'as':'bookedServices'});
-  bookedServices.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
+  handymanServices.hasOne(handymanPricing, {'foreignKey':'service_id', 'as':'handymanPricing'});
+  handymanPricing.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
-  userQuotesRequest.hasMany(handymanQuotesResponse, {'foreignKey':'quote_id', 'as':'handymanQuotesResponse'});
-  handymanQuotesResponse.belongsTo(userQuotesRequest, {'foreignKey':'quote_id', 'as':'userQuotesRequest'});
+  handymanServices.hasMany(priceQuote, {'foreignKey':'service_id', 'as':'priceQuote'});
+  priceQuote.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
   // ========= MESSAGING =========
 
-  message.hasOne(messageMedia, {'foreignKey':'message_id', 'as':'media'});
-  messageMedia.belongsTo(message, {'foreignKey':'message_id', 'as':'message'});
+  chat.hasMany(message, {'foreignKey':'chat_id', 'as':'message'});
+  message.belongsTo(chat, {'foreignKey':'chat_id', 'as':'chat'});
 
   message.belongsTo(user, {'foreignKey':'sender_id', 'as':'senderUser', 'scope':{'sender_type':'user'}});
 
   message.belongsTo(handymanInfo, {'foreignKey':'sender_id', 'as':'senderHandyman', 'scope':{'sender_type':'handyman'}});
 
-  message.belongsTo(user, {'foreignKey':'receiver_id', 'as':'receiverUser', 'scope':{'receiver_type':'user'}});
-
-  message.belongsTo(handymanInfo, {'foreignKey':'receiver_id', 'as':'receiverHandyman', 'scope':{'receiver_type':'handyman'}});
-
   // ========= ADMIN =========
 
-  adminInfo.hasOne(adminBankDetails, {'foreignKey':'admin_id', 'as':'adminBankDetail'});
-  adminBankDetails.belongsTo(adminInfo, {'foreignKey':'admin_id', 'as':'admin'});
+  adminLoginInfo.hasOne(adminBankDetails, {'foreignKey':'admin_id', 'as':'adminBankDetail'});
+  adminBankDetails.belongsTo(adminLoginInfo, {'foreignKey':'admin_id', 'as':'admin'});
 
   const db = {
     Sequelize,
     sequelize, handymanInfo, handymanAddress, certificationType, handymanBankDetails,
     handymanCertificate, handymanIdentity, handymanInsurance, handymanLanguage,
     handymanLicense, handymanPortfolio, handymanPricing, handymanProfile,
-    handymanQuotesResponse, handymanServiceArea, handymanServices, handymanWorkHours,
+    handymanServiceArea, handymanServices, handymanWorkHours,
     handymanWorkPreference, identityType, insuranceType,
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
-    booking, bookedServices, customerRating, invoiceDetails,
-    paymentDetails, user, userQuotesRequest, adminBankDetails,
-    adminInfo, message, messageMedia
+    booking, customerRating, invoiceDetails,
+    paymentDetails, user, adminBankDetails,
+    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address
   };
 
   // Sync all models with the database

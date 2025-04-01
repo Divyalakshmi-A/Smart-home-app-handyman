@@ -55,6 +55,10 @@ const userModel = (sequelize, DataTypes) => {
     'is_verified':{
       'type':DataTypes.BOOLEAN,
       'defaultValue':false
+    },
+    'fcm_id':{
+      'type':DataTypes.STRING,
+      'allowNull':true
     }
   }, {'tableName':'user_info', 'timestamps':true});
 

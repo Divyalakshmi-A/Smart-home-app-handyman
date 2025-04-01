@@ -16,10 +16,6 @@ const handymanInsuranceModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'insurance_provider':{
-      'type':DataTypes.STRING,
-      'allowNull':true
-    },
     'policy_number':{
       'type':DataTypes.STRING,
       'allowNull':true
@@ -42,6 +38,10 @@ const handymanInsuranceModel = (sequelize, DataTypes) => {
     },
     'is_verified':{
       'type':DataTypes.BOOLEAN,
+      'allowNull':true
+    },
+    'comment':{
+      'type':DataTypes.STRING,
       'allowNull':true
     }
   }, {

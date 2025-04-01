@@ -53,7 +53,7 @@ const login = async (email_id, password) => {
 
     // Prepare data for token generation
     const tokenData = {
-      'user_id':handymanDetails.user_id,
+      'handyman_id':handymanDetails.handyman_id,
       'email_id':email_id,
       'is_verified':handymanDetails.is_verified
     };
