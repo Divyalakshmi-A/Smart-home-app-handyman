@@ -20,7 +20,7 @@ const adminBankDetailsModel = (sequelize, DataTypes) => {
       'type':DataTypes.STRING,
       'allowNull':false
     },
-    'bank_name':{ 
+    'bank_name':{
       'type':DataTypes.STRING,
       'allowNull':false
     },
