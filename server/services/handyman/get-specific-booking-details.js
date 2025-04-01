@@ -38,7 +38,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             {
               'model':db.user,
               'as':'user',
-              'attributes':['first_name', 'last_name']
+              'attributes':['first_name', 'last_name', 'email_id']
             },
             {
               'model':db.invoiceDetails,
@@ -70,19 +70,27 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
                 {
                   'model':db.message,
                   'as':'message',
-                  'where':{'sender_type':'user', 'read_status':'Unread'},
+                  'where':{'sender_type':'handyman', 'read_status':'Unread'},
                   'attributes':[
-                    [Sequelize.fn('COUNT', Sequelize.col('message.message_id')), 'unread_count']
+                    [
+                      Sequelize.literal(`(
+                        SELECT COUNT(*) 
+                        FROM "message" AS m
+                        WHERE m.chat_id = "bookings->chat"."chat_id"
+                        AND m.sender_type = 'handyman'
+                        AND m.read_status = 'Unread'
+                      )`),
+                      'count'
+                    ]
                   ]
                 }
-              ],
-              'group':['chat.chat_id', 'message.chat_id']
+              ]
             }
-            
           ]
         }
       ]
     });
+    
    
     if (!BookingDetails) throw {'status':400, 'message':'Booking not found'};
 
@@ -148,17 +156,18 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'user_rating':bookingInfo?.rating?.map(userRating => ({
         'first_name':bookingInfo?.user?.first_name,
         'last_name':bookingInfo?.user?.last_name,
+        'email_id':bookingInfo?.user.email_id,
         'rating':parseInt(userRating.rating),
         'review':userRating.review,
         'review_created_at':userRating.createdAt,
         'review_updated_at':userRating.updatedAt
       })) || [],
-      'chat':bookingInfo?.chat?.length > 0 
-        ? bookingInfo.chat.map(chat => ({
-          'chat_id':chat.chat_id,
-          'count':chat?.message?.[0]?.dataValues?.count || 0
-        }))
-        : []
+      'chat':bookingInfo?.chat?.length > 0
+        ? {
+          'chat_id':bookingInfo.chat[0]?.chat_id || null,
+          'count':parseInt(bookingInfo.chat[0]?.message?.[0]?.dataValues?.count) || 0
+        }
+        : null
     };
 
     return specificBookingDetails;
