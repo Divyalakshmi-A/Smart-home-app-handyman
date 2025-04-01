@@ -8,11 +8,17 @@ const bodyJsonSchema = {
     'invoiceDetails'
   ],
   'properties':{
+    'booking_id':{
+      'title':'Booking ID',
+      'type':'string',
+      'pattern':'^[0-9]+$',  
+      'examples':['12345']
+    },
     'invoiceItems':{
-      'title':'invoiceItems', 
+      'title':'invoiceItems',
       'type':'array',
       'items':{
-        'title':'Items', 
+        'title':'Items',
         'type':'object',
         'required':[
           'item_name',
@@ -21,33 +27,30 @@ const bodyJsonSchema = {
         ],
         'properties':{
           'item_name':{
-            'title':'Item_name', 
+            'title':'Item_name',
             'type':'string',
             'default':'',
             'pattern':'^[a-zA-Z0-9 $&()\\-_.#,]+$',
-            'examples':[
-              'camera fixing !'
-            ]
+            'examples':['camera fixing !']
           },
           'quantity':{
-            'title':'Quantity', 
+            'title':'Quantity',
             'type':'integer',
-            'examples':[
-              12
-            ],
+            'examples':[12],
             'default':0
           },
-          'unit_cost':{ 
+          'unit_cost':{
             'title':'Unitcost',
             'type':'string',
             'pattern':'^(\\d{1,4}(\\.\\d{1,2})?)$',
             'examples':['1.23', '23.45', '245.5', '2345.90', '9999.99']
           }
-        }
+        },
+        'additionalProperties':false
       }
     },
     'invoiceDetails':{
-      'title':'invoiceDetails', 
+      'title':'invoiceDetails',
       'type':'object',
       'required':[
         'duration',
@@ -55,8 +58,8 @@ const bodyJsonSchema = {
         'due_date'
       ],
       'properties':{
-        'duration':{ 
-          'title':'Duration', 
+        'duration':{
+          'title':'Duration',
           'type':'string',
           'pattern':'^(\\d{1,2}(\\.\\d{1,2})?)$',
           'examples':['12.50']
@@ -68,7 +71,7 @@ const bodyJsonSchema = {
           'examples':['100.50', '999.99']
         },
         'due_date':{
-          'title':'Due_date', 
+          'title':'Due_date',
           'type':'string',
           'format':'date',
           'default':'',
@@ -77,11 +80,13 @@ const bodyJsonSchema = {
             '2025-12-29'
           ]
         }
-      }
-    },
-    'additionalProperties':false
-  }
+      },
+      'additionalProperties':false
+    }
+  },
+  'additionalProperties':false
 };
+
 
 /**
  * Create invoice details based on booking_id
