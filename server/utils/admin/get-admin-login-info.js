@@ -4,10 +4,9 @@ const model = require('../../models/db-connection');
  * Get admin information for the database based on the provided email ID.
  * 
  * @param {String} email_Id
- * @returns {Object} of admin information
- * @throws {Error} error object with message and status code
+ * @returns {Object} of admin information or null
  */
-const getAdminInfo = async (email_Id) => {
+const findOneAdminInfo = async (email_Id) => {
   try {
 
     // Initialize database models
@@ -20,11 +19,10 @@ const getAdminInfo = async (email_Id) => {
       }
     });
     
-    if (!response) throw {'message':'Admin not found, please enter valid email and password', 'status':404};
-    else return response;
+    return response;
   } catch (error) {
     throw error;
   }
 };
 
-module.exports = {getAdminInfo};
+module.exports = {findOneAdminInfo};

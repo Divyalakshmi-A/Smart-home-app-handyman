@@ -37,7 +37,7 @@ const adminLoginAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'You have successfully logged in.'
+              'example':'Successfully logged In.'
             },
             'token':{
               'type':'string',
@@ -54,7 +54,7 @@ const adminLoginAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Admin not found.'
+              'example':'Admin not found, please enter valid email and password'
             }
           }
         }

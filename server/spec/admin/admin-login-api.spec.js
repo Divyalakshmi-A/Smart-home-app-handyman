@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const ajvValidation = require('../../services/common/ajv-validation');
 const adminLoginApi = require('../../controller/admin/admin-login-api');
 const adminLoginService = require('../../services/admin/admin-login-service');
-const adminLoginUtils = require('../../utils/admin/get-admin-info');
+const adminLoginUtils = require('../../utils/admin/get-admin-login-info');
 
 const sandbox = sinon.createSandbox();
 
@@ -17,16 +17,16 @@ const dummyReturnData = {
 
 let responseData;
 let getAdminInfoUtilsStub;
-describe('Admin Login method', () => {
+describe('Admin Login API', () => {
   beforeEach(() => {
-    getAdminInfoUtilsStub = sandbox.stub(adminLoginUtils, 'getAdminInfo');
+    getAdminInfoUtilsStub = sandbox.stub(adminLoginUtils, 'findOneAdminInfo');
     responseData = {'json':sandbox.stub(), 'status':sandbox.stub().returnsThis()};
   });
   afterEach(() => {
     sandbox.restore();
   });
 
-  it('Should return admin not found. Please enter valid email and password', async () => {
+  it('Should receive admin not found. Please enter valid email and password from response', async () => {
 
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
     getAdminInfoUtilsStub.throws({'status':404, 'message':'Admin not found, please enter valid email and password'});
@@ -41,7 +41,7 @@ describe('Admin Login method', () => {
     sinon.assert.calledWith(responseData.json, {'error':'Admin not found, please enter valid email and password'});
   });
 
-  it('Should return ajv validation error message', async () => {
+  it('Should receive ajv validation error message from response', async () => {
     
     const ajvError = [{
       'instancePath':'/email_Id',
@@ -64,7 +64,7 @@ describe('Admin Login method', () => {
     sinon.assert.calledWith(responseData.json, {'error':ajvError});
   });
 
-  it('Should return invalid password', async () => {
+  it('Should receive invalid password from response', async () => {
 
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
     getAdminInfoUtilsStub.returns(dummyReturnData);
@@ -79,11 +79,11 @@ describe('Admin Login method', () => {
     sinon.assert.calledWith(responseData.json, {'error':'Invalid password'});
   });
 
-  it('Should return unexpected error', async () => {
+  it('Should receive unexpected error from response', async () => {
 
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
     getAdminInfoUtilsStub.returns(dummyReturnData);
-    sandbox.stub(adminLoginService, 'adminLogin').throws(new Error('error'));
+    sandbox.stub(adminLoginService, 'adminLogin').throws(new Error('Unexpected error'));
 
     const requestData = {'body':{'email_Id':'testing@example.com', 'password':'Password123'}};
 
@@ -92,10 +92,10 @@ describe('Admin Login method', () => {
     sinon.assert.calledOnce(responseData.status);
     sinon.assert.calledWith(responseData.status, 500);
     sinon.assert.calledOnce(responseData.json);
-    sinon.assert.calledWith(responseData.json, {'error':'error'});
+    sinon.assert.calledWith(responseData.json, {'error':'Unexpected error'});
   });
 
-  it('Should return Successfully logged In.', async () => {
+  it('Should receive Success Message and token from response', async () => {
 
     const tokenData = {
       'admin_id':3,

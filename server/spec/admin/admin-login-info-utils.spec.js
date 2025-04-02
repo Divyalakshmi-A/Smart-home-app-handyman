@@ -1,5 +1,5 @@
 const sinon = require('sinon');
-const adminLoginUtils = require('../../utils/admin/get-admin-info');
+const adminLoginUtils = require('../../utils/admin/get-admin-login-info');
 const model = require('../../models/db-connection');
 
 const sandbox = sinon.createSandbox();
@@ -14,7 +14,7 @@ const dummyReturnData = {
 
 let findOneMethodStub;
 let dbQueryStub;
-describe('Utils to get Admin info based in email Id', () => {
+describe('Utils to get Admin info based on email Id', () => {
   beforeEach(() => {
     findOneMethodStub = {
       'findOne':sandbox.stub()
@@ -27,26 +27,14 @@ describe('Utils to get Admin info based in email Id', () => {
     sandbox.restore();
   });
 
-  it('Should throw admin not fount error', async () => {
+  it('Should throw Unexpected error', async () => {
 
-    findOneMethodStub.findOne.resolves(null);
-
-    try {
-      await adminLoginUtils.getAdminInfo('test@example.com');
-    } catch (error) {
-      sinon.assert.match(error.message, 'Admin not found, please enter valid email and password');
-      sinon.assert.match(error.status, 404);
-    }
-  });
-
-  it('should catch and throw unexpected error', async () => {
-
-    sandbox.stub(adminLoginUtils, 'getAdminInfo').throws(new Error('error'));
+    dbQueryStub.throws(new Error('Unexpected error'));
     
     try {
-      await adminLoginUtils.getAdminInfo(null);
+      await adminLoginUtils.findOneAdminInfo(null);
     } catch (error) {
-      sinon.assert.match(error.message, 'error');
+      sinon.assert.match(error.message, 'Unexpected error');
     }
   });
 
@@ -54,7 +42,7 @@ describe('Utils to get Admin info based in email Id', () => {
 
     findOneMethodStub.findOne.resolves(dummyReturnData);
 
-    const value = await adminLoginUtils.getAdminInfo('bhoopeshkumar.t@kaaviansys.com');
+    const value = await adminLoginUtils.findOneAdminInfo('bhoopeshkumar.t@kaaviansys.com');
     
     sinon.assert.match(value, dummyReturnData);
   });

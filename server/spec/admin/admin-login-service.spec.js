@@ -1,7 +1,7 @@
 const sinon = require('sinon');
 const jwt = require('jsonwebtoken');
 const adminLoginService = require('../../services/admin/admin-login-service');
-const adminLoginUtils = require('../../utils/admin/get-admin-info');
+const adminLoginUtils = require('../../utils/admin/get-admin-login-info');
 
 const sandbox = sinon.createSandbox();
 
@@ -20,7 +20,7 @@ describe('Admin Login Service', () => {
 
   it('Should throw Admin not found. Please provide valid email and password.', async () => {
 
-    sandbox.stub(adminLoginUtils, 'getAdminInfo').throws({'message':'Admin not found, please enter valid email and password', 'status':404});
+    sandbox.stub(adminLoginUtils, 'findOneAdminInfo').resolves(null);
     
     try {
       await adminLoginService.adminLogin('testing@example.com', '12345678');
@@ -32,7 +32,7 @@ describe('Admin Login Service', () => {
 
   it('Should throw invalid password error', async () => {
 
-    sandbox.stub(adminLoginUtils, 'getAdminInfo').returns(dummyReturnData);
+    sandbox.stub(adminLoginUtils, 'findOneAdminInfo').returns(dummyReturnData);
 
     try {
       await adminLoginService.adminLogin('bhoopeshkumar.t@kaaviansys.com', '12345678');
@@ -42,9 +42,9 @@ describe('Admin Login Service', () => {
     }
   });
 
-  it('Should pass the condition and return success message and token', async () => {
+  it('Should return success message and token', async () => {
 
-    sandbox.stub(adminLoginUtils, 'getAdminInfo').returns(dummyReturnData);
+    sandbox.stub(adminLoginUtils, 'findOneAdminInfo').returns(dummyReturnData);
 
     const tokenData = {
       'admin_id':3,

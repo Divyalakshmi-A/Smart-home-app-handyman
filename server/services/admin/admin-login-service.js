@@ -1,6 +1,6 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const utils = require('../../utils/admin/get-admin-info');
+const utils = require('../../utils/admin/get-admin-login-info');
 
 /**
  * validate admin credentials and generating a JWT token.
@@ -19,11 +19,18 @@ const adminLogin = async (email_Id, password) => {
   try {
     
     // Get admin account information
-    const adminInfo = await utils.getAdminInfo(email_Id);
+    const adminInfo = await utils.findOneAdminInfo(email_Id);
+    const adminInfoError = new Error('Admin not found, please enter valid email and password');
+    adminInfoError.status = 404;
+    adminInfoError.name = 'Not Found';
+    if (!adminInfo) throw adminInfoError;
 
     // Check if the password is correct
     const isPasswordValid = await bcrypt.compare(password, adminInfo.password);
-    if (!isPasswordValid) throw {'message':'Invalid password', 'status':401};
+    const isPasswordValidError = new Error('Invalid password');
+    isPasswordValidError.status = 401;
+    isPasswordValidError.name = 'Unauthorized';
+    if (!isPasswordValid) throw isPasswordValidError;
 
     // Generate a JWT token
     const tokenData = {
