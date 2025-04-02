@@ -1,3 +1,5 @@
+const {Sequelize} = require('sequelize');
+
 const model = require('../../models/db-connection');
 
 /**
@@ -16,6 +18,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
      * 'attributes': Selects specific fields to fetch.
      * 'include': Fetches related data from associated tables.
      * 'as': Aliases are used for proper reference to associated tables.
+     * 'Sequelize.literal': Uses a subquery to count unread messages sent by a user.
      */
     const BookingDetails = await db.handymanServices.findOne({
       'attributes':['service_id', 'handyman_id', 'category_id', 'is_active'],
@@ -36,7 +39,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             {
               'model':db.user,
               'as':'user',
-              'attributes':['first_name', 'last_name']
+              'attributes':['first_name', 'last_name', 'email_id']
             },
             {
               'model':db.invoiceDetails,
@@ -59,12 +62,36 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
               'model':db.customerRating,
               'as':'rating',
               'attributes':['rating', 'review', 'createdAt', 'updatedAt']
+            },
+            {
+              'model':db.chat,
+              'as':'chat',
+              'attributes':['chat_id'],
+              'include':[
+                {
+                  'model':db.message,
+                  'as':'message',
+                  'where':{'sender_type':'user', 'read_status':'Unread'},
+                  'attributes':[
+                    [
+                      Sequelize.literal(`(
+                        SELECT COUNT(*) 
+                        FROM "message" AS m
+                        WHERE m.chat_id = "bookings->chat"."chat_id"
+                        AND m.sender_type = 'user'
+                        AND m.read_status = 'Unread'
+                      )`),
+                      'count'
+                    ]
+                  ]
+                }
+              ]
             }
           ]
         }
       ]
     });
-   
+    
     if (!BookingDetails) throw {'status':400, 'message':'Booking not found'};
 
     /**
@@ -93,7 +120,6 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'description':bookingInfo.description,
       'booking_status':bookingInfo.booking_status,
       'service_name':bookingInfo.service_name,
-
       'invoice_details':bookingInfo?.invoices && Object.keys(bookingInfo?.invoices).length > 0
         ? {
           'invoice_id':bookingInfo?.invoices?.invoice_id || null,
@@ -129,11 +155,18 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'user_rating':bookingInfo?.rating?.map(userRating => ({
         'first_name':bookingInfo?.user?.first_name,
         'last_name':bookingInfo?.user?.last_name,
+        'email_id':bookingInfo?.user.email_id,
         'rating':parseInt(userRating.rating),
         'review':userRating.review,
         'review_created_at':userRating.createdAt,
         'review_updated_at':userRating.updatedAt
-      })) || []
+      })) || [],
+      'chat':bookingInfo?.chat?.length > 0
+        ? {
+          'chat_id':bookingInfo.chat[0]?.chat_id || null,
+          'count':parseInt(bookingInfo.chat[0]?.message?.[0]?.dataValues?.count) || 0
+        }
+        : null
     };
 
     return specificBookingDetails;
