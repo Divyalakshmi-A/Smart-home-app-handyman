@@ -96,7 +96,7 @@ const createOrUpdatePortfolioAPI = async (req, res) => {
     const handyman_id = req?.handyman?.handyman_id;
     const portfolioDetails = req.body;
     const file = req.files || [];
-    const removedMediaIds = req.body.removedMediaIds ? JSON.parse(req.body.removedMediaIds) : [];
+    const removedMediaIds = portfolioDetails.removedMediaIds;
 
     // Limit the number of files to be uploaded
     if (req.files?.length > 10) throw {'message':'Limit exceeded. Only ten portfolio file can be uploaded', 'status':400};

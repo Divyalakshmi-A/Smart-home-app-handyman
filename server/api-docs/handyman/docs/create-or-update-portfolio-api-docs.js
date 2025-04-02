@@ -41,13 +41,12 @@ const createOrUpdatePortfolioAPIDocs = {
       },
       {
         'in':'formData',
-        'name':'removedMediaIds',
+        'name':'removedMediaIds[]',
         'type':'array',
         'description':'Array of media IDs to be removed.',
         'items':{
-          'type':'string'
-        },
-        'example':[1, 2]
+          'type':'string', 'example':'1'
+        }
       },
       {
         'in':'formData',
