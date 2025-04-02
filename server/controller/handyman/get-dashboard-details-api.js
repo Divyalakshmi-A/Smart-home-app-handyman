@@ -16,9 +16,7 @@ const getDashboardDetailsAPI = async (req, res) => {
 
     return res.status(200).json({...response});
   } catch (err) {
-    if (err?.status) return res.status(err.status).json({'error':err.message});
-    else if (err?.message) return res.status(500).json({'error':err.message});
-    else return res.status(422).json({'error':err});
+    return res.status(500).json({'error':'An unexpected error occurred.'});
   }
 };
 

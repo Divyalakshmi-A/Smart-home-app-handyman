@@ -1,4 +1,4 @@
-const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+const {internalServerResponse} = require('../../common-responses');
 
 /**
  * Get Dashboard Details API Swagger Documentation
@@ -27,16 +27,16 @@ const getDashboardDetailsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'total_active_services':{
-              'type':'string',
+            'active_services':{
+              'type':'number',
               'example':'5'
             },
-            'total_completed_bookings':{
-              'type':'string',
+            'completed_bookings':{
+              'type':'number',
               'example':'4'
             },
-            'total_upcoming_bookings':{
-              'type':'string',
+            'upcoming_bookings':{
+              'type':'number',
               'example':'1'
             },
             'today_earnings':{
@@ -50,11 +50,14 @@ const getDashboardDetailsAPIDocs = {
             'rating_average':{
               'type':'number',
               'example':3
+            },
+            'review_count':{
+              'type':'number',
+              'example':4
             }
           }
         }
       },
-      '422':validationErrorResponse,
       '500':internalServerResponse
     }
   }
