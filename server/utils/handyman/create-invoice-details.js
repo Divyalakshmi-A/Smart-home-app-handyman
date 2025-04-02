@@ -49,8 +49,14 @@ const calculateTotalAmount = (invoiceDetails, invoiceItems) => {
  */
 const storeInvoiceDetails = async (invoiceDetails, booking_id, totalAmount, pricePerHour, duration, db, transaction) => {
   try {
-    // Convert due date to UTC for comparison
-    const dueDate = moment.utc(invoiceDetails.due_date, 'YYYY-MM-DD').toDate();
+    /**
+     * Determine due date:
+     * - If `invoiceDetails.due_date` is provided, use it.
+     * - Otherwise, default to today's date.
+     */
+    const dueDate = invoiceDetails.due_date 
+      ? moment.utc(invoiceDetails.due_date, 'YYYY-MM-DD').toDate() 
+      : moment.utc().toDate();
 
     // Check if due date is in the past  
     if (moment.utc().isAfter(dueDate)) throw {'message':'Due date cannot be in the past.', 'status':400};
@@ -64,7 +70,7 @@ const storeInvoiceDetails = async (invoiceDetails, booking_id, totalAmount, pric
       'payment_status':'Pending',
       'duration':duration,
       'price_per_hour':pricePerHour,
-      'due_date':invoiceDetails.due_date,
+      'due_date':dueDate,
       'total_amount':totalAmountFormatted
     }, {transaction});
 

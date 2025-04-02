@@ -61,7 +61,7 @@ const createInvoiceDetailsAPIDocs = {
             },
             'invoiceDetails':{
               'type':'object',
-              'required':['duration', 'price_per_hour', 'due_date'],
+              'required':['duration', 'price_per_hour'],
               'properties':{
                 'duration':{
                   'type':'string',
