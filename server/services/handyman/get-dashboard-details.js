@@ -6,8 +6,8 @@ const model = require('../../models/db-connection');
 /**
  * Fetches handyman dashboard details, including:
  * - Total active services, completed & upcoming bookings
- * - Today's earnings and monthly revenue
- * - Average rating
+ * - Today's earnings , monthly revenue
+ * - Average rating and review_count
  * @param {number} handyman_id - Unique ID of the handyman
  * @returns {Promise<object>} - Returns formatted dashboard details
  * @throws {Error} - Throws an error if the database query fails
