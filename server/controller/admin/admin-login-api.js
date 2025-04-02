@@ -1,5 +1,5 @@
 const ajvMethod = require('../../services/common/ajv-validation');
-const service = require('../../services/admin/admin-login-service');
+const admin = require('../../services/admin/admin-login-service');
 
 const properties = {
   'email_Id':{
@@ -38,20 +38,29 @@ const bodyDataJSONSchema = {
   'additionalProperties':false
 };
 
+/**
+ * Check and create token for admin login.
+ * 
+ * @param {Request} req 
+ * @param {Response} res 
+ * @returns {Response <JSON>} response props => message, token or error
+ */
 const adminLoginAPI = async (req, res) => {
   try {
-    const {email_Id, password} = req.body;
 
+    // Validate request body using ajv validation method
     ajvMethod.ajvValidation(req.body, bodyDataJSONSchema);
 
-    const response = await service.adminLogin(email_Id, password);
+    const {email_Id, password} = req.body;
 
-    res.status(200).json({...response});
+    // Check the admin credentials and create token
+    const response = await admin.adminLogin(email_Id, password);
+
+    return res.status(200).json({...response});
   } catch (error) {
-    console.log(error);
-    if (error?.status) res.status(error.status).json({'error':error.message});
-    else res.status(500).json({'error':error});
-    res.status(422).json({'error':error});
+    if (error?.status) return res.status(error.status).json({'error':error?.message});
+    else if (error?.message) return res.status(500).json({'error':error?.message});
+    else return res.status(422).json({'error':error});
   }
 };
 

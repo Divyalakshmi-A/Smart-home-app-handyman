@@ -2,8 +2,10 @@ const model = require('../../models/db-connection');
 
 /**
  * Get admin information for the database based on the provided email ID.
+ * 
  * @param {String} email_Id
  * @returns {Object} of admin information
+ * @throws {Error} error object with message and status code
  */
 const getAdminInfo = async (email_Id) => {
   try {
@@ -12,9 +14,9 @@ const getAdminInfo = async (email_Id) => {
     const db = await model.initializeModels();
 
     // Db query to get admin information based on email ID
-    const response = await db.admin_login_info.findOne({
+    const response = await db.adminLoginInfo.findOne({
       'where':{
-        'email_id':email_Id
+        'email_id':email_Id.toLowerCase()
       }
     });
     

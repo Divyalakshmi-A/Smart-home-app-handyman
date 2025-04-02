@@ -1,18 +1,25 @@
-const utils = require('../../utils/admin/get-admin-info');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const utils = require('../../utils/admin/get-admin-info');
 
 /**
- * Signs in an admin by validating their credentials and generating a JWT token.
- * @param {String} email_id 
+ * validate admin credentials and generating a JWT token.
+ * - Get the Admin information using the provided email ID.
+ * - Compare the provided password with the stored hashed password using bcrypt.
+ * - If the password is valid, generate a JWT token with admin ID and email ID.
+ * - Return a success response with the token.
+ * - If the password is invalid, throw an error.
+ * 
+ * @param {String} email_Id 
  * @param {String} password 
- * @return {String}
+ * @return {Promise<Object>} A response object containing a message and a JWT token if successful.
+ * @throws {Error} Throws an error if an unexpected issue occurs during login.
  */
-const adminLogin = async (email_id, password) => {
+const adminLogin = async (email_Id, password) => {
   try {
     
     // Get admin account information
-    const adminInfo = await utils.getAdminInfo(email_id);
+    const adminInfo = await utils.getAdminInfo(email_Id);
 
     // Check if the password is correct
     const isPasswordValid = await bcrypt.compare(password, adminInfo.password);
@@ -21,7 +28,7 @@ const adminLogin = async (email_id, password) => {
     // Generate a JWT token
     const tokenData = {
       'admin_id':adminInfo.admin_id,
-      'email_id':email_id
+      'email_id':email_Id
     };
     const token = jwt.sign(tokenData, process.env.JWT_SECRET);
 
