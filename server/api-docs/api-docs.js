@@ -22,7 +22,7 @@ const {CustomerRatingSchema} =require('./schema/customer-rating');
 const {UserInfoSchema} = require('./schema/user-info');
 const {AddressSchema} = require('./schema/address');
 const {HandymanPortfolioSchema} = require('./schema/handyman-portfolio');
-const {HandymanPortfolioMediaSchema} = require('./schema/handyman-portfolio-media');
+const {HandymanPortfolioMediaSchema}= require('./schema/handyman-portfolio-media');
 
 // Setup DEV and DIT environment host to serve swagger API documentation
 const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3002' : process.env.PRODUCTION_URL;
@@ -63,8 +63,8 @@ const apiDocs = {
     ...CustomerRatingSchema,
     ...UserInfoSchema,
     ...AddressSchema,
-    ...HandymanPortfolioMediaSchema,
-    ...HandymanPortfolioSchema
+    ...HandymanPortfolioSchema,
+    ...HandymanPortfolioMediaSchema
   }
 };
 
