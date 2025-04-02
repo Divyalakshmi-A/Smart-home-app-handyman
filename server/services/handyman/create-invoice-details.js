@@ -1,6 +1,6 @@
 const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/create-invoice-details');
-const {invoiceEmitter} = require('../../utils/invoice/invoice-services');
+const {invoiceEmitter} = require('../../utils/invoice/invoice-creation-main');
 
 /**
  * @param {number} handymanId - The ID of the handyman associated with the booking.
@@ -67,6 +67,8 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
 
     // Commit the transaction upon successful execution
     await transaction.commit();
+
+    // Emit the 'start' event to initiate invoice generation with the handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, and totalItemCost
     invoiceEmitter.emit('start', {handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, totalItemCost});
 
     return {'message':'Invoice details added successfully', 'status':200};

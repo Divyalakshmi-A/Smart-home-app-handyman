@@ -1,19 +1,19 @@
 const dbmodel = require('../../models/db-connection');
 
 /**
- * Gets the invoice details for a specific booking.
+ * Gets the user and handyman details.
  * @param {number} handyman_id - The unique ID of the handyman.
  * @param {number} booking_id - The unique ID of the booking.
- * @returns {Promise<Object>} - The invoice details.
+ * @returns {Object} - The recipient contains first name, last name, email, contact number and alternate contact number of the user and handyman.
  * @throws {Error} - Throws an error if the invoice is not found.
  */
-const queryInvoice = async (handyman_id, booking_id) => {
+const recipientDetails = async (handyman_id, booking_id) => {
   try {
     // Initialize models
     const db = await dbmodel.initializeModels();
  
-    // Fetch invoice from database    
-    const invoice = await db.handymanInfo.findOne({
+    // Get the user and handyman details    
+    const recipient = await db.handymanInfo.findOne({
       'attributes':['first_name', 'last_name', 'email_id', 'contact_number', 'alternate_contact_number', 'handyman_id'],
       'where':{
         'handyman_id':handyman_id
@@ -42,9 +42,9 @@ const queryInvoice = async (handyman_id, booking_id) => {
     });
 
     // Throw error if invoice not found
-    if (!invoice) throw {'status':404, 'message':'Invoice not found'};
+    if (!recipient) throw {'status':400, 'message':'handyman and user details not found'};
 
-    return invoice;
+    return recipient;
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error retrieving invoice', error);
@@ -52,4 +52,4 @@ const queryInvoice = async (handyman_id, booking_id) => {
   }
 };
 
-module.exports = {queryInvoice};
+module.exports = {recipientDetails};

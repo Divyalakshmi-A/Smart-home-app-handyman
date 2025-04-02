@@ -1,10 +1,9 @@
 const EventEmitter = require('events');
 const invoiceEmitter = new EventEmitter();
 
-const query = require('./invoice-query');
-const generatePDF = require('./invoice-generate-pdf');
+const recipient = require('./recipient-details');
+const invoice = require('./generate-invoice');
 const space = require('../../services/space/space-put-object');
-
 
 /**
  * Retries a function up to `maxRetries` times if it throws an error.
@@ -13,8 +12,7 @@ const space = require('../../services/space/space-put-object');
  * @returns {object} - That returns successful response or throws error
  * @throws {Error} - Throws the last error if all retries fail
  */
-// eslint-disable-next-line func-style
-async function retryFunction(operations, args) {
+const retryOperation = async function(operations, args) {
 
   // Define the maximum number of retries
   const maxRetries = 3; 
@@ -32,19 +30,17 @@ async function retryFunction(operations, args) {
       console.error(`Error in ${operations.name} - Attempt ${retryCount}/${maxRetries}: ${error.message}`);
 
       // If the maximum number of retries has been reached, throw the error
-      if (retryCount >= maxRetries) {
-        throw error; 
-      }
+      if (retryCount >= maxRetries) throw error; 
     }
   }
-}
+};
 
 /**
  * Event emitter for invoice generation
  * @type {EventEmitter}
  * @param {number} booking_id - The ID of the booking
  * @param {number} handyman_id - The ID of the handyman
- * @param {Array} invoiceItemsDetails - List of invoice items, including item name, quantity, and unit cost
+ * @param {Array} invoiceItems - List of invoice items, including item name, quantity, and unit cost
  * @param {Object} invoiceDetailsInfo - Service-related details such as duration, price per hour, and due date
  * @param {Object} overallAmount - The overall amount of the invoice containing totaldurationcost, totalitemcost and totalamount
  * @event end - Event to indicate the end of the invoice generation process contains successful response
@@ -53,36 +49,36 @@ async function retryFunction(operations, args) {
 invoiceEmitter.on('start', async (invoiceDetails) => {
   try {
     // Destructure invoice details
-    const {booking_id, handymanId, invoiceItemsDetails, invoiceDetailsInfo, totalDurationPrice, totalItemCost, totalAmount} = invoiceDetails;
+    const {handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, totalItemCost} = invoiceDetails;
 
     // Fetch invoice data
-    const invoice = await retryFunction(query.queryInvoice, [handymanId, booking_id]);
+    const invoicerecipientDetails = await retryOperation(recipient.recipientDetails, [handymanId, booking_id]);
 
     // Throw error if invoice data is not found
-    if (!invoice) throw new Error('Failed to fetch invoice data');
+    if (!invoiceDetails) throw new Error('Failed to fetch invoice data');
 
     // Generate PDF
-    const pdfBuffer = await retryFunction(generatePDF.generatePDF, [invoice, invoiceItemsDetails, invoiceDetailsInfo, totalDurationPrice, totalItemCost, totalAmount]);
+    const pdfBuffer = await retryOperation(invoice.generateInvoice, [invoicerecipientDetails, invoiceItems, invoiceDetailsInfo, totalDurationPrice, totalItemCost, totalAmount]);
     
     // Throw error if PDF generation fails
     if (!pdfBuffer || pdfBuffer.length === 0) throw new Error('Failed to generate PDF buffer');
 
     // Pdf file format
     const pdfFile = {
-      'originalname':`invoice_${invoice.handyman_id}_${Date.now()}.pdf`,
+      'originalname':`invoice_${booking_id}_${Date.now()}.pdf`,
       'mimeType':'application/pdf',
       'buffer':pdfBuffer,
       'size':pdfBuffer.length
     };
 
     // Upload PDF in Digital Ocean
-    const fileUpload = await retryFunction(space.putObjectInSpace, [pdfFile, 'handyman/documents/invoices']);
+    const fileUpload = await retryOperation(space.putObjectInSpace, [pdfFile, 'handyman/documents/invoices']);
 
     // Throw error if PDF upload fails
     if (!fileUpload) throw new Error('Failed to upload PDF to Space');
 
     // Emit end event
-    invoiceEmitter.emit('end', fileUpload);
+    invoiceEmitter.emit('end', fileUpload, booking_id);
   } catch (error) {
     invoiceEmitter.emit('error', error);
   }
@@ -91,13 +87,13 @@ invoiceEmitter.on('start', async (invoiceDetails) => {
 // Event end handler to indicate the end of the invoice generation process
 invoiceEmitter.on('end', (fileUpload) => {
   // eslint-disable-next-line no-console
-  console.log(`Process completed. PDF uploaded in: ${fileUpload}`);
+  console.log(`Process completed. PDF uploaded in: ${fileUpload} for the booking id: ${booking_id}`);
 });
 
 // Event error handler to indicate an error in the invoice generation process
 invoiceEmitter.on('error', (error) => {
   // eslint-disable-next-line no-console
-  console.error(`Error: ${error.message}`);
+  console.error(`Error: ${error.message} for the booking id: ${booking_id}`);
 });
 
 module.exports = {invoiceEmitter};
