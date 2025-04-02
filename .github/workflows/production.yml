@@ -1,5 +1,5 @@
 # This workflow will do a clean installation of node dependencies, cache/restore them, 
-# build the source code, and run tests across different versions of Node.js.
+# build the source code, and run tests against the version of Node.js 22.x.
 
 name: Server CI - PROD
 
