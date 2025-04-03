@@ -20,17 +20,21 @@ const adminLogin = async (email_Id, password) => {
     
     // Get admin account information
     const adminInfo = await utils.findOneAdminInfo(email_Id);
-    const adminInfoError = new Error('Admin not found, please enter valid email and password');
-    adminInfoError.status = 404;
-    adminInfoError.name = 'Not Found';
-    if (!adminInfo) throw adminInfoError;
+    if (!adminInfo) {
+      const adminInfoError = new Error('Admin not found, please enter valid email and password');
+      adminInfoError.status = 404;
+      adminInfoError.name = 'Not Found';
+      throw adminInfoError;
+    }
 
     // Check if the password is correct
     const isPasswordValid = await bcrypt.compare(password, adminInfo.password);
-    const isPasswordValidError = new Error('Invalid password');
-    isPasswordValidError.status = 401;
-    isPasswordValidError.name = 'Unauthorized';
-    if (!isPasswordValid) throw isPasswordValidError;
+    if (!isPasswordValid) {
+      const isPasswordValidError = new Error('Invalid password');
+      isPasswordValidError.status = 401;
+      isPasswordValidError.name = 'Unauthorized';
+      throw isPasswordValidError;
+    }
 
     // Generate a JWT token
     const tokenData = {

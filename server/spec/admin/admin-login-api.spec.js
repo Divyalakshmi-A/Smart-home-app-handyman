@@ -26,7 +26,7 @@ describe('Admin Login API', () => {
     sandbox.restore();
   });
 
-  it('Should receive admin not found. Please enter valid email and password from response', async () => {
+  it('Should throw admin not found. Please enter valid email and password from response', async () => {
 
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
     getAdminInfoUtilsStub.throws({'status':404, 'message':'Admin not found, please enter valid email and password'});
@@ -41,7 +41,7 @@ describe('Admin Login API', () => {
     sinon.assert.calledWith(responseData.json, {'error':'Admin not found, please enter valid email and password'});
   });
 
-  it('Should receive ajv validation error message from response', async () => {
+  it('Should throw ajv validation error message from response', async () => {
     
     const ajvError = [{
       'instancePath':'/email_Id',
@@ -64,7 +64,7 @@ describe('Admin Login API', () => {
     sinon.assert.calledWith(responseData.json, {'error':ajvError});
   });
 
-  it('Should receive invalid password from response', async () => {
+  it('Should throw invalid password from response', async () => {
 
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
     getAdminInfoUtilsStub.returns(dummyReturnData);
@@ -79,7 +79,7 @@ describe('Admin Login API', () => {
     sinon.assert.calledWith(responseData.json, {'error':'Invalid password'});
   });
 
-  it('Should receive unexpected error from response', async () => {
+  it('Should throw unexpected error from response', async () => {
 
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
     getAdminInfoUtilsStub.returns(dummyReturnData);
@@ -95,7 +95,7 @@ describe('Admin Login API', () => {
     sinon.assert.calledWith(responseData.json, {'error':'Unexpected error'});
   });
 
-  it('Should receive Success Message and token from response', async () => {
+  it('Should send Success Message and token from response', async () => {
 
     const tokenData = {
       'admin_id':3,
