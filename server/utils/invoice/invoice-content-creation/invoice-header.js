@@ -1,4 +1,4 @@
-const design = require('./invoice-design');
+const style = require('./invoice-style');
 
 /**
  * Generates the header section of the PDF invoice.
@@ -7,8 +7,8 @@ const design = require('./invoice-design');
  */
 const generateHeader = (doc) => {
   try {
-    doc.fontSize(20).fillColor(design.primaryColor).text(`${process.env.COMPANY_NAME}`, {'align':'left'});
-    doc.fontSize(design.secondaryFontSize).fillColor(design.primaryColor)
+    doc.fontSize(20).fillColor(style.primaryColor).text(`${process.env.COMPANY_NAME}`, {'align':'left'});
+    doc.fontSize(style.secondaryFontSize).fillColor(style.primaryColor)
       .text(`${process.env.COMPANY_EMAIL}`, {'align':'right'})
       .moveDown();
   } catch (error){

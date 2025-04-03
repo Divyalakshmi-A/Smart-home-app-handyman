@@ -1,4 +1,4 @@
-const design = require('./invoice-design');
+const style = require('./invoice-style');
 
 /**
  * Generates the recipient section of the PDF invoice.
@@ -10,8 +10,8 @@ const design = require('./invoice-design');
 const generateRecipient = (doc, invoicerecipientDetails, bookingDetails) => {
   try {
   // Handyman Info Section
-    doc.fontSize(design.primaryFontSize).text('From:', {'bold':true}).moveDown(0.3)
-      .fontSize(design.secondaryFontSize).font(design.primaryFont)
+    doc.fontSize(style.primaryFontSize).text('From:', {'bold':true}).moveDown(0.3)
+      .fontSize(style.secondaryFontSize).font(style.primaryFont)
       .text(`${invoicerecipientDetails?.first_name || ''} ${invoicerecipientDetails?.last_name|| ''}`)
       .text(`${invoicerecipientDetails?.email_id || ''}`)
       .text(`${invoicerecipientDetails?.contact_number || ''}`)
@@ -19,8 +19,8 @@ const generateRecipient = (doc, invoicerecipientDetails, bookingDetails) => {
       .moveDown();
 
     // User Info Section
-    doc.fontSize(design.primaryFontSize).text('To:', {'bold':true}).moveDown(0.3)
-      .fontSize(design.secondaryFontSize).font(design.primaryFont)
+    doc.fontSize(style.primaryFontSize).text('To:', {'bold':true}).moveDown(0.3)
+      .fontSize(style.secondaryFontSize).font(style.primaryFont)
       .text(`${bookingDetails.user.first_name || ''} ${bookingDetails.user.last_name  || ''}`)
       .text(`${bookingDetails.user.email_id || ''}`)
       .text(`${bookingDetails.user.contact_number || ''}`)

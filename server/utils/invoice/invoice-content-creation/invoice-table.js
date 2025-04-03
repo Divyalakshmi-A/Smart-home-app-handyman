@@ -1,4 +1,4 @@
-const design = require('./invoice-design');
+const style = require('./invoice-style');
 
 /**
  * Draws a table on a PDF document.
@@ -14,7 +14,7 @@ const design = require('./invoice-design');
 const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMapping) => {
   try {
     if (!Array.isArray(rowData) || rowData.length === 0) {
-      doc.fontSize(design.secondaryFontSize).fillColor(design.primaryColor).text('No items.', startX, startY);
+      doc.fontSize(style.secondaryFontSize).fillColor(style.primaryColor).text('No items.', startX, startY);
       return;
     }
 
@@ -22,11 +22,11 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
     const tableWidth = columnWidths.reduce((sum, width) => sum + width, 0);
 
     // Draw Headers
-    doc.fillColor(design.primaryColor) 
+    doc.fillColor(style.primaryColor) 
       .rect(startX, startY, tableWidth, rowHeight)
       .fill();
 
-    doc.fontSize(10).fillColor(design.secondaryColor);
+    doc.fontSize(10).fillColor(style.secondaryColor);
     headers.forEach((header, columnIndex) => {
       const columnOffset = columnWidths.slice(0, columnIndex).reduce((sum, width) => sum + width, 0);
       doc.text(header, startX + columnOffset + 5, startY + 5, { 
@@ -39,7 +39,7 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
     let currentY = startY + rowHeight;
 
     rowData.forEach(row => {
-      doc.fillColor(design.primaryColor) 
+      doc.fillColor(style.primaryColor) 
         .rect(startX, currentY, tableWidth, rowHeight)
         .stroke();
 
@@ -73,7 +73,7 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
 const generateTable = async (doc, invoiceDetailsInfo, invoiceItemsDetails) => {
   try {
   // Service Data Table
-    doc.moveDown(2).fontSize(design.primaryFontSize).font(design.primaryFont).fillColor(design.primaryColor).text('Service Summary').moveDown();
+    doc.moveDown(2).fontSize(style.primaryFontSize).font(style.primaryFont).fillColor(style.primaryColor).text('Service Summary').moveDown();
     
     const serviceData = invoiceDetailsInfo && Object.keys(invoiceDetailsInfo).length > 0
       ? [{
@@ -90,7 +90,7 @@ const generateTable = async (doc, invoiceDetailsInfo, invoiceItemsDetails) => {
     });
 
     // Itemized Summary Title (Ensure text color is primary for visibility)
-    doc.moveDown(2).fontSize(design.primaryFontSize).font(design.primaryFont).fillColor(design.primaryColor).text('Item Summary', 50).moveDown();
+    doc.moveDown(2).fontSize(style.primaryFontSize).font(style.primaryFont).fillColor(style.primaryColor).text('Item Summary', 50).moveDown();
   
     const itemData = Array.isArray(invoiceItemsDetails) && invoiceItemsDetails.length > 0
       ? invoiceItemsDetails.map(item => ({

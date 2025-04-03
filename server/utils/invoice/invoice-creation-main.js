@@ -22,7 +22,7 @@ const retryOperation = async function(operations, args) {
   while (retryCount < maxRetries) {
     try {
       
-      // Call the function at the current retry count
+      // It used to call the recipient, generate invoice and space function when there is an error
       return await operations(...args);
     } catch (error) {
       retryCount++;
@@ -38,11 +38,15 @@ const retryOperation = async function(operations, args) {
 /**
  * Event emitter for invoice generation
  * @type {EventEmitter}
- * @param {number} booking_id - The ID of the booking
- * @param {number} handyman_id - The ID of the handyman
- * @param {Array} invoiceItems - List of invoice items, including item name, quantity, and unit cost
- * @param {Object} invoiceDetailsInfo - Service-related details such as duration, price per hour, and due date
- * @param {Object} overallAmount - The overall amount of the invoice containing totaldurationcost, totalitemcost and totalamount
+ *@event start - Event to indicate the start of the invoice generation process
+ * @param {Object} invoiceDetails - The details of the invoice
+ * @param {number} invoiceDetails.booking_id - The ID of the booking
+ * @param {number} invoiceDetails.handyman_id - The ID of the handyman
+ * @param {Array} invoiceDetails.invoiceItems - List of invoice items, including item name, quantity, and unit cost
+ * @param {Object} invoiceDetails.invoiceDetailsInfo - Service-related details such as duration, price per hour, and due date
+ * @param {number} invoiceDetails.totalAmount - The total amount
+ * @param {number} invoiceDetails.totalDurationPrice - The total duration price
+ * @param {number} invoiceDetails.totalItemCost - The total item cost
  * @event end - Event to indicate the end of the invoice generation process contains successful response
  * @event error - Event to indicate an error in the invoice generation process
  */

@@ -1,9 +1,9 @@
 const PDFDocument = require('pdfkit');
 
-const invoiceHeader = require('./invoice-creation/invoice-header');
-const invoicerecipient = require('./invoice-creation/invoice-recipient');
-const invoiceTable = require('./invoice-creation/invoice-table');
-const invoiceFooter = require('./invoice-creation/invoice-footer');
+const invoiceHeader = require('./invoice-content-creation/invoice-header');
+const invoicerecipient = require('./invoice-content-creation/invoice-recipient');
+const invoiceTable = require('./invoice-content-creation/invoice-table');
+const invoiceFooter = require('./invoice-content-creation/invoice-footer');
 
 /**
  * Generates a PDF invoice based on the provided invoice data.
