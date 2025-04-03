@@ -79,7 +79,7 @@ const createOrUpdatePortfolioAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'No changes to update. || At least one portfolio file is required. || File limit exceeded. Maximum 10 files are allowed. || Invalid portfolio media IDs provided.'
+              'example':'No changes to update. || At least one portfolio file is required. || File limit exceeded. Maximum 10 files are allowed. || Some media files could not be found.'
             }
           }
         }
