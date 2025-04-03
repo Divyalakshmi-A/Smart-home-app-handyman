@@ -14,7 +14,7 @@ const jobMakingBookingStatusExpired = async () => {
     const db = await dbModel.initializeModels();
 
     // Getting current date
-    const currentDate = moment().startOf('day').toDate();
+    const currentDate = moment.utc().format('YYYY-MM-DD');
 
     // Updating booking status from 'Pending' to 'Expired' where service_date is before today
     const result = await db.booking.update(
