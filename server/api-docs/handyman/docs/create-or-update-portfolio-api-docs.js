@@ -45,7 +45,8 @@ const createOrUpdatePortfolioAPIDocs = {
         'type':'array',
         'description':'Array of media IDs to be removed.',
         'items':{
-          'type':'string', 'example':'1'
+          'type':'string', 
+          'example':'1'
         }
       },
       {
