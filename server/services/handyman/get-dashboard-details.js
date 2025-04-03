@@ -46,13 +46,13 @@ const getDashboardDetails = async (handyman_id) => {
         // Count total upcoming bookings that are accepted but not completed.
         [fn('SUM', literal('CASE WHEN "services->bookings"."booking_status" = \'Accepted\' THEN 1 ELSE 0 END')), 'total_upcoming_bookings'],
 
-        // Calculate today's earnings by summing up paid invoices where the `createdAt` date matches today's date.
+        // Calculate today's earnings by summing up paid invoices where the `updatedAt` date matches today's date.
         [
           fn('COALESCE',
             literal(`(
               SELECT SUM("total_amount") FROM "invoice_details"
               WHERE "payment_status" = 'Paid' 
-              AND DATE("createdAt") = '${today}'
+              AND DATE("updatedAt") = '${today}'
             )`),
             0
           ),
@@ -65,7 +65,7 @@ const getDashboardDetails = async (handyman_id) => {
             literal(`(
               SELECT SUM("total_amount") FROM "invoice_details"
               WHERE "payment_status" = 'Paid' 
-              AND DATE("createdAt") >= '${startOfMonth}'
+              AND DATE("updatedAt") >= '${startOfMonth}'
             )`),
             0
           ),
