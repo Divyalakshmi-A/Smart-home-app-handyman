@@ -8,5 +8,3 @@ const primaryColor = '#000000';
 const secondaryColor = '#ffffff';
 
 module.exports = {primaryFont, secondaryFont, primaryColor, secondaryColor, primaryFontSize, secondaryFontSize};
-
-

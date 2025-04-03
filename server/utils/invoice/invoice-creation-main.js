@@ -85,13 +85,13 @@ invoiceEmitter.on('start', async (invoiceDetails) => {
 });
 
 // Event end handler to indicate the end of the invoice generation process
-invoiceEmitter.on('end', (fileUpload) => {
+invoiceEmitter.on('end', (fileUpload, booking_id) => {
   // eslint-disable-next-line no-console
   console.log(`Process completed. PDF uploaded in: ${fileUpload} for the booking id: ${booking_id}`);
 });
 
 // Event error handler to indicate an error in the invoice generation process
-invoiceEmitter.on('error', (error) => {
+invoiceEmitter.on('error', (error, booking_id) => {
   // eslint-disable-next-line no-console
   console.error(`Error: ${error.message} for the booking id: ${booking_id}`);
 });
