@@ -29,7 +29,7 @@ const priceQuoteModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'status':{
-      'type':DataTypes.ENUM('Pending', 'Quoted', 'Accepted', 'Rejected', 'Expired', 'Cancelled'),
+      'type':DataTypes.ENUM('Pending', 'Quoted', 'Accepted', 'Rejected', 'Cancelled'),
       'allowNull':false
     },
     'address_id':{
