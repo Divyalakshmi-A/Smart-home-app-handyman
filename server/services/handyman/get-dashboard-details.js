@@ -7,7 +7,7 @@ const model = require('../../models/db-connection');
  * Fetches handyman dashboard details, including:
  * - Total active services, completed & upcoming bookings
  * - Today's earnings , monthly revenue
- * - Average rating and review_count
+ * - Average rating and review count
  * @param {number} handyman_id - Unique ID of the handyman
  * @returns {Promise<object>} - Returns formatted dashboard details
  * @throws {Error} - Throws an error if the database query fails
@@ -96,6 +96,12 @@ const getDashboardDetails = async (handyman_id) => {
         },
         {'model':db.handymanProfile, 'as':'profile', 'attributes':[]}
       ],
+
+      /** 
+       * Here we used a 'group' because we are using aggregate functions (COUNT, SUM)
+       * and also selecting a non-aggregated column (profile.rating_average).
+       * This ensures that rating_average is correctly assigned while aggregating booking data.
+      */
       'group':['profile.rating_average'],
       'raw':true
     });
