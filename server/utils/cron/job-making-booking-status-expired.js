@@ -1,11 +1,20 @@
 const cron = require('node-cron');
-const dbModel = require('../../models/db-connection');
 const moment = require('moment');
 
+const dbModel = require('../../models/db-connection');
+const {Op} = require('sequelize');
+
+/**
+ * Used to update booking status every day at midnight from 'Pending' to 'Expired' where service_date is before today 
+ * @returns {true} - Returns true if job is successfully updated.
+ */
 const jobMakingBookingStatusExpired = async () => {
   try {
     // Initializing database models
     const db = await dbModel.initializeModels();
+
+    // Getting current date
+    const currentDate = moment().startOf('day').toDate();
 
     // Updating booking status from 'Pending' to 'Expired' where service_date is before today
     const result = await db.booking.update(
@@ -13,15 +22,16 @@ const jobMakingBookingStatusExpired = async () => {
       {
         'where':{
           'booking_status':'Pending',
-          'service_date':{'$lt':moment().format('YYYY-MM-DD')}
+          'service_date':{[Op.lt]:currentDate}
+
         }
       }
     );
-    console.log(result);  
 
+    // Throw error if update fails
     if (!result) throw {'message':'Failed to update booking status', 'status':400};
 
-    return result;
+    return true;
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error in jobMakingBookingStatusExpired:', error);
@@ -30,9 +40,9 @@ const jobMakingBookingStatusExpired = async () => {
 };
 
 // Schedule the job to run every day at midnight
-const jobScheduler = cron.schedule('*/10 * * * * *', async () => {
+const jobScheduler = cron.schedule('0 0 * * *', async () => {
   // eslint-disable-next-line no-console
-  console.log('Running job to update expired bookings...');
+  console.log('Running job to update expired bookings');
   await jobMakingBookingStatusExpired();
 });
 
