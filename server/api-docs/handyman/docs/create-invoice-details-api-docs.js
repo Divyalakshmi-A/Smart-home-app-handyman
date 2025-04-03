@@ -119,14 +119,8 @@ const createInvoiceDetailsAPIDocs = {
           }
         }
       },
-      '422':{
-        'description':'Validation Error',
-        'schema':validationErrorResponse
-      },
-      '500':{
-        'description':'Internal Server Error',
-        'schema':internalServerResponse
-      }
+      '422':validationErrorResponse,
+      '500':internalServerResponse
     }
   }
 };
