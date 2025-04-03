@@ -43,7 +43,7 @@ const retryOperation = async function(operations, args) {
  * @param {number} invoiceDetails.booking_id - The ID of the booking
  * @param {number} invoiceDetails.handyman_id - The ID of the handyman
  * @param {Array} invoiceDetails.invoiceItems - List of invoice items, including item name, quantity, and unit cost
- * @param {Object} invoiceDetails.invoiceDetailsInfo - Service-related details such as duration, price per hour, and due date
+ * @param {Object} invoiceDetails.storedInvoiceDetails - Service-related details such as duration, price per hour, and due date
  * @param {number} invoiceDetails.totalAmount - The total amount
  * @param {number} invoiceDetails.totalDurationPrice - The total duration price
  * @param {number} invoiceDetails.totalItemCost - The total item cost
@@ -53,16 +53,16 @@ const retryOperation = async function(operations, args) {
 invoiceEmitter.on('start', async (invoiceDetails) => {
   try {
     // Destructure invoice details
-    const {handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, totalItemCost} = invoiceDetails;
+    const {handymanId, booking_id, invoiceItems, storedInvoiceDetails, totalAmount, totalDurationPrice, totalItemCost} = invoiceDetails;
 
-    // Fetch invoice data
+    // Fetch recipient data
     const invoicerecipientDetails = await retryOperation(recipient.recipientDetails, [handymanId, booking_id]);
 
-    // Throw error if invoice data is not found
-    if (!invoiceDetails) throw new Error('Failed to fetch invoice data');
+    // Throw error if recipient data is not found
+    if (!invoicerecipientDetails) throw new Error('Failed to fetch invoice data');
 
     // Generate PDF
-    const pdfBuffer = await retryOperation(invoice.generateInvoice, [invoicerecipientDetails, invoiceItems, invoiceDetailsInfo, totalDurationPrice, totalItemCost, totalAmount]);
+    const pdfBuffer = await retryOperation(invoice.generateInvoice, [invoicerecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount]);
     
     // Throw error if PDF generation fails
     if (!pdfBuffer || pdfBuffer.length === 0) throw new Error('Failed to generate PDF buffer');

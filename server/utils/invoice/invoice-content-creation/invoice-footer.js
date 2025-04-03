@@ -40,7 +40,6 @@ const generateFooter = async (doc, totalItemCost, totalDurationPrice, totalAmoun
 
     doc.moveDown(0.5).fontSize(5).text('------------------------------------------------------------------------------------------------------', labelX-27, doc.y-5);
 
-
     // Left side: Thank you message
     doc.moveDown(7);
     doc.fontSize(style.secondaryFontSize).font(style.secondaryFont)

@@ -9,7 +9,7 @@ const style = require('./invoice-style');
  */
 const generateRecipient = (doc, invoicerecipientDetails, bookingDetails) => {
   try {
-  // Handyman Info Section
+    // Handyman Info Section
     doc.fontSize(style.primaryFontSize).text('From:', {'bold':true}).moveDown(0.3)
       .fontSize(style.secondaryFontSize).font(style.primaryFont)
       .text(`${invoicerecipientDetails?.first_name || ''} ${invoicerecipientDetails?.last_name|| ''}`)

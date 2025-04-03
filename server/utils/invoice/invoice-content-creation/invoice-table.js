@@ -66,20 +66,20 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
 /**
  * Table content for invoice
  * @param {object} doc - PDFKit document instance. 
- * @param {Object} invoiceDetailsInfo - It contains duration, price_per_hour and due_date
+ * @param {Object} storedInvoiceDetails - It contains duration, price_per_hour and due_date
  * @param {Array} invoiceItemsDetails - It contains item_name, quantity and unit_cost
  * @throws {Error} - Throws an error if the PDF generation fails
  */
-const generateTable = async (doc, invoiceDetailsInfo, invoiceItemsDetails) => {
+const generateTable = async (doc, storedInvoiceDetails, invoiceItemsDetails) => {
   try {
   // Service Data Table
     doc.moveDown(2).fontSize(style.primaryFontSize).font(style.primaryFont).fillColor(style.primaryColor).text('Service Summary').moveDown();
     
-    const serviceData = invoiceDetailsInfo && Object.keys(invoiceDetailsInfo).length > 0
+    const serviceData = storedInvoiceDetails && Object.keys(storedInvoiceDetails).length > 0
       ? [{
-        'duration':invoiceDetailsInfo?.duration || 'N/A',
-        'baseRate':invoiceDetailsInfo?.price_per_hour || 0,
-        'total':`$${(invoiceDetailsInfo?.duration || 0) * (invoiceDetailsInfo?.price_per_hour || 0)}`
+        'duration':storedInvoiceDetails?.duration || 'N/A',
+        'baseRate':storedInvoiceDetails?.price_per_hour || 0,
+        'total':`$${(storedInvoiceDetails?.duration || 0) * (storedInvoiceDetails?.price_per_hour || 0)}`
       }]
       : [];
 

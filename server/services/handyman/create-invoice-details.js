@@ -57,10 +57,10 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     const {totalAmount, totalDurationPrice, totalItemCost, pricePerHour, duration} = utils.calculateTotalAmount(invoiceDetails, invoiceItems);
 
     // Store invoice details in the database
-    const invoiceDetailsInfo = await utils.storeInvoiceDetails(invoiceDetails, booking_id, totalAmount, pricePerHour, duration, db, transaction);
+    const storedInvoiceDetails = await utils.storeInvoiceDetails(invoiceDetails, booking_id, totalAmount, pricePerHour, duration, db, transaction);
 
     // Extract invoice_id from invoiceDetailsInfo
-    const invoice_id = invoiceDetailsInfo.invoice_id;
+    const invoice_id = storedInvoiceDetails.invoice_id;
 
     // If there are invoice items, store them in the database
     if (invoiceItems && invoiceItems.length > 0) await utils.storeInvoiceItems(invoice_id, invoiceItems, db, transaction);
@@ -69,7 +69,7 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     await transaction.commit();
 
     // Emit the 'start' event to initiate invoice generation with the handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, and totalItemCost
-    invoiceEmitter.emit('start', {handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, totalItemCost});
+    invoiceEmitter.emit('start', {handymanId, booking_id, invoiceItems, storedInvoiceDetails, totalAmount, totalDurationPrice, totalItemCost});
 
     return {'message':'Invoice details added successfully', 'status':200};
   } catch (error) {

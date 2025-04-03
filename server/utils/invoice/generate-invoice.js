@@ -9,14 +9,14 @@ const invoiceFooter = require('./invoice-content-creation/invoice-footer');
  * Generates a PDF invoice based on the provided invoice data.
  * @param {object} invoice - The invoice data contains the booking details
  * @param {Array} invoiceItems - List of invoice items, including item name, quantity, and unit cost
- * @param {object} invoiceDetailsInfo - Service-related details such as duration, price per hour, and due date
+ * @param {object} storedInvoiceDetails - Service-related details such as duration, price per hour, and due date
  * @param {number} totalDurationPrice - The total duration price
  * @param {number} totalItemCost - The total item cost
  * @param {number} totalAmount - The total amount 
  * @returns {Buffer} - The generated PDF buffer
  * @throws {Error} - Throws an error if the PDF generation fails
  */
-const generateInvoice  = async (invoicerecipientDetails, invoiceItems, invoiceDetailsInfo, totalDurationPrice, totalItemCost, totalAmount) => {
+const generateInvoice  = async (invoicerecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount) => {
   try {
     // Check if booking data is available
     const bookingDetails = invoicerecipientDetails?.services?.[0]?.bookings?.[0];
@@ -36,11 +36,10 @@ const generateInvoice  = async (invoicerecipientDetails, invoiceItems, invoiceDe
 
     invoiceHeader.generateHeader(doc);
     invoicerecipient.generateRecipient(doc, invoicerecipientDetails, bookingDetails);
-    invoiceTable.generateTable(doc, invoiceDetailsInfo, invoiceItems);
+    invoiceTable.generateTable(doc, storedInvoiceDetails, invoiceItems);
     invoiceFooter.generateFooter(doc, totalItemCost, totalDurationPrice, totalAmount);
 
     doc.end();
-
 
     // Return the PDF buffer
     return new Promise((resolve, reject) => {
