@@ -26,15 +26,15 @@ const handymanQuotesModel = (sequelize, DataTypes) => {
     },
     'duration':{
       'type':DataTypes.DECIMAL,
-      'allowNull':false
+      'allowNull':true
     },
     'price_per_hour':{
       'type':DataTypes.DECIMAL,
-      'allowNull':false
+      'allowNull':true
     },
     'total_cost':{
       'type':DataTypes.DECIMAL,
-      'allowNull':false
+      'allowNull':true
     },
     'tax':{
       'type':DataTypes.DECIMAL,
@@ -42,7 +42,7 @@ const handymanQuotesModel = (sequelize, DataTypes) => {
     },
     'valid_until':{
       'type':DataTypes.DATEONLY,
-      'allowNull':false
+      'allowNull':true
     },
     'description':{
       'type':DataTypes.TEXT,
