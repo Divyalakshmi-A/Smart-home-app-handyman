@@ -73,7 +73,11 @@ const getDashboardDetails = async (handyman_id) => {
         ],
 
         // Retrieve the handyman's average rating.
-        col('profile.rating_average')
+        col('profile.rating_average'),
+
+        // Retrieve the handyman's review count.
+        col('profile.review_count')
+  
       ],
       'include':[
         {
@@ -102,7 +106,7 @@ const getDashboardDetails = async (handyman_id) => {
        * and also selecting a non-aggregated column (profile.rating_average).
        * This ensures that rating_average is correctly assigned while aggregating booking data.
       */
-      'group':['profile.rating_average'],
+      'group':['profile.rating_average', 'profile.review_count'],
       'raw':true
     });
 
