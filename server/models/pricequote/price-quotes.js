@@ -16,20 +16,16 @@ const priceQuoteModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'handyman_id':{
+    'category_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'service_id':{
-      'type':DataTypes.INTEGER,
-      'allowNull':false
-    },
-    'service_name':{
+    'category':{
       'type':DataTypes.STRING,
       'allowNull':false
     },
     'description':{
-      'type':DataTypes.STRING,
+      'type':DataTypes.TEXT,
       'allowNull':false
     },
     'status':{
