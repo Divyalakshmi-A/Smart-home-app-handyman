@@ -11,6 +11,7 @@ const {routes} = require('./routes/app-routes');
 const {apiDocs} = require('./api-docs/api-docs');
 const {dbConnection} = require('./models/db-connection');
 const {fileValidation} =require('./controller/common/file-validation');
+const cronJob = require('./utils/cron/job-making-booking-status-expired');
 
 // Create an instance of Express.js
 const app = express();
@@ -38,6 +39,7 @@ routes(app);
 
 // Establish a database connection and start the server
 dbConnection().then((message) => {
+  cronJob.jobScheduler;
   app.listen(PORT, () => {
     process.stdout.write(`${message} \nServer Listening on port ${PORT} \n`);
   });

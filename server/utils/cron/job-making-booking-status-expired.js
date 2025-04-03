@@ -1,5 +1,5 @@
 const cron = require('node-cron');
-const dbModel = require('../../models/db-model');
+const dbModel = require('../../models/db-connection');
 const moment = require('moment');
 
 const jobMakingBookingStatusExpired = async () => {
@@ -17,6 +17,7 @@ const jobMakingBookingStatusExpired = async () => {
         }
       }
     );
+    console.log(result);  
 
     if (!result) throw {'message':'Failed to update booking status', 'status':400};
 
@@ -29,10 +30,10 @@ const jobMakingBookingStatusExpired = async () => {
 };
 
 // Schedule the job to run every day at midnight
-cron.schedule('0 0 * * *', async () => {
+const jobScheduler = cron.schedule('*/10 * * * * *', async () => {
   // eslint-disable-next-line no-console
   console.log('Running job to update expired bookings...');
   await jobMakingBookingStatusExpired();
 });
 
-module.exports = {jobMakingBookingStatusExpired};
+module.exports = {jobMakingBookingStatusExpired, jobScheduler};
