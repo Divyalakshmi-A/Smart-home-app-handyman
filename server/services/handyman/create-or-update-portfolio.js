@@ -85,7 +85,7 @@ const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, files = []
       const mediaToDelete = existingFiles.filter(media => removedMediaIdsNum.includes(media.portfolio_media_id));
      
       // Check if any removedMediaIds do not exist in DB
-      if (!mediaToDelete.length) throw {'status':404, 'message':'Some media files could not be found.'};
+      if (!mediaToDelete.length) throw {'status':400, 'message':'Some media files could not be found.'};
       const existingMediaIds = mediaToDelete.map(media => media.portfolio_media_id);
       const invalidMediaIds = removedMediaIdsNum.filter(id => !existingMediaIds.includes(id));
 
