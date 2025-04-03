@@ -11,7 +11,7 @@ const getDashboardDetailsAPI = async (req, res) => {
     // Get the handyman id from the request
     const handyman_id = req?.handyman?.handyman_id;
 
-    // Passing the handyman id to the dashboard query
+    // To get the dashboard details by passing handyman Id
     const response = await handyman.getDashboardDetails(handyman_id);
 
     return res.status(200).json({...response});

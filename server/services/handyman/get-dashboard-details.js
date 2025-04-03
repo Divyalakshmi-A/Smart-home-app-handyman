@@ -77,7 +77,6 @@ const getDashboardDetails = async (handyman_id) => {
 
         // Retrieve the handyman's review count.
         col('profile.review_count')
-  
       ],
       'include':[
         {
@@ -103,7 +102,7 @@ const getDashboardDetails = async (handyman_id) => {
 
       /** 
        * Here we used a 'group' because we are using aggregate functions (COUNT, SUM)
-       * and also selecting a non-aggregated column (profile.rating_average and ).
+       * and also selecting a non-aggregated column (profile.rating_average and profile.review_count).
        * This ensures that rating_average  and review_count is correctly assigned while aggregating booking data.
       */
       'group':['profile.rating_average', 'profile.review_count'],
