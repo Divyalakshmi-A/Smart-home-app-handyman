@@ -27,7 +27,7 @@ describe('Utils to get Admin info based on email Id', () => {
     sandbox.restore();
   });
 
-  it('Should throw Unexpected error', async () => {
+  it('Should throw unexpected error', async () => {
 
     dbQueryStub.throws(new Error('Unexpected error'));
     
