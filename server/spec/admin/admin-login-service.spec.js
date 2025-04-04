@@ -25,7 +25,7 @@ describe('Admin Login Service', () => {
     try {
       await adminLoginService.adminLogin('testing@example.com', '12345678');
     } catch (error) {
-      sinon.assert.match(error.message, 'Admin not found, please enter valid email and password');
+      sinon.assert.match(error.message, 'Admin not found, please enter valid email id.');
       sinon.assert.match(error.status, 404);
     }
   });
