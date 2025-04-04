@@ -89,9 +89,9 @@ const getHandymanInfoById = async (handyman_id) => {
         {
           'model':db.handymanPortfolio,
           'as':'portfolio',
-          'attributes':['portfolio_id', 'title', 'description'],
+          'attributes':['portfolio_id', 'title', 'description', 'createdAt', 'updatedAt'],
           'separate':true,  
-          'order':[['portfolio_id', 'DESC']],
+          'order':[['createdAt', 'DESC']],
           'include':[
             {
               'model':db.portfolioMedia,
