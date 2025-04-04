@@ -1,7 +1,7 @@
 const dbmodel = require('../../models/db-connection');
 
 /**
- * Gets the user and handyman details.
+ * Gets the user and handyman details for a booking.
  * @param {number} handyman_id - The unique ID of the handyman.
  * @param {number} booking_id - The unique ID of the booking.
  * @returns {Object} - The recipient contains first name, last name, email, contact number and alternate contact number of the user and handyman.
@@ -41,7 +41,7 @@ const recipientDetails = async (handyman_id, booking_id) => {
       ]
     });
 
-    // Throw error if invoice not found
+    // Throw error if recipient not found
     if (!recipient) throw {'status':400, 'message':'handyman and user details not found'};
 
     return recipient;

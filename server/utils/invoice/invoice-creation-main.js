@@ -22,7 +22,14 @@ const retryOperation = async function(operations, args) {
   while (retryCount < maxRetries) {
     try {
       
-      // It used to call the recipient, generate invoice and space function when there is an error
+      /**
+       * Calls the provided function (`operations`) with the given arguments (`args`).
+       * Fetching recipient details (`recipient.recipientDetails`)
+       * Generating an invoice PDF (`invoice.generateInvoice`)
+       *  Uploading the PDF to DigitalOcean Spaces (`space.putObjectInSpace`)
+       * If the function executes successfully, the result is returned immediately.
+       * If it fails, the function is retried up to 3 times before throwing an error.
+       */
       return await operations(...args);
     } catch (error) {
       retryCount++;
@@ -38,7 +45,7 @@ const retryOperation = async function(operations, args) {
 /**
  * Event emitter for invoice generation
  * @type {EventEmitter}
- *@event start - Event to indicate the start of the invoice generation process
+ * @event start - Event to indicate the start of the invoice generation process
  * @param {Object} invoiceDetails - The details of the invoice
  * @param {number} invoiceDetails.booking_id - The ID of the booking
  * @param {number} invoiceDetails.handyman_id - The ID of the handyman
@@ -56,13 +63,13 @@ invoiceEmitter.on('start', async (invoiceDetails) => {
     const {handymanId, booking_id, invoiceItems, storedInvoiceDetails, totalAmount, totalDurationPrice, totalItemCost} = invoiceDetails;
 
     // Fetch recipient data
-    const invoicerecipientDetails = await retryOperation(recipient.recipientDetails, [handymanId, booking_id]);
+    const invoiceRecipientDetails = await retryOperation(recipient.recipientDetails, [handymanId, booking_id]);
 
     // Throw error if recipient data is not found
-    if (!invoicerecipientDetails) throw new Error('Failed to fetch invoice data');
+    if (!invoiceRecipientDetails) throw new Error('Failed to fetch invoice data');
 
     // Generate PDF
-    const pdfBuffer = await retryOperation(invoice.generateInvoice, [invoicerecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount]);
+    const pdfBuffer = await retryOperation(invoice.generateInvoice, [invoiceRecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount]);
     
     // Throw error if PDF generation fails
     if (!pdfBuffer || pdfBuffer.length === 0) throw new Error('Failed to generate PDF buffer');

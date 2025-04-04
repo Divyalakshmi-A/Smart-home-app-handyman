@@ -1,106 +1,152 @@
-const style = require('./invoice-style');
+const style = require('./invoice-style'); 
 
 /**
  * Draws a table on a PDF document.
- * @param {object} doc - PDFKit document instance.
- * @param {Array<string>} headers - Array of table header names.
- * @param {Array<object>} data - Array of objects representing table rows.
- * @param {number} startX - X-coordinate for table start.
- * @param {number} startY - Y-coordinate for table start.
- * @param {Array<number>} columnWidths - Array of column widths.
- * @param {object} keyMapping - Object mapping headers to data keys.
- * @throws {Error} - Throws an error if the PDF generation fails
+ * @param {object} doc - PDFKit document instance for rendering the PDF.
+ * @param {Array<string>} headers - Array containing table header names.
+ * @param {Array<object>} rowData - Array of objects representing each row in the table.
+ * @param {number} startX - X-coordinate where the table should begin.
+ * @param {number} startY - Y-coordinate where the table should begin.
+ * @param {Array<number>} columnWidths - Array defining the width of each column in the table.
+ * @param {object} keyMapping - Object mapping column headers to corresponding data keys in rowData.
+ * @throws {Error} - Throws an error if an issue occurs during PDF generation.
  */
 const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMapping) => {
   try {
+    // Check if rowData is valid (should be an array with at least one element)
     if (!Array.isArray(rowData) || rowData.length === 0) {
-      doc.fontSize(style.secondaryFontSize).fillColor(style.primaryColor).text('No items.', startX, startY);
+      // If no data is available, print "No items." in the PDF.
+      doc.fontSize(style.secondaryFontSize)
+        .fillColor(style.primaryColor)
+        .text('No items.', startX, startY);
       return;
     }
 
+    // Set a fixed height for each row.
     const rowHeight = 20;
+    
+    // Calculate the total table width by summing all column widths.
     const tableWidth = columnWidths.reduce((sum, width) => sum + width, 0);
 
-    // Draw Headers
+    // Draw table header background
     doc.fillColor(style.primaryColor) 
-      .rect(startX, startY, tableWidth, rowHeight)
-      .fill();
+    // Create a filled rectangle for the header row
+      .rect(startX, startY, tableWidth, rowHeight) 
+      // Apply the fill color
+      .fill(); 
 
-    doc.fontSize(10).fillColor(style.secondaryColor);
+    // Draw table headers (column names)
+    doc.fontSize(10).fillColor(style.secondaryColor); 
+    
+    // Iterate over each header
     headers.forEach((header, columnIndex) => {
+      // Calculate the X position of the header by summing widths of previous columns.
       const columnOffset = columnWidths.slice(0, columnIndex).reduce((sum, width) => sum + width, 0);
+
+      // Render the header text at the calculated position.
       doc.text(header, startX + columnOffset + 5, startY + 5, { 
-        'width':columnWidths[columnIndex], 
-        'align':'left' 
+        // Constrain text width to column width.
+        'width':columnWidths[columnIndex],
+        // Align text to the left. 
+        'align':'left'
       });
     });
 
-    // Draw Rows
-    let currentY = startY + rowHeight;
+    // Set Y-position for first row after the header.
+    let currentY = startY + rowHeight; 
 
+    //  Draw table rows (data entries)
     rowData.forEach(row => {
-      doc.fillColor(style.primaryColor) 
+      // Draw a rectangle for each row (creates table borders)
+      doc.fillColor(style.primaryColor)
         .rect(startX, currentY, tableWidth, rowHeight)
+        // Apply stroke (border effect)
         .stroke();
 
+      // Iterate over each header to fetch corresponding data
       headers.forEach((header, columnIndex) => {
+        // Find the key for the corresponding column.
         const key = keyMapping[header];
-        const value = row[key] !== undefined ? row[key].toString() : '';
+        // Convert value to string. 
+        const value = row[key] !== undefined ? row[key].toString() : ''; 
+
+        // Calculate column position using previous column widths.
         const columnOffset = columnWidths.slice(0, columnIndex).reduce((sum, width) => sum + width, 0);
-      
+
+        // Render the cell value
         doc.text(value, startX + columnOffset + 5, currentY + 5, { 
+          // Restrict text to column width.
           'width':columnWidths[columnIndex], 
+          // Align text to the left.
           'align':'left' 
         });
       });
 
-      currentY += rowHeight;
+      // Move Y-position to the next row.
+      currentY += rowHeight; 
     });
   } catch (error) {
-  // eslint-disable-next-line no-console
-    console.log('Error in drawTable', error);
+    // eslint-disable-next-line no-console
+    console.log('Error in drawTable:', error); 
     throw error;
   }
 };
 
 /**
- * Table content for invoice
- * @param {object} doc - PDFKit document instance. 
- * @param {Object} storedInvoiceDetails - It contains duration, price_per_hour and due_date
- * @param {Array} invoiceItemsDetails - It contains item_name, quantity and unit_cost
- * @throws {Error} - Throws an error if the PDF generation fails
+ * Generates the invoice table with service and itemized details.
+ * @param {object} doc - PDFKit document instance where the table will be drawn.
+ * @param {object} storedInvoiceDetails - Object containing service details (duration, price per hour, etc.).
+ * @param {Array<object>} invoiceItemsDetails - Array of objects representing itemized invoice details (item name, quantity, unit cost).
+ * @throws {Error} - Throws an error if PDF generation fails.
  */
 const generateTable = async (doc, storedInvoiceDetails, invoiceItemsDetails) => {
   try {
-  // Service Data Table
-    doc.moveDown(2).fontSize(style.primaryFontSize).font(style.primaryFont).fillColor(style.primaryColor).text('Service Summary').moveDown();
-    
+    // Service summary section title
+    doc.moveDown(2)
+      .fontSize(style.primaryFontSize)
+      .font(style.primaryFont)
+      .fillColor(style.primaryColor)
+      .text('Service Summary')
+      .moveDown();
+
+    // Service data for the table
     const serviceData = storedInvoiceDetails && Object.keys(storedInvoiceDetails).length > 0
       ? [{
-        'duration':storedInvoiceDetails?.duration || 'N/A',
-        'baseRate':storedInvoiceDetails?.price_per_hour || 0,
-        'total':`$${(storedInvoiceDetails?.duration || 0) * (storedInvoiceDetails?.price_per_hour || 0)}`
+        // Get duration or use 'N/A' if missing.
+        'duration':storedInvoiceDetails?.duration || 'N/A', 
+        // Get price per hour or 0 if missing.
+        'baseRate':storedInvoiceDetails?.price_per_hour || 0, 
+        // Calculate total cost.
+        'total':`$${(storedInvoiceDetails?.duration || 0) * (storedInvoiceDetails?.price_per_hour || 0)}` 
       }]
-      : [];
+      : []; 
 
+    // Service summary table
     drawTable(doc, ['Duration', 'Base Rate', 'Total'], serviceData, 50, doc.y - 15, [150, 150, 100], {
       'Duration':'duration',
       'Base Rate':'baseRate',
       'Total':'total'
     });
 
-    // Itemized Summary Title (Ensure text color is primary for visibility)
-    doc.moveDown(2).fontSize(style.primaryFontSize).font(style.primaryFont).fillColor(style.primaryColor).text('Item Summary', 50).moveDown();
-  
+    // Item summary section title
+    doc.moveDown(2)
+      .fontSize(style.primaryFontSize)
+      .font(style.primaryFont)
+      .fillColor(style.primaryColor)
+      .text('Item Summary', 50)
+      .moveDown();
+
+    // Item data for the table
     const itemData = Array.isArray(invoiceItemsDetails) && invoiceItemsDetails.length > 0
       ? invoiceItemsDetails.map(item => ({
-        'item':item?.item_name || 'N/A',
-        'qty':item?.quantity || 0,
-        'price':item?.unit_cost || 0,
-        'total':`$${(item?.quantity || 0) * (item?.unit_cost || 0)}`
+        'item':item?.item_name || 'N/A', 
+        'qty':item?.quantity || 0, 
+        'price':item?.unit_cost || 0, 
+        'total':`$${(item?.quantity || 0) * (item?.unit_cost || 0)}` 
       }))
-      : [];
+      : []; 
 
+    // Item summary table
     drawTable(doc, ['Item', 'Qty', 'Unit Cost', 'Total'], itemData, 50, doc.y - 15, [150, 50, 100, 100], {
       'Item':'item',
       'Qty':'qty',
@@ -108,9 +154,9 @@ const generateTable = async (doc, storedInvoiceDetails, invoiceItemsDetails) => 
       'Total':'total'
     });
   } catch (error) {
-  // eslint-disable-next-line no-console
-    console.log('Error in generateTable', error);
-    throw error;
+    // eslint-disable-next-line no-console
+    console.log('Error in generateTable:', error); 
+    throw error; 
   }
 };
 

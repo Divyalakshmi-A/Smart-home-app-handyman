@@ -45,8 +45,8 @@ const handymanQuotesModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'description':{
-      'type':DataTypes.STRING,
-      'allowNull':false
+      'type':DataTypes.TEXT,
+      'allowNull':true
     }
   }, {
     'tableName':'handyman_quote', 'timestamps':true});
