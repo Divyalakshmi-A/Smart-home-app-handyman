@@ -26,7 +26,7 @@ describe('Admin Login API', () => {
     sandbox.restore();
   });
 
-  it('Should send admin not found. Please enter valid email and password as 404 error response', async () => {
+  it('Should send Admin not found, please enter valid email id. as 404 error response', async () => {
 
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
     getAdminInfoUtilsStub.throws({'status':404, 'message':'Admin not found, please enter valid email and password'});

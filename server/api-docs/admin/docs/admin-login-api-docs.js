@@ -54,7 +54,7 @@ const adminLoginAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Admin not found, please enter valid email and password'
+              'example':'Admin not found, please enter valid email id.'
             }
           }
         }

@@ -18,7 +18,7 @@ describe('Admin Login Service', () => {
     sandbox.restore();
   });
 
-  it('Should throw admin not found. Please provide valid email and password.', async () => {
+  it('Should throw Admin not found, please enter valid email id.', async () => {
 
     sandbox.stub(adminLoginUtils, 'findOneAdminInfo').resolves(null);
     

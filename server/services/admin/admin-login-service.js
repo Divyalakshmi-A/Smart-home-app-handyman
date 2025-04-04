@@ -21,7 +21,7 @@ const adminLogin = async (email_Id, password) => {
     // Get admin account information
     const adminInfo = await utils.findOneAdminInfo(email_Id);
     if (!adminInfo) {
-      const adminInfoError = new Error('Admin not found, please enter valid email and password');
+      const adminInfoError = new Error('Admin not found, please enter valid email id.');
       adminInfoError.status = 404;
       adminInfoError.name = 'Not Found';
       throw adminInfoError;
