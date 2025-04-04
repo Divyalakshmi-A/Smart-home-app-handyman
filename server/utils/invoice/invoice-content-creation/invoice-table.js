@@ -4,7 +4,7 @@ const style = require('./invoice-style');
  * Draws a table on a PDF document.
  * @param {object} doc - PDFKit document instance for rendering the PDF.
  * @param {Array<string>} headers - Array containing table header names.
- * @param {Array<object>} rowData - Array of objects representing each row in the table.
+ * @param {Array<object>} rowData - Array of objects representing each row in the table it can be service details or item details.
  * @param {number} startX - X-coordinate where the table should begin.
  * @param {number} startY - Y-coordinate where the table should begin.
  * @param {Array<number>} columnWidths - Array defining the width of each column in the table.
@@ -38,16 +38,17 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
     // Draw table headers (column names)
     doc.fontSize(10).fillColor(style.secondaryColor); 
     
-    // Iterate over each header
+    /**
+     * Iterate over each header
+     * Calculate the X position of the header by summing widths of previous columns.
+     * Render the header text at the calculated position.
+     * Column offset means the total width of all columns before the current column used to calculate the X position.
+     * Constrain text width to column width.
+     */
     headers.forEach((header, columnIndex) => {
-      // Calculate the X position of the header by summing widths of previous columns.
       const columnOffset = columnWidths.slice(0, columnIndex).reduce((sum, width) => sum + width, 0);
-
-      // Render the header text at the calculated position.
       doc.text(header, startX + columnOffset + 5, startY + 5, { 
-        // Constrain text width to column width.
         'width':columnWidths[columnIndex],
-        // Align text to the left. 
         'align':'left'
       });
     });
@@ -55,29 +56,25 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
     // Set Y-position for first row after the header.
     let currentY = startY + rowHeight; 
 
-    //  Draw table rows (data entries)
+    // Draw table rows (data entries)
     rowData.forEach(row => {
       // Draw a rectangle for each row (creates table borders)
       doc.fillColor(style.primaryColor)
         .rect(startX, currentY, tableWidth, rowHeight)
-        // Apply stroke (border effect)
         .stroke();
 
-      // Iterate over each header to fetch corresponding data
+      /**
+       * Iterate over each header to fetch corresponding data
+       * KeyMapping is used to map the value to corresponding column.
+       */
       headers.forEach((header, columnIndex) => {
-        // Find the key for the corresponding column.
         const key = keyMapping[header];
         // Convert value to string. 
         const value = row[key] !== undefined ? row[key].toString() : ''; 
-
-        // Calculate column position using previous column widths.
         const columnOffset = columnWidths.slice(0, columnIndex).reduce((sum, width) => sum + width, 0);
-
-        // Render the cell value
+        // Render the value at the calculated position
         doc.text(value, startX + columnOffset + 5, currentY + 5, { 
-          // Restrict text to column width.
           'width':columnWidths[columnIndex], 
-          // Align text to the left.
           'align':'left' 
         });
       });
@@ -114,14 +111,12 @@ const generateTable = async (doc, storedInvoiceDetails, invoiceItemsDetails) => 
       ? [{
         // Get duration or use 'N/A' if missing.
         'duration':storedInvoiceDetails?.duration || 'N/A', 
-        // Get price per hour or 0 if missing.
         'baseRate':storedInvoiceDetails?.price_per_hour || 0, 
-        // Calculate total cost.
         'total':`$${(storedInvoiceDetails?.duration || 0) * (storedInvoiceDetails?.price_per_hour || 0)}` 
       }]
       : []; 
 
-    // Service summary table
+    // Service summary table passing the service data, x position, y position, column widths, and key mapping
     drawTable(doc, ['Duration', 'Base Rate', 'Total'], serviceData, 50, doc.y - 15, [150, 150, 100], {
       'Duration':'duration',
       'Base Rate':'baseRate',
@@ -146,7 +141,7 @@ const generateTable = async (doc, storedInvoiceDetails, invoiceItemsDetails) => 
       }))
       : []; 
 
-    // Item summary table
+    // Item summary table passing the item data, x position, y position, column widths, and key mapping
     drawTable(doc, ['Item', 'Qty', 'Unit Cost', 'Total'], itemData, 50, doc.y - 15, [150, 50, 100, 100], {
       'Item':'item',
       'Qty':'qty',

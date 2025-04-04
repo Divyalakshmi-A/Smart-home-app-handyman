@@ -12,13 +12,13 @@ const space = require('../../services/space/space-put-object');
  * @returns {object} - That returns successful response or throws error
  * @throws {Error} - Throws the last error if all retries fail
  */
-const retryOperation = async function(operations, args) {
+const resilientOperation = async function(operations, args) {
 
   // Define the maximum number of retries
   const maxRetries = 3; 
   let retryCount = 0;
 
-  // Retry the function
+  // Retry when the function throws an error
   while (retryCount < maxRetries) {
     try {
       
@@ -26,7 +26,7 @@ const retryOperation = async function(operations, args) {
        * Calls the provided function (`operations`) with the given arguments (`args`).
        * Fetching recipient details (`recipient.recipientDetails`)
        * Generating an invoice PDF (`invoice.generateInvoice`)
-       *  Uploading the PDF to DigitalOcean Spaces (`space.putObjectInSpace`)
+       * Uploading the PDF to DigitalOcean Spaces (`space.putObjectInSpace`)
        * If the function executes successfully, the result is returned immediately.
        * If it fails, the function is retried up to 3 times before throwing an error.
        */
@@ -63,13 +63,13 @@ invoiceEmitter.on('start', async (invoiceDetails) => {
     const {handymanId, booking_id, invoiceItems, storedInvoiceDetails, totalAmount, totalDurationPrice, totalItemCost} = invoiceDetails;
 
     // Fetch recipient data
-    const invoiceRecipientDetails = await retryOperation(recipient.recipientDetails, [handymanId, booking_id]);
+    const invoiceRecipientDetails = await resilientOperation(recipient.recipientDetails, [handymanId, booking_id]);
 
     // Throw error if recipient data is not found
-    if (!invoiceRecipientDetails) throw new Error('Failed to fetch invoice data');
-
+    if (!invoiceRecipientDetails) throw {'status':400, 'message':'Recipient details not found'};
+ 
     // Generate PDF
-    const pdfBuffer = await retryOperation(invoice.generateInvoice, [invoiceRecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount]);
+    const pdfBuffer = await resilientOperation(invoice.generateInvoice, [invoiceRecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount, booking_id]);
     
     // Throw error if PDF generation fails
     if (!pdfBuffer || pdfBuffer.length === 0) throw new Error('Failed to generate PDF buffer');
@@ -83,7 +83,7 @@ invoiceEmitter.on('start', async (invoiceDetails) => {
     };
 
     // Upload PDF in Digital Ocean
-    const fileUpload = await retryOperation(space.putObjectInSpace, [pdfFile, 'handyman/documents/invoices']);
+    const fileUpload = await resilientOperation(space.putObjectInSpace, [pdfFile, 'handyman/documents/invoices']);
 
     // Throw error if PDF upload fails
     if (!fileUpload) throw new Error('Failed to upload PDF to Space');
