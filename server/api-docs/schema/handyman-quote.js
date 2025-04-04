@@ -8,12 +8,7 @@ const HandymanQuotesProps = {
   },
   'quote_id':PriceQuoteProps['quote_id'],
   'handyman_id':PriceQuoteProps['handyman_id'],
-  'status':{
-    'type':'string',
-    'required':true,
-    'enum':['Pending', 'Quoted', 'Accepted', 'Rejected', 'Expired', 'Cancelled'],
-    'example':'Quoted'
-  },
+  'status':PriceQuoteProps['status'],
   'duration':{
     'type':'number',
     'required':true,

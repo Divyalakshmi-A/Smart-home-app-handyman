@@ -11,7 +11,7 @@ const utils = require('../../utils/handyman/create-price-quote');
  * @returns {Promise<Object>} - A response object with a success message and status.
  * @throws {Object} - Throws an error if validation fails or a database operation encounters an issue.
  */
-const   createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails) => {
+const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails) => {
   // Initialize database models
   const db = await model.initializeModels();
   

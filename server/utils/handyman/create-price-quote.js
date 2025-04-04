@@ -38,7 +38,7 @@ const calculateTotalAmount = (quoteDetails, quoteItems) => {
 
 /**
  * Store quote details for a given handyman, update the quote status, and handle price quote status update
- * if all handymen have quoted.
+ * if all handyman have quoted.
  * 
  * @param {Object} quoteDetails - The quote details containing information like valid_until and description.
  * @param {number} quote_id - The unique identifier of the quote.
@@ -79,10 +79,10 @@ const storeQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmount
     );
 
     /**
-     * Query to check if all handymen have marked their quote as 'Quoted'
+     * Query to check if all handyman have marked their quote as 'Quoted'
      * Count of 'Quoted' status
-     * If all handymen have quoted, we will update the price_quote table to 'Quoted'.
-     * Count of distinct handymen for this quote_id
+     * If all handyman have quoted, we will update the price_quote table to 'Quoted'.
+     * Count of distinct handyman for this quote_id
      * Replace the bind parameter :quoteId with the actual quote_id value
      * Ensure this query is part of the transaction
      */
@@ -91,16 +91,16 @@ const storeQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmount
         SUM(CASE WHEN status = 'Quoted' THEN 1 ELSE 0 END) AS quotedcount,     
         COUNT(DISTINCT handyman_id) AS totalhandyman                            
       FROM handyman_quote
-      WHERE quote_id = :quoteId  -- Filter by the provided quote_id
+      WHERE quote_id = :quoteId 
     `, {
       'replacements':{'quoteId':quote_id}, 
       transaction  
     });
 
-    // Destructure the results to get the quoted count and total number of handymen
+    // Destructure the results to get the quoted count and total number of handyman
     const {quotedcount, totalhandyman} = results[0];
 
-    // If all handymen have quoted, update the price_quote table to set its status to 'Quoted'.
+    // If all handyman have quoted, update the price_quote table to set its status to 'Quoted'.
     if (quotedcount === totalhandyman) {
       await db.priceQuote.update(
         {'status':'Quoted'},  
@@ -110,7 +110,6 @@ const storeQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmount
 
     // Return the quote details information after the update
     return quoteDetailsInfo;
-
   } catch (error) {
     throw error;
   }
@@ -141,7 +140,7 @@ const storeQuoteItems = async (quote_response_id, quoteItems, db, transaction) =
           'total_cost':totalCost
         };
       });
-
+      
       /**
        * Bulk create efficiently inserts multiple records at once
        * quoteItemsDetails contains an array of objects, each representing an quote item
@@ -150,7 +149,6 @@ const storeQuoteItems = async (quote_response_id, quoteItems, db, transaction) =
        * transaction ensures atomicity, meaning if any insert fails, all operations are rolled back
        */
       await db.handymanQuoteItem.bulkCreate(quoteItemsDetails, {transaction});
-
     }
   } catch (error) {
     throw error;

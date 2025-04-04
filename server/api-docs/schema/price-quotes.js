@@ -1,5 +1,7 @@
 const {HandymanInfoProps} = require('./handyman-info');
 const {HandymanServicesProps} = require('./handyman-services');
+const {AddressProps}=require('./address');
+const {UserInfoProps} = require('./user-info');
 
 const PriceQuoteProps = {
   'quote_id':{
@@ -7,11 +9,7 @@ const PriceQuoteProps = {
     'required':true,
     'example':1
   },
-  'user_id':{
-    'type':'integer',
-    'required':true,
-    'example':101
-  },
+  'user_id':UserInfoProps['user_id'],
   'handyman_id':HandymanInfoProps['handyman_id'],
   'service_id':HandymanServicesProps['service_id'],
   'service_name':{
@@ -30,11 +28,7 @@ const PriceQuoteProps = {
     'enum':['Pending', 'Quoted', 'Accepted', 'Rejected', 'Expired', 'Cancelled'],
     'example':'Quoted'
   },
-  'address_id':{
-    'type':'integer',
-    'required':true,
-    'example':405
-  },
+  'address_id':AddressProps['address_id'],
   'created_at':{
     'type':'string',
     'format':'date-time',
