@@ -6,7 +6,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 const deletePortfolioAPIDocs = {
   'delete':{
     'tags':['Handyman'],
-    'summary':'Delete an handyman portfolio entry',
+    'summary':'Delete a handyman portfolio entry',
     'description':'Deletes a specific portfolio entry if it belongs to the given handyman.',
     'produces':['application/json'],
     'parameters':[
@@ -37,6 +37,18 @@ const deletePortfolioAPIDocs = {
             'message':{
               'type':'string',
               'example':'Portfolio deleted successfully.'
+            }
+          }
+        }
+      },
+      '404':{
+        'description':'Portfolio not found',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'Portfolio not found'
             }
           }
         }
