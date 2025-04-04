@@ -90,7 +90,8 @@ const getHandymanInfoById = async (handyman_id) => {
           'model':db.handymanPortfolio,
           'as':'portfolio',
           'attributes':['portfolio_id', 'title', 'description'],
-          'required':false,
+          'separate':true,  
+          'order':[['portfolio_id', 'DESC']],
           'include':[
             {
               'model':db.portfolioMedia,
@@ -98,8 +99,9 @@ const getHandymanInfoById = async (handyman_id) => {
               'attributes':['portfolio_media_id', 'file_path'],
               'required':false
             }
-          ]
-        },
+          ],
+          'required':false
+        },        
         {
           'model':db.handymanWorkHours,
           'as':'workHours',
