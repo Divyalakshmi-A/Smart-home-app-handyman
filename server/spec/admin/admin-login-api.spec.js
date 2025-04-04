@@ -97,11 +97,7 @@ describe('Admin Login API', () => {
 
   it('Should send message and token as 200 success response', async () => {
 
-    const tokenData = {
-      'admin_id':3,
-      'email_id':'bhoopeshkumar.t@kaaviansys.com'
-    };
-    const token = jwt.sign(tokenData, process.env.JWT_SECRET);
+    const token = sandbox.stub(jwt, 'sign').returns('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...');
 
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
     getAdminInfoUtilsStub.returns(dummyReturnData);

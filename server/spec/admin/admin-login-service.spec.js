@@ -46,11 +46,7 @@ describe('Admin Login Service', () => {
 
     sandbox.stub(adminLoginUtils, 'findOneAdminInfo').returns(dummyReturnData);
 
-    const tokenData = {
-      'admin_id':3,
-      'email_id':'bhoopeshkumar.t@Kaaviansys.com'
-    };
-    const token = jwt.sign(tokenData, process.env.JWT_SECRET);
+    const token = sandbox.stub(jwt, 'sign').returns('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...');
 
     const value = await adminLoginService.adminLogin('bhoopeshkumar.t@Kaaviansys.com', 'Password123');
     
