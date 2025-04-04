@@ -63,6 +63,7 @@ const getSpecificBookingDetailsAPIDocs = {
             'description':BookingProps.description,
             'booking_status':BookingProps.booking_status,
             'service_name':BookingProps.service_name,
+            'email_id':UserInfoProps.email_id,
             'invoice_details':{
               'type':'object',
               'properties':{
@@ -112,7 +113,6 @@ const getSpecificBookingDetailsAPIDocs = {
                 'properties':{
                   'first_name':UserInfoProps.first_name,
                   'last_name':UserInfoProps.last_name,
-                  'email_id':UserInfoProps.email_id,
                   'rating':CustomerRatingProps.rating,
                   'review':CustomerRatingProps.review,
                   'review_created_at':CustomerRatingProps.created_at

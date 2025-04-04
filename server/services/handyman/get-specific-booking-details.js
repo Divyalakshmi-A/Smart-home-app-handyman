@@ -120,6 +120,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'description':bookingInfo.description,
       'booking_status':bookingInfo.booking_status,
       'service_name':bookingInfo.service_name,
+      'email_id':bookingInfo?.user?.email_id,
       'invoice_details':bookingInfo?.invoices && Object.keys(bookingInfo?.invoices).length > 0
         ? {
           'invoice_id':bookingInfo?.invoices?.invoice_id || null,
@@ -155,7 +156,6 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'user_rating':bookingInfo?.rating?.map(userRating => ({
         'first_name':bookingInfo?.user?.first_name,
         'last_name':bookingInfo?.user?.last_name,
-        'email_id':bookingInfo?.user.email_id,
         'rating':parseInt(userRating.rating),
         'review':userRating.review,
         'review_created_at':userRating.createdAt,
