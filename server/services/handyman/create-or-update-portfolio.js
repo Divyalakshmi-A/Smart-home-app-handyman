@@ -1,56 +1,127 @@
+const moment = require('moment');
+
 const model = require('../../models/db-connection');
 const space = require('../../services/space/space-put-object');
 const remove = require('../../services/space/space-delete-object');
 
 /**
- * Create or update a handyman's portfolio.
+ * Creates or updates a handyman portfolio with associated media files.
+ * Handles portfolio creation, updates, file upload, and deletion of specified media files.
  * @param {number} handyman_id - The ID of the handyman.
- * @param {Object} portfolioDetails - Details of the portfolio, including title and description.
- * @param {Object} [file] - The uploaded file object.
- * @returns {Promise<Object>} A message indicating success or failure.
- * @throws {Error} Throws an error if the operation fails.
+ * @param {Object} portfolioDetails - The details of the portfolio (title, description, portfolio_id).
+ * @param {Array} [files=[]] - The list of files to upload for the portfolio.
+ * @param {Array} [removedMediaIds=[]] - The list of portfolio media IDs to delete.
+ * @returns {Object} - A success message indicating the portfolio creation or update status.
+ * @throws {Object} - Throws errors with a status code and message if something goes wrong.
  */
-const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, file) => {
+const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, files = [], removedMediaIds = []) => {
+  // Initialize the database models
+  const db = await model.initializeModels();
+
+  // Start transaction
+  const transaction = await db.sequelize.transaction(); 
   try {
-    // Initialize database models
-    const db = await model.initializeModels();
-
     let existingPortfolio;
+    let portfolio_id = portfolioDetails?.portfolio_id || null;
 
-    // Check if the portfolioDetails contains portfolio_id fetch the existing file path.
-    if (portfolioDetails?.portfolio_id){
+    // Ensure that at least one file exists in the portfolio
+    const existingFileCount = await db.portfolioMedia.count({'where':{portfolio_id}, transaction});
+    const totalFileCount = existingFileCount - removedMediaIds.length + files.length;
+ 
+    // Ensure total media files do not exceed the limit 10
+    const MAX_FILES = 10;
+    if (totalFileCount > MAX_FILES) throw {'status':400, 'message':`File limit exceeded. Maximum ${MAX_FILES} files are allowed.`};
+   
+    // Ensure that at least one file exists in the portfolio
+    if (totalFileCount < 1) throw {'status':400, 'message':'At least one portfolio file is required.'};
+ 
+    // Checks if the portfolio_id contains value and fetch the existing file path.
+    if (portfolio_id) {
       existingPortfolio = await db.handymanPortfolio.findOne({
-        'attribute':['file_path'],
-        'where':{'portfolio_id':portfolioDetails?.portfolio_id}
+        'where':{portfolio_id, handyman_id},
+        'include':[
+          {
+            'model':db.portfolioMedia,
+            'as':'portfolioMedia',
+            'attributes':['file_path', 'portfolio_media_id']
+          }
+        ],
+        transaction
       });
 
       if (!existingPortfolio) throw {'status':404, 'message':'Portfolio not found for this handyman.'};
     }
-    let filePath = existingPortfolio?.file_path || null;
- 
-    let isFileChanged = false;
 
-    // Handle portfolio image update.
-    if (file) {
-      // Delete the old portfolio image if exists.
-      if (filePath) await remove.deleteObjectFromSpace(filePath);
+    /**
+     * Perform the upsert operation on the portfolio table.
+     * This will create data when the portfolio_id is null.
+     * Or will update the data if the portfolio_id is provided.
+     * Returning true ensures we retrieve the portfolio_id after upsert 
+     */
+    const [portfolio] = await db.handymanPortfolio.upsert(
+      {
+        'portfolio_id':portfolio_id || null,
+        'handyman_id':handyman_id,
+        'title':portfolioDetails?.title,
+        'description':portfolioDetails?.description
+      },
+      {transaction, 'returning':true} 
+    );
 
-      const timestamp = Date.now();
+    // Assign the portfolio_id after the upsert
+    portfolio_id = portfolio.portfolio_id;
 
-      // Rename file for uniqueness
-      file.originalname = `${handyman_id}-${timestamp}-${file.originalname}`;
+    /**
+     * Handle deletion of specified media files
+     * Filter the files that need to be deleted
+     */
+    if (removedMediaIds.length) {
+      const existingFiles = existingPortfolio?.portfolioMedia || [];
+    
+      // Convert removedMediaIds to numbers.
+      const removedMediaIdsNum = removedMediaIds.map(id => Number(id)).filter(id => !isNaN(id));
+          
+      // Filter only media that exist in the database
+      const mediaToDelete = existingFiles.filter(media => removedMediaIdsNum.includes(media.portfolio_media_id));
+     
+      // Check if any removedMediaIds do not exist in DB
+      if (!mediaToDelete.length) throw {'status':400, 'message':'Some media files could not be found.'};
+      const existingMediaIds = mediaToDelete.map(media => media.portfolio_media_id);
+      const invalidMediaIds = removedMediaIdsNum.filter(id => !existingMediaIds.includes(id));
 
-      // Upload new file
-      filePath = await space.putObjectInSpace(file, 'handyman/portfolio');
-      isFileChanged = true;
-    } else if (!portfolioDetails.portfolio_id && !file) throw {'status':400, 'message':'File required.'};
+      if (invalidMediaIds.length) throw {'status':400, 'message':'Some media files could not be found.'};
+      
+      const filePathsToDelete = mediaToDelete.map(media => media.file_path);
+    
+      //  Delete media from cloud storage
+      for (const filePath of filePathsToDelete) {      
+        await remove.deleteObjectFromSpace(filePath);
+      }
+    
+      //  Delete media records from the database
+      await db.portfolioMedia.destroy({'where':{'portfolio_media_id':existingMediaIds}, transaction});
+    }
+    
+    //  Upload new media files to the portfolio
+    let uploadedFiles = [];
+
+    if (files.length) {
+      for (const file of files) {
+        const timestamp = moment().format('YYYYMMDD-HHmmss');
+        file.originalname = `${handyman_id}-${timestamp}-${file.originalname}`;
+        const filePath = await space.putObjectInSpace(file, 'handyman/portfolio');
+        uploadedFiles.push({portfolio_id, 'file_path':filePath});
+      }
+      // Create the media records
+      await db.portfolioMedia.bulkCreate(uploadedFiles, {transaction});
+    }
 
     // Prepare current values for comparison
     const currentValues = {
       'title':existingPortfolio?.title || null,
       'description':existingPortfolio?.description || null
     };
- 
+
     // Prepare incoming values for comparison
     const incomingValues = {
       'title':portfolioDetails?.title || null,
@@ -62,29 +133,20 @@ const createOrUpdatePortfolio = async (handyman_id, portfolioDetails, file) => {
      * This prevents unnecessary updates when no actual changes exist.
      */
     const isAllValuesMatch = Object.entries(currentValues).every(
-      ([key, value]) => String(value) === String(incomingValues[key]));
- 
+      ([key, value]) => String(value) === String(incomingValues[key])
+    );
 
-    if (isAllValuesMatch && !isFileChanged) throw {'status':400, 'message':'No changes to update.'};
+    if (!files.length && !removedMediaIds.length && isAllValuesMatch) throw {'status':400, 'message':'No changes to update.'};
     
-    /**
-     * Perform the upsert operation on the portfolio table.
-     * This will create data when the portfolio_id is null.
-     * Or will update the data if the portfolio_id is provided.
-     */
-    await db.handymanPortfolio.upsert({
-      'portfolio_id':portfolioDetails?.portfolio_id || null,
-      'handyman_id':handyman_id,
-      'title':portfolioDetails?.title || existingPortfolio?.title,
-      'description':portfolioDetails?.description || existingPortfolio?.description,
-      'file_path':filePath
-    });
-
-    return {'message':existingPortfolio ? 'Portfolio updated successfully.' : 'Portfolio added successfully.'};
+    // Commit the transaction to save all changes
+    await transaction.commit(); 
+    return {'message':existingPortfolio ? 'Portfolio updated successfully.' : 'Portfolio created successfully.'};
   } catch (error) {
+    // If an error occurs, rollback the transaction.
+    await transaction.rollback();
     // eslint-disable-next-line no-console
-    console.error('Error while create or updating handyman portfolio:', error);
-    throw (error);
+    console.error('Error while creating/updating handyman portfolio:', error);
+    throw error;
   }
 };
 

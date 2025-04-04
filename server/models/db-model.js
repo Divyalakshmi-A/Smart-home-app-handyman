@@ -174,6 +174,8 @@ const dbModel = async (sequelize) => {
   priceQuote.hasMany(handymanQuote, {'foreignKey':'quote_id', 'as':'handymanQuote'});
   handymanQuote.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
 
+  priceQuote.hasMany(notification, {'foreignKey':'quote_id', 'as':'notification'});
+  notification.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
 
   // ========= BOOKING =========
 
@@ -212,8 +214,8 @@ const dbModel = async (sequelize) => {
   handymanServices.hasOne(handymanPricing, {'foreignKey':'service_id', 'as':'handymanPricing'});
   handymanPricing.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
-  handymanServices.hasMany(priceQuote, {'foreignKey':'service_id', 'as':'priceQuote'});
-  priceQuote.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
+  serviceCategory.hasMany(priceQuote, {'foreignKey':'category_id', 'as':'priceQuote'});
+  priceQuote.belongsTo(serviceCategory, {'foreignKey':'category_id', 'as':'serviceCategory'});
 
   // ========= MESSAGING =========
 

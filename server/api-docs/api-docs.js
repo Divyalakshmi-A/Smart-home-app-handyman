@@ -1,6 +1,7 @@
 // API paths requirements
 const {handymanAPIPaths} = require('./handyman/handyman-api-docs');
 const {commonAPIPaths} = require('./common/common-api-docs');
+const {adminAPIPaths} = require('./admin/admin-api-docs');
 
 // Schema requirements
 const {HandymanInfoSchema} =require('./schema/handyman-info');
@@ -44,7 +45,8 @@ const apiDocs = {
   'basePath':'/api',
   'paths':{
     ...handymanAPIPaths,
-    ...commonAPIPaths
+    ...commonAPIPaths,
+    ...adminAPIPaths
   },
   'definitions':{
     ...HandymanInfoSchema,
