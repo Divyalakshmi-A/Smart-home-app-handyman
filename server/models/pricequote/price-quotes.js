@@ -16,11 +16,7 @@ const priceQuoteModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'handyman_id':{
-      'type':DataTypes.INTEGER,
-      'allowNull':false
-    },
-    'service_id':{
+    'category_id':{
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
@@ -29,11 +25,11 @@ const priceQuoteModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'description':{
-      'type':DataTypes.STRING,
+      'type':DataTypes.TEXT,
       'allowNull':false
     },
     'status':{
-      'type':DataTypes.ENUM('Pending', 'Quoted', 'Accepted', 'Rejected', 'Expired', 'Cancelled'),
+      'type':DataTypes.ENUM('Pending', 'Quoted', 'Accepted', 'Rejected', 'Cancelled'),
       'allowNull':false
     },
     'address_id':{

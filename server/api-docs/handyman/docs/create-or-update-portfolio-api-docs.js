@@ -22,28 +22,41 @@ const createOrUpdatePortfolioAPIDocs = {
         'in':'formData',
         'name':'portfolio_id',
         'type':'integer',
-        'example':'1',
-        'description':'The Portfolio id is a unique ID'
+        'description':'Portfolio ID (required for updating an existing portfolio).',
+        'example':1
       },
       {
         'in':'formData',
         'name':'title',
         'type':'string',
-        'example':'HVAC Service',
-        'description':'Title for the portfolio.'
+        'description':'Title of the portfolio.',
+        'example':'HVAC Service'
       },
       {
         'in':'formData',
         'name':'description',
         'type':'string',
-        'example':'Installed premium oak flooring in a residential apartment.',
-        'description':'Description about the portfolio.'
+        'description':'Description of the portfolio.',
+        'example':'Installed premium oak flooring in a residential apartment.'
       },
       {
         'in':'formData',
-        'name':'file_path',
-        'type':'file',
-        'description':'Upload the portfolio image or video (jpg,jpeg,png,mp4 only).'
+        'name':'removedMediaIds[]',
+        'type':'array',
+        'description':'Array of media IDs to be removed.',
+        'items':{
+          'type':'string', 
+          'example':'1'
+        }
+      },
+      {
+        'in':'formData',
+        'name':'file',
+        'type':'array',
+        'description':'Upload portfolio images or videos (Allowed: jpg, jpeg, png, mp4). Max 10 files.',
+        'items':{
+          'type':'file'
+        }
       }
     ],
     'responses':{
@@ -54,7 +67,19 @@ const createOrUpdatePortfolioAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Portfolio updated successfully. or Portfolio added successfully.'
+              'example':'Portfolio updated successfully. or Portfolio created successfully.'
+            }
+          }
+        }
+      },
+      '400':{
+        'description':'Bad response',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'No changes to update. || At least one portfolio file is required. || File limit exceeded. Maximum 10 files are allowed. || Some media files could not be found.'
             }
           }
         }

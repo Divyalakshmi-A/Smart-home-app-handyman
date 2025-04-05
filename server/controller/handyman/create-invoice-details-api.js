@@ -54,8 +54,7 @@ const bodyJsonSchema = {
       'type':'object',
       'required':[
         'duration',
-        'price_per_hour',
-        'due_date'
+        'price_per_hour'
       ],
       'properties':{
         'duration':{
