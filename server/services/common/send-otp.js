@@ -10,7 +10,6 @@ const hashOTP = require('../../utils/common/hash-password');
  * @param {string} handyman_id - The handyman's ID.
  * @param {string} is_verified - Indicates whether the handyman's email is verified.
  * @param {string} templateId - The email template ID for sending the OTP.
- * @param {boolean} isAnsweredTheQuestions - If the handyman attended the preference question it turns false otherwise it turns true
  * @returns {object} A response object containing a message and a token.
  */
 const generateAndSendOTP = async (email_id, handyman_id, is_verified, templateId) => {

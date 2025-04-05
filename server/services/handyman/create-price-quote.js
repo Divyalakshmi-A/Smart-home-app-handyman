@@ -19,6 +19,13 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
   const transaction = await db.sequelize.transaction();
 
   try {
+    /**
+     * Fetches quote details for a specific handyman based on `handyman_id` and `quote_id`.
+     * - From `handymanQuote` table - Retrieves the fields: `quote_id`, `status`, and `quote_response_id`.
+     * Includes associated `handymanQuoteItem` records - Aliased as `handymanQuoteItem`.
+     * Only retrieves the `quote_response_id` field from the related table.
+     * This is used to verify and respond to a specific quote linked to a handyman.
+     */ 
     const priceQuoteDetails = await db.handymanQuote.findOne({
       'where':{'handyman_id':handymanId, 'quote_id':quote_id},
       'attributes':['quote_id', 'status', 'quote_response_id'],

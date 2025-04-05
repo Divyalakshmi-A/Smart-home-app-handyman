@@ -42,7 +42,7 @@ const createPriceQuoteAPIDocs = {
               'description':'List of items included in the quote.',
               'items':{
                 'type':'object',
-                'required':['item_name', 'unit_cost', 'quantity'],
+                'required':['item_name', 'unit_cost'],
                 'properties':{
                   'item_name':{
                     'type':'string',
