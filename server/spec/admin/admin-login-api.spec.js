@@ -26,10 +26,10 @@ describe('Admin Login API', () => {
     sandbox.restore();
   });
 
-  it('Should send admin not found. Please enter valid email and password as 404 error response', async () => {
+  it('Should send admin not found, please enter valid email id as 404 error response', async () => {
 
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
-    getAdminInfoUtilsStub.throws({'status':404, 'message':'Admin not found, please enter valid email and password'});
+    getAdminInfoUtilsStub.throws({'status':404, 'message':'Admin not found, please enter valid email id.'});
 
     const requestData = {'body':{'email_Id':'testing@example.com', 'password':'12345678'}};
 
@@ -38,7 +38,7 @@ describe('Admin Login API', () => {
     sinon.assert.calledOnce(responseData.status);
     sinon.assert.calledWith(responseData.status, 404);
     sinon.assert.calledOnce(responseData.json);
-    sinon.assert.calledWith(responseData.json, {'error':'Admin not found, please enter valid email and password'});
+    sinon.assert.calledWith(responseData.json, {'error':'Admin not found, please enter valid email id.'});
   });
 
   it('Should send ajv validation error message as 422 error response', async () => {
@@ -97,11 +97,7 @@ describe('Admin Login API', () => {
 
   it('Should send message and token as 200 success response', async () => {
 
-    const tokenData = {
-      'admin_id':3,
-      'email_id':'bhoopeshkumar.t@kaaviansys.com'
-    };
-    const token = jwt.sign(tokenData, process.env.JWT_SECRET);
+    const token = sandbox.stub(jwt, 'sign').returns('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...');
 
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
     getAdminInfoUtilsStub.returns(dummyReturnData);

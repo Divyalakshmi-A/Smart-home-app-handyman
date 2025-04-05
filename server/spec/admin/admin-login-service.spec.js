@@ -18,14 +18,14 @@ describe('Admin Login Service', () => {
     sandbox.restore();
   });
 
-  it('Should throw admin not found. Please provide valid email and password.', async () => {
+  it('Should throw Admin not found, please enter valid email id.', async () => {
 
     sandbox.stub(adminLoginUtils, 'findOneAdminInfo').resolves(null);
     
     try {
       await adminLoginService.adminLogin('testing@example.com', '12345678');
     } catch (error) {
-      sinon.assert.match(error.message, 'Admin not found, please enter valid email and password');
+      sinon.assert.match(error.message, 'Admin not found, please enter valid email id.');
       sinon.assert.match(error.status, 404);
     }
   });
@@ -46,11 +46,7 @@ describe('Admin Login Service', () => {
 
     sandbox.stub(adminLoginUtils, 'findOneAdminInfo').returns(dummyReturnData);
 
-    const tokenData = {
-      'admin_id':3,
-      'email_id':'bhoopeshkumar.t@Kaaviansys.com'
-    };
-    const token = jwt.sign(tokenData, process.env.JWT_SECRET);
+    const token = sandbox.stub(jwt, 'sign').returns('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...');
 
     const value = await adminLoginService.adminLogin('bhoopeshkumar.t@Kaaviansys.com', 'Password123');
     
