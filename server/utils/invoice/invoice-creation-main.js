@@ -64,9 +64,6 @@ invoiceEmitter.on('start', async (invoiceDetails) => {
 
     // Fetch recipient data
     const invoiceRecipientDetails = await resilientOperation(recipient.recipientDetails, [handymanId, booking_id]);
-
-    // Throw error if recipient data is not found
-    if (!invoiceRecipientDetails) throw {'status':400, 'message':'Recipient details not found'};
  
     // Generate PDF
     const pdfBuffer = await resilientOperation(invoice.generateInvoice, [invoiceRecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount, booking_id]);

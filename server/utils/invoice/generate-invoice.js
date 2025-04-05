@@ -21,7 +21,7 @@ const generateInvoice  = async (invoiceRecipientDetails, invoiceItems, storedInv
   try {
     // Check if booking data is available
     const bookingDetails = invoiceRecipientDetails?.services?.[0]?.bookings?.[0];
-    if (!bookingDetails) throw {'status':400, 'message':'Bookingdetails not found'};
+    if (!bookingDetails) throw new Error('Bookingdetails not found');
 
     // Create a new PDF document
     const doc = new PDFDocument({'size':'A4', 'margin':50});
