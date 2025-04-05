@@ -61,7 +61,9 @@ const handymanAPIPaths = {
   '/handyman/stripe/credit-card':creditCardAPIDocs,
   '/handyman/stripe/setup-intents':createSetupIntentsAPIDocs,
   '/handyman/stripe/credit-card/{credit_card_id}':deleteCreditCardDetailsAPIDocs,
-  '/handyman/invoice/{booking_id}':createInvoiceDetailsAPIDocs
+  '/handyman/invoice/{booking_id}':createInvoiceDetailsAPIDocs,
+  '/handyman/quote/{quote_id}':createPriceQuoteAPIDocs,
+  '/handyman/dashboard':getDashboardDetailsAPIDocs
 };
 
 module.exports = {
