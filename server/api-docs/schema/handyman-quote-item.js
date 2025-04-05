@@ -47,7 +47,7 @@ const HandymanQuoteItemSchema = {
     'properties':{
       ...HandymanQuoteItemProps
     },
-    'required':['quote_response_id', 'item_name', 'unit_cost', 'quantity', 'total_cost']
+    'required':['quote_response_id', 'item_name', 'unit_cost', 'total_cost']
   }
 };
 

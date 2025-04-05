@@ -23,8 +23,9 @@ const calculateTotalAmount = (quoteDetails, quoteItems) => {
      * The initial value of `sum` is set to 0 to handle cases where `quoteItems` is empty
      */
     const totalItemCost = quoteItems?.reduce((sum, item) => {
+      const quantity = item.quantity ?? 1;
       const unitCost = parseFloat(item.unit_cost) || 0;
-      return sum + (item.quantity * unitCost);
+      return sum + (quantity * unitCost);
     }, 0) || 0;
 
     // Final total amount
@@ -129,13 +130,14 @@ const storeQuoteItems = async (quote_response_id, quoteItems, db, transaction) =
     if (quoteItems && quoteItems.length > 0) {
       const quoteItemsDetails = quoteItems.map(item => {
         // Convert unitCost to a number before calculations
+        const quantity = item.quantity ?? 1;
         const unitCost = parseFloat(item.unit_cost).toFixed(2);
-        const totalCost = (item.quantity * parseFloat(item.unit_cost)).toFixed(2);
+        const totalCost = (quantity * parseFloat(item.unit_cost)).toFixed(2);
 
         return {
           quote_response_id,
           'item_name':item.item_name.trim(),
-          'quantity':item.quantity,
+          'quantity':quantity,
           'unit_cost':unitCost,
           'total_cost':totalCost
         };

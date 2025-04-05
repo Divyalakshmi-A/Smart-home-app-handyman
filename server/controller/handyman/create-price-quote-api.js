@@ -7,6 +7,7 @@ const bodyJsonSchema = {
     'quote_id',
     'quoteDetails'
   ],
+  'additionalProperties':false,
   'properties':{
     'quote_id':{
       'title':'Quote ID',
@@ -22,31 +23,32 @@ const bodyJsonSchema = {
         'type':'object',
         'required':[
           'item_name',
-          'unit_cost',
-          'quantity'
+          'unit_cost'
         ],
+        'additionalProperties':false,
         'properties':{
           'item_name':{
             'title':'Item_name',
             'type':'string',
             'default':'',
+            'minLength':3,
             'pattern':'^[a-zA-Z0-9 $&()\\-_.#,]+$',
             'examples':['battery !']
           },
           'unit_cost':{
             'title':'Unitcost',
             'type':'string',
-            'pattern':'^(\\d{1,4}(\\.\\d{1,2})?)$',
+            'pattern':'^(?!0(\\.00?)?$)(0|[1-9]\\d{0,3})(\\.\\d{1,2})?$',
             'examples':['1.23', '23.45', '245.5', '2345.90', '9999.99']
           },
           'quantity':{
             'title':'Quantity',
             'type':'integer',
+            'default':1,
             'examples':[12],
-            'default':0
+            'minimum':1
           }
-        },
-        'additionalProperties':false
+        }
       }
     },
     'quoteDetails':{
@@ -57,17 +59,18 @@ const bodyJsonSchema = {
         'price_per_hour',
         'valid_until'
       ],
+      'additionalProperties':false,
       'properties':{
         'duration':{
           'title':'Duration',
           'type':'string',
-          'pattern':'^(\\d{1,2}(\\.\\d{1,2})?)$',
+          'pattern':'^(?!0(\\.00?)?$)(0|[1-9]\\d{0,2})(\\.\\d{1,2})?$',
           'examples':['12.50']
         },
         'price_per_hour':{
           'title':'Price_per_hour',
           'type':'string',
-          'pattern':'^(\\d{1,3}(\\.\\d{1,2})?)$',
+          'pattern':'^(?!0(\\.00?)?$)(0|[1-9]\\d{0,2})(\\.\\d{1,2})?$',
           'examples':['100.50', '999.99']
         },
         'valid_until':{
@@ -88,11 +91,9 @@ const bodyJsonSchema = {
           'pattern':'^[A-Za-z0-9\\s.,$!?\'"()-]+$',
           'examples':['The total cost for the service is $250, including materials.']
         }
-      },
-      'additionalProperties':false
+      }
     }
-  },
-  'additionalProperties':false
+  }
 };
 
 /**
@@ -114,7 +115,7 @@ const createPriceQuoteDetailsAPI = async (req, res) => {
     const {quoteItems, quoteDetails} = req.body;
 
     // Validate request data using AJV schema validation
-    ajvMethod.ajvValidation({quote_id, quoteItems, quoteDetails}, bodyJsonSchema);
+    ajvMethod.ajvValidation({...req.body, quote_id}, bodyJsonSchema);
 
     // Call the service function to create quote details
     const response = await handyman.createQuoteDetails(handymanId, quote_id, quoteItems, quoteDetails);
