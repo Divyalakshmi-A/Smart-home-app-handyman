@@ -5,12 +5,15 @@ const SwaggerUI = require('swagger-ui-express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const multer = require('multer');
+const http = require('http');
+const {Server} = require('socket.io');
 
 // import required objects and functions
 const {routes} = require('./routes/app-routes');
 const {apiDocs} = require('./api-docs/api-docs');
 const {dbConnection} = require('./models/db-connection');
 const {fileValidation} =require('./controller/common/file-validation');
+const {chatWithUser} = require('./utils/socket/chat-with-user');
 
 // Create an instance of Express.js
 const app = express();
@@ -36,9 +39,18 @@ app.use(bodyParser.json());
 // Register application routes
 routes(app);
 
+// Create an HTTP server where app will listen
+const server = http.createServer(app);
+
+// Create a Socket.io instance 
+const io = new Server(server, cors());
+
+// Pass the Socket.io instance to the chatWithUser function
+chatWithUser(io);
+
 // Establish a database connection and start the server
 dbConnection().then((message) => {
-  app.listen(PORT, () => {
+  server.listen(PORT, () => {
     process.stdout.write(`${message} \nServer Listening on port ${PORT} \n`);
   });
 });

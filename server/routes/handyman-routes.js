@@ -30,7 +30,6 @@ const {getCreditCardDetailsAPI} = require('../controller/stripe/get-credit-card-
 const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit-card-details-api');
 const {createInvoiceDetailsAPI} = require('../controller/handyman/create-invoice-details-api');
 const {sendOtpAPI} = require('../controller/common/send-otp-api');
-const {chatWithUserAPI} = require('../controller/handyman/chat-with-user-api');
 const handymanRoutes = (app) => {
   // login API
   app.post('/api/login', loginAPI);
@@ -112,9 +111,6 @@ const handymanRoutes = (app) => {
 
   // Get specific Booking details of handyman
   app.get('/api/handyman/bookings/:booking_id', verifyApprovedHandyman, getSpecificBookingDetailsAPI);
-
-  // Chat with user API
-  app.post('/api/handyman/chat', verifyApprovedHandyman, chatWithUserAPI);
   
   // ---------------------> Stripe API's <--------------------
 
