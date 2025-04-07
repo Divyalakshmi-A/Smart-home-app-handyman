@@ -160,6 +160,9 @@ const dbModel = async (sequelize) => {
   invoiceDetails.hasMany(invoiceItem, {'foreignKey':'invoice_id', 'as':'invoiceItem'});
   invoiceItem.belongsTo(invoiceDetails, {'foreignKey':'invoice_id', 'as':'invoices'});
 
+  handymanInfo.hasMany(notification, {'foreignKey':'recipient_id', 'as':'notification'});
+  notification.belongsTo(handymanInfo, {'foreignKey':'recipient_id', 'as':'handyman'});
+
   // ========= USER =========
 
   user.hasMany(booking, {'foreignKey':'user_id', 'as':'bookings'});
@@ -176,6 +179,9 @@ const dbModel = async (sequelize) => {
 
   priceQuote.hasMany(notification, {'foreignKey':'quote_id', 'as':'notification'});
   notification.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
+
+  user.hasMany(notification, {'foreignKey':'recipient_id', 'as':'notification'});
+  notification.belongsTo(user, {'foreignKey':'recipient_id', 'as':'user'});
 
   // ========= BOOKING =========
 
