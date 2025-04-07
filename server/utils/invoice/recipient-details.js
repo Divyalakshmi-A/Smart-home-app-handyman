@@ -42,7 +42,7 @@ const recipientDetails = async (handyman_id, booking_id) => {
     });
 
     // Throw error if recipient not found
-    if (!recipient) throw new Error('handyman and user details not found');
+    if (!recipient) throw new Error('Handyman and user details not found');
 
     return recipient;
   } catch (error) {
