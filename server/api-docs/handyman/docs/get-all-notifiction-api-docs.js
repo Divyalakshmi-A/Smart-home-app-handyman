@@ -3,7 +3,7 @@ const {BookingProps} = require('../../schema/booking');
 const {PriceQuoteProps} = require('../../schema/price-quote');
 const {NotificationProps} = require('../../schema/notification');
 /**
- * Get All Service Request Details API swagger document
+ * Get All Notification API Documentation
  */
 const getAllNotificationAPIDocs = {
   'get':{
