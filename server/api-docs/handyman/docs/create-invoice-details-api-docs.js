@@ -42,7 +42,7 @@ const createInvoiceDetailsAPIDocs = {
               'description':'List of items included in the invoice.',
               'items':{
                 'type':'object',
-                'required':['item_name', 'quantity', 'unit_cost'],
+                'required':['item_name', 'unit_cost'],
                 'properties':{
                   'item_name':{
                     'type':'string',

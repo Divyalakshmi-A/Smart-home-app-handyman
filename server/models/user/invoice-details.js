@@ -30,7 +30,7 @@ const invoiceDetailsModel = (sequelize, DataTypes) => {
     },
     'due_date':{
       'type':DataTypes.DATEONLY,
-      'allowNull':false
+      'allowNull':true
     },
     'price_per_hour':{
       'type':DataTypes.DECIMAL,
