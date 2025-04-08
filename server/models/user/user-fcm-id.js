@@ -17,7 +17,7 @@ const userFcmIdModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'fcm_id':{
-      'type':DataTypes.STRING,
+      'type':DataTypes.TEXT,
       'allowNull':false,
       'unique':true
     }
