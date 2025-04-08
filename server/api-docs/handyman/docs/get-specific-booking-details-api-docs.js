@@ -58,9 +58,9 @@ const getSpecificBookingDetailsAPIDocs = {
             'contact_number':BookingProps.contact_number,
             'alternate_contact_number':BookingProps.alternate_contact_number,
             'service_date':BookingProps.service_date,
-            'created_at':BookingProps.created_at,
+            'created_at':BookingProps.createdAt,
             'comment':BookingProps.comment,
-            'updated_at':BookingProps.updated_at,
+            'updated_at':BookingProps.updatedAt,
             'description':BookingProps.description,
             'booking_status':BookingProps.booking_status,
             'service_name':BookingProps.service_name,
@@ -87,8 +87,8 @@ const getSpecificBookingDetailsAPIDocs = {
                   'payment_method':PaymentDetailsProps.payment_method,
                   'transaction_date':PaymentDetailsProps.transaction_date,
                   'transaction_number':PaymentDetailsProps.transaction_number,
-                  'updated_at':PaymentDetailsProps.updated_at,
-                  'created_at':PaymentDetailsProps.created_at
+                  'updated_at':PaymentDetailsProps.updatedAt,
+                  'created_at':PaymentDetailsProps.createdAt
                 }
               },
               'invoice_items':{
@@ -102,8 +102,8 @@ const getSpecificBookingDetailsAPIDocs = {
                     'unit_cost':InvoiceItemProps.unit_cost,
                     'quantity':InvoiceItemProps.quantity,
                     'total_cost':InvoiceItemProps.total_cost,
-                    'created_at':InvoiceItemProps.created_at,
-                    'updated_at':InvoiceItemProps.updated_at
+                    'created_at':InvoiceItemProps.createdAt,
+                    'updated_at':InvoiceItemProps.updatedAt
                   }
                 }
               }
@@ -117,7 +117,7 @@ const getSpecificBookingDetailsAPIDocs = {
                   'last_name':UserInfoProps.last_name,
                   'rating':CustomerRatingProps.rating,
                   'review':CustomerRatingProps.review,
-                  'review_created_at':CustomerRatingProps.created_at
+                  'review_created_at':CustomerRatingProps.createdAt
                 }
               }
             },
