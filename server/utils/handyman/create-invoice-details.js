@@ -1,5 +1,3 @@
-const moment = require('moment');
-
 /**
  * Calculates the total amount for an invoice, including duration and line items.
  * @param {Object} invoiceDetails - The details of the service.
@@ -23,8 +21,9 @@ const calculateTotalAmount = (invoiceDetails, invoiceItems) => {
      * The initial value of `sum` is set to 0 to handle cases where `invoiceItems` is empty
      */
     const totalItemCost = invoiceItems?.reduce((sum, item) => {
+      const quantity = item.quantity ?? 1;
       const unitCost = parseFloat(item.unit_cost) || 0;
-      return sum + (item.quantity * unitCost);
+      return sum + (quantity * unitCost);
     }, 0) || 0;
 
     // Final total amount
@@ -47,14 +46,8 @@ const calculateTotalAmount = (invoiceDetails, invoiceItems) => {
  * @param {Object} transaction - The transaction instance.
  * @returns {Promise<Object>} - The stored service details.
  */
-const storeInvoiceDetails = async (invoiceDetails, booking_id, totalAmount, pricePerHour, duration, db, transaction) => {
-  try {
-    // Convert due date to UTC for comparison
-    const dueDate = moment.utc(invoiceDetails.due_date, 'YYYY-MM-DD').toDate();
-
-    // Check if due date is in the past  
-    if (moment.utc().isAfter(dueDate)) throw {'message':'Due date cannot be in the past.', 'status':400};
-    
+const storeInvoiceDetails = async (booking_id, totalAmount, pricePerHour, duration, db, transaction) => {
+  try {    
     // Convert values to fixed decimal format before storing
     const totalAmountFormatted = parseFloat(totalAmount).toFixed(2);
 
@@ -64,7 +57,6 @@ const storeInvoiceDetails = async (invoiceDetails, booking_id, totalAmount, pric
       'payment_status':'Pending',
       'duration':duration,
       'price_per_hour':pricePerHour,
-      'due_date':invoiceDetails.due_date,
       'total_amount':totalAmountFormatted
     }, {transaction});
 
@@ -88,13 +80,14 @@ const storeInvoiceItems = async (invoice_id, invoiceItems, db, transaction) => {
     if (invoiceItems && invoiceItems.length > 0) {
       const invoiceItemsDetails = invoiceItems.map(item => {
         // Convert unitCost to a number before calculations
+        const quantity = item.quantity ?? 1;
         const unitCost = parseFloat(item.unit_cost).toFixed(2);
-        const totalCost = (item.quantity * parseFloat(item.unit_cost)).toFixed(2);
+        const totalCost = (quantity * parseFloat(item.unit_cost)).toFixed(2);
 
         return {
           invoice_id,
           'item_name':item.item_name.trim(),
-          'quantity':item.quantity,
+          'quantity':quantity,
           'unit_cost':unitCost,
           'total_cost':totalCost
         };

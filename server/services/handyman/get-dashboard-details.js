@@ -1,0 +1,126 @@
+const {Op, fn, col, literal} = require('sequelize');
+const moment = require('moment');
+
+const model = require('../../models/db-connection');
+
+/**
+ * Fetches handyman dashboard details, including:
+ * - Total active services, completed & upcoming bookings
+ * - Today's earnings , monthly revenue
+ * - Average rating and review count
+ * @param {number} handyman_id - Unique ID of the handyman
+ * @returns {Promise<object>} - Returns formatted dashboard details
+ * @throws {Error} - Throws an error if the database query fails
+ */
+const getDashboardDetails = async (handyman_id) => {
+  try {
+    const db = await model.initializeModels();
+
+    // Get today's date in the format 'YYYY-MM-DD' to filter earnings for the current day.
+    const today = moment().format('YYYY-MM-DD');
+
+    // Get the first day of the current month in the format 'YYYY-MM-DD' to filter monthly earnings.
+    const startOfMonth = moment().startOf('month').format('YYYY-MM-DD');
+
+    /**
+     * Generates a query to fetch handyman dashboard details by aggregating:
+     * - Total services, completed & upcoming bookings
+     * - Earnings (daily & monthly)
+     * - Average rating
+     * 
+     * Sequelize functions used:
+     * - `fn()`: Used to perform aggregate SQL functions like COUNT() and SUM().
+     * - `literal()`: Allows writing raw SQL queries within Sequelize.it's used to calculate total earnings for today and the current month.
+     * - Since `SUM(total_amount)` is not directly related to the `handymanInfo` model,
+     * - we write a raw SQL subquery inside `literal()` to fetch the total earnings separately.
+     */
+    const dashboardDetails = await db.handymanInfo.findOne({
+      'where':{handyman_id, 'is_active':true},
+      'attributes':[
+        // Count total services by counting bookings related to handyman services.
+        [fn('COUNT', col('services.bookings.booking_id')), 'total_services'],
+
+        // Count total completed bookings.
+        [fn('SUM', literal('CASE WHEN "services->bookings"."booking_status" = \'Completed\' THEN 1 ELSE 0 END')), 'total_completed_bookings'],
+
+        // Count total upcoming bookings that are accepted but not completed.
+        [fn('SUM', literal('CASE WHEN "services->bookings"."booking_status" = \'Accepted\' THEN 1 ELSE 0 END')), 'total_upcoming_bookings'],
+
+        // Calculate today's earnings by summing up paid invoices where the `updatedAt` date matches today's date.
+        [
+          fn('COALESCE',
+            literal(`(
+              SELECT SUM("total_amount") FROM "invoice_details"
+              WHERE "payment_status" = 'Paid' 
+              AND DATE("updatedAt") = '${today}'
+            )`),
+            0
+          ),
+          'today_earnings'
+        ],
+
+        // Calculate total monthly revenue by summing up all paid invoices from the start of the month to today.
+        [
+          fn('COALESCE',
+            literal(`(
+              SELECT SUM("total_amount") FROM "invoice_details"
+              WHERE "payment_status" = 'Paid' 
+              AND DATE("updatedAt") >= '${startOfMonth}'
+            )`),
+            0
+          ),
+          'month_earnings'
+        ],
+
+        // Retrieve the handyman's average rating.
+        col('profile.rating_average'),
+
+        // Retrieve the handyman's review count.
+        col('profile.review_count')
+      ],
+      'include':[
+        {
+          'model':db.handymanServices,
+          'as':'services',
+          'required':false,
+          'attributes':[],
+          'include':[
+            {
+              'model':db.booking,
+              'as':'bookings',
+              'required':false,
+              'attributes':[],
+              'where':{'booking_status':{[Op.in]:['Completed', 'Accepted']}},
+              'include':[
+                {'model':db.invoiceDetails, 'as':'invoices', 'required':false, 'attributes':[]}
+              ]
+            }
+          ]
+        },
+        {'model':db.handymanProfile, 'as':'profile', 'attributes':[]}
+      ],
+
+      /** 
+       * Here we used a 'group' because we are using aggregate functions (COUNT, SUM)
+       * and also selecting a non-aggregated column (profile.rating_average and profile.review_count).
+       * This ensures that rating_average  and review_count is correctly assigned while aggregating booking data.
+      */
+      'group':['profile.rating_average', 'profile.review_count'],
+      'raw':true
+    });
+
+    return {
+      'active_services':parseInt(dashboardDetails?.total_services || 0),
+      'completed_bookings':parseInt(dashboardDetails?.total_completed_bookings || 0),
+      'upcoming_bookings':parseInt(dashboardDetails?.total_upcoming_bookings || 0),
+      'today_earnings':parseFloat(dashboardDetails?.today_earnings || 0),
+      'monthly_revenue':parseFloat(dashboardDetails?.month_earnings || 0),
+      'rating_average':parseFloat(dashboardDetails?.rating_average || 0),
+      'review_count':parseInt(dashboardDetails?.review_count || 0)
+    };
+  } catch (error) {
+    throw error;
+  }
+};
+
+module.exports = {getDashboardDetails};

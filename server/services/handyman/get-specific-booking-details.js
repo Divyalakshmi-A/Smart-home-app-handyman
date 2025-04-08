@@ -44,12 +44,12 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             {
               'model':db.invoiceDetails,
               'as':'invoices',
-              'attributes':['invoice_id', 'duration', 'tax', 'total_amount', 'due_date', 'price_per_hour', 'payment_status', 'invoice_document'],
+              'attributes':['invoice_id', 'duration', 'tax', 'total_amount', 'due_date', 'price_per_hour', 'payment_status', 'invoice_document', 'createdAt', 'updatedAt'],
               'include':[
                 {
                   'model':db.paymentDetails,
                   'as':'paymentDetails',
-                  'attributes':['payment_id', 'amount', 'payment_method', 'transaction_date', 'transaction_number', 'createdAt']
+                  'attributes':['payment_id', 'amount', 'payment_method', 'transaction_date', 'transaction_number', 'createdAt', 'updatedAt']
                 },
                 {
                   'model':db.invoiceItem,
@@ -120,6 +120,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'description':bookingInfo.description,
       'booking_status':bookingInfo.booking_status,
       'service_name':bookingInfo.service_name,
+      'email_id':bookingInfo?.user?.email_id,
       'invoice_details':bookingInfo?.invoices && Object.keys(bookingInfo?.invoices).length > 0
         ? {
           'invoice_id':bookingInfo?.invoices?.invoice_id || null,
@@ -130,6 +131,8 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
           'price_per_hour':parseInt(bookingInfo?.invoices?.price_per_hour)|| 0,
           'payment_status':bookingInfo?.invoices?.payment_status || null,
           'invoice_document':bookingInfo?.invoices?.invoice_document || null,
+          'created_at':bookingInfo?.invoices?.createdAt || null,
+          'updated_at':bookingInfo?.invoices?.updatedAt || null,
 
           'payment_details':bookingInfo?.invoices?.paymentDetails && Object.keys(bookingInfo.invoices.paymentDetails).length > 0
             ? {
@@ -138,7 +141,8 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
               'payment_method':bookingInfo?.invoices?.paymentDetails?.payment_method || null,
               'transaction_date':bookingInfo?.invoices?.paymentDetails?.transaction_date || null,
               'transaction_number':bookingInfo?.invoices?.paymentDetails?.transaction_number || null,
-              'createdAt':bookingInfo?.invoices?.paymentDetails?.createdAt || null
+              'created_at':bookingInfo?.invoices?.paymentDetails?.createdAt || null,
+              'updated_at':bookingInfo?.invoices?.paymentDetails?.updatedAt || null
             }
             : null,
           'invoice_items':bookingInfo?.invoices?.invoiceItem?.length > 0
@@ -155,7 +159,6 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'user_rating':bookingInfo?.rating?.map(userRating => ({
         'first_name':bookingInfo?.user?.first_name,
         'last_name':bookingInfo?.user?.last_name,
-        'email_id':bookingInfo?.user.email_id,
         'rating':parseInt(userRating.rating),
         'review':userRating.review,
         'review_created_at':userRating.createdAt,

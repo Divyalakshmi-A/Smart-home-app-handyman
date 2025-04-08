@@ -63,6 +63,7 @@ const getSpecificBookingDetailsAPIDocs = {
             'description':BookingProps.description,
             'booking_status':BookingProps.booking_status,
             'service_name':BookingProps.service_name,
+            'email_id':UserInfoProps.email_id,
             'invoice_details':{
               'type':'object',
               'properties':{
@@ -72,6 +73,8 @@ const getSpecificBookingDetailsAPIDocs = {
                 'tax':InvoiceDetailsProps.tax,
                 'total_amount':InvoiceDetailsProps.total_amount,
                 'due_date':InvoiceDetailsProps.due_date,
+                'created_at':InvoiceDetailsProps.created_at,
+                'updated_at':InvoiceDetailsProps.updated_at,
                 'price_per_hour':InvoiceDetailsProps.price_per_hour,
                 'payment_status':InvoiceDetailsProps.payment_status,
                 'invoice_document':InvoiceDetailsProps.invoice_document
@@ -112,7 +115,6 @@ const getSpecificBookingDetailsAPIDocs = {
                 'properties':{
                   'first_name':UserInfoProps.first_name,
                   'last_name':UserInfoProps.last_name,
-                  'email_id':UserInfoProps.email_id,
                   'rating':CustomerRatingProps.rating,
                   'review':CustomerRatingProps.review,
                   'review_created_at':CustomerRatingProps.created_at
