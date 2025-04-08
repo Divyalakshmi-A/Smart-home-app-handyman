@@ -41,7 +41,7 @@ const InvoiceItemSchema = {
     'properties':{
       ...InvoiceItemProps
     },
-    'required':['invoice_item_id', 'invoice_id', 'item_name', 'unit_cost', 'quantity', 'total_cost']
+    'required':['invoice_item_id', 'invoice_id', 'item_name', 'unit_cost', 'total_cost']
   }
 };
 

@@ -32,9 +32,45 @@ const priceQuoteModel = (sequelize, DataTypes) => {
       'type':DataTypes.ENUM('Pending', 'Quoted', 'Accepted', 'Rejected', 'Cancelled'),
       'allowNull':false
     },
-    'address_id':{
-      'type':DataTypes.INTEGER,
+    'first_name':{
+      'type':DataTypes.STRING,
       'allowNull':false
+    },
+    'last_name':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'address_line1':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'address_line2':{
+      'type':DataTypes.STRING,
+      'allowNull':true
+    },
+    'address_state':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'address_city':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'country':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'zip_code':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'contact_number':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'alternate_contact_number':{
+      'type':DataTypes.STRING,
+      'allowNull':true
     }
   }, {
     'tableName':'price_quote', 'timestamps':true
