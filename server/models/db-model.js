@@ -40,6 +40,7 @@ const {priceQuoteModel} = require('../models/pricequote/price-quotes');
 const {portfolioMediaModel} = require('../models/handyman/handyman-portfolio-media');
 const {addressModel} = require('../models/user/address');
 const {handymanFcmIdModel} = require('../models/handyman/handyman-fcm-id');
+const {userFcmIdModel} = require('../models/user/user-fcm-id');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -90,6 +91,7 @@ const dbModel = async (sequelize) => {
   const portfolioMedia = portfolioMediaModel(sequelize, Sequelize.DataTypes);
   const address = addressModel(sequelize, Sequelize.DataTypes);
   const handymanFcmId = handymanFcmIdModel(sequelize, Sequelize.DataTypes);
+  const userFcmId = userFcmIdModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -243,7 +245,7 @@ const dbModel = async (sequelize) => {
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, customerRating, invoiceDetails,
     paymentDetails, user, adminBankDetails,
-    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address, handymanFcmId
+    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address, handymanFcmId, userFcmId
   };
 
   // Sync all models with the database
