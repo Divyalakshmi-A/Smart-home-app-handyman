@@ -73,8 +73,8 @@ const getSpecificBookingDetailsAPIDocs = {
                 'duration':InvoiceDetailsProps.duration,
                 'tax':InvoiceDetailsProps.tax,
                 'total_amount':InvoiceDetailsProps.total_amount,
-                'created_at':InvoiceDetailsProps.created_at,
-                'updated_at':InvoiceDetailsProps.updated_at,
+                'created_at':InvoiceDetailsProps.createdAt,
+                'updated_at':InvoiceDetailsProps.updatedAt,
                 'price_per_hour':InvoiceDetailsProps.price_per_hour,
                 'payment_status':InvoiceDetailsProps.payment_status,
                 'invoice_document':InvoiceDetailsProps.invoice_document
@@ -126,8 +126,8 @@ const getSpecificBookingDetailsAPIDocs = {
               'properties':{
                 'chat_id':ChatProps.chat_id,
                 'count':{'type':'integer', 'example':2},
-                'created_at':ChatProps.created_at,
-                'updated_at':ChatProps.updated_at
+                'created_at':ChatProps.createdAt,
+                'updated_at':ChatProps.updatedAt
               }
             }
           }
