@@ -27,6 +27,7 @@ const getAllNotification = async (handyman_id) => {
         'quote_id',
         'recipient_id',
         'recipient_type',
+        'chat_id',
         'title',
         'message',
         'read_status'
@@ -45,6 +46,7 @@ const getAllNotification = async (handyman_id) => {
       'quote_id':notification.quote_id,
       'recipient_id':notification.recipient_id,
       'recipient_type':notification.recipient_type,
+      'chat_id':notification.chat_id,
       'title':notification.title,
       'message':notification.message,
       'read_status':notification.read_status
