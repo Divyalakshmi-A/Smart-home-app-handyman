@@ -41,6 +41,7 @@ routes(app);
 dbConnection().then((message) => {
   // Schedule the job to run every day at midnight
   cronJob.jobScheduler;
+
   app.listen(PORT, () => {
     process.stdout.write(`${message} \nServer Listening on port ${PORT} \n`);
   });
