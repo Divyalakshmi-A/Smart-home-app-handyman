@@ -72,7 +72,6 @@ const getSpecificBookingDetailsAPIDocs = {
                 'duration':InvoiceDetailsProps.duration,
                 'tax':InvoiceDetailsProps.tax,
                 'total_amount':InvoiceDetailsProps.total_amount,
-                'due_date':InvoiceDetailsProps.due_date,
                 'created_at':InvoiceDetailsProps.created_at,
                 'updated_at':InvoiceDetailsProps.updated_at,
                 'price_per_hour':InvoiceDetailsProps.price_per_hour,
@@ -125,7 +124,9 @@ const getSpecificBookingDetailsAPIDocs = {
               'type':'object',
               'properties':{
                 'chat_id':{'type':'integer', 'example':5},
-                'count':{'type':'integer', 'example':2}
+                'count':{'type':'integer', 'example':2},
+                'created_at':{'type':'string', 'format':'date-time', 'example':'2023-10-01T12:00:00Z'},
+                'updated_at':{'type':'string', 'format':'date-time', 'example':'2023-10-01T12:00:00Z'}
               }
             }
           }
