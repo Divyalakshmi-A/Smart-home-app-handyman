@@ -32,6 +32,7 @@ const bodyJsonSchema = {
             'type':'string',
             'default':'',
             'minLength':3,
+            'maxLength':255,
             'pattern':'^[a-zA-Z0-9 $&()\\-_.#,]+$',
             'examples':['battery !']
           },
