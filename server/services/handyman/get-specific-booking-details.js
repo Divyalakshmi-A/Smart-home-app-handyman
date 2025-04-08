@@ -44,7 +44,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             {
               'model':db.invoiceDetails,
               'as':'invoices',
-              'attributes':['invoice_id', 'duration', 'tax', 'total_amount', 'due_date', 'price_per_hour', 'payment_status', 'invoice_document', 'createdAt', 'updatedAt'],
+              'attributes':['invoice_id', 'duration', 'tax', 'total_amount', 'price_per_hour', 'payment_status', 'invoice_document', 'createdAt', 'updatedAt'],
               'include':[
                 {
                   'model':db.paymentDetails,
@@ -66,7 +66,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             {
               'model':db.chat,
               'as':'chat',
-              'attributes':['chat_id'],
+              'attributes':['chat_id', 'createdAt', 'updatedAt'],
               'include':[
                 {
                   'model':db.message,
@@ -127,7 +127,6 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
           'duration':bookingInfo?.invoices?.duration || null,
           'tax':parseInt(bookingInfo?.invoices?.tax )|| 0,
           'total_amount':parseInt(bookingInfo?.invoices?.total_amount) || 0,
-          'due_date':bookingInfo?.invoices?.due_date || null,
           'price_per_hour':parseInt(bookingInfo?.invoices?.price_per_hour)|| 0,
           'payment_status':bookingInfo?.invoices?.payment_status || null,
           'invoice_document':bookingInfo?.invoices?.invoice_document || null,
@@ -167,7 +166,9 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'chat':bookingInfo?.chat?.length > 0
         ? {
           'chat_id':bookingInfo.chat[0]?.chat_id || null,
-          'count':parseInt(bookingInfo.chat[0]?.message?.[0]?.dataValues?.count) || 0
+          'count':parseInt(bookingInfo.chat[0]?.message?.[0]?.dataValues?.count) || 0,
+          'created_at':bookingInfo.chat[0]?.createdAt || null,
+          'updated_at':bookingInfo.chat[0]?.updatedAt || null
         }
         : null
     };

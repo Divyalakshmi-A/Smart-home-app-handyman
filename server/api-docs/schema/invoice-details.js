@@ -6,10 +6,20 @@ const InvoiceDetailsProps = {
   'duration':{'type':'number', 'example':2.5},
   'tax':{'type':'number', 'example':15, 'nullable':true},
   'total_amount':{'type':'number', 'example':165},
-  'due_date':{'type':'string', 'format':'date', 'example':'2023-12-31'},
   'price_per_hour':{'type':'number', 'example':60},
   'payment_status':{'type':'string', 'enum':['Pending', 'Paid', 'Confirmed'], 'example':'Pending'},
-  'invoice_document':{'type':'string', 'example':''}
+  'invoice_document':{'type':'string', 'example':''},
+  'createdAt':{
+    'type':'string',
+    'format':'date-time',
+    'example':'2023-01-15T12:00:00Z'
+  },
+  'updatedAt':{
+    'type':'string',
+    'format':'date-time',
+    'example':'2023-01-15T12:00:00Z'
+  }
+
 };
 
 const InvoiceDetailsSchema = {
