@@ -178,6 +178,9 @@ const dbModel = async (sequelize) => {
   user.hasMany(chat, {'foreignKey':'user_id', 'as':'chat'});
   chat.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
+  user.hasMany(userFcmId, {'foreignKey':'user_id', 'as':'userFcmId'});
+  userFcmId.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
+
   priceQuote.hasMany(handymanQuote, {'foreignKey':'quote_id', 'as':'handymanQuote'});
   handymanQuote.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
 
