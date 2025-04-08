@@ -23,6 +23,17 @@ const properties = {
     'minLength':8,
     'maxLength':16,
     'pattern':'^[^\\s]{8,16}$'
+  },
+  'fcm_id':{
+    'title':'FcmID',
+    'type':'string',
+    'minLength':140,         
+    'maxLength':4096,
+    'default':'',
+    'examples':[
+      'dBmTJwtSQKCI-jjt5LyAyA:APA91bHUYNkws2pVvnC_SQzgkIEK1WcontvOdEz75LJNALMEXy-KdIcBXJDZ8TqeKw1iT3jlsEZiMMiOYP2oykW-'
+    ],
+    'pattern':'^.*$'
   }
 };
 
@@ -46,12 +57,12 @@ const bodyDataJSONSchema = {
  */
 const loginAPI = async (req, res) => {
   try {
-    const {email_Id, password} = req.body;
+    const {email_Id, password, fcm_id} = req.body;
 
     // Ajv validation to prevent XSS attack and spam
     ajvMethod.ajvValidation(req.body, bodyDataJSONSchema);
 
-    const response = await handyman.login(email_Id, password);
+    const response = await handyman.login(email_Id, password, fcm_id);
 
     res.status(200).json({...response});
   } catch (error) {
