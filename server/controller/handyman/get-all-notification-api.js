@@ -17,7 +17,8 @@ const getAllNotificationAPI = async (req, res) => {
     
     return res.status(200).json({response});
   } catch (err) {
-    return res.status(500).json({'error':'An unexpected error occurred.'});
+    if (err?.status) return res.status(err.status).json({'error':err.message});
+    else return res.status(500).json({'error':err.message});
   }
 };
 

@@ -48,6 +48,18 @@ const getAllNotificationAPIDocs = {
           }
         }
       },
+      '400':{
+        'description':'Bad Request',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'No notifications found for this handyman'
+            }
+          }
+        }
+      },
       '500':internalServerResponse
     }
   }

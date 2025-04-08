@@ -33,6 +33,8 @@ const getAllNotification = async (handyman_id) => {
       ]
     });
 
+    if (!notifications || notifications.length === 0) throw {'status':400, 'message':'No notifications found for this handyman'};
+    
     /**
      * Format notifications into a clean JSON array with selected fields
      * Each object represents one notification for the handyman
@@ -49,9 +51,8 @@ const getAllNotification = async (handyman_id) => {
     }));
 
     return formattedNotifications;
-
   } catch (error) {
-    throw new Error('Failed to retrieve notifications', error);
+    throw error;
   }
 };
 
