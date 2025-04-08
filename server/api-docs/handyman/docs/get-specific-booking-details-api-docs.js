@@ -125,7 +125,7 @@ const getSpecificBookingDetailsAPIDocs = {
               'type':'object',
               'properties':{
                 'chat_id':ChatProps.chat_id,
-                'count':ChatProps.count,
+                'count':{'type':'integer', 'example':2},
                 'created_at':ChatProps.created_at,
                 'updated_at':ChatProps.updated_at
               }
