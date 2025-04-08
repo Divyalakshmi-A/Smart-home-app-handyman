@@ -5,15 +5,17 @@ const update = require('./update-service-booking-status');
 /**
  * Accepts a service booking if the booking date is today or in the future.
  * Rejects the booking if the date is in the past.
- *
  * @param {string} booking_id - The ID of the service booking.
  * @param {string} serviceDate - The date of the service booking in 'YYYY-MM-DD' format.
  * @param {string} status - The status to update the booking to (e.g., 'Accepted').
  * @param {object} db - The database connection object.
+ * @param {object} transaction - The transaction instance.
+ * @param {string} handyman_id - The ID of the handyman accepting the booking.
+ * @param {string} user_id - The ID of the user accepting the booking.
  * @returns {Promise<object>} - The result of the status update.
  * @throws {Error} - Throws an error if the booking is expired or update fails.
  */
-const acceptServiceBooking = async (booking_id, serviceDate, status, db) => {
+const acceptServiceBooking = async (booking_id, serviceDate, status, db, transaction, handyman_id, user_id) => {
   try {
 
     // Convert serviceDate to Moment.js and strip time (date only)
@@ -28,11 +30,16 @@ const acceptServiceBooking = async (booking_id, serviceDate, status, db) => {
     if (isServiceBookingExpired) throw {'status':400, 'message':'Service booking is expired'};
 
     // Update the booking status as "Accepted"
-    const statusUpdationResponse= await update.updateServiceBookingStatus(booking_id, status, db);
+    const statusUpdationResponse= await update.updateServiceBookingStatus(booking_id, status, db, comment = null, transaction, handyman_id, user_id);
+    
+    // Commit the transaction
+    await transaction.commit();
 
-    if (statusUpdationResponse[0] === 1) return {'status':200, 'message':'Service booking accepted successfully'};
+    if (statusUpdationResponse) return {'status':200, 'message':'Service booking accepted successfully'};
     else throw {'status':400, 'message':'Failed to Accept service booking'};
   } catch (error) {
+    // Rollback the transaction
+    await transaction.rollback();
     // eslint-disable-next-line no-console
     console.error('Failed to Accept service booking: ', error);
     throw error;

@@ -5,10 +5,10 @@
  * @param {string} status - The new status to set for the booking.
  * @param {Object} db - The database connection object.
  * @param {string|null} [comment=null] - An optional comment to add to the booking record.
- * @returns {Promise<Array>} - Returns an array with the number of affected rows.
+ * @returns {Promise<boolean>} - True if the update operation was successful, false otherwise.
  * @throws {Error} - Throws an error if the update operation fails.
  */
-const updateServiceBookingStatus = async (booking_id, status, db, comment = null) => {
+const updateServiceBookingStatus = async (booking_id, status, db, comment = null, transaction, handyman_id, user_id) => {
   try {
     // Initialize the data to be updated
     const updateInfo = {'booking_status':status};
@@ -17,12 +17,20 @@ const updateServiceBookingStatus = async (booking_id, status, db, comment = null
     if (comment !== null) updateInfo.comment = comment;
 
     // Perform the update operation on the booking table
-    const response = await db.booking.update(updateInfo, {
-      'where':{booking_id}
+    await db.booking.update(updateInfo, {
+      'where':{booking_id},
+      transaction
     });
 
-    // Return the result of the update operation (number of affected rows)
-    return response;
+    // Perform the update operation on the chat table if response is true
+    await db.chat.create({
+      'booking_id':booking_id,
+      'handyman_id':handyman_id,
+      'user_id':user_id
+    }, {transaction});
+
+    // Return true to indicate success
+    return true;
   } catch (error) {
     // Throw error for handling by the calling function
     throw error;
