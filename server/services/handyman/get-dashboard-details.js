@@ -84,6 +84,7 @@ const getDashboardDetails = async (handyman_id) => {
           'as':'services',
           'required':false,
           'attributes':[],
+          'where':{'is_active':true},
           'include':[
             {
               'model':db.booking,
