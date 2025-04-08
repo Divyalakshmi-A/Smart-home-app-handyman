@@ -5,6 +5,7 @@ const {PaymentDetailsProps} = require('../../schema/payment-details');
 const {InvoiceItemProps} =require('../../schema/invoice-item');
 const {CustomerRatingProps} =require('../../schema/customer-rating');
 const {UserInfoProps} =require('../../schema/user-info');
+const {ChatProps} = require('../../schema/chat');
 
 /**
  * Get Specific booking details for Handyman  swagger document
@@ -123,10 +124,10 @@ const getSpecificBookingDetailsAPIDocs = {
             'chat':{
               'type':'object',
               'properties':{
-                'chat_id':{'type':'integer', 'example':5},
-                'count':{'type':'integer', 'example':2},
-                'created_at':{'type':'string', 'format':'date-time', 'example':'2023-10-01T12:00:00Z'},
-                'updated_at':{'type':'string', 'format':'date-time', 'example':'2023-10-01T12:00:00Z'}
+                'chat_id':ChatProps.chat_id,
+                'count':ChatProps.count,
+                'created_at':ChatProps.created_at,
+                'updated_at':ChatProps.updated_at
               }
             }
           }
