@@ -12,7 +12,7 @@ const getAllNotificationAPI = async (req, res) => {
     // Get the handyman id from the request
     const handyman_id = req?.handyman?.handyman_id;
      
-    //  // To get the notifications by passing handyman Id
+    // To get the notifications by passing handyman Id
     const response = await getAllNotification(handyman_id);
     
     return res.status(200).json({response});
