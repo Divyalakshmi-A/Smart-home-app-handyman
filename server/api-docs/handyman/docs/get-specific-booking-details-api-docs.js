@@ -63,6 +63,7 @@ const getSpecificBookingDetailsAPIDocs = {
             'description':BookingProps.description,
             'booking_status':BookingProps.booking_status,
             'service_name':BookingProps.service_name,
+            'email_id':UserInfoProps.email_id,
             'invoice_details':{
               'type':'object',
               'properties':{
@@ -71,7 +72,8 @@ const getSpecificBookingDetailsAPIDocs = {
                 'duration':InvoiceDetailsProps.duration,
                 'tax':InvoiceDetailsProps.tax,
                 'total_amount':InvoiceDetailsProps.total_amount,
-                'due_date':InvoiceDetailsProps.due_date,
+                'created_at':InvoiceDetailsProps.created_at,
+                'updated_at':InvoiceDetailsProps.updated_at,
                 'price_per_hour':InvoiceDetailsProps.price_per_hour,
                 'payment_status':InvoiceDetailsProps.payment_status,
                 'invoice_document':InvoiceDetailsProps.invoice_document
@@ -117,20 +119,29 @@ const getSpecificBookingDetailsAPIDocs = {
                   'review_created_at':CustomerRatingProps.created_at
                 }
               }
+            },
+            'chat':{
+              'type':'object',
+              'properties':{
+                'chat_id':{'type':'integer', 'example':5},
+                'count':{'type':'integer', 'example':2},
+                'created_at':{'type':'string', 'format':'date-time', 'example':'2023-10-01T12:00:00Z'},
+                'updated_at':{'type':'string', 'format':'date-time', 'example':'2023-10-01T12:00:00Z'}
+              }
             }
           }
-        }
-      },
-      '500':internalServerResponse,
-      '422':validationErrorResponse,
-      '400':{
-        'description':'Not found',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'error':{
-              'type':'string',
-              'example':'Booking details not found'
+        },
+        '500':internalServerResponse,
+        '422':validationErrorResponse,
+        '400':{
+          'description':'Not found',
+          'schema':{
+            'type':'object',
+            'properties':{
+              'error':{
+                'type':'string',
+                'example':'Booking details not found'
+              }
             }
           }
         }

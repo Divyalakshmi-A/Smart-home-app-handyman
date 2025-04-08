@@ -26,7 +26,7 @@ const BookingProps = {
     'required':true,
     'example':'2025-02-18'
   },
-  'created_at':{
+  'createdAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
@@ -37,7 +37,7 @@ const BookingProps = {
     'required':false,
     'nullable':true
   },
-  'updated_at':{
+  'updatedAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
@@ -79,7 +79,7 @@ const BookingSchema = {
       'zip_code',
       'contact_number',
       'service_date',
-      'created_at',
+      'createdAt',
       'updated_at',
       'booking_status',
       'service_name'
