@@ -39,6 +39,8 @@ const {handymanQuoteItemModel} = require('../models/pricequote/handyman-quote-it
 const {priceQuoteModel} = require('../models/pricequote/price-quotes');
 const {portfolioMediaModel} = require('../models/handyman/handyman-portfolio-media');
 const {addressModel} = require('../models/user/address');
+const {handymanFcmIdModel} = require('../models/handyman/handyman-fcm-id');
+const {userFcmIdModel} = require('../models/user/user-fcm-id');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -88,6 +90,8 @@ const dbModel = async (sequelize) => {
   const handymanQuote = handymanQuotesModel(sequelize, Sequelize.DataTypes);
   const portfolioMedia = portfolioMediaModel(sequelize, Sequelize.DataTypes);
   const address = addressModel(sequelize, Sequelize.DataTypes);
+  const handymanFcmId = handymanFcmIdModel(sequelize, Sequelize.DataTypes);
+  const userFcmId = userFcmIdModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -139,6 +143,9 @@ const dbModel = async (sequelize) => {
   handymanInfo.hasOne(creditCardDetails, {'foreignKey':'handyman_id', 'as':'creditCardDetails'});
   creditCardDetails.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
+  handymanInfo.hasMany(handymanFcmId, {'foreignKey':'handyman_id', 'as':'handymanFcmId'});
+  handymanFcmId.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});  
+
   identityType.hasMany(handymanIdentity, {'foreignKey':'identity_type_id', 'as':'handymanIdentity'});
   handymanIdentity.belongsTo(identityType, {'foreignKey':'identity_type_id', 'as':'identityType'});
 
@@ -171,6 +178,9 @@ const dbModel = async (sequelize) => {
   user.hasMany(chat, {'foreignKey':'user_id', 'as':'chat'});
   chat.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
+  user.hasMany(userFcmId, {'foreignKey':'user_id', 'as':'userFcmId'});
+  userFcmId.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
+
   priceQuote.hasMany(handymanQuote, {'foreignKey':'quote_id', 'as':'handymanQuote'});
   handymanQuote.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
 
@@ -200,9 +210,6 @@ const dbModel = async (sequelize) => {
   handymanPortfolio.hasMany(portfolioMedia, {'foreignKey':'portfolio_id', 'as':'portfolioMedia'});
   portfolioMedia.belongsTo(handymanPortfolio, {'foreignKey':'portfolio_id', 'as':'handymanPortfolio'});
   
-  address.hasMany(priceQuote, {'foreignKey':'address_id', 'as':'priceQuote'});
-  priceQuote.belongsTo(address, {'foreignKey':'address_id', 'as':'address'});
-
   // ========= SERVICE =========
 
   handymanQuote.hasMany(handymanQuoteItem, {'foreignKey':'quote_response_id', 'as':'handymanQuoteItem'});
@@ -241,7 +248,7 @@ const dbModel = async (sequelize) => {
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, customerRating, invoiceDetails,
     paymentDetails, user, adminBankDetails,
-    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address
+    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address, handymanFcmId, userFcmId
   };
 
   // Sync all models with the database
