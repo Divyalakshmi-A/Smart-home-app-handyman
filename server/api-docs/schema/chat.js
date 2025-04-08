@@ -11,19 +11,20 @@ const ChatProps = {
   'handyman_id':HandymanInfoProps['handyman_id'],
   'booking_id':BookingProps['booking_id'],
   'user_id':UserInfoProps['user_id'],
-  'created_at':{
+  'createdAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
     'example':'2023-01-15T12:00:00Z'
   },
-  'updated_at':{
+  'updatedAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
     'example':'2023-01-15T12:00:00Z'
   }
 };
+
 const ChatSchema = {
   'Chat':{
     'type':'object',
