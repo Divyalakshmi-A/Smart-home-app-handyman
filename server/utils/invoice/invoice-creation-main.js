@@ -15,7 +15,7 @@ const space = require('../../services/space/space-put-object');
 const resilientOperation = async function(operations, args) {
 
   // Define the maximum number of retries
-  const maxRetries = 3; 
+  const maxRetries = `${process.env.RETRY_COUNT}`; 
   let retryCount = 0;
 
   // Retry when the function throws an error

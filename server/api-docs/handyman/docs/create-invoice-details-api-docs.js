@@ -70,11 +70,6 @@ const createInvoiceDetailsAPIDocs = {
                 'price_per_hour':{
                   'type':'string',
                   'example':'150.00'
-                },
-                'due_date':{
-                  'type':'string',
-                  'format':'date',
-                  'example':'2025-12-29'
                 }
               }
             }
