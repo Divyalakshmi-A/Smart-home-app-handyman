@@ -1,4 +1,4 @@
-const {Op, fn, col, literal} = require('sequelize');
+const {fn, col, literal} = require('sequelize');
 const moment = require('moment');
 
 const model = require('../../models/db-connection');

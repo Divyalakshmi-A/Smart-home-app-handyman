@@ -28,7 +28,7 @@ const {invoiceDetailsModel} = require('./user/invoice-details');
 const {paymentDetailsModel} = require('./user/payment-details');
 const {userModel} = require('./user/user-info');
 const {adminBankDetailsModel} = require('./admin/admin-bank-details');
-const {adminInfoModel} = require('./admin/admin-info');
+const {adminLoginInfoModel} = require('./admin/admin-login-info');
 const {chatModel} = require('./conversation/chat');
 const {messageModel} = require('./conversation/message');
 const {notificationModel} = require('./conversation/notification');
@@ -39,6 +39,8 @@ const {handymanQuoteItemModel} = require('../models/pricequote/handyman-quote-it
 const {priceQuoteModel} = require('../models/pricequote/price-quotes');
 const {portfolioMediaModel} = require('../models/handyman/handyman-portfolio-media');
 const {addressModel} = require('../models/user/address');
+const {handymanFcmIdModel} = require('../models/handyman/handyman-fcm-id');
+const {userFcmIdModel} = require('../models/user/user-fcm-id');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -77,7 +79,7 @@ const dbModel = async (sequelize) => {
   const paymentDetails = paymentDetailsModel(sequelize, Sequelize.DataTypes);
   const user = userModel(sequelize, Sequelize.DataTypes);
   const adminBankDetails = adminBankDetailsModel(sequelize, Sequelize.DataTypes);
-  const adminInfo = adminInfoModel(sequelize, Sequelize.DataTypes);
+  const adminLoginInfo = adminLoginInfoModel(sequelize, Sequelize.DataTypes);
   const chat = chatModel(sequelize, Sequelize.DataTypes);
   const message = messageModel(sequelize, Sequelize.DataTypes);
   const notification = notificationModel(sequelize, Sequelize.DataTypes);
@@ -88,6 +90,8 @@ const dbModel = async (sequelize) => {
   const handymanQuote = handymanQuotesModel(sequelize, Sequelize.DataTypes);
   const portfolioMedia = portfolioMediaModel(sequelize, Sequelize.DataTypes);
   const address = addressModel(sequelize, Sequelize.DataTypes);
+  const handymanFcmId = handymanFcmIdModel(sequelize, Sequelize.DataTypes);
+  const userFcmId = userFcmIdModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -139,6 +143,9 @@ const dbModel = async (sequelize) => {
   handymanInfo.hasOne(creditCardDetails, {'foreignKey':'handyman_id', 'as':'creditCardDetails'});
   creditCardDetails.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
+  handymanInfo.hasMany(handymanFcmId, {'foreignKey':'handyman_id', 'as':'handymanFcmId'});
+  handymanFcmId.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});  
+
   identityType.hasMany(handymanIdentity, {'foreignKey':'identity_type_id', 'as':'handymanIdentity'});
   handymanIdentity.belongsTo(identityType, {'foreignKey':'identity_type_id', 'as':'identityType'});
 
@@ -171,9 +178,14 @@ const dbModel = async (sequelize) => {
   user.hasMany(chat, {'foreignKey':'user_id', 'as':'chat'});
   chat.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
 
+  user.hasMany(userFcmId, {'foreignKey':'user_id', 'as':'userFcmId'});
+  userFcmId.belongsTo(user, {'foreignKey':'user_id', 'as':'user'});
+
   priceQuote.hasMany(handymanQuote, {'foreignKey':'quote_id', 'as':'handymanQuote'});
   handymanQuote.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
 
+  priceQuote.hasMany(notification, {'foreignKey':'quote_id', 'as':'notification'});
+  notification.belongsTo(priceQuote, {'foreignKey':'quote_id', 'as':'priceQuote'});
 
   // ========= BOOKING =========
 
@@ -198,9 +210,6 @@ const dbModel = async (sequelize) => {
   handymanPortfolio.hasMany(portfolioMedia, {'foreignKey':'portfolio_id', 'as':'portfolioMedia'});
   portfolioMedia.belongsTo(handymanPortfolio, {'foreignKey':'portfolio_id', 'as':'handymanPortfolio'});
   
-  address.hasMany(priceQuote, {'foreignKey':'address_id', 'as':'priceQuote'});
-  priceQuote.belongsTo(address, {'foreignKey':'address_id', 'as':'address'});
-
   // ========= SERVICE =========
 
   handymanQuote.hasMany(handymanQuoteItem, {'foreignKey':'quote_response_id', 'as':'handymanQuoteItem'});
@@ -212,13 +221,16 @@ const dbModel = async (sequelize) => {
   handymanServices.hasOne(handymanPricing, {'foreignKey':'service_id', 'as':'handymanPricing'});
   handymanPricing.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
 
-  handymanServices.hasMany(priceQuote, {'foreignKey':'service_id', 'as':'priceQuote'});
-  priceQuote.belongsTo(handymanServices, {'foreignKey':'service_id', 'as':'handymanServices'});
+  serviceCategory.hasMany(priceQuote, {'foreignKey':'category_id', 'as':'priceQuote'});
+  priceQuote.belongsTo(serviceCategory, {'foreignKey':'category_id', 'as':'serviceCategory'});
 
   // ========= MESSAGING =========
 
   chat.hasMany(message, {'foreignKey':'chat_id', 'as':'message'});
   message.belongsTo(chat, {'foreignKey':'chat_id', 'as':'chat'});
+
+  chat.hasMany(notification, {'foreignKey':'chat_id', 'as':'notification'});
+  notification.belongsTo(chat, {'foreignKey':'chat_id', 'as':'chat'});
 
   message.belongsTo(user, {'foreignKey':'sender_id', 'as':'senderUser', 'scope':{'sender_type':'user'}});
 
@@ -226,8 +238,8 @@ const dbModel = async (sequelize) => {
 
   // ========= ADMIN =========
 
-  adminInfo.hasOne(adminBankDetails, {'foreignKey':'admin_id', 'as':'adminBankDetail'});
-  adminBankDetails.belongsTo(adminInfo, {'foreignKey':'admin_id', 'as':'admin'});
+  adminLoginInfo.hasOne(adminBankDetails, {'foreignKey':'admin_id', 'as':'adminBankDetail'});
+  adminBankDetails.belongsTo(adminLoginInfo, {'foreignKey':'admin_id', 'as':'admin'});
 
   const db = {
     Sequelize,
@@ -239,7 +251,7 @@ const dbModel = async (sequelize) => {
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, customerRating, invoiceDetails,
     paymentDetails, user, adminBankDetails,
-    adminInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address
+    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address, handymanFcmId, userFcmId
   };
 
   // Sync all models with the database

@@ -37,7 +37,7 @@ const BookingProps = {
     'required':false,
     'nullable':true
   },
-  'updated_At':{
+  'updatedAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
@@ -80,7 +80,7 @@ const BookingSchema = {
       'contact_number',
       'service_date',
       'createdAt',
-      'updated_At',
+      'updatedAt',
       'booking_status',
       'service_name'
     ]
