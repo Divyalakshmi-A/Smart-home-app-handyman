@@ -73,6 +73,8 @@ const getSpecificBookingDetailsAPIDocs = {
                 'tax':InvoiceDetailsProps.tax,
                 'total_amount':InvoiceDetailsProps.total_amount,
                 'due_date':InvoiceDetailsProps.due_date,
+                'created_at':InvoiceDetailsProps.created_at,
+                'updated_at':InvoiceDetailsProps.updated_at,
                 'price_per_hour':InvoiceDetailsProps.price_per_hour,
                 'payment_status':InvoiceDetailsProps.payment_status,
                 'invoice_document':InvoiceDetailsProps.invoice_document
