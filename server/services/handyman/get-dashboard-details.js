@@ -1,4 +1,4 @@
-const {Op, fn, col, literal} = require('sequelize');
+const {fn, col, literal} = require('sequelize');
 const moment = require('moment');
 
 const model = require('../../models/db-connection');
@@ -41,10 +41,10 @@ const getDashboardDetails = async (handyman_id) => {
         [fn('COUNT', col('services.bookings.booking_id')), 'total_services'],
 
         // Count total completed bookings.
-        [fn('SUM', literal('CASE WHEN "services->bookings"."booking_status" = \'Completed\' THEN 1 ELSE 0 END')), 'total_completed_bookings'],
+        [fn('SUM', literal(`CASE WHEN "services"."handyman_id" = ${handyman_id} AND "services->bookings"."booking_status" = 'Completed' THEN 1 ELSE 0 END`)), 'total_completed_bookings'],
 
         // Count total upcoming bookings that are accepted but not completed.
-        [fn('SUM', literal('CASE WHEN "services->bookings"."booking_status" = \'Accepted\' THEN 1 ELSE 0 END')), 'total_upcoming_bookings'],
+        [fn('SUM', literal(`CASE WHEN "services"."handyman_id" = ${handyman_id} AND "services->bookings"."booking_status" = 'Accepted' THEN 1 ELSE 0 END`)), 'total_upcoming_bookings'],
 
         // Calculate today's earnings by summing up paid invoices where the `updatedAt` date matches today's date.
         [
@@ -84,13 +84,13 @@ const getDashboardDetails = async (handyman_id) => {
           'as':'services',
           'required':false,
           'attributes':[],
+          'where':{'is_active':true},
           'include':[
             {
               'model':db.booking,
               'as':'bookings',
               'required':false,
               'attributes':[],
-              'where':{'booking_status':{[Op.in]:['Completed', 'Accepted']}},
               'include':[
                 {'model':db.invoiceDetails, 'as':'invoices', 'required':false, 'attributes':[]}
               ]
