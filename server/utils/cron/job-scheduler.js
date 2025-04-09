@@ -3,25 +3,33 @@ const cron = require('node-cron');
 const {updateBookingStatusToExpired} = require('./update-booking-status-to-expired');
 
 /**
- * Schedule a cron job to update booking status every day at 12:00AM from 'Pending' to 'Expired'
- * The staus of booking is updated by calling updateBookingStatusToExpired function 
+ * Scheduled job is set to run every day at midnight in UTC
  * Timezone is set to UTC
+ * Schedule is set to run the job automatically
  * @throws {error} - Throws error if job scheduling fails. 
  */
+const updateBookingStatusJob = cron.schedule('0 0 * * *', async () => {
+  try {
+    // eslint-disable-next-line no-console
+    console.log('Running job to update booking status to expired');
+    await updateBookingStatusToExpired();
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error in updateBookingStatusJob:', error);
+    throw error;
+  }
+},
+{
+  'scheduled':true, 
+  'timezone':'UTC'
+}
+);
+
+/**
+ * Starts all scheduled jobs.
+ */
 const jobScheduler = () => {
-  cron.schedule('0 0 * * *', async () => {
-    try {
-      // eslint-disable-next-line no-console
-      console.log('Running job to update booking status to expired');
-      await updateBookingStatusToExpired();
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error('Error in jobScheduler - updateBookingStatusToExpired', error);
-    }
-  }, {
-    'scheduled':true,
-    'timezone':'UTC'
-  });
+  updateBookingStatusJob;
 };
 
 module.exports = {jobScheduler};
