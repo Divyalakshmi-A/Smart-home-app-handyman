@@ -39,7 +39,7 @@ routes(app);
 
 // Establish a database connection and start the server
 dbConnection().then((message) => {
-  // Schedule the job to run every day at 12:00AM
+  // Start the job scheduler
   cronJob.jobScheduler();
 
   app.listen(PORT, () => {
