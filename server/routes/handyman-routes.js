@@ -118,6 +118,7 @@ const handymanRoutes = (app) => {
   // Get specific Booking details of handyman
   app.get('/api/handyman/bookings/:booking_id', verifyApprovedHandyman, getSpecificBookingDetailsAPI);
   
+  // Update handyman notification read status API
   app.put('/api/handyman/notification/:notification_id', verifyApprovedHandyman, updateNotificationReadStatusAPI);
   
   // ---------------------> Stripe API's <--------------------
