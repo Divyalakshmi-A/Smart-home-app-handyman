@@ -1,6 +1,6 @@
-const {HandymanInfoProps} = require('../../schema/handyman-info');
-const {BookingProps} = require('../../schema/booking');
-const {UserInfoProps} = require('../../schema/user-info');
+const {HandymanInfoProps} = require('../schema/handyman-info');
+const {BookingProps} = require('../schema/booking');
+const {UserInfoProps} = require('../schema/user-info');
 
 const ChatProps = {
   'chat_id':{
