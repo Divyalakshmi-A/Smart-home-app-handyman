@@ -21,6 +21,8 @@ const getAllNotifications = async (handyman_id) => {
      * Query to retrieve:
      * - All UNREAD notifications (no date filter).
      * - READ notifications updated within the last 30 days.
+     * - Op.gte is used to filter records that have been updated within the last 30 days.
+     * - Order the results by createdAt in descending order.
      */
     const notifications = await db.notification.findAll({
       'where':{
