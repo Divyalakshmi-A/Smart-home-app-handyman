@@ -9,7 +9,7 @@ const {updateBookingStatusToExpired} = require('./update-booking-status-to-expir
  * Schedule is set to run the job automatically
  * @throws {error} - Throws error if job scheduling fails. 
  */
-const updateBookingStatusJobToExpired = () => {
+const updateBookingStatusToExpiredJob = () => {
   cron.schedule('0 0 * * *', async () => {
     try {
       // eslint-disable-next-line no-console
@@ -30,7 +30,7 @@ const updateBookingStatusJobToExpired = () => {
  * Starts all scheduled jobs.
  */
 const jobScheduler = () => {
-  updateBookingStatusJobToExpired();
+  updateBookingStatusToExpiredJob();
 };
 
 module.exports = {jobScheduler};
