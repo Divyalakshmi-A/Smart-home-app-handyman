@@ -38,6 +38,7 @@ const updateBookingStatusToExpired = async () => {
 /**
  * Schedule a cron job to update booking status every day at 12:00AM from 'Pending' to 'Expired'
  * The staus of booking is updated by calling updateBookingStatusToExpired function 
+ * Timezone is set to UTC
  * @throws {error} - Throws error if job scheduling fails. 
  */
 const jobScheduler = () => {
@@ -48,8 +49,11 @@ const jobScheduler = () => {
       await updateBookingStatusToExpired();
     } catch (error) {
       // eslint-disable-next-line no-console
-      console.error('Error in jobScheduler task:', error);
+      console.error('Error in jobScheduler - updateBookingStatusToExpired', error);
     }
+  }, {
+    'scheduled':true,
+    'timezone':'UTC'
   });
 };
 
