@@ -30,8 +30,7 @@ const notificationModel = (sequelize, DataTypes) => {
     },
     'recipient_type':{
       'type':DataTypes.ENUM('User', 'Handyman'),
-      'allowNull':false,
-      'default':'Handyman'
+      'allowNull':false
     },
     'title':{
       'type':DataTypes.STRING, 
