@@ -6,7 +6,6 @@ const {getCertificateTypesAPI} = require('../controller/common/get-certificate-t
 const {serveSpaceImageFile} = require('../controller/common/serve-space-image-file-api');
 const {getAllLanguagesAPI} = require('../controller/handyman/get-all-languages-api');
 const {getCitiesBasedStatesAPI} = require('../controller/common/get-cities-based-states-api');
-const {sendPushNotification} = require('../utils/notification/send-push-notification');
 
 const commonRoutes = (app) => {
   app.get('/', (req, res) => res.json({'message':'Hello World !'}));
@@ -33,9 +32,6 @@ const commonRoutes = (app) => {
   app.get('/api/languages', getAllLanguagesAPI);
 
   app.get('/api/all-cities', getCitiesBasedStatesAPI);
-
-  app.post('/api/push-notification', sendPushNotification);
-
   
 };
 

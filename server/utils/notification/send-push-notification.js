@@ -1,92 +1,90 @@
-// const {getMessaging} = require('firebase-admin/messaging');
-// const admin = require('firebase-admin');
-
-// // Initialize the Firebase app with your service account credentials
-// const serviceAccount = require('../../../config/smart-home-firebase-authentication-credential.json');
-
-// admin.initializeApp({
-//   'credential':admin.credential.cert(serviceAccount)
-// });
-
-// /**
-//  * Sends a push notification to a patient regarding their consultation status update.
-//  * 
-//  * @param {string} fcmToken - The FCM token of the patient to whom the notification will be sent.
-//  * @param {string} title - The title of the notification.
-//  * @param {string} body - The body of the notification.
-//  * 
-//  * @returns {Promise<{message: string}>} A success message indicating the notification was sent.
-//  * 
-//  * @throws {Error} Throws an error if the notification fails to send.
-//  */
-// const sendPushNotification = async (req) => {
-
-//   const {fcmToken, title, body}=req.body;
-//   try {
-//     const notificationPayload = {
-//       'token':fcmToken,
-//       'notification':{
-//         'title':title,  
-//         'body':body 
-//       }
-//     };
-
-//     // Send the notification
-//     await getMessaging().send(notificationPayload);
-
-//     // Return a success message
-//     return {'message':'Notification sent successfully'};
-//   } catch (error) {
-//     throw new Error('Failed to send push notification');
-//   }
-// };
-
-// module.exports = {sendPushNotification};
-
 const {getMessaging} = require('firebase-admin/messaging');
 const admin = require('firebase-admin');
 
-// Initialize Firebase only once (important if this file is imported multiple times)
+// Initialize Firebase App with Service Account
+const serviceAccount = require('../../../config/smart-home-firebase-authentication-credential.json');
+
+// Firebase should only be initialized once to avoid app duplication errors
 if (!admin.apps.length) {
-  const serviceAccount = require('../../../config/smart-home-firebase-authentication-credential.json');
   admin.initializeApp({
     'credential':admin.credential.cert(serviceAccount)
   });
 }
 
 /**
- * Sends a push notification.
- * 
- * @param {object} req - Request object with body { fcmToken, title, body }.
- * @returns {Promise<{message: string}>}
+ * Sends a push notification to a device using Firebase Cloud Messaging (FCM).
+ *
+ * @param {object} req - The Express request object containing body parameters
+ * @param {string} fcmToken - The FCM token of the target device
+ * @param {string} title - The title of the push notification
+ * @param {string} body - The body content of the push notification
+ * @returns {Promise<object>} - The result of the status update.
+ * @throws {Error} -Will throw an error object with a `message` and `status` in case of validation or FCM failure
  */
-const sendPushNotification = async (req) => {
-  const {fcmToken, title, body} = req.body;
+const sendPushNotification = async (fcmToken, title, body) => {
 
-  // Basic validation
-  if (!fcmToken || typeof fcmToken !== 'string') {
-    throw new Error('FCM token is missing or invalid');
-  }
-
-  try {
-    const notificationPayload = {
-      'token':fcmToken,
-      'notification':{
-        title,
-        body
-      }
+  // Ensure FCM token exists and is a non-empty string and FCM requires a valid token to identify the target device
+  if (!fcmToken || typeof fcmToken !== 'string' || !fcmToken.trim()) 
+    throw {
+      'message':'FCM token is required and must be a valid string.',
+      'status':400
     };
 
-    // Send the notification
-    const response = await getMessaging().send(notificationPayload);
-    // eslint-disable-next-line no-console
-    console.log('Notification sent. Firebase response:', response);
+  // Ensure notification title is provided and the title is what appears as the bold text in the push banner
+  if (!title || typeof title !== 'string' || !title.trim()) 
+    throw {
+      'message':'Notification title is required and must be a valid string.',
+      'status':400
+    };
 
-    return {'message':'Notification sent successfully'};
+  // Ensure notification body is provided and the body is the main message shown in the notification
+  if (!body || typeof body !== 'string' || !body.trim())
+    throw {
+      'message':'Notification body is required and must be a valid string.',
+      'status':400
+    };
+
+  try {
+    // Build the notification payload for FCM
+    const payload = {
+      'token':fcmToken,
+      'notification':{title, body}
+    };
+
+    // Send the notification using Firebase Admin SDK
+    await getMessaging().send(payload);
+
+    // Return a minimal success object to controller
+    return {
+      'message':'Notification sent successfully',
+      'status':200
+    };
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error('Error sending notification:', error.code, error.message);
-    throw new Error(`Failed to send push notification: ${error.message}`);
+    console.error('FCM Error:', error.code, error.message);
+
+    /**
+     * FCM error mapping
+     * Maps specific Firebase error codes to human-readable messages and HTTP status codes
+     * This helps return consistent and user-friendly error responses to the frontend
+     */
+    const errorMap = {
+      'messaging/invalid-argument':[400, 'Invalid parameters: Check token, payload, TTL, etc.'],
+      'messaging/registration-token-not-registered':[404, 'FCM token is not registered or expired.'],
+      'messaging/sender-id-mismatch':[403, 'Sender ID mismatch with FCM token.'],
+      'messaging/quota-exceeded':[429, 'Quota exceeded: Too many messages sent.'],
+      'messaging/unavailable':[503, 'FCM service temporarily unavailable. Retry later.'],
+      'messaging/internal-error':[500, 'Internal server error. Retry later.'],
+      'messaging/third-party-auth-error':[401, 'Invalid/missing APNs or Web Push credentials.']
+    };
+
+    // If the error code exists in the map, use it; otherwise return a generic 500
+    const [status, message] = errorMap[error.code] || [500, `Unknown error: ${error.message}`];
+
+    throw {
+      message,
+      status
+    };
   }
 };
 
