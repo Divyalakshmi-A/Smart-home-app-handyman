@@ -22,8 +22,8 @@ const NotificationProps = {
     'enum':['Read', 'Unread'],
     'example':'Unread'
   },
-  'created_at':{'type':'string', 'format':'date-time', 'example':'2025-04-05T12:30:00Z'},
-  'updated_at':{'type':'string', 'format':'date-time', 'example':'2025-04-06T15:45:00Z'}
+  'createdAt':{'type':'string', 'format':'date-time', 'example':'2025-04-05T12:30:00Z'},
+  'updatedAt':{'type':'string', 'format':'date-time', 'example':'2025-04-06T15:45:00Z'}
 };
   
 const NotificationSchema = {

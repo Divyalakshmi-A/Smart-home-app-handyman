@@ -1,11 +1,12 @@
 const {internalServerResponse} = require('../../common-responses');
 const {BookingProps} = require('../../schema/booking');
 const {PriceQuoteProps} = require('../../schema/price-quote');
+
 const {NotificationProps} = require('../../schema/notification');
 /**
  * Get All Notification API Documentation
  */
-const getAllNotificationAPIDocs = {
+const getAllNotificationsAPIDocs = {
   'get':{
     'tags':['Handyman'],
     'summary':'Get all notifications',
@@ -48,21 +49,9 @@ const getAllNotificationAPIDocs = {
           }
         }
       },
-      '400':{
-        'description':'Bad Request',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'error':{
-              'type':'string',
-              'example':'No notifications found for this handyman'
-            }
-          }
-        }
-      },
       '500':internalServerResponse
     }
   }
 };
 
-module.exports = {getAllNotificationAPIDocs};
+module.exports = {getAllNotificationsAPIDocs};

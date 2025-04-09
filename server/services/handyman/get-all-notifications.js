@@ -1,3 +1,5 @@
+const {Op} = require('sequelize');
+
 const model = require('../../models/db-connection');
 
 /**
@@ -5,21 +7,32 @@ const model = require('../../models/db-connection');
  * @param {number} handyman_id - The ID of the handyman whose notifications are to be fetched.
  * @returns {object[]} An array of notifications for the specified handyman.
  */
-const getAllNotification = async (handyman_id) => {
+const getAllNotifications = async (handyman_id) => {
   try {
     const db = await model.initializeModels();
 
+    // Calculate the date 30 days ago from today
+    const today = new Date();
+    const thirtyDaysAgo = new Date(today);
+    thirtyDaysAgo.setDate(today.getDate() - 30);
+
     /**
-     * Query to retrieve all notifications for a specific handyman.
-     * 'where': Filters notifications based on recipient_id and recipient_type ('Handyman').
-     * 'attributes': Specifies the exact fields to retrieve from the notification table.
-     * The resulting data is formatted into an array of structured objects containing
-     * notification_id, booking_id, quote_id, recipient_id, recipient_type, title, message, and read_status.
+     * Op or is used to match records that satisfy at least one of multiple conditions.
+     * Query to retrieve:
+     * - All UNREAD notifications (no date filter).
+     * - READ notifications updated within the last 30 days.
      */
     const notifications = await db.notification.findAll({
       'where':{
         'recipient_id':handyman_id,
-        'recipient_type':'Handyman' 
+        'recipient_type':'Handyman',
+        [Op.or]:[
+          {'read_status':'Unread'}, 
+          {
+            'read_status':'Read',
+            'updatedAt':{[Op.gte]:thirtyDaysAgo} 
+          }
+        ]
       },
       'attributes':[
         'notification_id',
@@ -30,16 +43,13 @@ const getAllNotification = async (handyman_id) => {
         'chat_id',
         'title',
         'message',
-        'read_status'
-      ]
+        'read_status',
+        'createdAt',
+        'updatedAt'
+      ],
+      'order':[['createdAt', 'DESC']]
     });
 
-    if (!notifications || notifications.length === 0) throw {'status':400, 'message':'No notifications found for this handyman'};
-    
-    /**
-     * Format notifications into a clean JSON array with selected fields
-     * Each object represents one notification for the handyman
-     */
     const formattedNotifications = notifications.map(notification => ({
       'notification_id':notification.notification_id,
       'booking_id':notification.booking_id,
@@ -49,7 +59,9 @@ const getAllNotification = async (handyman_id) => {
       'chat_id':notification.chat_id,
       'title':notification.title,
       'message':notification.message,
-      'read_status':notification.read_status
+      'read_status':notification.read_status,
+      'created_at':notification.createdAt,
+      'updated_at':notification.updatedAt
     }));
 
     return formattedNotifications;
@@ -58,4 +70,4 @@ const getAllNotification = async (handyman_id) => {
   }
 };
 
-module.exports = {getAllNotification};
+module.exports = {getAllNotifications};

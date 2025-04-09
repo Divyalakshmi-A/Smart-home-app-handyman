@@ -37,16 +37,16 @@ const HandymanQuotesProps = {
   },
   'description':{
     'type':'string',
-    'required':false,
+    'required':true,
     'example':'Service cost including materials and labor'
   },
-  'created_at':{
+  'createdAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
     'example':'2025-04-03T10:00:00Z'
   },
-  'updated_at':{
+  'updatedAt':{
     'type':'string',
     'format':'date-time',
     'required':true,

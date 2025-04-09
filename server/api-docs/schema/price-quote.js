@@ -29,13 +29,13 @@ const PriceQuoteProps = {
     'example':'Quoted'
   },
   'address_id':AddressProps['address_id'],
-  'created_at':{
+  'createdAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
     'example':'2025-04-03T10:00:00Z'
   },
-  'updated_at':{
+  'updatedAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
