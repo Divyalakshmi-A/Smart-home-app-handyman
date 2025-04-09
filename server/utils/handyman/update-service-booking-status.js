@@ -1,15 +1,15 @@
 /**
  * Updates the status of a service booking in the database.
+ *
  * @param {string} booking_id - The ID of the booking to be updated.
  * @param {string} status - The new status to set for the booking.
  * @param {Object} db - The database connection object.
  * @param {string|null} [comment=null] - An optional comment to add to the booking record.
- * @returns {Promise<boolean>} - True if the update operation was successful, false otherwise.
+ * @param {Object} transaction - 
+ * @returns {Promise<Array>} - Returns an array with the number of affected rows.
  * @throws {Error} - Throws an error if the update operation fails.
  */
-const updateServiceBookingStatus = async (booking_id, status, db, comment = null, handyman_id, user_id) => {
-  // Start a transaction
-  const transaction = await db.sequelize.transaction();
+const updateServiceBookingStatus = async (booking_id, status, db, comment = null, transaction) => {
   try {
     // Initialize the data to be updated
     const updateInfo = {'booking_status':status};
@@ -18,27 +18,14 @@ const updateServiceBookingStatus = async (booking_id, status, db, comment = null
     if (comment !== null) updateInfo.comment = comment;
 
     // Perform the update operation on the booking table
-    await db.booking.update(updateInfo, {
+    const response = await db.booking.update(updateInfo, {
       'where':{booking_id},
       transaction
     });
 
-    // Perform the create operation on the chat table if response is true
-    await db.chat.create({
-      'booking_id':booking_id,
-      'handyman_id':handyman_id,
-      'user_id':user_id
-    }, {transaction});
-
-    // Commit the transaction
-    await transaction.commit();
-
-    // Return true to indicate success
-    return true;
+    // Return the result of the update operation (number of affected rows)
+    return response;
   } catch (error) {
-    // Rollback the transaction
-    await transaction.rollback();
-
     // Throw error for handling by the calling function
     throw error;
   }
