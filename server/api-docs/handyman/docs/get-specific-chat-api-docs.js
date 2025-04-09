@@ -77,7 +77,7 @@ const getSpecificChatAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'User details not found'
+              'example':'Handyman has no access to this booking. || User mismatch between booking and chat. || Chat not found for this booking. || Message sent by unauthorized user.'
             }
           }
         }
