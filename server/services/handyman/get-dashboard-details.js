@@ -22,6 +22,14 @@ const getDashboardDetails = async (handyman_id) => {
     // Get the first day of the current month in the format 'YYYY-MM-DD' to filter monthly earnings.
     const startOfMonth = moment().startOf('month').format('YYYY-MM-DD');
 
+    // Count the total number of active services for the handyman.
+    const activeServicesCount = await db.handymanServices.count({
+      'where':{
+        handyman_id,
+        'is_active':true
+      }
+    });
+
     /**
      * Generates a query to fetch handyman dashboard details by aggregating:
      * - Total services, completed & upcoming bookings
@@ -37,9 +45,7 @@ const getDashboardDetails = async (handyman_id) => {
     const dashboardDetails = await db.handymanInfo.findOne({
       'where':{handyman_id, 'is_active':true},
       'attributes':[
-        // Count total services by counting bookings related to handyman services.
-        [fn('COUNT', col('services.bookings.booking_id')), 'total_services'],
-
+      
         // Count total completed bookings.
         [fn('SUM', literal(`CASE WHEN "services"."handyman_id" = ${handyman_id} AND "services->bookings"."booking_status" = 'Completed' THEN 1 ELSE 0 END`)), 'total_completed_bookings'],
 
@@ -84,7 +90,7 @@ const getDashboardDetails = async (handyman_id) => {
           'as':'services',
           'required':false,
           'attributes':[],
-          'where':{'is_active':true},
+          'where':{'is_active':true, handyman_id},
           'include':[
             {
               'model':db.booking,
@@ -110,7 +116,7 @@ const getDashboardDetails = async (handyman_id) => {
     });
 
     return {
-      'active_services':parseInt(dashboardDetails?.total_services || 0),
+      'active_services':activeServicesCount,
       'completed_bookings':parseInt(dashboardDetails?.total_completed_bookings || 0),
       'upcoming_bookings':parseInt(dashboardDetails?.total_upcoming_bookings || 0),
       'today_earnings':parseFloat(dashboardDetails?.today_earnings || 0),
