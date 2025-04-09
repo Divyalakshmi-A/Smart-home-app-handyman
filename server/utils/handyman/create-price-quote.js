@@ -54,11 +54,18 @@ const calculateTotalAmount = (quoteDetails, quoteItems) => {
  */
 const storeQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmount, pricePerHour, duration, db, transaction) => {
   try {
+    const today = moment.utc();
+
     // Determine the due date from the quote details and convert it to a JavaScript Date object
     const dueDate = moment.utc(quoteDetails.valid_until, 'YYYY-MM-DD').toDate();
 
     // Check if the due date is in the past
     if (moment.utc().isAfter(dueDate)) throw {'message':'Due date cannot be in the past.', 'status':400};
+    
+    // Check if the due date exceeds 30 days from today
+    const thirtyDaysFromNow = today.clone().add(30, 'days');
+
+    if (dueDate.isAfter(thirtyDaysFromNow)) throw {'message':'Due date cannot be more than 30 days in the future.', 'status':400};
     
     // Convert the total amount to a fixed decimal format (2 decimal places)
     const totalAmountFormatted = parseFloat(totalAmount).toFixed(2);
