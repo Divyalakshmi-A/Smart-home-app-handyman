@@ -81,10 +81,7 @@ const sendPushNotification = async (fcmToken, title, body) => {
     // If the error code exists in the map, use it; otherwise return a generic 500
     const [status, message] = errorMap[error.code] || [500, `Unknown error: ${error.message}`];
 
-    throw {
-      message,
-      status
-    };
+    throw {message, status};
   }
 };
 
