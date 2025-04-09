@@ -11,7 +11,7 @@ const {routes} = require('./routes/app-routes');
 const {apiDocs} = require('./api-docs/api-docs');
 const {dbConnection} = require('./models/db-connection');
 const {fileValidation} =require('./controller/common/file-validation');
-const cronJob = require('./utils/cron/update-booking-status-to-expired');
+const cronJob = require('./utils/cron/job-scheduler');
 
 // Create an instance of Express.js
 const app = express();
