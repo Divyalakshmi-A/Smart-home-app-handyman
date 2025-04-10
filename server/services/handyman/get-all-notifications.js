@@ -13,9 +13,7 @@ const getAllNotifications = async (handyman_id) => {
     const db = await model.initializeModels();
 
     // Calculate the date 30 days ago from today
-    const today = moment();
-    // Creates a new instance of 'today' to avoid modifying the original object
-    const thirtyDaysAgo = today.clone().subtract(30, 'days').format('YYYY-MM-DD');
+    const thirtyDaysAgo = moment().subtract(30, 'days').format('YYYY-MM-DD');
 
     /**
      * Op or is used to match records that satisfy at least one of multiple conditions.
