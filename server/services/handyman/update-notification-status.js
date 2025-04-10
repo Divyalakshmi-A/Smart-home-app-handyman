@@ -7,7 +7,7 @@ const model = require('../../models/db-connection');
  * @returns {object} A message indicating the success of the operation.
  * @throws {object} An error object containing status and message if the operation fails.
  */
-const updateNotificationsReadStatus = async (notification_id, handyman_id) => {
+const updateNotificationStatus = async (notification_id, handyman_id) => {
   try {
     // Initialize database models
     const db = await model.initializeModels();
@@ -37,4 +37,4 @@ const updateNotificationsReadStatus = async (notification_id, handyman_id) => {
   }
 };
   
-module.exports = {updateNotificationsReadStatus};
+module.exports = {updateNotificationStatus};
