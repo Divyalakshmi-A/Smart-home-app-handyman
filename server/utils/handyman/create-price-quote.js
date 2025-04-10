@@ -65,7 +65,8 @@ const updateQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmoun
     
     // Check if the due date exceeds 30 days from today
     const thirtyDaysFromNow = today.clone().add(30, 'days');
-
+    
+    // Ensure the due date is within 30 days from today to prevent overly long validity periods
     if (dueDate.isAfter(thirtyDaysFromNow)) throw {'message':'Due date cannot be more than 30 days in the future.', 'status':400};
     
     // Convert the total amount to a fixed decimal format (2 decimal places)
