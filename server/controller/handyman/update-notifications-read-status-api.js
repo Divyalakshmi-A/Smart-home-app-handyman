@@ -1,4 +1,4 @@
-const handyman = require('../../services/handyman/update-notification-read-status');
+const handyman = require('../../services/handyman/update-notifications-read-status');
 const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
@@ -18,6 +18,12 @@ const paramsJSONSchema = {
   'additionalProperties':false
 };
 
+/**
+ * Update Notification Read Status API
+ * @param {Request} req => HTTP request
+ * @param {Response} res => HTTP response
+ * @returns {Response<JSON>} Sucess message contains notification read status updated sucessfully
+ */
 const updateNotificationReadStatusAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman.handyman_id;
@@ -29,7 +35,7 @@ const updateNotificationReadStatusAPI = async (req, res) => {
 
     // Call the function to update notification to read status
     const response = await handyman.updateNotificationReadStatus(notification_id, handyman_id);
-    return res.status(200).json(response);
+    return res.status(200).json(...response);
   } catch (err) {
     if (err?.status) return res.status(err.status).json({'error':err.message});
     else if (err?.message) return res.status(500).json({'error':err.message});
@@ -38,5 +44,3 @@ const updateNotificationReadStatusAPI = async (req, res) => {
 };
 
 module.exports = {updateNotificationReadStatusAPI};
-
-

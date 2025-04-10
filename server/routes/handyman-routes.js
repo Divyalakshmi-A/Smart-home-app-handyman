@@ -31,7 +31,7 @@ const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit
 const {getDashboardDetailsAPI} = require('../controller/handyman/get-dashboard-details-api');
 const {createInvoiceDetailsAPI} = require('../controller/handyman/create-invoice-details-api');
 const {sendOtpAPI} = require('../controller/common/send-otp-api');
-const {updateNotificationReadStatusAPI} = require('../controller/handyman/update-notification-read-status-api');
+const {updateNotificationsReadStatusAPI} = require('../controller/handyman/update-notifications-read-status-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -119,7 +119,7 @@ const handymanRoutes = (app) => {
   app.get('/api/handyman/bookings/:booking_id', verifyApprovedHandyman, getSpecificBookingDetailsAPI);
   
   // Update handyman notification read status API
-  app.put('/api/handyman/notification/:notification_id', verifyApprovedHandyman, updateNotificationReadStatusAPI);
+  app.put('/api/handyman/notifications/:notification_id', verifyApprovedHandyman, updateNotificationsReadStatusAPI);
   
   // ---------------------> Stripe API's <--------------------
 
