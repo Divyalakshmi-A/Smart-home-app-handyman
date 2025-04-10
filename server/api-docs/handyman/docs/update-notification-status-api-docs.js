@@ -4,7 +4,7 @@ const {NotificationProps} = require('../../schema/notification');
 /**
  * Update Notification Read Status API swagger document
  */
-const updateNotificationsReadStatusAPIDocs = {
+const updateNotificationStatusAPIDocs = {
   'put':{
     'tags':['Handyman'],
     'summary':'Update Notification Read Status',
@@ -60,4 +60,4 @@ const updateNotificationsReadStatusAPIDocs = {
     '500':internalServerResponse
   }
 };
-module.exports = {updateNotificationsReadStatusAPIDocs};
+module.exports = {updateNotificationStatusAPIDocs};
