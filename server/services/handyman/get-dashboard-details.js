@@ -38,7 +38,7 @@ const getDashboardDetails = async (handyman_id) => {
       'where':{handyman_id, 'is_active':true},
       'attributes':[
 
-        // Count total active services.
+        // Count total active services provided by handyman.
         [fn('COUNT', literal('DISTINCT "services"."service_id"')), 'total_services'],
 
         // Count total completed bookings.
