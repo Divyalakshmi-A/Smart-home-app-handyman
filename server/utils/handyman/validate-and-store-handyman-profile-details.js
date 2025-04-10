@@ -94,8 +94,9 @@ const validateHandymanProfileDetails = async(handymanInfo, profilePicture, db) =
     if (isHandymanExists) throw {'message':'Handyman already exists with this email Id.', 'status':409};
 
     if (profilePicture){
-    // Validate file format (only JPG, PNG, JPEG allowed)
-      const isValidFileFormat = profilePicture.mimetype.split('/')[1] === 'jpg' || 'png' || 'jpeg';
+      // Validate file format (only JPG, PNG, JPEG allowed)
+      const validFileFormats = ['jpg', 'jpeg', 'png'];
+      const isValidFileFormat = validFileFormats.includes(profilePicture.mimetype.split('/')[1]);
       if (!isValidFileFormat) throw {'message':'Upload Image files only', 'status':400};
     }
     return true;

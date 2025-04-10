@@ -21,9 +21,11 @@ const validateRegistrationInput = async (handymanInfo, handymanFileDetails) => {
   if (handymanInfo.type === 'Individual') {
 
     // Find the ID proof document from the uploaded files
-    idProofDocuments = handymanFileDetails.find((file) => file.fieldname === 'govtIdProof');
+    idProofDocuments = handymanFileDetails.filter((file) => file.fieldname === 'govtIdProof');
 
-    if (!idProofDocuments) throw {'message':'Id proof is required', 'status':400};
+    if (idProofDocuments.length === 0) throw {'message':'Id proof is required', 'status':400};
+
+    if (idProofDocuments.length > 1 ) throw {'message':'Limit exceeded. Only one Id proof can be uploaded', 'status':400};
 
     // Ensure that business-related fields are not provided for Individual type
     if ( handymanInfo.businessName || handymanInfo.businessType ) throw {'message':'Business name and type are not required for individual type', 'status':422};
@@ -33,15 +35,21 @@ const validateRegistrationInput = async (handymanInfo, handymanFileDetails) => {
   // Ensure that personal name fields are not provided for Business type
   if (handymanInfo.type === 'Business' && (handymanInfo.firstName || handymanInfo.lastName)) throw {'message':'First name and Last Name are not required for Business type', 'status':422};
 
-  const licenseProofDocuments = handymanFileDetails.find((file) => file.fieldname === 'licenseProof');
+  const licenseProofDocuments = handymanFileDetails.filter((file) => file.fieldname === 'licenseProof');
 
   // Check if license proof is provided if any of licenseDetails are provided.
-  if (handymanInfo.licenseDetails && !licenseProofDocuments) throw {'message':'Please upload the license proof document', 'status':400};
+  if (handymanInfo.licenseDetails && licenseProofDocuments.length === 0 ) throw {'message':'Please upload the license proof document', 'status':400};
 
-  if (licenseProofDocuments && !handymanInfo.licenseDetails) throw {'message':'Please provide all the license details', 'status':400};
+  // Check if the license proof document is provided more than once
+  if (licenseProofDocuments.length > 1 ) throw {'message':'Limit exceeded. Only one license file can be uploaded', 'status':400};
+
+  if (licenseProofDocuments.length === 1 && !handymanInfo.licenseDetails) throw {'message':'Please provide all the license details', 'status':400};
 
   // Find the profile picture from the uploaded files
-  const profilePicture = handymanFileDetails.find((file) => file.fieldname === 'profilePicture');
+  const profilePicture = handymanFileDetails.filter((file) => file.fieldname === 'profilePicture');
+
+  // Check if the profile picture document is provided more than once
+  if (profilePicture.length > 1) throw {'message':'Limit exceeded. Only one profile picture can be uploaded', 'status':400};
 
   // Validate languages given by handyman
   for (const lang of handymanInfo.languagesKnown) {

@@ -18,11 +18,11 @@ const storeHandymanInsuranceDetails = async (insuranceFile, insuranceData, handy
     if (insuranceFile){
       // Rename file to include handymanId for uniqueness
       insuranceFile.originalname = `${insuranceFile?.originalname.split('.')[0]}-${handymanId}-${moment().format('YYYYMMDD-HHmmss')}.${insuranceFile?.mimetype.split('/')[1]}`;
-    
+
       // Upload file to Digital Ocean Space and get the file path
       filePath = await space.putObjectInSpace(insuranceFile, 'handyman/documents/insurance');
     }
-    
+
     // Upsert insurance record
     const handymanInsuranceDetail = await db.handymanInsurance.upsert({
       'insurance_id':insuranceData?.insurance_id || null,
@@ -33,9 +33,9 @@ const storeHandymanInsuranceDetails = async (insuranceFile, insuranceData, handy
       'expiry_date':insuranceData?.expiry_date,
       'liability_proof_path':filePath ? filePath : insuranceData?.liability_proof_path
     });
-   
+
     return {'handymanInsuranceDetail':handymanInsuranceDetail, 'filePath':filePath ? filePath : null};
-       
+
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error);
@@ -73,7 +73,8 @@ const validateInsuranceDetails = async(insuranceFile, insuranceData, db) => {
 
     if (insuranceFile){
     // Validate file format (only PDF allowed)
-      const isValidFileFormat = insuranceFile?.mimetype.split('/')[1] === 'pdf' || 'jpg' || 'png' || 'jpeg';
+      const validFileFormats = ['jpg', 'jpeg', 'png', 'pdf'];
+      const isValidFileFormat = validFileFormats.includes(insuranceFile.mimetype.split('/')[1]);
       if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':400};
     }
 
