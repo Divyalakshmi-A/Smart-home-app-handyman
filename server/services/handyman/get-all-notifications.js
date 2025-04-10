@@ -1,20 +1,20 @@
 const {Op} = require('sequelize');
+const moment = require('moment');
 
 const model = require('../../models/db-connection');
 
 /**
  * Get all notifications for a specific handyman.
  * @param {number} handyman_id - The ID of the handyman whose notifications are to be fetched.
- * @returns {object[]} An array of notifications for the specified handyman.
+ * @returns {Array<object>} An array of notifications for the specified handyman.
  */
 const getAllNotifications = async (handyman_id) => {
   try {
     const db = await model.initializeModels();
 
     // Calculate the date 30 days ago from today
-    const today = new Date();
-    const thirtyDaysAgo = new Date(today);
-    thirtyDaysAgo.setDate(today.getDate() - 30);
+    const today = moment();
+    const thirtyDaysAgo = today.clone().subtract(30, 'days').format('YYYY-MM-DD');
 
     /**
      * Op or is used to match records that satisfy at least one of multiple conditions.

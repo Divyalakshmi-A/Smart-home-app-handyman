@@ -37,7 +37,9 @@ const NotificationSchema = {
       'recipient_type',
       'title',
       'message',
-      'read_status'
+      'read_status',
+      'createdAt',
+      'updatedAt'
     ]
   }
 };

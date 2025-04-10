@@ -60,7 +60,7 @@ const HandymanQuotesSchema = {
     'properties':{
       ...HandymanQuotesProps
     },
-    'required':['quote_response_id', 'quote_id', 'handyman_id', 'status', 'duration', 'price_per_hour', 'total_cost', 'valid_until']
+    'required':['quote_response_id', 'quote_id', 'handyman_id', 'status', 'duration', 'price_per_hour', 'total_cost', 'valid_until', 'description', 'createdAt', 'updatedAt']
   }
 };
 

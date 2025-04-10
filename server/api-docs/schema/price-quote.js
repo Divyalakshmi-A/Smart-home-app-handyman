@@ -49,7 +49,7 @@ const PriceQuoteSchema = {
     'properties':{
       ...PriceQuoteProps
     },
-    'required':['user_id', 'handyman_id', 'service_id', 'service_name', 'description', 'status', 'address_id']
+    'required':['user_id', 'handyman_id', 'service_id', 'service_name', 'description', 'status', 'address_id', 'createdAt', 'updatedAt']
   }
 };
 
