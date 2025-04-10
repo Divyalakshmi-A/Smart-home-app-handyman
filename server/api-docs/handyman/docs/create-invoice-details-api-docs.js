@@ -42,7 +42,7 @@ const createInvoiceDetailsAPIDocs = {
               'description':'List of items included in the invoice.',
               'items':{
                 'type':'object',
-                'required':['item_name', 'quantity', 'unit_cost'],
+                'required':['item_name', 'unit_cost'],
                 'properties':{
                   'item_name':{
                     'type':'string',
@@ -70,11 +70,6 @@ const createInvoiceDetailsAPIDocs = {
                 'price_per_hour':{
                   'type':'string',
                   'example':'150.00'
-                },
-                'due_date':{
-                  'type':'string',
-                  'format':'date',
-                  'example':'2025-12-29'
                 }
               }
             }

@@ -6,8 +6,8 @@ const PaymentDetailsProps = {
   'payment_method':{'type':'string', 'example':'paypal'},
   'transaction_date':{'type':'string', 'format':'date', 'example':'2025-02-12'},
   'transaction_number':{'type':'string', 'example':'189320166'},
-  'created_at':{'type':'string', 'format':'date-time', 'example':'2025-01-01T00:00:00Z'},
-  'updated_at':{'type':'string', 'format':'date-time', 'example':'2025-01-02T00:00:00Z'}
+  'createdAt':{'type':'string', 'format':'date-time', 'example':'2025-01-01T00:00:00Z'},
+  'updatedAt':{'type':'string', 'format':'date-time', 'example':'2025-01-02T00:00:00Z'}
 };
 
 const PaymentDetailsSchema = {
