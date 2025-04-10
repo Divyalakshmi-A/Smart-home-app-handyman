@@ -32,6 +32,7 @@ const {getDashboardDetailsAPI} = require('../controller/handyman/get-dashboard-d
 const {createInvoiceDetailsAPI} = require('../controller/handyman/create-invoice-details-api');
 const {sendOtpAPI} = require('../controller/common/send-otp-api');
 const {getSpecificChatAPI} = require('../controller/handyman/get-specific-chat-api');
+const {getAllNotificationsAPI} = require('../controller/handyman/get-all-notifications-api');
 
 const handymanRoutes = (app) => {
   // login API
