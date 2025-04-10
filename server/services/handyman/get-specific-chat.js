@@ -61,7 +61,7 @@ const getSpecificChat = async (booking_id, chat_id, handyman_id) => {
 
     // Fetch the user details based on the sender_id.
     const userInfo = await db.user.findOne({
-      'where':{'user_id':messages[0]?.sender_id},
+      'where':{'user_id':chat.user_id},
       'attributes':['first_name', 'last_name']
     });
 
