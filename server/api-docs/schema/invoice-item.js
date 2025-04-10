@@ -23,12 +23,12 @@ const InvoiceItemProps = {
     'type':'number',
     'example':200.00
   },
-  'created_at':{
+  'createdAt':{
     'type':'string',
     'format':'date-time',
     'example':'2025-01-01T00:00:00Z'
   },
-  'updated_at':{
+  'updatedAt':{
     'type':'string',
     'format':'date-time',
     'example':'2025-01-02T00:00:00Z'

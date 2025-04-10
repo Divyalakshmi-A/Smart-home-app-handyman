@@ -1,5 +1,5 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
-const {NotificationProps} = require('../schema/notification');
+const {NotificationProps} = require('../../schema/notification');
 
 /**
  * Update Notification Read Status API swagger document

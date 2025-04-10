@@ -29,6 +29,8 @@ const {deleteCreditCardDetailsAPIDocs} = require('./docs/delete-credit-card-deta
 const {getDashboardDetailsAPIDocs} = require('./docs/get-dashboard-details-api-docs');
 const {createInvoiceDetailsAPIDocs}=require('./docs/create-invoice-details-api-docs');
 const {updateNotificationsReadStatusAPIDocs} = require('./docs/update-notifications-read-status-api-docs');
+const {getSpecificChatAPIDocs} = require('../handyman/docs/get-specific-chat-api-docs');
+const {getAllNotificationsAPIDocs} = require('./docs/get-all-notifictions-api-docs');
 
 /**
  * Handyman API documents lists
@@ -63,7 +65,9 @@ const handymanAPIPaths = {
   '/handyman/stripe/credit-card/{credit_card_id}':deleteCreditCardDetailsAPIDocs,
   '/handyman/dashboard':getDashboardDetailsAPIDocs,
   '/handyman/invoice/{booking_id}':createInvoiceDetailsAPIDocs,
-  '/handyman/notifications/{notification_id}':updateNotificationsReadStatusAPIDocs
+  '/handyman/notifications/{notification_id}':updateNotificationsReadStatusAPIDocs,
+  '/handyman/chat/{booking_id}/{chat_id}':getSpecificChatAPIDocs,
+  '/handyman/notifications':getAllNotificationsAPIDocs
 };
 
 module.exports = {

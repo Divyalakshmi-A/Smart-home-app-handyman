@@ -24,7 +24,7 @@ const paramsJSONSchema = {
  * @param {Response} res => HTTP response
  * @returns {Response<JSON>} Success message contains notification read status updated sucessfully
  */
-const updateNotificationReadStatusAPI = async (req, res) => {
+const updateNotificationsReadStatusAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman.handyman_id;
 
@@ -43,4 +43,4 @@ const updateNotificationReadStatusAPI = async (req, res) => {
   }
 };
 
-module.exports = {updateNotificationReadStatusAPI};
+module.exports = {updateNotificationsReadStatusAPI};
