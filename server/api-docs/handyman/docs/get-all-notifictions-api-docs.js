@@ -2,6 +2,8 @@ const {internalServerResponse} = require('../../common-responses');
 const {BookingProps} = require('../../schema/booking');
 const {PriceQuoteProps} = require('../../schema/price-quote');
 const {NotificationProps} = require('../../schema/notification');
+const {ChatProps} = require('../../schema/chat');
+
 
 /**
  * Get All Notification API Documentation
@@ -40,7 +42,7 @@ const getAllNotificationsAPIDocs = {
                   'quote_id':PriceQuoteProps['quote_id'],
                   'recipient_id':NotificationProps['recipient_id'],
                   'recipient_type':NotificationProps['recipient_type'],
-                  'chat_id':NotificationProps['chat_id'],
+                  'chat_id':ChatProps['chat_id'],
                   'title':NotificationProps['title'],
                   'message':NotificationProps['message'],
                   'read_status':NotificationProps['read_status'],
