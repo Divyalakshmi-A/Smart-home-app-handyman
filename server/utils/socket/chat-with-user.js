@@ -1,5 +1,6 @@
 const dbModel = require('../../models/db-connection');
 const utils = require('./encrypt-message');
+const {getPaymentStatus} = require('./verify-payment-status');
 
 /**
  * Initializes WebSocket events for handyman-user chat communication
@@ -42,9 +43,9 @@ const chatWithUser = async(io) => {
 
       try {
         // Check payment status every time before sending
-        const status = await paymentStatusUtil.getPaymentStatus(chat_id);
+        const status = await getPaymentStatus(chat_id);
 
-        // Throw error if payment is not confirmed
+        // Throw error if payment is confirmed
         if (status.paymentStatus === 'Confirmed') {
           socket.emit('errorMessage', {
             'message':'Payment is confirmed. Cannot send message.',
