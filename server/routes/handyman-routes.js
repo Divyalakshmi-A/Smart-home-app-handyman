@@ -32,6 +32,8 @@ const {getDashboardDetailsAPI} = require('../controller/handyman/get-dashboard-d
 const {createInvoiceDetailsAPI} = require('../controller/handyman/create-invoice-details-api');
 const {sendOtpAPI} = require('../controller/common/send-otp-api');
 const {createPriceQuoteDetailsAPI}= require('../controller/handyman/create-price-quote-api');
+const {getSpecificChatAPI} = require('../controller/handyman/get-specific-chat-api');
+const {getAllNotificationsAPI} = require('../controller/handyman/get-all-notifications-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -121,6 +123,9 @@ const handymanRoutes = (app) => {
   // Create quote details API
   app.post('/api/handyman/quote/:quote_id', verifyApprovedHandyman, createPriceQuoteDetailsAPI);
   
+  // Get all notification
+  app.get('/api/handyman/notifications', verifyToken, getAllNotificationsAPI);
+
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details
@@ -134,6 +139,9 @@ const handymanRoutes = (app) => {
 
   // Get credit card details API
   app.get('/api/handyman/stripe/credit-card', verifyApprovedHandyman, getCreditCardDetailsAPI);
+
+  // Get specific chat details API
+  app.get('/api/handyman/chat/:booking_id/:chat_id', verifyApprovedHandyman, getSpecificChatAPI);
 
 };
 

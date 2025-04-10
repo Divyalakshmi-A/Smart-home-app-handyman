@@ -40,7 +40,7 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
     });
     
     // Check if the quote exists for the given handyman_id
-    if (!priceQuoteDetails) throw {'message':'The selected quote does not belong to this handyman.', 'status':400};
+    if (!priceQuoteDetails) throw {'message':'The selected price quote does not belong to this handyman.', 'status':400};
 
     // Check if a quote already exists for the given handyman
     const existingHandymanQuote = await db.handymanQuote.findOne({
@@ -48,7 +48,7 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
     });
         
     // If an quote already exists for this quote_id, prevent duplicate creation
-    if (existingHandymanQuote) throw {'message':'A quote has already been submitted by this handyman.', 'status':409};
+    if (existingHandymanQuote) throw {'message':'A price quote has already been submitted by this handyman.', 'status':409};
 
     // Calculate total amount, price per hour, and duration based on quote details and items
     const {totalAmount, pricePerHour, duration} = utils.calculateTotalAmount(quoteDetails, quoteItems);
@@ -70,7 +70,7 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
     // Rollback transaction if any error occurs
     await transaction.rollback();
     // eslint-disable-next-line no-console
-    console.error('Error while creating quote details:', error);
+    console.error('Error while creating price quote details:', error);
     throw error; 
   }
 };
