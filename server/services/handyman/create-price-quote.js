@@ -20,12 +20,13 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
 
   try {
     /**
-     * Fetches quote details for a specific handyman based on `handyman_id` and `quote_id`.
-     * - From `handymanQuote` table - Retrieves the fields: `quote_id`, `status`, and `quote_response_id`.
-     * Includes associated `handymanQuoteItem` records - Aliased as `handymanQuoteItem`.
-     * Only retrieves the `quote_response_id` field from the related table.
-     * This is used to verify and respond to a specific quote linked to a handyman.
-     */ 
+     * Fetches the quote details for a specific handyman and quote combination.
+     * 
+     * Retrieves the handyman's response from the `handymanQuote` table.
+     * Filters by `handyman_id` and `quote_id`.
+     * Selects only necessary fields: `quote_id`, `status`, and `quote_response_id`.
+     * Includes associated `handymanQuoteItem` entries (via relationship alias `handymanQuoteItem`) and fetches their `quote_response_id`.
+     */
     const priceQuoteDetails = await db.handymanQuote.findOne({
       'where':{'handyman_id':handymanId, 'quote_id':quote_id},
       'attributes':['quote_id', 'status', 'quote_response_id'],
@@ -39,7 +40,7 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
     });
     
     // Check if the quote exists for the given handyman_id
-    if (!priceQuoteDetails) throw {'message':`Quote ID ${quote_id} does not belong to Handyman ID ${handymanId}`, 'status':400};
+    if (!priceQuoteDetails) throw {'message':'The selected quote does not belong to this handyman.', 'status':400};
 
     // Check if a quote already exists for the given handyman
     const existingHandymanQuote = await db.handymanQuote.findOne({
@@ -47,13 +48,13 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
     });
         
     // If an quote already exists for this quote_id, prevent duplicate creation
-    if (existingHandymanQuote) throw {'message':'This handyman has already provided a quote for this quote ID.', 'status':409};
+    if (existingHandymanQuote) throw {'message':'A quote has already been submitted by this handyman.', 'status':409};
 
     // Calculate total amount, price per hour, and duration based on quote details and items
     const {totalAmount, pricePerHour, duration} = utils.calculateTotalAmount(quoteDetails, quoteItems);
 
     // Store quote details in the database and retrieve the newly created quote response ID
-    await utils.storeQuoteDetails(quoteDetails, quote_id, handymanId, totalAmount, pricePerHour, duration, db, transaction);
+    await utils.updateQuoteDetails(quoteDetails, quote_id, handymanId, totalAmount, pricePerHour, duration, db, transaction);
 
     // Extract quote_response_id from quoteDetailsInfo
     const quote_response_id = priceQuoteDetails.quote_response_id;
@@ -64,7 +65,7 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
     // Commit the transaction after successful execution
     await transaction.commit();
 
-    return {'message':'Quote details added successfully', 'status':200};
+    return {'message':'Price quote details updated successfully', 'status':200};
   } catch (error) {
     // Rollback transaction if any error occurs
     await transaction.rollback();

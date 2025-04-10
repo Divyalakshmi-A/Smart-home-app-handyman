@@ -23,6 +23,7 @@ const calculateTotalAmount = (quoteDetails, quoteItems) => {
      * The initial value of `sum` is set to 0 to handle cases where `quoteItems` is empty
      */
     const totalItemCost = quoteItems?.reduce((sum, item) => {
+      // Assign quantity from the request, default to 1 if quantity is undefined or null
       const quantity = item.quantity ?? 1;
       const unitCost = parseFloat(item.unit_cost) || 0;
       return sum + (quantity * unitCost);
@@ -38,7 +39,7 @@ const calculateTotalAmount = (quoteDetails, quoteItems) => {
 };
 
 /**
- * Store quote details for a given handyman, update the quote status, and handle price quote status update
+ * Update quote details for a given handyman, update the quote status, and handle price quote status update
  * if all handyman have quoted.
  * 
  * @param {Object} quoteDetails - The quote details containing information like valid_until and description.
@@ -52,11 +53,11 @@ const calculateTotalAmount = (quoteDetails, quoteItems) => {
  * @returns {Object} - Returns the updated quote details info.
  * @throws {Object} - Throws an error if the due date is in the past or any other error occurs.
  */
-const storeQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmount, pricePerHour, duration, db, transaction) => {
+const updateQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmount, pricePerHour, duration, db, transaction) => {
   try {
     const today = moment.utc();
 
-    // Determine the due date from the quote details and convert it to a JavaScript Date object
+    // Convert the 'valid_until' date from the quote details into a UTC moment object for comparison  
     const dueDate = moment.utc(quoteDetails.valid_until, 'YYYY-MM-DD');
 
     // Check if the due date is in the past
@@ -70,7 +71,7 @@ const storeQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmount
     // Convert the total amount to a fixed decimal format (2 decimal places)
     const totalAmountFormatted = parseFloat(totalAmount).toFixed(2);
 
-    // Store the quote details for the specific handyman and quote ID in the handyman_quote table
+    // Update the quote details for the specific handyman, statusand quote ID in the handyman_quote table
     const quoteDetailsInfo = await db.handymanQuote.update(
       {
         'status':'Quoted',              
@@ -81,41 +82,47 @@ const storeQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmount
         'description':quoteDetails.description ? quoteDetails.description : null  
       },
       { 
-        'where':{'quote_id':quote_id, 'handyman_id':handymanId},
+        'where':{'quote_id':quote_id, 'handyman_id':handymanId, 'status':'Pending'},
         transaction 
       }
     );
 
+    // Throw an error if no rows are updated because the quote status is not 'Pending'.
+    if (quoteDetailsInfo[0] === 0) throw {'message':'Quote details could not be updated because the status is not Pending.', 'status':400};
+
     /**
-     * Query to check if all handyman have marked their quote as 'Quoted'
-     * Count of 'Quoted' status
-     * If all handyman have quoted, we will update the price_quote table to 'Quoted'.
-     * Count of distinct handyman for this quote_id
-     * Replace the bind parameter :quoteId with the actual quote_id value
-     * Ensure this query is part of the transaction
+     * Fetches handyman quote details for a specific quote ID, ordered by the most recent quote response.
+     * Checks if the last response's status is 'Quoted'.
+     * If the status is 'Quoted', updates the `priceQuote` table's status to 'Quoted'.
+     * Ensures only the most recent quote response affects the `priceQuote` status.
+     * Returns the updated quote details after the operation.
+     * The logic ensures the `priceQuote` status reflects the final handyman's quote status.
      */
     const [results] = await db.sequelize.query(`
       SELECT 
-        SUM(CASE WHEN status = 'Quoted' THEN 1 ELSE 0 END) AS quotedcount,     
-        COUNT(DISTINCT handyman_id) AS totalhandyman                            
+        handyman_id,
+        status,
+        quote_response_id
       FROM handyman_quote
-      WHERE quote_id = :quoteId 
+      WHERE quote_id = :quoteId
+      ORDER BY quote_response_id DESC 
     `, {
-      'replacements':{'quoteId':quote_id}, 
-      transaction  
+      'replacements':{'quoteId':quote_id},
+      transaction
     });
-
-    // Destructure the results to get the quoted count and total number of handyman
-    const {quotedcount, totalhandyman} = results[0];
-
-    // If all handyman have quoted, update the price_quote table to set its status to 'Quoted'.
-    if (quotedcount === totalhandyman) {
-      await db.priceQuote.update(
-        {'status':'Quoted'},  
-        {'where':{'quote_id':quote_id}, transaction}
-      );
+    
+    // Check the length of results to ensure that we have at least one entry
+    if (results.length > 0) {
+      const lastHandyman = results[0];       
+      // Check the status of the last entry (recent quote response)
+      if (lastHandyman.status === 'Quoted') {
+        await db.priceQuote.update(
+          {'status':'Quoted'},
+          {'where':{'quote_id':quote_id}, transaction}
+        );
+      }
     }
-
+    
     // Return the quote details information after the update
     return quoteDetailsInfo;
   } catch (error) {
@@ -125,7 +132,7 @@ const storeQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmount
 
 /**
  * Stores quote items in the database.
- * @param {string} quote_id - The quote ID.
+ * @param {string} quote_response_id - The quote response ID.
  * @param {Array} quoteItems - The list of items to be stored.
  * @param {Object} db - The database instance.
  * @param {Object} transaction - The transaction instance.
@@ -164,4 +171,4 @@ const storeQuoteItems = async (quote_response_id, quoteItems, db, transaction) =
   }
 };
 
-module.exports={calculateTotalAmount, storeQuoteDetails, storeQuoteItems};
+module.exports={calculateTotalAmount, updateQuoteDetails, storeQuoteItems};

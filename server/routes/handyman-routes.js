@@ -119,7 +119,7 @@ const handymanRoutes = (app) => {
   app.get('/api/handyman/bookings/:booking_id', verifyApprovedHandyman, getSpecificBookingDetailsAPI);
 
   // Create quote details API
-  app.post('/api/handyman/quote/:quote_id', verifyToken, createPriceQuoteDetailsAPI);
+  app.post('/api/handyman/quote/:quote_id', verifyApprovedHandyman, createPriceQuoteDetailsAPI);
   
   // ---------------------> Stripe API's <--------------------
 

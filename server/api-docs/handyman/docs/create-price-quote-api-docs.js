@@ -1,5 +1,8 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
+/**
+ * Create Price Quote API Swagger Documentation
+ */
 const createPriceQuoteAPIDocs = {
   'post':{
     'tags':['Handyman'],
@@ -88,25 +91,25 @@ const createPriceQuoteAPIDocs = {
     ],
     'responses':{
       '200':{
-        'description':'Quote details added successfully.',
+        'description':'Price quote details updated successfully',
         'schema':{
           'type':'object',
           'properties':{
             'message':{
               'type':'string',
-              'example':'Quote details added successfully'
+              'example':'Price quote details updated successfully'
             }
           }
         }
       },
       '400':{
-        'description':'Invalid Request',
+        'description':'Bad Request The server could not understand the request due to invalid or missing input.',
         'schema':{
           'type':'object',
           'properties':{
             'error':{
               'type':'string',
-              'example':'Quote ID 7 does not belong to handyman ID 15'
+              'example':'The selected quote does not belong to this handyman. || Quote details could not be updated because the status is not Pending.'
             }
           }
         }
@@ -118,7 +121,7 @@ const createPriceQuoteAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'This handyman has already provided a quote for this quote ID.'
+              'example':'A quote has already been submitted by this handyman.'
             }
           }
         }
