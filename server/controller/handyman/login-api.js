@@ -27,13 +27,11 @@ const properties = {
   'fcm_id':{
     'title':'FcmID',
     'type':'string',
-    'minLength':140,         
+    'minLength':50,         
     'maxLength':4096,
-    'default':'',
     'examples':[
       'dBmTJwtSQKCI-jjt5LyAyA:APA91bHUYNkws2pVvnC_SQzgkIEK1WcontvOdEz75LJNALMEXy-KdIcBXJDZ8TqeKw1iT3jlsEZiMMiOYP2oykW-'
-    ],
-    'pattern':'^.*$'
+    ]
   }
 };
 
