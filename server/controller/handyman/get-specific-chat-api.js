@@ -3,13 +3,13 @@ const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
   'booking_id':{
-    'title':'Service ID',
+    'title':'Booking ID',
     'type':'string',
     'examples':['1'],
     'pattern':'^[0-9]+$'
   },
   'chat_id':{
-    'title':'Service ID',
+    'title':'Chat ID',
     'type':'string',
     'examples':['1'],
     'pattern':'^[0-9]+$'
@@ -25,7 +25,7 @@ const paramsJSONSchema = {
 };
 
 /**
- * Get Specific chat for handyman Based on booking Id and chat Id.
+ * Get Specific chat for handyman based on booking Id and chat Id.
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response.
  * @returns {response<JSON>} Handyman Specific chat details

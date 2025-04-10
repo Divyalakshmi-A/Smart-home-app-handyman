@@ -38,8 +38,6 @@ const getSpecificChat = async (booking_id, chat_id, handyman_id) => {
     // If booking not found for the handyman throws an error.
     if (!booking) throw {'status':400, 'message':'Handyman has no access to this booking.'};
 
-    const userId = booking.user_id;
-    
     // Fetch chat using chat_id and booking_id
     const chat = await db.chat.findOne({
       'attribute':['user_id'],
@@ -52,52 +50,58 @@ const getSpecificChat = async (booking_id, chat_id, handyman_id) => {
     // If the user_id in chat and booking are not equal throws an error
     if (chat.user_id !== booking.user_id) throw {'status':400, 'message':'User mismatch between booking and chat.'};
     
-    // Fetch the specific messages using chat_id and ordered the message based on createdAt.
-    const messages = await db.message.findAll({
-      'where':{chat_id},
-      'attributes':['message_id', 'sender_id', 'sender_type', 'message', 'read_status', 'createdAt', 'updatedAt'],
-      'order':[['createdAt', 'ASC']]
+    // Fetch the specific messages using chat_id, ordered the message based on createdAt and get the userInfo.
+    const chatWithMessages = await db.chat.findAll({
+      'where':{chat_id, booking_id},
+      'attributes':['chat_id', 'user_id'],
+      'raw':true,
+      'required':false,
+      'include':[
+        {
+          'model':db.message,
+          'as':'message',
+          'attributes':['message_id', 'sender_type', 'message', 'read_status', 'createdAt', 'updatedAt'],
+          'required':false
+        },
+        {
+          'model':db.user,
+          'as':'user',
+          'attributes':['first_name', 'last_name'],
+          'required':false
+        }
+      ],
+      'order':[[{'model':db.message, 'as':'message'}, 'createdAt', 'DESC']]
     });
-
-    // Fetch the user details based on the sender_id.
-    const userInfo = await db.user.findOne({
-      'where':{'user_id':chat.user_id},
-      'attributes':['first_name', 'last_name']
-    });
-
+  
+    // Extract user info
+    const first_name = chatWithMessages[0]['user.first_name'] || '';
+    const last_name = chatWithMessages[0]['user.last_name'] || '';
+  
     // Initialize the empty array.
     const formattedMessages = [];
 
-    // Loop through each message to validate sender and decrypt content
-    for (const msg of messages) {
-      /**
-       * Validate message sender:
-       * - If sender_type is 'user', the sender_id must match the userId from the booking
-       * - If sender_type is 'handyman', the sender_id must match the provided handyman_id
-       * - If not, throw an unauthorized access error
-       */
-      if (msg.sender_type === 'user' && msg.sender_id !== userId || msg.sender_type === 'handyman' && msg.sender_id !== handyman_id) throw {'status':400, 'message':'Message sent by unauthorized user.'};
-      
-      let decrypted;
+    // Format and decrypt messages
+    for (const msg of chatWithMessages) {
+      const encrypted = msg['message.message'];
 
       // Decrypt the message content.
-      decrypted = await decrypt.decryptMessage(msg.message);
-             
-      //  Push the decrypted and formatted message into the array
+      const decrypted = await decrypt.decryptMessage(encrypted);
+  
+      // Push the decrypted and formatted message into the array
       formattedMessages.push({
-        'message_id':msg.message_id,
-        'sender_type':msg.sender_type,
+        'message_id':msg['message.message_id'],
+        'sender_type':msg['message.sender_type'],
         'message':decrypted,
-        'read_status':msg.read_status,
-        'created_at':msg.createdAt,
-        'updated_at':msg.updatedAt
+        'read_status':msg['message.read_status'],
+        'created_at':msg['message.createdAt'],
+        'updated_at':msg['message.updatedAt']
       });
     }
   
     // Return formatted result
     return {
-      'first_name':userInfo?.first_name || '',
-      'last_name':userInfo?.last_name || '',
+      first_name,
+      last_name,
       'messages':formattedMessages
     };
   
