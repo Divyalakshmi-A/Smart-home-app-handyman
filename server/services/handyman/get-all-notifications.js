@@ -12,7 +12,7 @@ const getAllNotifications = async (handyman_id) => {
   try {
     const db = await model.initializeModels();
 
-    // Calculate the date 30 days ago from today
+    // Get the date 30 days ago from today
     const thirtyDaysAgo = moment().subtract(30, 'days').format('YYYY-MM-DD');
 
     /**
