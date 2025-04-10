@@ -63,7 +63,7 @@ const handymanAPIPaths = {
   '/handyman/stripe/credit-card/{credit_card_id}':deleteCreditCardDetailsAPIDocs,
   '/handyman/dashboard':getDashboardDetailsAPIDocs,
   '/handyman/invoice/{booking_id}':createInvoiceDetailsAPIDocs,
-  '/handyman/notification/{notification_id}':updateNotificationsReadStatusAPIDocs
+  '/handyman/notifications/{notification_id}':updateNotificationsReadStatusAPIDocs
 };
 
 module.exports = {

@@ -22,7 +22,7 @@ const paramsJSONSchema = {
  * Update Notification Read Status API
  * @param {Request} req => HTTP request
  * @param {Response} res => HTTP response
- * @returns {Response<JSON>} Sucess message contains notification read status updated sucessfully
+ * @returns {Response<JSON>} Success message contains notification read status updated sucessfully
  */
 const updateNotificationReadStatusAPI = async (req, res) => {
   try {
