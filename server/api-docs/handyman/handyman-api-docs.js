@@ -64,7 +64,6 @@ const handymanAPIPaths = {
   '/handyman/dashboard':getDashboardDetailsAPIDocs,
   '/handyman/invoice/{booking_id}':createInvoiceDetailsAPIDocs,
   '/handyman/notifications':getAllNotificationsAPIDocs
-
 };
 
 module.exports = {
