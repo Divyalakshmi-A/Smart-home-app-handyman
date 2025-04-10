@@ -4,7 +4,6 @@ const {PriceQuoteProps} = require('../../schema/price-quote');
 const {NotificationProps} = require('../../schema/notification');
 const {ChatProps} = require('../../schema/chat');
 
-
 /**
  * Get All Notification API Documentation
  */
