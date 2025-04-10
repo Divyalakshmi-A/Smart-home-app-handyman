@@ -37,8 +37,9 @@ const getDashboardDetails = async (handyman_id) => {
     const dashboardDetails = await db.handymanInfo.findOne({
       'where':{handyman_id, 'is_active':true},
       'attributes':[
-        // Count total services by counting bookings related to handyman services.
-        [fn('COUNT', col('services.bookings.booking_id')), 'total_services'],
+
+        // Count total active services provided by handyman.
+        [fn('COUNT', literal('DISTINCT "services"."service_id"')), 'total_services'],
 
         // Count total completed bookings.
         [fn('SUM', literal(`CASE WHEN "services"."handyman_id" = ${handyman_id} AND "services->bookings"."booking_status" = 'Completed' THEN 1 ELSE 0 END`)), 'total_completed_bookings'],
@@ -84,7 +85,7 @@ const getDashboardDetails = async (handyman_id) => {
           'as':'services',
           'required':false,
           'attributes':[],
-          'where':{'is_active':true},
+          'where':{'is_active':true, 'handyman_id':handyman_id},
           'include':[
             {
               'model':db.booking,
@@ -104,8 +105,9 @@ const getDashboardDetails = async (handyman_id) => {
        * Here we used a 'group' because we are using aggregate functions (COUNT, SUM)
        * and also selecting a non-aggregated column (profile.rating_average and profile.review_count).
        * This ensures that rating_average  and review_count is correctly assigned while aggregating booking data.
+       * handyman_id is used to group the results by handyman.
       */
-      'group':['profile.rating_average', 'profile.review_count'],
+      'group':['HandymanInfo.handyman_id', 'profile.rating_average', 'profile.review_count'],
       'raw':true
     });
 
