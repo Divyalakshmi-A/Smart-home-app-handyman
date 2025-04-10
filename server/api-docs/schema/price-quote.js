@@ -28,7 +28,16 @@ const PriceQuoteProps = {
     'enum':['Pending', 'Quoted', 'Accepted', 'Rejected', 'Expired', 'Cancelled'],
     'example':'Quoted'
   },
-  'address_id':AddressProps['address_id'],
+  'first_namee':AddressProps['first_name'],
+  'last_name':AddressProps['last_name'],
+  'address_line1':AddressProps['address_line1'],
+  'address_line2':AddressProps['address_line2'],
+  'address_state':AddressProps['address_state'],
+  'address_city':AddressProps['address_city'],
+  'country':AddressProps['country'],
+  'zip_code':AddressProps['zip_code'],
+  'contact_number':AddressProps['contact_number'],
+  'alternate_contact_number':AddressProps['alternate_contact_number'],
   'createdAt':{
     'type':'string',
     'format':'date-time',

@@ -14,6 +14,7 @@ const getAllNotifications = async (handyman_id) => {
 
     // Calculate the date 30 days ago from today
     const today = moment();
+    // Creates a new instance of 'today' to avoid modifying the original object
     const thirtyDaysAgo = today.clone().subtract(30, 'days').format('YYYY-MM-DD');
 
     /**
