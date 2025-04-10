@@ -57,7 +57,7 @@ const storeQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmount
     const today = moment.utc();
 
     // Determine the due date from the quote details and convert it to a JavaScript Date object
-    const dueDate = moment.utc(quoteDetails.valid_until, 'YYYY-MM-DD').toDate();
+    const dueDate = moment.utc(quoteDetails.valid_until, 'YYYY-MM-DD');
 
     // Check if the due date is in the past
     if (moment.utc().isAfter(dueDate)) throw {'message':'Due date cannot be in the past.', 'status':400};
