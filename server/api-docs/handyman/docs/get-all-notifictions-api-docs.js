@@ -44,8 +44,8 @@ const getAllNotificationsAPIDocs = {
                   'title':NotificationProps['title'],
                   'message':NotificationProps['message'],
                   'read_status':NotificationProps['read_status'],
-                  'createdAt':NotificationProps['createdAt'],
-                  'updatedAt':NotificationProps['updatedAt']
+                  'created_at':NotificationProps['createdAt'],
+                  'updated_at':NotificationProps['updatedAt']
                 }
               }
             }
