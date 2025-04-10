@@ -40,7 +40,7 @@ const getSpecificChatAPI = async (req, res) => {
     // Validate request parameters against JSON schema
     ajvMethod.ajvValidation(req.params, paramsJSONSchema);
 
-    // Get Specific chat Based on booking_id and chat_id.
+    // Get Specific chat based on booking_id and chat_id.
     const response = await handyman.getSpecificChat(booking_id, chat_id, handyman_id);
 
     return res.status(200).json({...response});
