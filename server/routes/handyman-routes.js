@@ -31,6 +31,7 @@ const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit
 const {getDashboardDetailsAPI} = require('../controller/handyman/get-dashboard-details-api');
 const {createInvoiceDetailsAPI} = require('../controller/handyman/create-invoice-details-api');
 const {sendOtpAPI} = require('../controller/common/send-otp-api');
+
 const handymanRoutes = (app) => {
   // login API
   app.post('/api/login', loginAPI);

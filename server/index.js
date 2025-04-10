@@ -39,13 +39,13 @@ app.use(bodyParser.json());
 // Register application routes
 routes(app);
 
-// Create an HTTP server where app will listen
+// Create an HTTP server using the Express app
 const server = http.createServer(app);
 
-// Create a Socket.io instance 
-const io = new Server(server, cors());
+// Initialize Socket.io on the created HTTP server with CORS enabled 
+const io = new Server(server, cors({'origin':'*'}));
 
-// Pass the Socket.io instance to the chatWithUser function
+// Initialize WebSocket event for chat
 chatWithUser(io);
 
 // Establish a database connection and start the server

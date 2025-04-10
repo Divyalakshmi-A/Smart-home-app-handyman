@@ -1,37 +1,62 @@
 const dbModel = require('../../models/db-connection');
-const utils = require('./chat-with-user-encryption');
+const utils = require('./encrypt-message');
 
 /**
- * Handyman chat with user
+ * Initializes WebSocket events for handyman-user chat communication
  * @param {Object} io - Socket.io instance 
  */
 const chatWithUser = async(io) => {
 
-  // Check if socket is connected
+  // Event triggered when a new client connects to the socket
   io.on('connection', (socket) => {
     // eslint-disable-next-line no-console
     console.log('Connected to socket:', socket.id);
 
     /**
-     * Listen to event to join chat room
-     * Join chat room
-     * @param {string} chat_id - Chat id
+     * Event to join a specific chat room
+     * Each chat room is uniquely identified by chat_id
+     * @param {string} chat_id - Unique ID for the chat
      */
-    socket.on('joinChatRoom', (chat_id) => {
-      socket.join(`chat_${chat_id}`);
+    socket.on('joinChatRoom', async (chat_id) => {
+      try {
+        socket.join(`chat_${chat_id}`);
+        socket.emit('successMessage', {
+          'message':`Joined chat room ${chat_id}`
+        });
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error('Error joining chat room:', error);
+        socket.emit('errorMessage', {
+          'message':'Internal server error during room join.',
+          'status':500
+        });
+      }
     });
 
-    // Listen to event to send message contains chat_id, handyman_id and message
-    socket.on('sendMessage', async (data) => {
+    /**
+     * Event to handle send message from the handyman,
+     * contains chat_id, handyman_id and message
+     */
+    socket.on('sendMessage', async (chatDetails) => {
+      const {chat_id, handyman_id, message} = chatDetails;
 
-      // Destructure the data
-      const {chat_id, handyman_id, message} = data;
       try {
+        // Check payment status every time before sending
+        const status = await paymentStatusUtil.getPaymentStatus(chat_id);
+
+        // Throw error if payment is not confirmed
+        if (status.paymentStatus === 'Confirmed') {
+          socket.emit('errorMessage', {
+            'message':'Payment is confirmed. Cannot send message.',
+            'status':403
+          });
+          return;
+        }
 
         // Initialize models
         const db = await dbModel.initializeModels();
 
-        // Check if chat is enabled
+        // Check if chat belongs to the handyman or not
         const chatExist = await db.chat.findOne({
           'where':{chat_id, handyman_id}
         });
@@ -45,7 +70,7 @@ const chatWithUser = async(io) => {
         // Throw error if encryption failed
         if (!encryptedMessage) throw {'message':'Encryption failed', 'status':500};
 
-        // Query to save the message, sender_id, message, sender_type and read_status
+        // Save the message, sender_id, message, sender_type and read_status
         const messageEntry = await db.message.create({
           chat_id,
           'sender_id':handyman_id,
@@ -53,27 +78,25 @@ const chatWithUser = async(io) => {
           'sender_type':'handyman',
           'read_status':'Unread'
         });
-        
-        // Throw error if not saved
         if (!messageEntry) throw {'message':'Message not saved', 'status':500};
 
-        // Emit success message if data is saved in database
+        // Emit the message back to sender to confirm successful save
         socket.emit('successMessage', messageEntry);
 
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('Error sending message:', err);
         socket.emit('errorMessage', {
-          'message':err.message,
-          'status':err.status 
+          'message':err.message || 'Something went wrong',
+          'status':err.status || 500
         });
       }
     });
 
-    // Disconnect event
+    // Event triggered when the client disconnects from the socket
     socket.on('disconnect', () => {
       // eslint-disable-next-line no-console
-      console.log('Socket disconnected');
+      console.log('Socket disconnected:', socket.id);
     });
   });
 };
