@@ -6,8 +6,10 @@ const serviceAccount = require('../../../config/smart-home-firebase-authenticati
 
 // Firebase should only be initialized once to avoid app duplication errors
 if (!admin.apps.length) {
+  // Initialize the Firebase Admin SDK with a service account credential
   admin.initializeApp({
-    'credential':admin.credential.cert(serviceAccount)
+    // The 'cert' method is used to provide a service account JSON key file that grants administrative access to Firebase services.
+    'credential':admin.credential.cert(serviceAccount)  
   });
 }
 
@@ -22,29 +24,16 @@ if (!admin.apps.length) {
  * @throws {Error} -Will throw an error object with a `message` and `status` in case of validation or FCM failure
  */
 const sendPushNotification = async (fcmToken, title, body) => {
-
-  // Ensure FCM token exists and is a non-empty string and FCM requires a valid token to identify the target device
-  if (!fcmToken || typeof fcmToken !== 'string' || !fcmToken.trim()) 
-    throw {
-      'message':'FCM token is required and must be a valid string.',
-      'status':400
-    };
-
-  // Ensure notification title is provided and the title is what appears as the bold text in the push banner
-  if (!title || typeof title !== 'string' || !title.trim()) 
-    throw {
-      'message':'Notification title is required and must be a valid string.',
-      'status':400
-    };
-
-  // Ensure notification body is provided and the body is the main message shown in the notification
-  if (!body || typeof body !== 'string' || !body.trim())
-    throw {
-      'message':'Notification body is required and must be a valid string.',
-      'status':400
-    };
-
   try {
+    // Ensure FCM token exists and is a non-empty string and FCM requires a valid token to identify the target device
+    if (!fcmToken || typeof fcmToken !== 'string' || !fcmToken.trim()) throw {'message':'FCM token is required and must be a valid string.', 'status':400};
+
+    // Ensure notification title is provided and the title is what appears as the bold text in the push banner
+    if (!title || typeof title !== 'string' || !title.trim()) throw {'message':'Notification title is required and must be a valid string.', 'status':400};
+
+    // Ensure notification body is provided and the body is the main message shown in the notification
+    if (!body || typeof body !== 'string' || !body.trim()) throw {'message':'Notification body is required and must be a valid string.', 'status':400};
+
     // Build the notification payload for FCM
     const payload = {
       'token':fcmToken,
@@ -74,8 +63,7 @@ const sendPushNotification = async (fcmToken, title, body) => {
       'messaging/sender-id-mismatch':[403, 'Sender ID mismatch with FCM token.'],
       'messaging/quota-exceeded':[429, 'Quota exceeded: Too many messages sent.'],
       'messaging/unavailable':[503, 'FCM service temporarily unavailable. Retry later.'],
-      'messaging/internal-error':[500, 'Internal server error. Retry later.'],
-      'messaging/third-party-auth-error':[401, 'Invalid/missing APNs or Web Push credentials.']
+      'messaging/internal-error':[500, 'Internal server error. Retry later.']
     };
 
     // If the error code exists in the map, use it; otherwise return a generic 500
