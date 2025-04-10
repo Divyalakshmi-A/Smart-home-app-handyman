@@ -2,7 +2,7 @@ const model = require('../../models/db-connection');
 const decrypt = require('../../utils/handyman/decrypt-message');
 
 /**
- * Get chat messages for a specific booking and handyman.
+ * Get chat messages for a specific booking for the handyman.
  * @param {number} booking_id - Booking ID
  * @param {number} chat_id - Chat ID
  * @param {number} handyman_id - Handyman ID
