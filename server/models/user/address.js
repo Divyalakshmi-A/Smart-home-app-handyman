@@ -41,6 +41,13 @@ const addressModel = (sequelize, DataTypes) => {
           'len':[5, 255]
         }
       },
+      'address_line2':{
+        'type':DataTypes.STRING,
+        'allowNull':true,
+        'validate':{
+          'len':[5, 255]
+        }
+      },
       'country':{
         'type':DataTypes.STRING,
         'allowNull':false,
@@ -79,6 +86,14 @@ const addressModel = (sequelize, DataTypes) => {
       'primary_address':{
         'type':DataTypes.BOOLEAN,
         'defaultValue':false
+      },
+      'contact_number':{
+        'type':DataTypes.STRING,
+        'allowNull':true
+      },
+      'alternate_contact_number':{
+        'type':DataTypes.STRING,
+        'allowNull':true
       }
     }, {'tableName':'address', 'timestamps':true});
   return Address;

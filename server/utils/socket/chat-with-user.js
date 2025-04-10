@@ -1,6 +1,6 @@
 const dbModel = require('../../models/db-connection');
 const utils = require('./encrypt-message');
-const {getPaymentStatus} = require('./verify-payment-status');
+const {getPaymentStatus} = require('./get-payment-status');
 
 /**
  * Initializes WebSocket events for handyman-user chat communication

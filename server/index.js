@@ -14,6 +14,7 @@ const {apiDocs} = require('./api-docs/api-docs');
 const {dbConnection} = require('./models/db-connection');
 const {fileValidation} =require('./controller/common/file-validation');
 const {chatWithUser} = require('./utils/socket/chat-with-user');
+const cronJob = require('./utils/cron/job-scheduler');
 
 // Create an instance of Express.js
 const app = express();
@@ -50,6 +51,9 @@ chatWithUser(io);
 
 // Establish a database connection and start the server
 dbConnection().then((message) => {
+  // Start the job scheduler
+  cronJob.jobScheduler();
+
   server.listen(PORT, () => {
     process.stdout.write(`${message} \nServer Listening on port ${PORT} \n`);
   });
