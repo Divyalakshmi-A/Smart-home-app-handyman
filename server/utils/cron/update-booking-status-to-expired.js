@@ -35,6 +35,7 @@ const updateBookingStatusToExpired = async (attempt = 0) => {
     if (attempt < maxRetry) {
       // eslint-disable-next-line no-console
       console.warn(`updateBookingStatusToExpired method retry attempt: ${attempt + 1}`);
+      
       // Delay for 2 seconds before each retry to avoid frequent retries
       await common.delay(2000); 
       return updateBookingStatusToExpired(attempt + 1);
