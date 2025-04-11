@@ -24,12 +24,9 @@ const getPaymentStatus = async (chat_id, db) => {
         }
       ]
     });
-
-    // Throw error if payment status not found
-    if (!status) throw {'status':400, 'message':'payment status not found'};
   
     // Return payment status
-    const paymentStatus = status?.booking?.invoices?.payment_status;
+    const paymentStatus = status?.booking?.invoices?.payment_status || null;
     return {paymentStatus};
   } catch (error) {
     // eslint-disable-next-line no-console
