@@ -42,7 +42,7 @@ const storeGovernmentIdDocuments = async (idProofDocuments, handymanInfo, handym
         console.log(`File ${filePath} is deleted from S3`);
       } catch (deleteError) {
         // eslint-disable-next-line no-console
-        console.error('Failed to delete uploaded file:', deleteError);
+        console.error('Failed to delete uploaded govt id proof file:', deleteError);
       }
     }
     throw error;
@@ -79,8 +79,11 @@ const validateGovtIdType = async(handymanInfo, db) => {
  */
 const validateGovtIdProof = (idProofDocuments) => {
   try {
+
     // Validate file format (only PDF, JPG, PNG, JPEG allowed)
-    const isValidFileFormat = idProofDocuments.mimetype.split('/')[1] === 'pdf'|| 'jpg' || 'png' || 'jpeg';
+    const validFileFormats = ['jpg', 'jpeg', 'png', 'pdf'];
+    const isValidFileFormat = validFileFormats.includes(idProofDocuments.mimetype.split('/')[1]);
+
     if (!isValidFileFormat) throw {'message':'Upload PDF or Image files only', 'status':400};
 
     return true;
