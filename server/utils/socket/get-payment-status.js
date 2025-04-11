@@ -1,15 +1,11 @@
-const dbModel = require('../../models/db-connection');
-
 /**
  * Get payment status for a specific chat
  * @param {string} chat_id - Unique ID for the chat
  * @returns {Object} paymentStatus
  * @throws {Error} - Throws error if payment status is not found
  */
-const getPaymentStatus = async (chat_id) => {
+const getPaymentStatus = async (chat_id, db) => {
   try {
-    // Initialize database models
-    const db = await dbModel.initializeModels();
 
     // Get payment status 
     const status = await db.chat.findOne({
@@ -29,8 +25,8 @@ const getPaymentStatus = async (chat_id) => {
       ]
     });
 
-    // Throw error if no valid invoice is found
-    if (!status) throw {'status':404, 'message':'No valid invoice found for this chat'};
+    // Throw error if payment status not found
+    if (!status) throw {'status':400, 'message':'payment status not found'};
   
     // Return payment status
     const paymentStatus = status?.booking?.invoices?.payment_status;

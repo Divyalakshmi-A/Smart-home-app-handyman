@@ -37,25 +37,26 @@ const chatWithUser = async(io) => {
     /**
      * Event to handle send message from the handyman,
      * contains chat_id, handyman_id and message
+     * @param {Object} chatDetails - Object containing chat_id, handyman_id and message
      */
     socket.on('sendMessage', async (chatDetails) => {
       const {chat_id, handyman_id, message} = chatDetails;
 
       try {
-        // Check payment status every time before sending
-        const status = await getPaymentStatus(chat_id);
+        // Initialize models
+        const db = await dbModel.initializeModels();
 
+        // Check payment status every time before sending
+        const {paymentStatus} = await getPaymentStatus(chat_id, db);
+        
         // Throw error if payment is confirmed
-        if (status.paymentStatus === 'Confirmed') {
+        if (paymentStatus === 'Confirmed') {
           socket.emit('errorMessage', {
-            'message':'Payment is confirmed. Cannot send message.',
-            'status':403
+            'message':'Cannot send message.',
+            'status':400
           });
           return;
         }
-
-        // Initialize models
-        const db = await dbModel.initializeModels();
 
         // Check if chat belongs to the handyman or not
         const chatExist = await db.chat.findOne({
@@ -63,7 +64,7 @@ const chatWithUser = async(io) => {
         });
 
         // Throw error if chat is not enabled
-        if (!chatExist) throw {'message':'Chat is not enabled', 'status':400};
+        if (!chatExist) throw {'message':'Chat details not found', 'status':400};
 
         // Encrypt message using crypto
         const encryptedMessage = await utils.encryptMessage(message);
@@ -79,7 +80,7 @@ const chatWithUser = async(io) => {
           'sender_type':'handyman',
           'read_status':'Unread'
         });
-        if (!messageEntry) throw {'message':'Message not saved', 'status':500};
+        if (!messageEntry) throw {'message':'Failed to save message', 'status':500};
 
         // Emit the message back to sender to confirm successful save
         socket.emit('successMessage', messageEntry);
