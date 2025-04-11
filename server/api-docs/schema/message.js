@@ -24,7 +24,7 @@ const MessageProps = {
   'message':{
     'type':'string',
     'required':true,
-    'example':'Hello from test script!'
+    'example':'64ede7f77cab68877fcd35fbb06cda30c569526e080237083289e53a8e85aa0b'
   },
   'read_status':{
     'type':'string',
