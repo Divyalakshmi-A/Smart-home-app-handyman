@@ -1,75 +1,111 @@
 const {getMessaging} = require('firebase-admin/messaging');
 const admin = require('firebase-admin');
-
-// Initialize Firebase App with Service Account
+const model = require('../../models/db-connection');
 const serviceAccount = require('../../../config/smart-home-firebase-authentication-credential.json');
 
-// Firebase should only be initialized once to avoid app duplication errors
+// Initialize Firebase
 if (!admin.apps.length) {
-  // Initialize the Firebase Admin SDK with a service account credential
   admin.initializeApp({
-    // The 'cert' method is used to provide a service account JSON key file that grants administrative access to Firebase services.
-    'credential':admin.credential.cert(serviceAccount)  
+    'credential':admin.credential.cert(serviceAccount)
   });
 }
 
 /**
- * Sends a push notification to a device using Firebase Cloud Messaging (FCM).
- *
- * @param {object} req - The Express request object containing body parameters
- * @param {string} fcmToken - The FCM token of the target device
- * @param {string} title - The title of the push notification
- * @param {string} body - The body content of the push notification
- * @returns {Promise<object>} - The result of the status update.
- * @throws {Error} -Will throw an error object with a `message` and `status` in case of validation or FCM failure
+ * Sends push notifications to all FCM tokens of a user.
+ * Invalid tokens will be removed from the DB.
  */
-const sendPushNotification = async (fcmToken, title, body) => {
+const sendPushNotification = async (req) => {
+  const db = await model.initializeModels();
+  const {user_id, title, body} = req.body;
+
+  // Basic validations for request body
+  if (!user_id || typeof user_id !== 'number') {
+    return {'success':false, 'statusCode':400, 'message':'Valid user_id is required.'};
+  }
+
+  if (!title || typeof title !== 'string' || !title.trim()) {
+    return {'success':false, 'statusCode':400, 'message':'Notification title is required and must be a valid string.'};
+  }
+
+  if (!body || typeof body !== 'string' || !body.trim()) {
+    return {'success':false, 'statusCode':400, 'message':'Notification body is required and must be a valid string.'};
+  }
+
   try {
-    // Ensure FCM token exists and is a non-empty string and FCM requires a valid token to identify the target device
-    if (!fcmToken || typeof fcmToken !== 'string' || !fcmToken.trim()) throw {'message':'FCM token is required and must be a valid string.', 'status':400};
+    // Get all FCM tokens for the user from DB
+    const tokensData = await db.userFcmId.findAll({'where':{user_id}});
 
-    // Ensure notification title is provided and the title is what appears as the bold text in the push banner
-    if (!title || typeof title !== 'string' || !title.trim()) throw {'message':'Notification title is required and must be a valid string.', 'status':400};
+    console.log(tokensData);
+    
+    if (!tokensData.length) {
+      return {'success':false, 'statusCode':404, 'message':'No FCM tokens found for this user.'};
+    }
 
-    // Ensure notification body is provided and the body is the main message shown in the notification
-    if (!body || typeof body !== 'string' || !body.trim()) throw {'message':'Notification body is required and must be a valid string.', 'status':400};
+    // Remove duplicates (if any) from the tokens
+    const fcmTokens = [...new Set(tokensData.map(t => t.token))];
 
-    // Build the notification payload for FCM
-    const payload = {
-      'token':fcmToken,
-      'notification':{title, body}
-    };
+    // Validate tokens using Firebase Admin SDK
+    const validTokens = [];
+    const invalidTokens = [];
 
-    // Send the notification using Firebase Admin SDK
-    await getMessaging().send(payload);
+    // Check each token's validity
+    for (const token of fcmTokens) {
+      try {
+        // Send a request to Firebase to check token validity
+        await getMessaging().sendToDevice(token, {'notification':{title, body}});
+        validTokens.push(token);  
+      } catch (error) {
+        // If error occurs, it's an invalid token
+        const errorCode = error.code;
+        if (
+          errorCode === 'messaging/invalid-argument'
+          || errorCode === 'messaging/registration-token-not-registered'
+        ) {
+          invalidTokens.push(token);
+        }
+      }
+    }
 
-    // Return a minimal success object to controller
+    // Send notifications only to valid tokens
+    if (validTokens.length > 0) {
+      const messages = validTokens.map(token => ({
+        token,
+        'notification':{title, body}
+      }));
+
+      // Send all valid notifications
+      await getMessaging().sendEach(messages);
+    }
+
+    // Clean up invalid tokens from the DB
+    if (invalidTokens.length > 0) {
+      await db.userFcmId.destroy({'where':{'fcm_id':invalidTokens}});
+      // eslint-disable-next-line no-console
+      console.log('Removed invalid tokens:', invalidTokens);
+    }
+
     return {
-      'message':'Notification sent successfully',
-      'status':200
+      'success':true,
+      'statusCode':200,
+      'message':`Notification sent to ${validTokens.length} valid devices. ${invalidTokens.length} invalid tokens removed.`
     };
+
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('FCM Error:', error.code, error.message);
 
-    /**
-     * FCM error mapping
-     * Maps specific Firebase error codes to human-readable messages and HTTP status codes
-     * This helps return consistent and user-friendly error responses to the frontend
-     */
     const errorMap = {
       'messaging/invalid-argument':[400, 'Invalid parameters: Check token, payload, TTL, etc.'],
       'messaging/registration-token-not-registered':[404, 'FCM token is not registered or expired.'],
       'messaging/sender-id-mismatch':[403, 'Sender ID mismatch with FCM token.'],
       'messaging/quota-exceeded':[429, 'Quota exceeded: Too many messages sent.'],
       'messaging/unavailable':[503, 'FCM service temporarily unavailable. Retry later.'],
-      'messaging/internal-error':[500, 'Internal server error. Retry later.']
+      'messaging/internal-error':[500, 'Internal server error. Retry later.'],
+      'messaging/third-party-auth-error':[401, 'Invalid/missing APNs or Web Push credentials.']
     };
 
-    // If the error code exists in the map, use it; otherwise return a generic 500
-    const [status, message] = errorMap[error.code] || [500, `Unknown error: ${error.message}`];
-
-    throw {message, status};
+    const [statusCode, message] = errorMap[error.code] || [500, `Unknown error: ${error.message}`];
+    return {'success':false, statusCode, message};
   }
 };
 
