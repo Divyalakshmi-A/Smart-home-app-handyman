@@ -97,6 +97,7 @@ const validateHandymanProfileDetails = async(handymanInfo, profilePicture, db) =
       // Validate file format (only JPG, PNG, JPEG allowed)
       const validFileFormats = ['jpg', 'jpeg', 'png'];
       const isValidFileFormat = validFileFormats.includes(profilePicture.mimetype.split('/')[1]);
+
       if (!isValidFileFormat) throw {'message':'Upload Image files only', 'status':400};
     }
     return true;

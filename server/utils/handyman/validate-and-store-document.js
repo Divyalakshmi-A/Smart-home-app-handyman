@@ -83,6 +83,7 @@ const validateGovtIdProof = (idProofDocuments) => {
     // Validate file format (only PDF, JPG, PNG, JPEG allowed)
     const validFileFormats = ['jpg', 'jpeg', 'png', 'pdf'];
     const isValidFileFormat = validFileFormats.includes(idProofDocuments.mimetype.split('/')[1]);
+
     if (!isValidFileFormat) throw {'message':'Upload PDF or Image files only', 'status':400};
 
     return true;

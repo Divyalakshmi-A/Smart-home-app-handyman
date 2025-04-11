@@ -75,6 +75,7 @@ const validateInsuranceDetails = async(insuranceFile, insuranceData, db) => {
     // Validate file format (only PDF allowed)
       const validFileFormats = ['jpg', 'jpeg', 'png', 'pdf'];
       const isValidFileFormat = validFileFormats.includes(insuranceFile.mimetype.split('/')[1]);
+
       if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':400};
     }
 

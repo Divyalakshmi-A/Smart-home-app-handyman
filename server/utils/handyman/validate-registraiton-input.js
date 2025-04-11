@@ -56,7 +56,7 @@ const validateRegistrationInput = async (handymanInfo, handymanFileDetails) => {
     if (!ISO6391.validate(lang)) throw {'message':`Invalid language code: ${lang}`, 'status':422};
   }
 
-  return {'idProofDocuments':idProofDocuments, 'licenseProofDocuments':licenseProofDocuments, 'profilePicture':profilePicture};
+  return {'idProofDocuments':idProofDocuments?.[0], 'licenseProofDocuments':licenseProofDocuments?.[0], 'profilePicture':profilePicture?.[0]};
 };
 
 module.exports = {validateRegistrationInput};

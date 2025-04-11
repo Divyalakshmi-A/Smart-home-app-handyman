@@ -54,7 +54,7 @@ const register = async (handymanInfo, handymanFileDetails) => {
       const {idProofDocuments, licenseProofDocuments, profilePicture} = await validate.validateRegistrationInput(handymanInfo, handymanFileDetails);
 
       // Validate handyman profile details
-      await handyman.validateHandymanProfileDetails(handymanInfo, profilePicture?.[0], db);
+      await handyman.validateHandymanProfileDetails(handymanInfo, profilePicture, db);
 
       // Validate address city and state
       await address.validateAddress(handymanInfo);
@@ -66,17 +66,17 @@ const register = async (handymanInfo, handymanFileDetails) => {
       await identity.validateGovtIdType(handymanInfo, db);
 
       // Validate govt proof document
-      if (idProofDocuments) await identity.validateGovtIdProof(idProofDocuments?.[0]);
+      if (idProofDocuments) await identity.validateGovtIdProof(idProofDocuments);
 
       // Validate license details
       if (handymanInfo?.licenseDetails) {
-        const {licenseIssuedDate, licenseExpiryDate} = await licenses.validateLicenseDetails(licenseProofDocuments?.[0], handymanInfo.licenseDetails, db);
+        const {licenseIssuedDate, licenseExpiryDate} = await licenses.validateLicenseDetails(licenseProofDocuments, handymanInfo.licenseDetails, db);
         handymanInfo.licenseDetails['licenseIssuedDate'] = licenseIssuedDate;
         handymanInfo.licenseDetails['licenseExpiryDate'] = licenseExpiryDate;
       }
 
       // Store handyman basic details
-      const storeHandymanDetailResponse = await handyman.storeHandymanProfileDetails(handymanInfo, profilePicture?.[0], db, transaction);
+      const storeHandymanDetailResponse = await handyman.storeHandymanProfileDetails(handymanInfo, profilePicture, db, transaction);
 
       const handymanId = storeHandymanDetailResponse?.handymanDetail?.handyman_id;
 
@@ -99,13 +99,13 @@ const register = async (handymanInfo, handymanFileDetails) => {
       await languagesKnown.storeLanguagesKnown(handymanInfo, handymanId, db, transaction);
 
       // Store government ID document
-      const storeIdProofResponse = await identity.storeGovernmentIdDocuments(idProofDocuments?.[0], handymanInfo, handymanId, db, transaction);
+      const storeIdProofResponse = await identity.storeGovernmentIdDocuments(idProofDocuments, handymanInfo, handymanId, db, transaction);
       // Store handyman id proof document to delete from S3 incase of failure
       files.push(storeIdProofResponse?.filePath);
 
       if (handymanInfo?.licenseDetails){
         // Store handyman license Details
-        const storeLicenseDetails = await licenses.storeHandymanLicenseDetails(licenseProofDocuments?.[0], handymanInfo.licenseDetails, handymanId, db, transaction);
+        const storeLicenseDetails = await licenses.storeHandymanLicenseDetails(licenseProofDocuments, handymanInfo.licenseDetails, handymanId, db, transaction);
         // Store handyman license proof document to delete from S3 incase of failure
         files.push(storeLicenseDetails?.filePath);
       }
