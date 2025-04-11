@@ -74,7 +74,8 @@ const apiDocs = {
     ...ChatSchema,
     ...MessageSchema,
     ...HandymanQuotesSchema,
-    ...PriceQuoteSchema
+    ...PriceQuoteSchema,
+    ...NotificationSchema
   }
 };
 

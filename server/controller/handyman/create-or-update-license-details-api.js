@@ -16,9 +16,7 @@ const properties = {
     'examples':[
       1
     ],
-    'pattern':'^[0-9]+$',
-    'minLength':1,
-    'maxLength':2
+    'pattern':'^[0-9]+$'
   },
   'licenseNumber':{
     '$id':'#root/licenseDetails/licenseNumber',

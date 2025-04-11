@@ -79,7 +79,8 @@ const validateLicenseDetails = async(licenseDocument, handymanLicenseInfo, db) =
 
     if (licenseDocument){
     // Validate file format (only PDF allowed)
-      const isValidFileFormat = licenseDocument?.mimetype.split('/')[1] === 'pdf' || 'jpg' || 'png' || 'jpeg';
+      const validFileFormats = ['jpg', 'jpeg', 'png', 'pdf'];
+      const isValidFileFormat = validFileFormats.includes(licenseDocument.mimetype.split('/')[1]);
       if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':400};
     }
 
