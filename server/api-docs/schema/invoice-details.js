@@ -1,4 +1,4 @@
-const {BookingProps} = require('../schema/booking');
+const {BookingProps} = require('./booking'); 
 
 const InvoiceDetailsProps = {
   'invoice_id':{'type':'integer', 'example':2},
