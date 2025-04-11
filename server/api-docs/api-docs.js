@@ -71,7 +71,10 @@ const apiDocs = {
     ...HandymanPortfolioSchema,
     ...HandymanPortfolioMediaSchema,
     ...ChatSchema,
-    ...MessageSchema
+    ...MessageSchema,
+    ...HandymanQuotesSchema,
+    ...PriceQuoteSchema,
+    ...NotificationSchema
   }
 };
 
