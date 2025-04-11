@@ -8,12 +8,12 @@ const service = require('../../services/common/decode-token-service');
  * @param {Response} res 
  * @returns {Promise<Response>} send success/error response to the client
  */
-const decodeTokenAPI = (req, res) => {
+const decodeTokenAPI = async (req, res) => {
 
   try {
 
     // decode and verify the token
-    const response = service.decodeTokenService(req.headers);
+    const response = await service.decodeTokenService(req.headers);
     
     return res.status(200).json({...response});
   } catch (error) {

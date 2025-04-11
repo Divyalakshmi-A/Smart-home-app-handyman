@@ -11,25 +11,19 @@ const adminInfo = require('../../utils/admin/get-admin-info-by-id');
  * @param {Object} headers 
  * @returns {Object} decoded token data
  */
-const decodeTokenService = (headers) => {
+const decodeTokenService = async (headers) => {
   try {
     
     // Decode the token
     const decodedToken = decodeTokenUtils.decodeToken(headers);
-    if (!decodedToken) {
-      const tokenError = new Error('Token decoding failed');
-      tokenError.status = 401;
-      tokenError.name = 'TokenDecodingFailed';
-      throw tokenError;
-    }
-
+    
     // Switch case to check the role of the end user
     // and verify their data existence in the database
-    switch (decodedToken.role) {
+    switch (decodedToken?.role) {
     case 'Admin':
 
       // Check if the admin exists in the database
-      const adminData = adminInfo.getAdminInfoById(decodedToken?.email_id, decodedToken?.admin_id);
+      const adminData = await adminInfo.getAdminInfoById(decodedToken?.admin_id, decodedToken?.email_id);
       if (!adminData) {
         const adminDataError = new Error('Unauthorized access');
         adminDataError.status = 403;
