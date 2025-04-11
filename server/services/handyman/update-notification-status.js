@@ -1,7 +1,7 @@
 const model = require('../../models/db-connection');
 
 /**
- * @description Updates the read status of a notification for a handyman.
+ * @description Updates the status of a notification for a handyman.
  * @param {number} notification_id The ID of the notification to be updated.
  * @param {number} handyman_id The ID of the handyman updating the notification status.
  * @returns {object} A message indicating the success of the operation.
@@ -29,7 +29,7 @@ const updateNotificationStatus = async (notification_id, handyman_id) => {
     // Update the notification status to Read
     await notification.update({'read_status':'Read'});
   
-    return {'message':'Notification marked as Read successfully'};
+    return {'message':'Notification has been successfully marked as read'};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error updating notification read status:', error);

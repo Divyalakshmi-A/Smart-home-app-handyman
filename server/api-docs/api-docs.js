@@ -75,7 +75,6 @@ const apiDocs = {
     ...MessageSchema,
     ...HandymanQuotesSchema,
     ...PriceQuoteSchema
-
   }
 };
 

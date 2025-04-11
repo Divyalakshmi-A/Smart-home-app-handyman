@@ -2,13 +2,13 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 const {NotificationProps} = require('../../schema/notification');
 
 /**
- * Update Notification Read Status API swagger document
+ * Update Notification Status API swagger document
  */
 const updateNotificationStatusAPIDocs = {
   'put':{
     'tags':['Handyman'],
-    'summary':'Update Notification Read Status',
-    'description':'API to update notification read status',
+    'summary':'Update Notification Status',
+    'description':'API to update notification status',
     'produces':['application/json'],
     'consumes':['application/json'],
     'parameters':[
@@ -28,8 +28,8 @@ const updateNotificationStatusAPIDocs = {
         'required':true,
         'description':'Notification ID',
         'schema':{
-          'type':'number',
-          'example':1
+          'type':NotificationProps['notification_id'].type,
+          'example':NotificationProps['notification_id'].example
         }
       }
     ],
@@ -39,7 +39,10 @@ const updateNotificationStatusAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':NotificationProps['message']
+            'message':{
+              'type':'string',
+              'example':'Notification  has been successfully marked as read'
+            }
           }
         }
       },
@@ -60,4 +63,5 @@ const updateNotificationStatusAPIDocs = {
     '500':internalServerResponse
   }
 };
+
 module.exports = {updateNotificationStatusAPIDocs};
