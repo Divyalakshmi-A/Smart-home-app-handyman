@@ -1,7 +1,8 @@
 const dbModel = require('../../models/db-connection');
 const utils = require('./encrypt-message');
 const {getPaymentStatus} = require('./get-payment-status');
-const {notification} = require('./create-notification');
+const {createNotification} = require('./create-notification');
+const {createMessage} = require('./create-message');
 
 /**
  * Initializes WebSocket events for handyman-user chat communication
@@ -29,7 +30,7 @@ const chatWithUser = async(io) => {
         // eslint-disable-next-line no-console
         console.error('Error joining chat room:', error);
         socket.emit('errorMessage', {
-          'message':'Internal server error during room join.',
+          'message':'Failed to join chat room',
           'status':500
         });
       }
@@ -74,16 +75,7 @@ const chatWithUser = async(io) => {
         if (!encryptedMessage) throw {'message':'Encryption failed', 'status':500};
 
         // Save the message, sender_id, message, sender_type and read_status
-        const messageEntry = await db.message.create({
-          chat_id,
-          'sender_id':handyman_id,
-          'message':encryptedMessage,
-          'sender_type':'handyman',
-          'read_status':'Unread'
-        });
-
-        // Throw error if message not saved
-        if (!messageEntry) throw {'message':'Cannot send message please try again later', 'status':500};
+        const messageEntry = await createMessage(db, chat_id, handyman_id, encryptedMessage);
 
         // Emit the message back to sender to confirm successful save
         socket.emit('successMessage', messageEntry);
@@ -95,10 +87,8 @@ const chatWithUser = async(io) => {
         const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
         const numberOfClients = room ? room.size : 0;
 
-        // If only one connected client, create notification
-        if (numberOfClients <= 1) {
-          await notification(db, chat_id, chatExist.user_id, chatExist.booking_id);
-        }
+        // If only one client gets connected, create notification
+        if (numberOfClients <= 1) await createNotification(db, chat_id, chatExist.user_id, chatExist.booking_id);
 
       } catch (err) {
         // eslint-disable-next-line no-console
