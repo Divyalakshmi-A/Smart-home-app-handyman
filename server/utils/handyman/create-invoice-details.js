@@ -87,7 +87,7 @@ const storeInvoiceItems = async (invoice_id, invoiceItems, db, transaction) => {
         return {
           invoice_id,
           'item_name':item.item_name.trim(),
-          'quantity':quantity,
+          'quantity':quantity === 1 ? 0 : quantity,
           'unit_cost':unitCost,
           'total_cost':totalCost
         };
