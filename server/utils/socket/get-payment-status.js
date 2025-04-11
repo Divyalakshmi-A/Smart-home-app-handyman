@@ -1,6 +1,7 @@
 /**
  * Get payment status for a specific chat
  * @param {string} chat_id - Unique ID for the chat
+ * @param {Object} db - Database instance
  * @returns {Object} paymentStatus
  * @throws {Error} - Throws error if payment status is not found
  */

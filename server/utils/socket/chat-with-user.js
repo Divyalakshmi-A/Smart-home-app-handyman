@@ -1,6 +1,7 @@
 const dbModel = require('../../models/db-connection');
 const utils = require('./encrypt-message');
 const {getPaymentStatus} = require('./get-payment-status');
+const {notification} = require('./create-notification');
 
 /**
  * Initializes WebSocket events for handyman-user chat communication
@@ -35,8 +36,7 @@ const chatWithUser = async(io) => {
     });
 
     /**
-     * Event to handle send message from the handyman,
-     * contains chat_id, handyman_id and message
+     * Event to handle send message from the handyman
      * @param {Object} chatDetails - Object containing chat_id, handyman_id and message
      */
     socket.on('sendMessage', async (chatDetails) => {
@@ -48,11 +48,11 @@ const chatWithUser = async(io) => {
 
         // Check payment status every time before sending
         const {paymentStatus} = await getPaymentStatus(chat_id, db);
-        
+
         // Throw error if payment is confirmed
         if (paymentStatus === 'Confirmed') {
           socket.emit('errorMessage', {
-            'message':'Cannot send message.',
+            'message':'Chat is disabled cannot send message.',
             'status':400
           });
           return;
@@ -60,7 +60,8 @@ const chatWithUser = async(io) => {
 
         // Check if chat belongs to the handyman or not
         const chatExist = await db.chat.findOne({
-          'where':{chat_id, handyman_id}
+          'where':{chat_id, handyman_id},
+          'attributes':['user_id', 'booking_id']
         });
 
         // Throw error if chat is not enabled
@@ -80,10 +81,24 @@ const chatWithUser = async(io) => {
           'sender_type':'handyman',
           'read_status':'Unread'
         });
-        if (!messageEntry) throw {'message':'Failed to save message', 'status':500};
+
+        // Throw error if message not saved
+        if (!messageEntry) throw {'message':'Cannot send message please try again later', 'status':500};
 
         // Emit the message back to sender to confirm successful save
         socket.emit('successMessage', messageEntry);
+        
+        // Emit to the room (to the user)
+        socket.to(`chat_${chat_id}`).emit('receiveMessage', messageEntry);
+
+        // Count how many clients are in the room
+        const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
+        const numberOfClients = room ? room.size : 0;
+
+        // If only one connected client, create notification
+        if (numberOfClients <= 1) {
+          await notification(db, chat_id, chatExist.user_id, chatExist.booking_id);
+        }
 
       } catch (err) {
         // eslint-disable-next-line no-console

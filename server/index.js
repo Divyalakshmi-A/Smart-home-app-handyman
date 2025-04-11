@@ -44,7 +44,7 @@ routes(app);
 const server = http.createServer(app);
 
 // Initialize Socket.io on the created HTTP server with CORS enabled 
-const io = new Server(server, cors({'origin':'*'}));
+const io = new Server(server, cors({'origin':'http://127.0.0.1:4000'}));
 
 // Initialize WebSocket event for chat
 chatWithUser(io);
