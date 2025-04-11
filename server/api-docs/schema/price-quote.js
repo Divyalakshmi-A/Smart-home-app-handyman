@@ -59,7 +59,7 @@ const PriceQuoteSchema = {
     'properties':{
       ...PriceQuoteProps
     },
-    'required':['user_id', 'handyman_id', 'service_id', 'service_name', 'description', 'status', 'first_name', 'last_name', 'address_line1', 'address_line2', 'address_state', 'address_city', 'country', 'zip_code', 'contact_number', 'createdAt', 'updatedAt']
+    'required':['user_id', 'handyman_id', 'service_id', 'service_name', 'description', 'status', 'first_name', 'last_name', 'address_line1', 'address_line2', 'address_state', 'address_city', 'country', 'zip_code', 'contact_number', 'land_mark', 'createdAt', 'updatedAt']
   }
 };
 
