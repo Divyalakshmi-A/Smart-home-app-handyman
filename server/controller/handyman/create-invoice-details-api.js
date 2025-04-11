@@ -28,7 +28,7 @@ const bodyJsonSchema = {
             'minLength':3,
             'maxLength':255,
             'pattern':'^[a-zA-Z0-9 $&()\\-_.#,]+$',
-            'examples':['camera fixing !']
+            'examples':['camera and battery']
           },
           'quantity':{
             'title':'Quantity',

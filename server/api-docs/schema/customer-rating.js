@@ -1,4 +1,4 @@
-const {BookingProps} = require('../schema/booking');
+const {BookingProps} = require('./booking');
 
 const CustomerRatingProps = {
   'rating_id':{
