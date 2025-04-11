@@ -64,9 +64,17 @@ const bookingModel = (sequelize, DataTypes) => {
       'type':DataTypes.STRING,
       'allowNull':true
     },
-    'description':{
+    'land_mark':{
       'type':DataTypes.STRING,
       'allowNull':true
+    },
+    'title':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'description':{
+      'type':DataTypes.TEXT,
+      'allowNull':false
     },
     'service_date':{
       'type':DataTypes.DATEONLY,

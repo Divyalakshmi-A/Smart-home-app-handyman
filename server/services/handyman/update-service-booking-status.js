@@ -19,7 +19,7 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
 
     // Fetch existing service booking details and extract raw json data
     const existingServiceBookingDetails = await db.booking.findOne({
-      'attributes':['booking_status', 'service_id', 'service_date'],
+      'attributes':['booking_status', 'service_id', 'service_date', 'user_id'],
       'where':{booking_id},
       'raw':true
     });
@@ -49,7 +49,7 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
     switch (status) {
     case 'Accepted':
       // Allow accepting only if current status is 'Pending'
-      if (currentBookingStatus === 'Pending') response = await accept.acceptServiceBooking(booking_id, serviceDate, status, db);
+      if (currentBookingStatus === 'Pending') response = await accept.acceptServiceBooking(booking_id, serviceDate, status, db, handyman_id, existingServiceBookingDetails.user_id);
       else if (currentBookingStatus === 'Accepted') throw {'status':400, 'message':'Service booking is already accepted'};
       else throw {'status':400, 'message':'Service booking cannot be accepted.'};
       break;

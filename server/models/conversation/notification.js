@@ -14,7 +14,15 @@ const notificationModel = (sequelize, DataTypes) => {
     },
     'booking_id':{
       'type':DataTypes.INTEGER,
-      'allowNull':false
+      'allowNull':true
+    },
+    'quote_id':{
+      'type':DataTypes.INTEGER,
+      'allowNull':true
+    },
+    'chat_id':{
+      'type':DataTypes.INTEGER,
+      'allowNull':true
     },
     'recipient_id':{
       'type':DataTypes.INTEGER,
@@ -39,7 +47,14 @@ const notificationModel = (sequelize, DataTypes) => {
     }
   }, {
     'tableName':'notification',
-    'timestamps':true
+    'timestamps':true,
+    'validate':{
+      ensureOneRelationExists() {
+        if (!this.booking_id && !this.quote_id && !this.chat_id) {
+          throw new Error('Either booking_id or quote_id or chat_id must be provided.');
+        }
+      }
+    }
   });
 
   return Notification;

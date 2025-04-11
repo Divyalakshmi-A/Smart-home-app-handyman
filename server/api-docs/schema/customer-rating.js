@@ -1,4 +1,4 @@
-const {BookingProps} = require('../schema/booking');
+const {BookingProps} = require('./booking');
 
 const CustomerRatingProps = {
   'rating_id':{
@@ -16,13 +16,13 @@ const CustomerRatingProps = {
     'required':true,
     'example':'Great service!'
   },
-  'created_at':{
+  'createdAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
     'example':'2023-01-15T10:00:00Z'
   },
-  'updated_at':{
+  'updatedAt':{
     'type':'string',
     'format':'date-time',
     'required':true,

@@ -1,4 +1,4 @@
-const {internalServerResponse} = require('../../common-responses');
+const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 const {HandymanInfoProps} = require('../../schema/handyman-info');
 
 /**
@@ -15,17 +15,23 @@ const loginAPIDocs = {
       {
         'in':'body',
         'name':'body',
-        'description':'emailId and password',
+        'description':'emailId, password and optional fcm_id',
         'schema':{
           'type':'object',
           'properties':{
-            'emailId':HandymanInfoProps['email_id'],
+            'email_Id':HandymanInfoProps['email_id'],
             'password':{
               'type':HandymanInfoProps['password'].type,
               'required':HandymanInfoProps['password'].required,
               'example':'12345678'
+            },
+            'fcm_id':{
+              'type':'string',
+              'example':'dBmTJwtSQKCI-jjt5LyAyA:APA91bHUYNkws2pVvnC_SQzgkIEK1WcontvOdEz75LJNALMEXy-KdIcBXJDZ8TqeKw1iT3jlsEZiMMiOYP2oykW-zQkRF_g9s470BhojREyEo4nQxRjR757',
+              'description':'Optional Firebase Cloud Messaging (FCM) token for push notifications'
             }
-          }
+          },
+          'required':['email_Id', 'password']
         }
       }
     ],
@@ -47,7 +53,8 @@ const loginAPIDocs = {
           }
         }
       },
-      '500':internalServerResponse
+      '500':internalServerResponse,
+      '422':validationErrorResponse
     }
   }
 };

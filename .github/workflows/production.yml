@@ -43,3 +43,6 @@ jobs:
       - name: Build Server
         run: npm run build --if-present
         working-directory: server
+
+      - run: npm test
+        working-directory: server
