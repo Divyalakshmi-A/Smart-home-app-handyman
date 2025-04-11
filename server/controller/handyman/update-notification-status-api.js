@@ -35,6 +35,7 @@ const updateNotificationStatusAPI = async (req, res) => {
 
     // Call the function to update notification status
     const response = await handyman.updateNotificationStatus(notification_id, handyman_id);
+    
     return res.status(200).json({...response});
   } catch (err) {
     if (err?.status) return res.status(err.status).json({'error':err.message});

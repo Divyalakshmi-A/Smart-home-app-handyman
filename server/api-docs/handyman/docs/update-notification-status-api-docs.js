@@ -41,7 +41,7 @@ const updateNotificationStatusAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Notification  has been successfully marked as read'
+              'example':'Notification has been successfully marked as read'
             }
           }
         }
