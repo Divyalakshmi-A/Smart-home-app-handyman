@@ -4,7 +4,7 @@
  * @param {String} chat_id - Unique ID for the chat 
  * @param {String} handyman_id - Unique ID for the handyman 
  * @param {String} encryptedMessage - Encrypted message
- * @returns {Object} messageEntry
+ * @returns {Boolean} - Returns true if message entry is created
  * @throws {Error} - Throws error if message entry is not created
  */
 const createMessage = async (db, chat_id, handyman_id, encryptedMessage) => {
@@ -21,7 +21,7 @@ const createMessage = async (db, chat_id, handyman_id, encryptedMessage) => {
     // Throw error if message entry is not created
     if (!messageEntry) throw {'status':400, 'message':'Failed to send message please try again later'};
 
-    return messageEntry;
+    return true;
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(`Error creating message for chat id: ${chat_id}`, error);

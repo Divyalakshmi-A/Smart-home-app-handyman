@@ -10,7 +10,7 @@ const createNotification = async (db, chat_id, user_id, booking_id) => {
   try { 
 
     // Check if a notification already exists 
-    const existing = await db.notification.findOne({
+    const existingNotification = await db.notification.findOne({
       'where':{
         'recipient_id':user_id,
         'booking_id':booking_id,
@@ -20,7 +20,7 @@ const createNotification = async (db, chat_id, user_id, booking_id) => {
     });
 
     // If no existing notification, create a new one
-    if (!existing) {
+    if (!existingNotification) {
       // Create new notification
       await db.notification.create({
         'recipient_id':user_id,
