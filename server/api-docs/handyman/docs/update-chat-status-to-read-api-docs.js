@@ -1,6 +1,9 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
-const updateChatStatusAPIDocs = {
+/**
+ * Update Chat status To read APIDocs swagger
+ */
+const updateChatStatusToReadAPIDocs = {
   'put':{
     'tags':['Handyman'],
     'description':'API to update chat status',
@@ -57,4 +60,4 @@ const updateChatStatusAPIDocs = {
   }
 };
 
-module.exports = {updateChatStatusAPIDocs};
+module.exports = {updateChatStatusToReadAPIDocs};

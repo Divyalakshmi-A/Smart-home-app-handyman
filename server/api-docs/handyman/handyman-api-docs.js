@@ -31,7 +31,7 @@ const {createInvoiceDetailsAPIDocs}=require('./docs/create-invoice-details-api-d
 const {updateNotificationStatusAPIDocs} = require('./docs/update-notification-status-api-docs');
 const {getSpecificChatAPIDocs} = require('../handyman/docs/get-specific-chat-api-docs');
 const {getAllNotificationsAPIDocs} = require('./docs/get-all-notifictions-api-docs');
-const {updateChatStatusAPIDocs} = require('../handyman/docs/update-chat-status-api-docs');
+const {updateChatStatusToReadAPIDocs} = require('./docs/update-chat-status-to-read-api-docs');
 
 /**
  * Handyman API documents lists
@@ -69,7 +69,7 @@ const handymanAPIPaths = {
   '/handyman/notifications/{notification_id}':updateNotificationStatusAPIDocs,
   '/handyman/chat/{booking_id}/{chat_id}':getSpecificChatAPIDocs,
   '/handyman/notifications':getAllNotificationsAPIDocs,
-  '/handyman/read-status/{chat_id}':updateChatStatusAPIDocs
+  '/handyman/read-status/{chat_id}':updateChatStatusToReadAPIDocs
 };
 
 module.exports = {
