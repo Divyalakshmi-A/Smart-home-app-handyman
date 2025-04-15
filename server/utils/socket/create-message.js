@@ -3,7 +3,7 @@
  * @param {Object} db - Database instance
  * @param {String} chat_id - Unique ID for the chat 
  * @param {String} handyman_id - Unique ID for the handyman 
- * @param {String} encryptedMessage - Encrypted message
+ * @param {String} message - message from the user
  * @returns {Object} - Returns object with chat_id, sender_type, message, read_status and createdAt
  * @throws {Error} - Throws error if message entry is not created
  */
@@ -27,7 +27,7 @@ const createMessage = async (db, chat_id, handyman_id, message) => {
       'sender_type':messageEntry?.sender_type,
       'message':messageEntry?.message,
       'read_status':messageEntry?.read_status,
-      'createdAt':messageEntry?.createdAt
+      'created_at':messageEntry?.createdAt
     };
   } catch (error) {
     // eslint-disable-next-line no-console

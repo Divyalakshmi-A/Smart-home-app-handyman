@@ -22,13 +22,13 @@ const chatWithUser = async(io) => {
     socket.on('joinChatRoom', async (chat_id) => {
       try {
         socket.join(`chat_${chat_id}`);
-        socket.emit('successMessage', {
+        socket.emit('handymanSuccessMessage', {
           'message':`Joined chat room ${chat_id}`
         });
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Error joining chat room:', error);
-        socket.emit('errorMessage', {
+        socket.emit('handymanErrorMessage', {
           'message':'Failed to join chat room',
           'status':500
         });
@@ -51,7 +51,7 @@ const chatWithUser = async(io) => {
 
         // Throw error if payment is confirmed
         if (paymentStatus === 'Confirmed') {
-          socket.emit('errorMessage', {
+          socket.emit('handymanErrorMessage', {
             'message':'Chat is disabled cannot send message.',
             'status':400
           });
@@ -71,7 +71,7 @@ const chatWithUser = async(io) => {
         const messageEntry = await createMessage(db, chat_id, handyman_id, message);
 
         // Emit the message back to sender to confirm successful save
-        socket.emit('successMessage', messageEntry);
+        socket.emit('handymanSuccessMessage', messageEntry);
         
         // Emit to the room (to the user)
         io.to(`chat_${chat_id}`).emit('handymanReceiveMessage', messageEntry);
@@ -86,7 +86,7 @@ const chatWithUser = async(io) => {
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('Error sending message:', err);
-        socket.emit('errorMessage', {
+        socket.emit('handymanErrorMessage', {
           'message':err.message || 'Something went wrong',
           'status':err.status || 500
         });
