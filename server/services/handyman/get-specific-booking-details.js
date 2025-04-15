@@ -78,8 +78,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
                   'unread_count'
                 ]
               ]
-            }
-            
+            }  
           ]
         }
       ]
