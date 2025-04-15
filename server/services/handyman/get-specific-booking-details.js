@@ -66,27 +66,20 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             {
               'model':db.chat,
               'as':'chat',
-              'attributes':['chat_id', 'createdAt', 'updatedAt'],
-              'include':[
-                {
-                  'model':db.message,
-                  'as':'message',
-                  'where':{'sender_type':'user', 'read_status':'Unread'},
-                  'attributes':[
-                    [
-                      Sequelize.literal(`(
-                        SELECT COUNT(*) 
-                        FROM "message" AS m
-                        WHERE m.chat_id = "bookings->chat"."chat_id"
-                        AND m.sender_type = 'user'
-                        AND m.read_status = 'Unread'
-                      )`),
-                      'count'
-                    ]
-                  ]
-                }
+              'attributes':['chat_id', 'createdAt', 'updatedAt',
+                [
+                  Sequelize.literal(`(
+                    SELECT COUNT(*) 
+                    FROM "message" AS m
+                    WHERE m.chat_id = "bookings->chat"."chat_id"
+                    AND m.sender_type = 'user'
+                    AND m.read_status = 'Unread'
+                  )`),
+                  'unread_count'
+                ]
               ]
             }
+            
           ]
         }
       ]
@@ -166,7 +159,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'chat':bookingInfo?.chat?.length > 0
         ? {
           'chat_id':bookingInfo.chat[0]?.chat_id || null,
-          'count':parseInt(bookingInfo.chat[0]?.message?.[0]?.dataValues?.count) || 0,
+          'count':parseInt(bookingInfo.chat[0]?.dataValues?.unread_count || 0),
           'created_at':bookingInfo.chat[0]?.createdAt || null,
           'updated_at':bookingInfo.chat[0]?.updatedAt || null
         }
