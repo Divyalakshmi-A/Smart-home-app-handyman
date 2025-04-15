@@ -58,10 +58,7 @@ const getSpecificChatAPIDocs = {
                 'properties':{
                   'message_id':MessageProps.message_id,
                   'sender_type':MessageProps.sender_type,
-                  'message':{
-                    'type':'string',
-                    'example':'Hello from test script!'
-                  },
+                  'message':MessageProps.message,
                   'read_status':MessageProps.read_status,
                   'created_at':MessageProps.created_at,
                   'updated_at':MessageProps.updated_at
