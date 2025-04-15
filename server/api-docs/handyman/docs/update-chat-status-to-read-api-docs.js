@@ -1,7 +1,7 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
 /**
- * Update Chat status To read APIDocs swagger
+ * Update chat status to read APIDocs swagger
  */
 const updateChatStatusToReadAPIDocs = {
   'put':{
