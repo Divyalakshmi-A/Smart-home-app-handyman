@@ -120,6 +120,7 @@ const getDashboardDetails = async (handyman_id) => {
 
     return {
       'active_services':parseInt(dashboardDetails?.total_services || 0),
+      'total_bookings':parseInt(dashboardDetails?.total_bookings || 0),
       'completed_bookings':parseInt(dashboardDetails?.total_completed_bookings || 0),
       'upcoming_bookings':parseInt(dashboardDetails?.total_upcoming_bookings || 0),
       'today_earnings':parseFloat(dashboardDetails?.today_earnings || 0),
