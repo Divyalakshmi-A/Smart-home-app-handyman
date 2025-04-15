@@ -4,7 +4,7 @@ const model = require('../../models/db-connection');
  * Update chat status to read.
  * @param {number} chat_id -The unique id for chat. 
  * @param {number} handyman_id - The unique id for handyman.
- * @throws {Object} Throws an error if the handyman is not found, the file type is invalid, or the database update fails.
+ * @throws {Object} Throws an error if the chat not found or No unread messages to update.
  * @returns {Promise<Object>} A success message indicating the handyman's chat status was updated.
  */
 const updateChatStatusToRead = async (chat_id, handyman_id) => {
