@@ -84,6 +84,9 @@ const getSpecificChat = async (booking_id, chat_id, handyman_id) => {
     for (const msg of chatWithMessages) {
       const encrypted = msg['message.message'];
 
+      // If encrypted message not found for the chat it can skip the for loop return the values.
+      if (!encrypted) continue; 
+
       // Decrypt the message content.
       const decrypted = await decrypt.decryptMessage(encrypted);
   

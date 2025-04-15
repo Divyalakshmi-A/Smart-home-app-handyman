@@ -32,6 +32,7 @@ const {getDashboardDetailsAPI} = require('../controller/handyman/get-dashboard-d
 const {createInvoiceDetailsAPI} = require('../controller/handyman/create-invoice-details-api');
 const {sendOtpAPI} = require('../controller/common/send-otp-api');
 const {createPriceQuoteDetailsAPI}= require('../controller/handyman/create-price-quote-api');
+const {updateNotificationStatusAPI} = require('../controller/handyman/update-notification-status-api');
 const {getSpecificChatAPI} = require('../controller/handyman/get-specific-chat-api');
 const {getAllNotificationsAPI} = require('../controller/handyman/get-all-notifications-api');
 
@@ -123,7 +124,10 @@ const handymanRoutes = (app) => {
   // Create quote details API
   app.post('/api/handyman/quote/:quote_id', verifyApprovedHandyman, createPriceQuoteDetailsAPI);
   
-  // Get all notification
+  // Update handyman notification status API
+  app.put('/api/handyman/notifications/:notification_id', verifyApprovedHandyman, updateNotificationStatusAPI);
+  
+  // Get all notifications API
   app.get('/api/handyman/notifications', verifyToken, getAllNotificationsAPI);
 
   // ---------------------> Stripe API's <--------------------

@@ -99,7 +99,7 @@ const updateQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmoun
      * Returns the updated quote details after the operation.
      * The logic ensures the `priceQuote` status reflects the final handyman's quote status.
      */
-    const [results] = await db.sequelize.query(`
+    const [handymanQuoteResponse] = await db.sequelize.query(`
       SELECT 
         handyman_id,
         status,
@@ -112,9 +112,9 @@ const updateQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmoun
       transaction
     });
     
-    // Check the length of results to ensure that we have at least one entry
-    if (results.length > 0) {
-      const lastHandyman = results[0];       
+    // Check the length of handymanQuoteResponse to ensure that we have at least one entry
+    if (handymanQuoteResponse.length > 0) {
+      const lastHandyman = handymanQuoteResponse[0];       
       // Check the status of the last entry (recent quote response)
       if (lastHandyman.status === 'Quoted') {
         await db.priceQuote.update(

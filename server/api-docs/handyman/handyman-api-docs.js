@@ -28,7 +28,11 @@ const {createSetupIntentsAPIDocs} = require('./docs/create-setup-intents-api-doc
 const {deleteCreditCardDetailsAPIDocs} = require('./docs/delete-credit-card-details-api-docs');
 const {getDashboardDetailsAPIDocs} = require('./docs/get-dashboard-details-api-docs');
 const {createInvoiceDetailsAPIDocs}=require('./docs/create-invoice-details-api-docs');
+<<<<<<< HEAD
 const {createPriceQuoteAPIDocs}=require('./docs/create-price-quote-api-docs');
+=======
+const {updateNotificationStatusAPIDocs} = require('./docs/update-notification-status-api-docs');
+>>>>>>> e1af856d65c2051cd853e99566f3e941aa9fdab0
 const {getSpecificChatAPIDocs} = require('../handyman/docs/get-specific-chat-api-docs');
 const {getAllNotificationsAPIDocs} = require('./docs/get-all-notifictions-api-docs');
 
@@ -64,8 +68,12 @@ const handymanAPIPaths = {
   '/handyman/stripe/setup-intents':createSetupIntentsAPIDocs,
   '/handyman/stripe/credit-card/{credit_card_id}':deleteCreditCardDetailsAPIDocs,
   '/handyman/invoice/{booking_id}':createInvoiceDetailsAPIDocs,
+<<<<<<< HEAD
   '/handyman/quote/{quote_id}':createPriceQuoteAPIDocs,
   '/handyman/dashboard':getDashboardDetailsAPIDocs,
+=======
+  '/handyman/notifications/{notification_id}':updateNotificationStatusAPIDocs,
+>>>>>>> e1af856d65c2051cd853e99566f3e941aa9fdab0
   '/handyman/chat/{booking_id}/{chat_id}':getSpecificChatAPIDocs,
   '/handyman/notifications':getAllNotificationsAPIDocs
 };

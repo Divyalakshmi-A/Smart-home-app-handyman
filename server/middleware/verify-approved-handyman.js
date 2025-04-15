@@ -28,7 +28,6 @@ const verifyApprovedHandyman = async (req, res, next) => {
 
     // Check if the handyman exists and is verified
     const handymanDetail = await db.handymanInfo.findOne({
-      'attributes':['handyman_id', 'email_id', 'status', 'is_verified'],
       'where':{
         'handyman_id':decodedData.handyman_id,
         'email_id':decodedData.email_id,
@@ -37,7 +36,7 @@ const verifyApprovedHandyman = async (req, res, next) => {
     });
 
     if (!handymanDetail) return res.status(404).json({'error':'Handyman not found'});
-    
+
     // Check approval status
     if (handymanDetail.status !== 'Approved') return res.status(403).json({'error':'Your account is not approved yet. Access is restricted to approved users only.'});
 

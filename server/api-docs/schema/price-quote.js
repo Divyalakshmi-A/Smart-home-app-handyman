@@ -37,6 +37,7 @@ const PriceQuoteProps = {
   'country':AddressProps['country'],
   'zip_code':AddressProps['zip_code'],
   'contact_number':AddressProps['contact_number'],
+  'land_mark':AddressProps['land_mark'],
   'alternate_contact_number':AddressProps['alternate_contact_number'],
   'createdAt':{
     'type':'string',

@@ -23,10 +23,10 @@ const {UserInfoSchema} = require('./schema/user-info');
 const {AddressSchema} = require('./schema/address');
 const {HandymanPortfolioSchema} = require('./schema/handyman-portfolio');
 const {HandymanPortfolioMediaSchema}= require('./schema/handyman-portfolio-media');
+const {NotificationSchema} = require('./schema/notification');
 const {HandymanQuotesSchema} = require('./schema/handyman-quote');
 const {HandymanQuoteItemSchema} = require('./schema/handyman-quote-item');
 const {PriceQuoteSchema} = require('./schema/price-quote');
-const {NotificationSchema} = require('./schema/notification');
 const {ChatSchema} = require('./schema/chat');
 const {MessageSchema} = require('./schema/message');
 
@@ -71,11 +71,11 @@ const apiDocs = {
     ...AddressSchema,
     ...HandymanPortfolioSchema,
     ...HandymanPortfolioMediaSchema,
-    ...HandymanQuotesSchema,
     ...HandymanQuoteItemSchema,
-    ...PriceQuoteSchema,
     ...ChatSchema,
     ...MessageSchema,
+    ...HandymanQuotesSchema,
+    ...PriceQuoteSchema,
     ...NotificationSchema
   }
 };
