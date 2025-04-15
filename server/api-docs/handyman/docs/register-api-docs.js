@@ -249,7 +249,7 @@ const registerAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Password and confirm password are not the same || Id proof is required || Invalid service category || Invalid government ID type || Location already exists || Upload PDF or Image files only || License has expired || License issued date is in the future || License expiry date is before issued date || Please upload the license proof document'
+              'example':'Password and confirm password are not the same || Id proof is required || Limit exceeded. Only one Id proof can be uploaded || Limit exceeded. Only one profile picture can be uploaded || Limit exceeded. Only one license file can be uploaded || Invalid service category || Invalid government ID type || Location already exists || Upload PDF or Image files only || License has expired || License issued date is in the future || License expiry date is before issued date || Please upload the license proof document'
             }
           }
         }

@@ -25,6 +25,7 @@ const bodyJSONSchema = {
     'country'
   ],
   'properties':registerationProperties,
+  'additionalProperties':false,
   'if':{
     'properties':{'type':{'const':'Individual'}}
   },
