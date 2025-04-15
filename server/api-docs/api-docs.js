@@ -25,6 +25,7 @@ const {HandymanPortfolioSchema} = require('./schema/handyman-portfolio');
 const {HandymanPortfolioMediaSchema}= require('./schema/handyman-portfolio-media');
 const {NotificationSchema} = require('./schema/notification');
 const {HandymanQuotesSchema} = require('./schema/handyman-quote');
+const {HandymanQuoteItemSchema} = require('./schema/handyman-quote-item');
 const {PriceQuoteSchema} = require('./schema/price-quote');
 const {ChatSchema} = require('./schema/chat');
 const {MessageSchema} = require('./schema/message');
@@ -70,7 +71,7 @@ const apiDocs = {
     ...AddressSchema,
     ...HandymanPortfolioSchema,
     ...HandymanPortfolioMediaSchema,
-    ...NotificationSchema,
+    ...HandymanQuoteItemSchema,
     ...ChatSchema,
     ...MessageSchema,
     ...HandymanQuotesSchema,
