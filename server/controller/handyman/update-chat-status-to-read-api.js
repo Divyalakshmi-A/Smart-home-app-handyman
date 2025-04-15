@@ -37,7 +37,7 @@ const updateChatStatusToReadAPI = async (req, res) => {
     // Update chat status to read using chat_id.
     const response = await handyman.updateChatStatusToRead(chat_id, handyman_id);
 
-    return res.status(200).json({...response});
+    return res.status(response.status).json({'message':response.message});
   } catch (err) {
     if (err?.status) return res.status(err.status).json({'error':err.message});
     else if (err?.message) return res.status(500).json({'error':err.message});
