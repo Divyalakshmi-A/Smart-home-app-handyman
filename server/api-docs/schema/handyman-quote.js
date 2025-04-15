@@ -1,4 +1,4 @@
-const {PriceQuoteProps} = require('../schema/price-quote');
+const {PriceQuoteProps} = require('./price-quotes');
 
 const HandymanQuotesProps = {
   'quote_response_id':{
@@ -37,16 +37,16 @@ const HandymanQuotesProps = {
   },
   'description':{
     'type':'string',
-    'required':true,
+    'required':false,
     'example':'Service cost including materials and labor'
   },
-  'createdAt':{
+  'created_at':{
     'type':'string',
     'format':'date-time',
     'required':true,
     'example':'2025-04-03T10:00:00Z'
   },
-  'updatedAt':{
+  'updated_at':{
     'type':'string',
     'format':'date-time',
     'required':true,
@@ -60,7 +60,7 @@ const HandymanQuotesSchema = {
     'properties':{
       ...HandymanQuotesProps
     },
-    'required':['quote_response_id', 'quote_id', 'handyman_id', 'status', 'duration', 'price_per_hour', 'total_cost', 'valid_until', 'description', 'createdAt', 'updatedAt']
+    'required':['quote_response_id', 'quote_id', 'handyman_id', 'status', 'duration', 'price_per_hour', 'total_cost', 'valid_until']
   }
 };
 
