@@ -40,7 +40,7 @@ const chatWithUser = async(io) => {
      * Event to handle send message from the handyman
      * @param {Object} chatDetails - Object containing chat_id, handyman_id and message
      */
-    socket.on('sendMessage', async (chatDetails) => {
+    socket.on('handymanSendMessage', async (chatDetails) => {
       const {chat_id, handyman_id, message} = chatDetails;
 
       try {
@@ -81,7 +81,7 @@ const chatWithUser = async(io) => {
         socket.emit('successMessage', messageEntry);
         
         // Emit to the room (to the user)
-        socket.to(`chat_${chat_id}`).emit('receiveMessage', messageEntry);
+        io.to(`chat_${chat_id}`).emit('handymanReceiveMessage', messageEntry);
 
         // Count how many clients are in the room
         const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
