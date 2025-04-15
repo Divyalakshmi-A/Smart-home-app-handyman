@@ -1,5 +1,4 @@
 const dbModel = require('../../models/db-connection');
-const utils = require('./encrypt-message');
 const {getPaymentStatus} = require('./get-payment-status');
 const {createNotification} = require('./create-notification');
 const {createMessage} = require('./create-message');
@@ -68,21 +67,15 @@ const chatWithUser = async(io) => {
         // Throw error if chat is not enabled
         if (!chatExist) throw {'message':'Chat details not found', 'status':400};
 
-        // Encrypt message using crypto
-        const encryptedMessage = await utils.encryptMessage(message);
-
-        // Throw error if encryption failed
-        if (!encryptedMessage) throw {'message':'Encryption failed', 'status':500};
-
         // Save the message, sender_id, message, sender_type and read_status
-        const messageEntry = await createMessage(db, chat_id, handyman_id, encryptedMessage);
+        const messageEntry = await createMessage(db, chat_id, handyman_id, message);
 
         // Emit the message back to sender to confirm successful save
         socket.emit('successMessage', messageEntry);
         
         // Emit to the room (to the user)
         io.to(`chat_${chat_id}`).emit('handymanReceiveMessage', messageEntry);
-
+        
         // Count how many clients are in the room
         const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
         const numberOfClients = room ? room.size : 0;
