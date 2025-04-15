@@ -1,4 +1,4 @@
-const {HandymanQuotesProps} = require('./handyman-quote');
+const {HandymanQuotesProps} = require('./price-quotes');
 
 const HandymanQuoteItemProps = {
   'item_id':{
