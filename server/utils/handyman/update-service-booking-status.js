@@ -21,7 +21,7 @@ const updateServiceBookingStatus = async (booking_id, status, db, comment = null
     if (comment !== null) updateInfo.comment = comment;
 
     // Perform the update operation on the booking table
-    await db.booking.update(updateInfo, {
+    const response = await db.booking.update(updateInfo, {
       'where':{booking_id},
       transaction
     });
@@ -32,7 +32,7 @@ const updateServiceBookingStatus = async (booking_id, status, db, comment = null
     // Commit the transaction
     await transaction.commit();
 
-    return true;
+    return response;
   } catch (error) {
     // Rollback the transaction in case of an error
     await transaction.rollback();

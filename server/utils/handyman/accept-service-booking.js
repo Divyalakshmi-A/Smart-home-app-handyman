@@ -31,7 +31,7 @@ const acceptServiceBooking = async (booking_id, serviceDate, status, db, handyma
     // Update the booking status as "Accepted"
     const statusUpdationResponse= await update.updateServiceBookingStatus(booking_id, status, db, null, handyman_id, user_id);
     
-    if (statusUpdationResponse) return {'status':200, 'message':'Service booking accepted successfully'};
+    if (statusUpdationResponse[0] === 1) return {'status':200, 'message':'Service booking accepted successfully'};
     else throw {'status':400, 'message':'Failed to Accept service booking'};
   } catch (error) {
     // eslint-disable-next-line no-console
