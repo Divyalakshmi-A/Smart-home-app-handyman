@@ -19,11 +19,11 @@ const chatWithUser = async(io) => {
      * Each chat room is uniquely identified by chat_id
      * @param {string} chat_id - Unique ID for the chat
      */
-    socket.on('joinChatRoom', async (chat_id) => {
+    socket.on('handymanJoinChatRoom', async (chat_id) => {
       try {
         socket.join(`chat_${chat_id}`);
         socket.emit('handymanSuccessMessage', {
-          'message':`Joined chat room ${chat_id}`
+          'message':`handyman joined chat room ${chat_id}`
         });
       } catch (error) {
         // eslint-disable-next-line no-console
@@ -46,6 +46,15 @@ const chatWithUser = async(io) => {
         // Initialize models
         const db = await dbModel.initializeModels();
 
+        // Check if chat belongs to the handyman or not
+        const chatExist = await db.chat.findOne({
+          'where':{chat_id, handyman_id},
+          'attributes':['user_id', 'booking_id']
+        });
+
+        // Throw error if chat is not enabled
+        if (!chatExist) throw {'message':'Chat details not found', 'status':400};
+
         // Check payment status every time before sending
         const {paymentStatus} = await getPaymentStatus(chat_id, db);
 
@@ -57,15 +66,6 @@ const chatWithUser = async(io) => {
           });
           return;
         }
-
-        // Check if chat belongs to the handyman or not
-        const chatExist = await db.chat.findOne({
-          'where':{chat_id, handyman_id},
-          'attributes':['user_id', 'booking_id']
-        });
-
-        // Throw error if chat is not enabled
-        if (!chatExist) throw {'message':'Chat details not found', 'status':400};
 
         // Save the message, sender_id, message, sender_type and read_status
         const messageEntry = await createMessage(db, chat_id, handyman_id, message);
