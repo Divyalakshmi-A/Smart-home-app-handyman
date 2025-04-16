@@ -1,3 +1,5 @@
+const moment = require('moment');
+
 /**
  * Message creation for a specific chat
  * @param {Object} db - Database instance
@@ -16,7 +18,7 @@ const createMessage = async (db, chat_id, handyman_id, message) => {
       'message':message,
       'sender_type':'handyman',
       'read_status':'Unread',
-      'createdAt':new Date().toISOString()
+      'createdAt':moment.utc().toDate()
     });
 
     // Throw error if message entry is not created
