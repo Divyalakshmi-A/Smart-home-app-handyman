@@ -23,7 +23,7 @@ const chatWithUser = async(io) => {
       try {
         socket.join(`chat_${chat_id}`);
         socket.emit('handymanSuccessMessage', {
-          'message':`handyman joined chat room ${chat_id}`
+          'message':`Handyman joined chat room ${chat_id}`
         });
       } catch (error) {
         // eslint-disable-next-line no-console
