@@ -76,11 +76,13 @@ const getSpecificChat = async (booking_id, chat_id, handyman_id) => {
     const first_name = chatWithMessages[0]['user.first_name'] || '';
     const last_name = chatWithMessages[0]['user.last_name'] || '';
   
-    // Initialize the empty array.
+    // Initialize the empty array
     const formattedMessages = [];
 
-    // Format and decrypt messages
+    // Format the message details
     for (const msg of chatWithMessages) {
+      // If message is not found the continue can skip for loop to continue further process.
+      if (!msg['message.message_id']) continue; 
     
       // Push the formatted message details into the array
       formattedMessages.push({
