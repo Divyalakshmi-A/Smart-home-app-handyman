@@ -64,6 +64,13 @@ const priceQuoteModel = (sequelize, DataTypes) => {
       'type':DataTypes.STRING,
       'allowNull':false
     },
+    'land_mark':{
+      'type':DataTypes.STRING,
+      'allowNull':true,
+      'validate':{
+        'len':[0, 255]
+      }
+    },
     'contact_number':{
       'type':DataTypes.STRING,
       'allowNull':false

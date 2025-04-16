@@ -1,5 +1,4 @@
 const dbModel = require('../../models/db-connection');
-const utils = require('./encrypt-message');
 const {getPaymentStatus} = require('./get-payment-status');
 const {createNotification} = require('./create-notification');
 const {createMessage} = require('./create-message');
@@ -20,16 +19,16 @@ const chatWithUser = async(io) => {
      * Each chat room is uniquely identified by chat_id
      * @param {string} chat_id - Unique ID for the chat
      */
-    socket.on('joinChatRoom', async (chat_id) => {
+    socket.on('handymanJoinChatRoom', async (chat_id) => {
       try {
         socket.join(`chat_${chat_id}`);
-        socket.emit('successMessage', {
-          'message':`Joined chat room ${chat_id}`
+        socket.emit('handymanSuccessMessage', {
+          'message':`Handyman joined chat room ${chat_id}`
         });
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Error joining chat room:', error);
-        socket.emit('errorMessage', {
+        socket.emit('handymanErrorMessage', {
           'message':'Failed to join chat room',
           'status':500
         });
@@ -40,24 +39,12 @@ const chatWithUser = async(io) => {
      * Event to handle send message from the handyman
      * @param {Object} chatDetails - Object containing chat_id, handyman_id and message
      */
-    socket.on('sendMessage', async (chatDetails) => {
+    socket.on('handymanSendMessage', async (chatDetails) => {
       const {chat_id, handyman_id, message} = chatDetails;
 
       try {
         // Initialize models
         const db = await dbModel.initializeModels();
-
-        // Check payment status every time before sending
-        const {paymentStatus} = await getPaymentStatus(chat_id, db);
-
-        // Throw error if payment is confirmed
-        if (paymentStatus === 'Confirmed') {
-          socket.emit('errorMessage', {
-            'message':'Chat is disabled cannot send message.',
-            'status':400
-          });
-          return;
-        }
 
         // Check if chat belongs to the handyman or not
         const chatExist = await db.chat.findOne({
@@ -68,21 +55,27 @@ const chatWithUser = async(io) => {
         // Throw error if chat is not enabled
         if (!chatExist) throw {'message':'Chat details not found', 'status':400};
 
-        // Encrypt message using crypto
-        const encryptedMessage = await utils.encryptMessage(message);
+        // Check payment status every time before sending
+        const {paymentStatus} = await getPaymentStatus(chat_id, db);
 
-        // Throw error if encryption failed
-        if (!encryptedMessage) throw {'message':'Encryption failed', 'status':500};
+        // Throw error if payment is confirmed
+        if (paymentStatus === 'Confirmed') {
+          socket.emit('handymanErrorMessage', {
+            'message':'Chat is disabled cannot send message.',
+            'status':400
+          });
+          return;
+        }
 
         // Save the message, sender_id, message, sender_type and read_status
-        const messageEntry = await createMessage(db, chat_id, handyman_id, encryptedMessage);
+        const messageEntry = await createMessage(db, chat_id, handyman_id, message);
 
         // Emit the message back to sender to confirm successful save
-        socket.emit('successMessage', messageEntry);
+        socket.emit('handymanSuccessMessage', messageEntry);
         
         // Emit to the room (to the user)
-        socket.to(`chat_${chat_id}`).emit('receiveMessage', messageEntry);
-
+        io.to(`chat_${chat_id}`).emit('handymanReceiveMessage', messageEntry);
+        
         // Count how many clients are in the room
         const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
         const numberOfClients = room ? room.size : 0;
@@ -93,7 +86,7 @@ const chatWithUser = async(io) => {
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('Error sending message:', err);
-        socket.emit('errorMessage', {
+        socket.emit('handymanErrorMessage', {
           'message':err.message || 'Something went wrong',
           'status':err.status || 500
         });
