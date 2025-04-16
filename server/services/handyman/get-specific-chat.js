@@ -76,7 +76,7 @@ const getSpecificChat = async (booking_id, chat_id, handyman_id) => {
     const first_name = chatWithMessages[0]['user.first_name'] || '';
     const last_name = chatWithMessages[0]['user.last_name'] || '';
   
-    // Initialize the empty array.
+    // Initialize the empty array
     const formattedMessages = [];
 
     // Format the message details
