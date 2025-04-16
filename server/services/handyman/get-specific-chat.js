@@ -79,7 +79,7 @@ const getSpecificChat = async (booking_id, chat_id, handyman_id) => {
     // Initialize the empty array.
     const formattedMessages = [];
 
-    // Format messages details
+    // Format the message details
     for (const msg of chatWithMessages) {
       // If message is not found the continue can skip for loop to continue further process.
       if (!msg['message.message_id']) continue; 
