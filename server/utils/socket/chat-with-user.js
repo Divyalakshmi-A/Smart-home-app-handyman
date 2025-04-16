@@ -1,5 +1,4 @@
 const dbModel = require('../../models/db-connection');
-const utils = require('./encrypt-message');
 const {getPaymentStatus} = require('./get-payment-status');
 const {createNotification} = require('./create-notification');
 const {createMessage} = require('./create-message');
@@ -23,13 +22,13 @@ const chatWithUser = async(io) => {
     socket.on('joinChatRoom', async (chat_id) => {
       try {
         socket.join(`chat_${chat_id}`);
-        socket.emit('successMessage', {
+        socket.emit('handymanSuccessMessage', {
           'message':`Joined chat room ${chat_id}`
         });
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Error joining chat room:', error);
-        socket.emit('errorMessage', {
+        socket.emit('handymanErrorMessage', {
           'message':'Failed to join chat room',
           'status':500
         });
@@ -52,7 +51,7 @@ const chatWithUser = async(io) => {
 
         // Throw error if payment is confirmed
         if (paymentStatus === 'Confirmed') {
-          socket.emit('errorMessage', {
+          socket.emit('handymanErrorMessage', {
             'message':'Chat is disabled cannot send message.',
             'status':400
           });
@@ -68,21 +67,15 @@ const chatWithUser = async(io) => {
         // Throw error if chat is not enabled
         if (!chatExist) throw {'message':'Chat details not found', 'status':400};
 
-        // Encrypt message using crypto
-        const encryptedMessage = await utils.encryptMessage(message);
-
-        // Throw error if encryption failed
-        if (!encryptedMessage) throw {'message':'Encryption failed', 'status':500};
-
         // Save the message, sender_id, message, sender_type and read_status
-        const messageEntry = await createMessage(db, chat_id, handyman_id, encryptedMessage);
+        const messageEntry = await createMessage(db, chat_id, handyman_id, message);
 
         // Emit the message back to sender to confirm successful save
-        socket.emit('successMessage', messageEntry);
+        socket.emit('handymanSuccessMessage', messageEntry);
         
         // Emit to the room (to the user)
         io.to(`chat_${chat_id}`).emit('handymanReceiveMessage', messageEntry);
-
+        
         // Count how many clients are in the room
         const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
         const numberOfClients = room ? room.size : 0;
@@ -93,7 +86,7 @@ const chatWithUser = async(io) => {
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('Error sending message:', err);
-        socket.emit('errorMessage', {
+        socket.emit('handymanErrorMessage', {
           'message':err.message || 'Something went wrong',
           'status':err.status || 500
         });
