@@ -1,11 +1,23 @@
 const sinon = require('sinon');
+const jwt = require('jsonwebtoken');
+
 const decodeTokenUtils = require('../../utils/common/decode-token');
 
 const sandbox = sinon.createSandbox();
 
-const tokenWithAdminRole = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZG1pbl9pZCI6MywiZW1haWxfaWQiOiJiaG9vcGVzaGt1bWFyLnRAa2FhdmlhbnN5cy5jb20iLCJyb2xlIjoiQWRtaW4iLCJpYXQiOjE3NDQzNDc0NTJ9.UL8W0zzXUfBCeqgK0bdqXSPr-bfrmo2LlkagFeuCXm0';
+const jwtSecretTest = 'Testing';
+const dummyDecodedData = {
+  'admin_id':3,
+  'email_id':'bhoopeshkumar.t@kaaviansys.com',
+  'role':'Admin'
+};
 
+let stubbedToken;
 describe('Decode token', () => {
+  beforeEach(() => {
+    process.env.JWT_SECRET = 'Testing';
+    stubbedToken = jwt.sign(dummyDecodedData, jwtSecretTest);
+  });
   afterEach(() => {
     sandbox.restore();
   });
@@ -35,7 +47,7 @@ describe('Decode token', () => {
 
   it('should return decoded data', async () => {
 
-    const headerData = {'authorization':`Bearer ${tokenWithAdminRole}`};
+    const headerData = {'authorization':`Bearer ${stubbedToken}`};
 
     const value = await decodeTokenUtils.decodeToken(headerData);
 
