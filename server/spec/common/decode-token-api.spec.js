@@ -8,7 +8,6 @@ const adminInfo = require('../../utils/admin/get-admin-info-by-id');
 
 const sandbox = sinon.createSandbox();
 
-const jwtSecretTest = 'Testing';
 const dummyDecodedDataWithRole = {
   'admin_id':3,
   'email_id':'bhoopeshkumar.t@kaaviansys.com',
@@ -33,14 +32,10 @@ const dummyAdminData = {
 };
 
 let responseData;
-let tokenWithAdminRole;
-let tokenWithNoRole;
 describe('Decode Token API', () => {
   beforeEach(() => {
     process.env.JWT_SECRET = 'Testing';
     responseData = {'json':sandbox.stub(), 'status':sandbox.stub().returnsThis()};
-    tokenWithAdminRole = jwt.sign(dummyDecodedDataWithRole, jwtSecretTest);
-    tokenWithNoRole = jwt.sign(dummyDecodedDataWithOutRole, jwtSecretTest);
   });
   afterEach(() => {
     sandbox.restore();
@@ -72,6 +67,7 @@ describe('Decode Token API', () => {
 
   it('should send unauthorized access (token with no role) as 403 error response', async () => {
 
+    const tokenWithNoRole = jwt.sign(dummyDecodedDataWithOutRole, process.env.JWT_SECRET);
     const requestData = {'headers':{'authorization':`Bearer ${tokenWithNoRole}`}};
 
     await decodeTokenAPI.decodeTokenAPI(requestData, responseData);
@@ -82,7 +78,9 @@ describe('Decode Token API', () => {
     sinon.assert.calledWith(responseData.json, {'error':'Unauthorized access'});
   });
 
-  it('should send unauthorized access (token with role but data not available in database) as 403 error response', async () => {
+  it('should send unauthorized access (token with role but user not available in database) as 403 error response', async () => {
+
+    const tokenWithAdminRole = jwt.sign(dummyDecodedDataWithRole, process.env.JWT_SECRET);
 
     sandbox.stub(decodeTokenUtils, 'decodeToken').returns(dummyDecodedData);
     sandbox.stub(adminInfo, 'getAdminInfoById').returns(null);

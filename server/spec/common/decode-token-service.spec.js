@@ -6,7 +6,6 @@ const adminInfo = require('../../utils/admin/get-admin-info-by-id');
 
 const sandbox = sinon.createSandbox();
 
-const jwtSecretTest = 'Testing';
 const dummyDecodedDataWithRole = {
   'admin_id':3,
   'email_id':'bhoopeshkumar.t@kaaviansys.com',
@@ -24,13 +23,9 @@ const dummyAdminData = {
   'updatedAt':'2025-04-01T04:17:12.017Z'
 };
 
-let tokenWithAdminRole;
-let tokenWithNoRole;
 describe('Decode token service', () => {
   beforeEach(() => {
     process.env.JWT_SECRET = 'Testing';
-    tokenWithAdminRole = jwt.sign(dummyDecodedDataWithRole, jwtSecretTest);
-    tokenWithNoRole = jwt.sign(dummyDecodedDataWithOutRole, jwtSecretTest);
   });
   afterEach(() => {
     sandbox.restore();
@@ -62,6 +57,8 @@ describe('Decode token service', () => {
 
   it('should throw unauthorized access (token with no role) error', async () => {
 
+    const tokenWithNoRole = jwt.sign(dummyDecodedDataWithOutRole, process.env.JWT_SECRET);
+
     const headerData = {'authorization':`Bearer ${tokenWithNoRole}`};
 
     try {
@@ -74,6 +71,7 @@ describe('Decode token service', () => {
 
   it('should throw unauthorized access (token with role as Admin and dose not exist in database) error', async () => {
 
+    const tokenWithAdminRole = jwt.sign(dummyDecodedDataWithRole, process.env.JWT_SECRET);
     sandbox.stub(adminInfo, 'getAdminInfoById').returns(null);
 
     const headerData = {'authorization':`Bearer ${tokenWithAdminRole}`};
@@ -88,6 +86,7 @@ describe('Decode token service', () => {
 
   it('should return verification success message , valid status and role', async () => {
 
+    const tokenWithAdminRole = jwt.sign(dummyDecodedDataWithRole, process.env.JWT_SECRET);
     sandbox.stub(adminInfo, 'getAdminInfoById').returns(dummyAdminData);
 
     const headerData = {'authorization':`Bearer ${tokenWithAdminRole}`};

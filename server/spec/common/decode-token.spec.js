@@ -5,18 +5,15 @@ const decodeTokenUtils = require('../../utils/common/decode-token');
 
 const sandbox = sinon.createSandbox();
 
-const jwtSecretTest = 'Testing';
 const dummyDecodedData = {
   'admin_id':3,
   'email_id':'bhoopeshkumar.t@kaaviansys.com',
   'role':'Admin'
 };
 
-let stubbedToken;
 describe('Decode token', () => {
   beforeEach(() => {
     process.env.JWT_SECRET = 'Testing';
-    stubbedToken = jwt.sign(dummyDecodedData, jwtSecretTest);
   });
   afterEach(() => {
     sandbox.restore();
@@ -46,6 +43,8 @@ describe('Decode token', () => {
   });
 
   it('should return decoded data', async () => {
+
+    const stubbedToken = jwt.sign(dummyDecodedData, process.env.JWT_SECRET);
 
     const headerData = {'authorization':`Bearer ${stubbedToken}`};
 

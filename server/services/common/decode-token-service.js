@@ -27,7 +27,7 @@ const decodeTokenService = async (headers) => {
       if (!adminData) {
         const adminDataError = new Error('Unauthorized access');
         adminDataError.status = 403;
-        adminDataError.name = 'Forbidden';
+        adminDataError.name = 'DecodeTokenServiceError';
         throw adminDataError;
       }
       return {
@@ -40,7 +40,7 @@ const decodeTokenService = async (headers) => {
       // Throwing error if the no role is found in the token
       const adminDataError = new Error('Unauthorized access');
       adminDataError.status = 403;
-      adminDataError.name = 'Forbidden';
+      adminDataError.name = 'DecodeTokenServiceError';
       throw adminDataError;
     }
 

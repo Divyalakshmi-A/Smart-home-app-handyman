@@ -3,7 +3,8 @@ const model = require('../../models/db-connection');
 /**
  * Get admin details from data base from email_id and admin_id
  * 
- * @param {Object} decodedData 
+ * @param {String} admin_id 
+ * @param {String} email_id 
  * @returns {Object} admin details or null
  */
 const getAdminInfoById = async (admin_id, email_id) => {
