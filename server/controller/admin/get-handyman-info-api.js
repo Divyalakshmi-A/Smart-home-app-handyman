@@ -75,8 +75,10 @@ const queryDataJSONSchema = {
 const getHandymanInfoAPI = async (req, res) => {
   try {
 
+    // AJV validation
     ajvMethod.ajvValidation(req.query, queryDataJSONSchema);
 
+    // Get handyman info with/without using additional filter option
     const response = await service.getHandymanInfoService(req.query);
     
     return res.status(200).json({...response});

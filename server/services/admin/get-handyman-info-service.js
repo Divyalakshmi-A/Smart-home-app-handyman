@@ -6,19 +6,16 @@ const model = require('../../models/db-connection');
  * If no query is added get all handyman data.
  * If query is added then get data based on :-
  * Example :-
- * - Top : (/?top=100)
- * - Sort : (/?sort=["handyman_id"])
- * - search(filter) : (/?search="joe")
- * - isVerified : (?/isVerified=true)
- * - status : (?/status=["Pending"])
- * - Limit : (/?limit=[0, 20])
- * - Select : (/?select=["email_id"])
- * Explanation :-
- * - Top (gets first 100 data)
- * - Sort (sort according to the given element)
- * - Filter (handyman_id, email_id, status, is_verified, first/last name, contact/alt_contact number)
- * - Limit (get data between given limit)
- * - Select (get data of a given elements)
+ * - Top : (/?top=100 - gets first 100 data)
+ * - Sort : (/?sort=["handyman_id"] - sort according to the given element)
+ * - search(filter) : (/?search="joe" - search similar value from multiple element)
+ * - isVerified : (?/isVerified=true - filter option to get data where isVerified is true/false)
+ * - status : (?/status=["Pending"] - filter option to get data based on provided status)
+ * - Limit : (/?limit=[0, 20] - gets data between give value from 0 - to 20)
+ * - Select : (/?select=["email_id"] - filter to get only provided elements data)
+ * Multiple option can be stacked on each other to get desired data :-
+ * Example :-
+ * - (/?status=["Pending"]&select=["email_id", "handyman_id", "first_name"])
  * 
  * @param {Object} query 
  * @returns {Promise<Object>} handyman data
@@ -27,12 +24,22 @@ const model = require('../../models/db-connection');
 const getHandymanInfoService = async (query) => {
   try {
     
+    // Initializing model
     const db = await model.initializeModels();
 
+    // Object to hold where conditions (where)
     let whereClause = {};
+
+    // Array that holds element (order)
     let sort = [];
+
+    // Array that holds attributes of elements name (attribute)
     let attributes = undefined;
+
+    // Enum value for status
     const validStatus = ['Pending', 'Approved', 'Rejected'];
+
+    // Acceptable value for select & sort
     const validSelectableElement = [
       'email_id', 'handyman_id', 'first_name', 'last_name', 'contact_number',
       'alternate_contact_number', 'is_verified', 'status', 'comment', 'profile_picture_path',
@@ -106,7 +113,7 @@ const getHandymanInfoService = async (query) => {
       if (isNaN(parsedTop)){
         const invalidValueError = new Error('Top values must be in number.');
         invalidValueError.status = 400;
-        invalidValueError.name = 'Bad request';
+        invalidValueError.name = 'GetHandymanInfoServiceError';
         throw invalidValueError;
       }
       whereClause.handyman_id = {
@@ -120,7 +127,7 @@ const getHandymanInfoService = async (query) => {
       if (parsedLimit[0] > parsedLimit[1]) {
         const invalidValueError = new Error('limit[0] cannot be higher than limit[1].');
         invalidValueError.status = 400;
-        invalidValueError.name = 'Bad request';
+        invalidValueError.name = 'GetHandymanInfoServiceError';
         throw invalidValueError;
       }
       whereClause.handyman_id = {
@@ -134,7 +141,7 @@ const getHandymanInfoService = async (query) => {
       if (typeof(parsedIsVerified) !== 'boolean'){
         const invalidValueError = new Error('Only true/false is allowed.');
         invalidValueError.status = 400;
-        invalidValueError.name = 'Bad request';
+        invalidValueError.name = 'GetHandymanInfoServiceError';
         throw invalidValueError;
       }
       whereClause.is_verified = parsedIsVerified;
@@ -147,7 +154,7 @@ const getHandymanInfoService = async (query) => {
         if (!validStatus.includes(element)) {
           const invalidValueError = new Error('Only valid status like Pending, Approved and Rejected are allowed.');
           invalidValueError.status = 400;
-          invalidValueError.name = 'Bad request';
+          invalidValueError.name = 'GetHandymanInfoServiceError';
           throw invalidValueError;
         }
       });
@@ -162,7 +169,7 @@ const getHandymanInfoService = async (query) => {
         if (!validSelectableElement.includes(element)) {
           const invalidValueError = new Error('Only handymanInfo elements are allowed.');
           invalidValueError.status = 400;
-          invalidValueError.name = 'Bad request';
+          invalidValueError.name = 'GetHandymanInfoServiceError';
           throw invalidValueError;
         }
       });
@@ -176,7 +183,7 @@ const getHandymanInfoService = async (query) => {
         if (!validSortElement.includes(element)) {
           const invalidValueError = new Error('Invalid element has been given.');
           invalidValueError.status = 400;
-          invalidValueError.name = 'Bad request';
+          invalidValueError.name = 'GetHandymanInfoServiceError';
           throw invalidValueError;
         }
       });
@@ -198,7 +205,7 @@ const getHandymanInfoService = async (query) => {
     if (!handymanData.length > 0) {
       const notFoundError = new Error('Handyman not found.');
       notFoundError.status = 404;
-      notFoundError.name = 'Not Found';
+      notFoundError.name = 'GetHandymanInfoServiceError';
       throw notFoundError;
     } else return {'handyman_info':handymanData};
   } catch (error) {

@@ -23,7 +23,7 @@ describe('Get handyman info Admin API', () => {
 
     const invalidValueError = new Error('Only handymanInfo elements are allowed.');
     invalidValueError.status = 400;
-    invalidValueError.name = 'Bad request';
+    invalidValueError.name = 'GetHandymanInfoServiceError';
     
     sandbox.stub(ajvValidation, 'ajvValidation').returns({'status':200, 'error':null});
     sandbox.stub(handymanInfoService, 'getHandymanInfoService').throws(invalidValueError);
