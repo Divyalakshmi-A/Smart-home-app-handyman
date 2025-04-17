@@ -16,7 +16,7 @@ const getAllServiceRequestQuery = (status) => {
       SELECT 
         b.booking_id, b.user_id, b.service_id, b.address_line1, b.address_line2, b.address_city,
         b.country, b.zip_code, b.contact_number, b.alternate_contact_number, b.service_date,
-        b.booking_status, b.description,
+        b.booking_status, b.description, b.title, b.land_mark,
         u.first_name, u.last_name,
         hp.base_charge, hp.base_charge_type,
         array_agg(DISTINCT sc.category) AS service_names,
@@ -58,10 +58,12 @@ const getAllServiceRequestQuery = (status) => {
       GROUP BY 
         b.booking_id, b.user_id, b.service_id, b.address_line1, b.address_line2, b.address_city,
         b.country, b.zip_code, b.contact_number, b.alternate_contact_number,
-        b.booking_status, b.description,
+        b.booking_status, b.description, b.title, b.land_mark,
         u.first_name, u.last_name,
         hp.base_charge, hp.base_charge_type,
-        i.invoice_id, i.duration, i.price_per_hour, i.tax, i.total_amount, i.payment_status;`;
+        i.invoice_id, i.duration, i.price_per_hour, i.tax, i.total_amount, i.payment_status
+      ORDER BY b.booking_id DESC;`;
+      
     return query;
   } catch (err) {
     throw err;
