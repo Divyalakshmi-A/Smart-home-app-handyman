@@ -18,7 +18,7 @@ const decodeToken = (headers) => {
     if (!authHeader){
       const authError = new Error('Authorization header missing');
       authError.status = 401;
-      authError.name = 'AuthorizationHeaderMissing';
+      authError.name = 'DecodeTokenError';
       throw authError;
     }
 
@@ -27,7 +27,7 @@ const decodeToken = (headers) => {
     if (!token){
       const tokenMissingError = new Error('Token missing');
       tokenMissingError.status = 401;
-      tokenMissingError.name = 'TokenMissing';
+      tokenMissingError.name = 'DecodeTokenError';
       throw tokenMissingError;
     }
 
