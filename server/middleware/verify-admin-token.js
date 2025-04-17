@@ -26,12 +26,12 @@ const verifyAdminToken = async (req, res, next) => {
     // Verify token
     const decodedData = jwt.verify(token, SECRET_KEY);
 
-    if (decodedData?.role !== 'Admin') return res.status(401).json({'error':'Unauthorized access'});
+    if (decodedData?.role !== 'Admin') return res.status(403).json({'error':'Unauthorized access'});
 
     // Check if admin data exists in the database
     const adminDetail = admin.getAdminInfoById(decodedData?.admin_id, decodedData?.email_id);
 
-    if (!adminDetail) return res.status(401).json({'error':'Unauthorized access'});
+    if (!adminDetail) return res.status(403).json({'error':'Unauthorized access'});
 
     // Pass the admin details to the request
     req.admin = adminDetail;
