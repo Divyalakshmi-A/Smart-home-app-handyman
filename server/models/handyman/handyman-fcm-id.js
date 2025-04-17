@@ -18,8 +18,7 @@ const handymanFcmIdModel = (sequelize, DataTypes) => {
     },
     'fcm_id':{
       'type':DataTypes.TEXT,
-      'allowNull':false,
-      'unique':true
+      'allowNull':false
     }
   }, {
     'tableName':'handyman_fcm_ids',
