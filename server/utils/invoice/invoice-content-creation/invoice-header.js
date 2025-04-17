@@ -19,8 +19,8 @@ const generateHeader = (doc, booking_id, invoice_id) => {
      * Header Section
      * Includes the logo, company name, invoice number, and date.
      */
-    doc.image(logoPath, 50, 45, {'width':40}); 
-    doc.fontSize(15).fillColor(style.primaryColor).text(`${process.env.COMPANY_NAME}`, 110, 50, {'align':'left'});
+    doc.image(logoPath, 40, 10, {'width':100}); 
+    doc.fontSize(15).fillColor(style.primaryColor).text(`${process.env.COMPANY_NAME}`, 130, 50, {'align':'left'});
     doc.fontSize(15).fillColor(style.primaryColor).text('INVOICE', 110, 40, {'align':'right'});
     doc.fontSize(style.secondaryFontSize).fillColor(style.primaryColor).text(`${process.env.COMPANY_EMAIL}`, {'align':'right'});
     doc.fontSize(style.secondaryFontSize).fillColor(style.primaryColor).text(`#invoice${invoice_id || ''}`, 110, 80, {'align':'right'})

@@ -117,6 +117,7 @@ const generateTable = async (doc, storedInvoiceDetails, invoiceItemsDetails) => 
       : []; 
 
     // Service summary table passing the service data, x position, y position, column widths, and key mapping
+    doc.moveDown(0.2);
     drawTable(doc, ['Duration', 'Base Rate', 'Total'], serviceData, 50, doc.y - 15, [250, 150, 100], {
       'Duration':'duration',
       'Base Rate':'baseRate',
@@ -142,6 +143,7 @@ const generateTable = async (doc, storedInvoiceDetails, invoiceItemsDetails) => 
       : []; 
 
     // Item summary table passing the item data, x position, y position, column widths, and key mapping
+    doc.moveDown(0.2);
     drawTable(doc, ['Item', 'Qty', 'Unit Cost', 'Total'], itemData, 50, doc.y - 15, [300, 60, 60, 80], {
       'Item':'item',
       'Qty':'qty',
