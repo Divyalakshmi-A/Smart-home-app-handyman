@@ -12,18 +12,27 @@ const properties = {
     'title':'Title',
     'type':'string',
     'examples':['HVAC service'],
-    'minLength':1,
+    'minLength':3,
     'maxLength':50
   },
   'description':{
     'title':'Description',
     'type':'string',
-    'minLength':1,
-    'maxLength':255
+    'minLength':3,
+    'maxLength':500
+  },
+  'removedMediaIds':{
+    'title':'Removed Media IDs',
+    'type':'array',
+    'items':{
+      'type':'string',
+      'pattern':'^[0-9]+$'
+    },
+    'examples':['1', '2']
   },
   'file':{
     '$id':'#root/file',
-    'type':'object',
+    'type':'array',
     'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
     'additionalProperties':false,
     'properties':{
@@ -86,22 +95,18 @@ const createOrUpdatePortfolioAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;
     const portfolioDetails = req.body;
-    const file = req.files?.[0] || null;
+    const file = req.files || [];
+    const removedMediaIds = portfolioDetails.removedMediaIds;
 
     // Limit the number of files to be uploaded
-    if (req.files?.length > 1) throw {'message':'Limit exceeded. Only one portfolio file can be uploaded', 'status':400};
-
-    // If file is not present, remove it from validation to avoid errors
-    const validationData = {...portfolioDetails};
-
-    if (file) validationData.file = file; 
+    if (req.files?.length > 10) throw {'message':'Limit exceeded. Only ten portfolio file can be uploaded', 'status':400};
 
     // Validate the request body using AJV and the defined JSON Schema
-    ajvMethod.ajvValidation(validationData, bodyJSONSchema);
+    ajvMethod.ajvValidation({...portfolioDetails, removedMediaIds, file}, bodyJSONSchema);
 
     // Call the function to create or update handyman portfolio details
-    const response = await handyman.createOrUpdatePortfolio(handyman_id, portfolioDetails, file);
-     
+    const response = await handyman.createOrUpdatePortfolio(handyman_id, portfolioDetails, file, removedMediaIds);
+    
     return res.status(200).json({...response});
   } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});

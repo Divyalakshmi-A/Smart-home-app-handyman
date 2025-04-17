@@ -20,7 +20,7 @@ const generateFooter = async (doc, totalItemCost, totalDurationPrice, totalAmoun
     // doc y means from the current position of the doc it will move down
     doc.y-= 30;
 
-    // Right side: Subtotal, Tax, and Total
+    // Right side: Item total, Service total, Total
     doc.moveDown(2);
     doc.fontSize(style.secondaryFontSize)
       .text('Item Total', labelX-27, doc.y)
@@ -46,7 +46,7 @@ const generateFooter = async (doc, totalItemCost, totalDurationPrice, totalAmoun
       .text('Thank you for your business.', 50, doc.y+50, {'bold':false});
   } catch (error){
     // eslint-disable-next-line no-console
-    console.log('Error in generateFooter', error);
+    console.log('Error while generating footer section', error);
     throw error;
   }
 };

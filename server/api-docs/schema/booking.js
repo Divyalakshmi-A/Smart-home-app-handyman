@@ -20,13 +20,14 @@ const BookingProps = {
   'zip_code':AddressProps['postal_code'],
   'contact_number':UserInfoProps['contact_number'],
   'alternate_contact_number':UserInfoProps['alternate_number'],
+  'land_mark':AddressProps['land_mark'],
   'service_date':{
     'type':'string',
     'format':'date',
     'required':true,
     'example':'2025-02-18'
   },
-  'created_at':{
+  'createdAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
@@ -37,7 +38,7 @@ const BookingProps = {
     'required':false,
     'nullable':true
   },
-  'updated_at':{
+  'updatedAt':{
     'type':'string',
     'format':'date-time',
     'required':true,
@@ -45,7 +46,7 @@ const BookingProps = {
   },
   'description':{
     'type':'string',
-    'required':false,
+    'required':true,
     'nullable':true
   },
   'booking_status':{
@@ -57,6 +58,11 @@ const BookingProps = {
     'type':'string',
     'required':true,
     'example':'Network & Connectivity'
+  },
+  'title':{
+    'type':'string',
+    'required':true,
+    'example':'Ac installation'
   }
 };
   
@@ -79,10 +85,11 @@ const BookingSchema = {
       'zip_code',
       'contact_number',
       'service_date',
-      'created_at',
-      'updated_at',
+      'createdAt',
+      'updatedAt',
       'booking_status',
-      'service_name'
+      'service_name',
+      'title'
     ]
   }
 };

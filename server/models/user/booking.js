@@ -64,16 +64,24 @@ const bookingModel = (sequelize, DataTypes) => {
       'type':DataTypes.STRING,
       'allowNull':true
     },
-    'description':{
+    'land_mark':{
       'type':DataTypes.STRING,
       'allowNull':true
+    },
+    'title':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
+    'description':{
+      'type':DataTypes.TEXT,
+      'allowNull':false
     },
     'service_date':{
       'type':DataTypes.DATEONLY,
       'allowNull':false
     },
     'booking_status':{
-      'type':DataTypes.ENUM('Pending', 'Accepted', 'Rejected', 'Completed', 'Cancelled'),
+      'type':DataTypes.ENUM('Pending', 'Accepted', 'Rejected', 'Completed', 'Cancelled', 'Expired'),
       'allowNull':false,
       'default':'Pending'
     },

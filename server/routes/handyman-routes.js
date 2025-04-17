@@ -28,8 +28,14 @@ const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-inten
 const {verifyApprovedHandyman} = require('../middleware/verify-approved-handyman');
 const {getCreditCardDetailsAPI} = require('../controller/stripe/get-credit-card-details-api');
 const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit-card-details-api');
+const {getDashboardDetailsAPI} = require('../controller/handyman/get-dashboard-details-api');
 const {createInvoiceDetailsAPI} = require('../controller/handyman/create-invoice-details-api');
 const {sendOtpAPI} = require('../controller/common/send-otp-api');
+const {createPriceQuoteDetailsAPI}= require('../controller/handyman/create-price-quote-api');
+const {updateNotificationStatusAPI} = require('../controller/handyman/update-notification-status-api');
+const {getSpecificChatAPI} = require('../controller/handyman/get-specific-chat-api');
+const {getAllNotificationsAPI} = require('../controller/handyman/get-all-notifications-api');
+const {updateChatStatusToReadAPI} = require('../controller/handyman/update-chat-status-to-read-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -107,12 +113,30 @@ const handymanRoutes = (app) => {
   // Get space documents API
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
 
+  // Get dashboard details
+  app.get('/api/handyman/dashboard', verifyApprovedHandyman, getDashboardDetailsAPI);
+
   // Create invoice details API
   app.post('/api/handyman/invoice/:booking_id', verifyToken, createInvoiceDetailsAPI);
 
   // Get specific Booking details of handyman
   app.get('/api/handyman/bookings/:booking_id', verifyApprovedHandyman, getSpecificBookingDetailsAPI);
+
+  // Create quote details API
+  app.post('/api/handyman/quote/:quote_id', verifyApprovedHandyman, createPriceQuoteDetailsAPI);
   
+  // Update handyman notification status API
+  app.put('/api/handyman/notifications/:notification_id', verifyApprovedHandyman, updateNotificationStatusAPI);
+  
+  // Get all notifications API
+  app.get('/api/handyman/notifications', verifyToken, getAllNotificationsAPI);
+
+  // Get specific chat details API
+  app.get('/api/handyman/chat/:booking_id/:chat_id', verifyApprovedHandyman, getSpecificChatAPI);
+
+  // Update chat status to read API
+  app.put('/api/handyman/read-status/:chat_id', verifyApprovedHandyman, updateChatStatusToReadAPI);
+
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details

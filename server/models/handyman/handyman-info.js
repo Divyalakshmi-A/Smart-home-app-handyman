@@ -74,12 +74,8 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'about_me':{
-      'type':DataTypes.STRING,
+      'type':DataTypes.TEXT,
       'allowNull':false
-    },
-    'fcm_id':{
-      'type':DataTypes.STRING,
-      'allowNull':true
     },
     'type':{
       'type':DataTypes.ENUM('Individual', 'Business'),

@@ -57,7 +57,7 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     const {totalAmount, totalDurationPrice, totalItemCost, pricePerHour, duration} = utils.calculateTotalAmount(invoiceDetails, invoiceItems);
 
     // Store invoice details in the database
-    const storedInvoiceDetails = await utils.storeInvoiceDetails(invoiceDetails, booking_id, totalAmount, pricePerHour, duration, db, transaction);
+    const storedInvoiceDetails = await utils.storeInvoiceDetails(booking_id, totalAmount, pricePerHour, duration, db, transaction);
 
     // Extract invoice_id from invoiceDetailsInfo
     const invoice_id = storedInvoiceDetails.invoice_id;

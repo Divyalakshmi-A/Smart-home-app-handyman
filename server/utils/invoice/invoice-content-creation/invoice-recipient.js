@@ -5,6 +5,7 @@ const style = require('./invoice-style');
  * @param {object} doc - PDFKit document instance.
  * @param {object} invoiceRecipientDetails - It contains handyman first_name, last_name, email_id, contact_number and alternate_contact_number
  * @param {object} bookingDetails - It contains user.first_name, user.last_name, user.email_id, user.contact_number and user.alternate_contact_number
+ * @param {number} booking_id - The unique ID of the booking
  * @throws {Error} - Throws an error if the PDF generation fails
  */
 const generateRecipient = (doc, invoiceRecipientDetails, bookingDetails) => {
