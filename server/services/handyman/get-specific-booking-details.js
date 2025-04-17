@@ -31,7 +31,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             'booking_id', 'user_id', 'service_id', 'address_line1', 'address_line2',
             'address_state', 'address_city', 'first_name', 'last_name',
             'country', 'zip_code', 'contact_number', 'alternate_contact_number',
-            'service_date', 'createdAt', 'comment', 'updatedAt', 'description',
+            'service_date', 'createdAt', 'comment', 'updatedAt', 'description', 'title', 'land_mark',
             'booking_status', 'service_name'
           ],
           'where':{booking_id},
@@ -112,6 +112,8 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'description':bookingInfo.description,
       'booking_status':bookingInfo.booking_status,
       'service_name':bookingInfo.service_name,
+      'title':bookingInfo.title,
+      'land_mark':bookingInfo.land_mark,
       'email_id':bookingInfo?.user?.email_id,
       'invoice_details':bookingInfo?.invoices && Object.keys(bookingInfo?.invoices).length > 0
         ? {
