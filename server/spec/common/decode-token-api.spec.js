@@ -97,6 +97,7 @@ describe('Decode Token API', () => {
 
   it('should send internal server error as 500 error response', async () => {
 
+    const tokenWithAdminRole = jwt.sign(dummyDecodedDataWithRole, process.env.JWT_SECRET);
     const internalServerError = new Error('Internal server error');
 
     sandbox.stub(decodeTokenService, 'decodeTokenService').throws(internalServerError);
@@ -112,7 +113,9 @@ describe('Decode Token API', () => {
   });
 
   it('should send verification successful as 200 success response', async () => {
-    
+
+    const tokenWithAdminRole = jwt.sign(dummyDecodedDataWithRole, process.env.JWT_SECRET);
+
     sandbox.stub(decodeTokenUtils, 'decodeToken').returns(dummyDecodedData);
     sandbox.stub(adminInfo, 'getAdminInfoById').returns(dummyAdminData);
 
