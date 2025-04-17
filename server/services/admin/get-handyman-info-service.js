@@ -19,7 +19,7 @@ const model = require('../../models/db-connection');
  * 
  * @param {Object} query 
  * @returns {Promise<Object>} handyman data
- * @throws {Error} not found error
+ * @throws {Error} Handyman not found or wrong query syntax error
  */
 const getHandymanInfoService = async (query) => {
   try {

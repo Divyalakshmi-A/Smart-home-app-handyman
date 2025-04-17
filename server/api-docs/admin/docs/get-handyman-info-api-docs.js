@@ -1,3 +1,5 @@
+const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+
 const getHandymanInfoAPIDocs = {
   'get':{
     'tags':['Admin'],
@@ -117,7 +119,38 @@ const getHandymanInfoAPIDocs = {
             }
           }
         }
-      }
+      },
+      '400':{
+        'description':'when query is added with wrong syntax',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':`Top values must be in number.||
+              limit[0] cannot be higher than limit[1].||
+              Only true/false is allowed.||
+              Only valid status like Pending, Approved and Rejected are allowed.||
+              Only handymanInfo elements are allowed.||
+              Invalid element has been given.`
+            }
+          }
+        }
+      },
+      '404':{
+        'description':'Handyman data is not available in database',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'object',
+              'example':'Handyman not found.'
+            }
+          }
+        }
+      },
+      '500':internalServerResponse,
+      '422':validationErrorResponse
     }
   }
 };

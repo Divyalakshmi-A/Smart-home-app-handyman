@@ -19,7 +19,7 @@ describe('Get handyman info Admin API', () => {
     sandbox.restore();
   });
 
-  it('Should send Only handymanInfo elements are allowed as 400 error response', async () => {
+  it('Should send only handymanInfo elements are allowed as 400 error response', async () => {
 
     const invalidValueError = new Error('Only handymanInfo elements are allowed.');
     invalidValueError.status = 400;
