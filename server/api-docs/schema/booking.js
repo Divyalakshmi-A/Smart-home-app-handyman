@@ -61,7 +61,7 @@ const BookingProps = {
   },
   'title':{
     'type':'string',
-    'required':false,
+    'required':true,
     'example':'Ac installation'
   }
 };
