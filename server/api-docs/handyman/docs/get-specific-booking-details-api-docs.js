@@ -64,6 +64,8 @@ const getSpecificBookingDetailsAPIDocs = {
             'description':BookingProps.description,
             'booking_status':BookingProps.booking_status,
             'service_name':BookingProps.service_name,
+            'title':BookingProps.title,
+            'land_mark':BookingProps.land_mark,
             'email_id':UserInfoProps.email_id,
             'invoice_details':{
               'type':'object',
