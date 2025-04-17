@@ -1,111 +1,103 @@
 const {getMessaging} = require('firebase-admin/messaging');
 const admin = require('firebase-admin');
-const model = require('../../models/db-connection');
-const serviceAccount = require('../../../config/smart-home-firebase-authentication-credential.json');
 
-// Initialize Firebase
+const model = require('../../models/db-connection');
+const serviceAccount = require('../../config/smart-home-firebase-authentication-credential.json');
+
+// Initialize Firebase app with service account credentials if not already initialized
 if (!admin.apps.length) {
+  // The 'cert' method loads the service account key, allowing the app to authenticate with Firebase services
   admin.initializeApp({
     'credential':admin.credential.cert(serviceAccount)
   });
 }
 
+// Map Firebase errors to appropriate status codes and messages
+const errorMap = {
+  'messaging/invalid-argument':[400, 'Invalid parameters: Check token, payload, TTL, etc.'],
+  'messaging/registration-token-not-registered':[404, 'FCM token is not registered or expired.'],
+  'messaging/sender-id-mismatch':[403, 'Sender ID mismatch with FCM token.'],
+  'messaging/quota-exceeded':[429, 'Quota exceeded: Too many messages sent.'],
+  'messaging/unavailable':[503, 'FCM service temporarily unavailable. Retry later.'],
+  'messaging/internal-error':[500, 'Internal server error. Retry later.']
+};
+
 /**
- * Sends push notifications to all FCM tokens of a user.
- * Invalid tokens will be removed from the DB.
+ * Sends a push notification to all FCM tokens associated with a given user.
+ *
+ * - Validates the user ID, title, and body.
+ * - Retrieves all FCM tokens for the user from the database.
+ * - Sends notifications to each token.
+ * - If a token is invalid (unregistered or malformed), it is removed from the database.
+ * - Handles specific Firebase errors with mapped status codes and messages.
+ *
+ * @async
+ * @function sendPushNotification
+ * @param {number} user_id - The unique identifier of the user.
+ * @param {string} title - The title of the notification to be sent.
+ * @param {string} body - The body/content of the notification.
+ * @returns {Promise<Object>} - A result object containing a status code and message.
+ * @throws {Object} - Throws an error object with:
+ *   - `status` {number} - HTTP status code representing the error.
+ *   - `message` {string} - Description of the error.
  */
-const sendPushNotification = async (req) => {
-  const db = await model.initializeModels();
-  const {user_id, title, body} = req.body;
-
-  // Basic validations for request body
-  if (!user_id || typeof user_id !== 'number') {
-    return {'success':false, 'statusCode':400, 'message':'Valid user_id is required.'};
-  }
-
-  if (!title || typeof title !== 'string' || !title.trim()) {
-    return {'success':false, 'statusCode':400, 'message':'Notification title is required and must be a valid string.'};
-  }
-
-  if (!body || typeof body !== 'string' || !body.trim()) {
-    return {'success':false, 'statusCode':400, 'message':'Notification body is required and must be a valid string.'};
-  }
-
+const sendPushNotification = async (user_id, title, body) => {
   try {
-    // Get all FCM tokens for the user from DB
+    // Initialize Sequelize models
+    const db = await model.initializeModels();
+
+    // Validate user_id
+    if (!user_id) throw {'status':400, 'skipRetry':true, 'message':'user_id is required.'};
+
+    // Validate title
+    if (!title || typeof title !== 'string' || !title.trim()) throw {'status':400, 'skipRetry':true, 'message':'Notification title is required '};
+
+    // Validate body
+    if (!body || typeof body !== 'string' || !body.trim()) throw {'status':400, 'skipRetry':true, 'message':'Notification body is required '};
+
+    // Fetch FCM tokens for the given user_id
     const tokensData = await db.userFcmId.findAll({'where':{user_id}});
 
-    console.log(tokensData);
-    
-    if (!tokensData.length) {
-      return {'success':false, 'statusCode':404, 'message':'No FCM tokens found for this user.'};
-    }
+    // If no tokens are found
+    if (!tokensData.length)  return {'status':200, 'message':'No device found to receive the notification.'};
 
-    // Remove duplicates (if any) from the tokens
-    const fcmTokens = [...new Set(tokensData.map(t => t.token))];
-
-    // Validate tokens using Firebase Admin SDK
-    const validTokens = [];
+    // Extract unique FCM tokens
+    const fcmTokens = [...new Set(tokensData.map(t => t.fcm_id))];
     const invalidTokens = [];
 
-    // Check each token's validity
+    // Iterate through all FCM tokens and send notifications
     for (const token of fcmTokens) {
       try {
-        // Send a request to Firebase to check token validity
-        await getMessaging().sendToDevice(token, {'notification':{title, body}});
-        validTokens.push(token);  
-      } catch (error) {
-        // If error occurs, it's an invalid token
-        const errorCode = error.code;
-        if (
-          errorCode === 'messaging/invalid-argument'
-          || errorCode === 'messaging/registration-token-not-registered'
-        ) {
-          invalidTokens.push(token);
-        }
+        await getMessaging().send({
+          token,
+          'notification':{title, body}
+        });
+      } catch (err) {
+        // Extract mapped error code and message
+        const [code, message] = errorMap[err.code] || [500, 'Unknown FCM error occurred.'];
+
+        // Collect tokens with known invalid/expired issues for deletion
+        if (err.code === 'messaging/invalid-argument' || err.code === 'messaging/registration-token-not-registered') invalidTokens.push(token);
+
+        // Handle sender ID mismatch separately
+        else if (err.code === 'messaging/sender-id-mismatch') throw {'status':403, 'message':'Unauthorized request. Notification could not be sent due to a security issue.'};
+
+        // Throw other Firebase-related errors
+        else throw {'status':code, message};
       }
     }
 
-    // Send notifications only to valid tokens
-    if (validTokens.length > 0) {
-      const messages = validTokens.map(token => ({
-        token,
-        'notification':{title, body}
-      }));
+    // Remove invalid tokens from database
+    if (invalidTokens.length > 0) await db.userFcmId.destroy({'where':{'fcm_id':invalidTokens}});
 
-      // Send all valid notifications
-      await getMessaging().sendEach(messages);
-    }
-
-    // Clean up invalid tokens from the DB
-    if (invalidTokens.length > 0) {
-      await db.userFcmId.destroy({'where':{'fcm_id':invalidTokens}});
-      // eslint-disable-next-line no-console
-      console.log('Removed invalid tokens:', invalidTokens);
-    }
-
-    return {
-      'success':true,
-      'statusCode':200,
-      'message':`Notification sent to ${validTokens.length} valid devices. ${invalidTokens.length} invalid tokens removed.`
-    };
-
+    // Success response
+    return {'status':200, 'message':'Notification sent successfully.'};
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error('FCM Error:', error.code, error.message);
+    console.error('FCM Internal Error:', error);
 
-    const errorMap = {
-      'messaging/invalid-argument':[400, 'Invalid parameters: Check token, payload, TTL, etc.'],
-      'messaging/registration-token-not-registered':[404, 'FCM token is not registered or expired.'],
-      'messaging/sender-id-mismatch':[403, 'Sender ID mismatch with FCM token.'],
-      'messaging/quota-exceeded':[429, 'Quota exceeded: Too many messages sent.'],
-      'messaging/unavailable':[503, 'FCM service temporarily unavailable. Retry later.'],
-      'messaging/internal-error':[500, 'Internal server error. Retry later.'],
-      'messaging/third-party-auth-error':[401, 'Invalid/missing APNs or Web Push credentials.']
-    };
-
-    const [statusCode, message] = errorMap[error.code] || [500, `Unknown error: ${error.message}`];
-    return {'success':false, statusCode, message};
+    // Send formatted error
+    throw {'status':error.status || 500, 'message':error.message || 'Unknown error occurred while sending push notification.', 'skipRetry':error.skipRetry};
   }
 };
 
