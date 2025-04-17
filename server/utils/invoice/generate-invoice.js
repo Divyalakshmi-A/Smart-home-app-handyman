@@ -7,20 +7,22 @@ const invoiceFooter = require('./invoice-content-creation/invoice-footer');
 
 /**
  * Generates a PDF invoice based on the provided invoice data.
- * @param {object} invoice - The invoice data contains the booking details
+ * @param {object} invoiceRecipientDetails- The recipient data contains the booking details
  * @param {Array} invoiceItems - List of invoice items, including item name, quantity, and unit cost
  * @param {object} storedInvoiceDetails - Service-related details such as duration, price per hour, and due date
  * @param {number} totalDurationPrice - The total duration price
  * @param {number} totalItemCost - The total item cost
  * @param {number} totalAmount - The total amount 
+ * @param {string} booking_id - The unique booking ID
+ * @param {string} invoice_id - The unique invoice ID
  * @returns {Buffer} - The generated PDF buffer
  * @throws {Error} - Throws an error if the PDF generation fails
  */
-const generateInvoice  = async (invoicerecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount) => {
+const generateInvoice  = async (invoiceRecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount, booking_id, invoice_id) => {
   try {
     // Check if booking data is available
-    const bookingDetails = invoicerecipientDetails?.services?.[0]?.bookings?.[0];
-    if (!bookingDetails) throw {'status':400, 'message':'Bookingdetails not found'};
+    const bookingDetails = invoiceRecipientDetails?.services?.[0]?.bookings?.[0];
+    if (!bookingDetails) throw new Error('Booking details not found');
 
     // Create a new PDF document
     const doc = new PDFDocument({'size':'A4', 'margin':50});
@@ -34,8 +36,8 @@ const generateInvoice  = async (invoicerecipientDetails, invoiceItems, storedInv
     // eslint-disable-next-line no-console
     doc.on('end', () => console.log('PDF generation completed'));
 
-    invoiceHeader.generateHeader(doc);
-    invoicerecipient.generateRecipient(doc, invoicerecipientDetails, bookingDetails);
+    invoiceHeader.generateHeader(doc, booking_id, invoice_id);
+    invoicerecipient.generateRecipient(doc, invoiceRecipientDetails, bookingDetails);
     invoiceTable.generateTable(doc, storedInvoiceDetails, invoiceItems);
     invoiceFooter.generateFooter(doc, totalItemCost, totalDurationPrice, totalAmount);
 

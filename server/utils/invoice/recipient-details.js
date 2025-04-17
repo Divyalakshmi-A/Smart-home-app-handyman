@@ -1,7 +1,7 @@
 const dbmodel = require('../../models/db-connection');
 
 /**
- * Gets the user and handyman details.
+ * Gets the user and handyman details for a booking.
  * @param {number} handyman_id - The unique ID of the handyman.
  * @param {number} booking_id - The unique ID of the booking.
  * @returns {Object} - The recipient contains first name, last name, email, contact number and alternate contact number of the user and handyman.
@@ -14,7 +14,7 @@ const recipientDetails = async (handyman_id, booking_id) => {
  
     // Get the user and handyman details    
     const recipient = await db.handymanInfo.findOne({
-      'attributes':['first_name', 'last_name', 'email_id', 'contact_number', 'alternate_contact_number', 'handyman_id'],
+      'attributes':['first_name', 'last_name', 'email_id', 'contact_number', 'alternate_contact_number', 'handyman_id', 'business_name'],
       'where':{
         'handyman_id':handyman_id
       },
@@ -41,8 +41,8 @@ const recipientDetails = async (handyman_id, booking_id) => {
       ]
     });
 
-    // Throw error if invoice not found
-    if (!recipient) throw {'status':400, 'message':'handyman and user details not found'};
+    // Throw error if recipient not found
+    if (!recipient) throw new Error('Handyman and user details not found');
 
     return recipient;
   } catch (error) {
