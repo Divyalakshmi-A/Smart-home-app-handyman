@@ -48,7 +48,7 @@ const logoutAPI = async (req, res) => {
     const response = await handyman.logout(handyman_id, fcm_id);
 
     // Send success response
-    res.status(200).json({...response});
+    return res.status(200).json({...response});
   } catch (error) {
     if (error?.status) return res.status(error.status).json({'error':error.message});
     else if (error?.message) return res.status(500).json({'error':error.message});
