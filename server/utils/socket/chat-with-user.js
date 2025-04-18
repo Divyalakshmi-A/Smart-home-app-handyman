@@ -80,6 +80,9 @@ const chatWithUser = async(io) => {
         const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
         const numberOfClients = room ? room.size : 0;
 
+        // eslint-disable-next-line no-console
+        console.log(`Number of clients in room ${chat_id}: ${numberOfClients}`);
+
         // If only one client gets connected, create notification
         if (numberOfClients <= 1) await createNotification(db, chat_id, chatExist.user_id, chatExist.booking_id);
 
