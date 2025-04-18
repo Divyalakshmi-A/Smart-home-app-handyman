@@ -25,7 +25,7 @@ const createMessage = async (db, chat_id, handyman_id, message) => {
     });
 
     // Throw error if message entry is not created
-    if (!messageEntry) throw {'status':400, 'message':'Failed to send message please try again later'};
+    if (!messageEntry) throw new Error('Message cannot be empty.');
 
     return {
       'chat_id':messageEntry?.chat_id,
