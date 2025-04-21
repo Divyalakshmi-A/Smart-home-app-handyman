@@ -92,12 +92,10 @@ const updateQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmoun
     if (quoteDetailsInfo[0] === 0) throw {'message':'Quote details could not be updated because the status is not Pending.', 'status':400};
 
     /**
-     * Fetches handyman quote details for a specific quote ID, ordered by the most recent quote response.
-     * Checks if the last response's status is 'Quoted'.
-     * If the status is 'Quoted', updates the `priceQuote` table's status to 'Quoted'.
-     * Ensures only the most recent quote response affects the `priceQuote` status.
-     * Returns the updated quote details after the operation.
-     * The logic ensures the `priceQuote` status reflects the final handyman's quote status.
+     * Fetch the handyman quote response based on the provided quote ID.
+     * This query retrieves the `handyman_id` and `status` from the `handyman_quote` table.
+     * It's used to check if a quote already exists for the given `quote_id`.
+     * The result is destructured to get the first matching record.
      */
     const [handymanQuoteResponse] = await db.sequelize.query(`
       SELECT 
@@ -109,7 +107,7 @@ const updateQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmoun
       'replacements':{'quoteId':quote_id},
       transaction
     });
-    
+       
     // Proceed only if there are responses
     if (handymanQuoteResponse.length > 0) {
       const hasPending = handymanQuoteResponse.some(item => item.status === 'Pending');
