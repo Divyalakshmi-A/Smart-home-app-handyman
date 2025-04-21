@@ -14,14 +14,29 @@ const logout = async (handyman_id, fcm_id) => {
   try {
     // Initialize database models
     const db = await model.initializeModels();
-
-    // Delete the record matching handyman_id and fcm_id from the database
-    await db.handymanFcmId.destroy({
-      'where':{
-        'handyman_id':handyman_id,
-        'fcm_id':fcm_id
+ 
+    if (fcm_id) {
+    // Check if a record exists with the given handyman_id and fcm_id
+      const fcmRecord = await db.handymanFcmId.findOne({
+        'where':{
+          handyman_id,
+          fcm_id
+        }
+      });
+    
+      // If no matching record found, throw unauthorized access error
+      if (!fcmRecord) throw {'status':401, 'message':'Unauthorized access.Please check your login credentials and try again'};
+        
+      if (fcmRecord) {
+      // Delete the record if it exists
+        await db.handymanFcmId.destroy({
+          'where':{
+            handyman_id,
+            fcm_id
+          }
+        });
       }
-    });
+    }    
 
     // Return success message
     return {'message':'You have successfully logged Out'};
