@@ -1,4 +1,3 @@
-// Import database model connection
 const model = require('../../models/db-connection');
 
 /**
@@ -13,7 +12,7 @@ const model = require('../../models/db-connection');
  */
 const logout = async (handyman_id, fcm_id) => {
   try {
-    // Initialize database models (e.g., Sequelize models)
+    // Initialize database models
     const db = await model.initializeModels();
 
     // Delete the record matching handyman_id and fcm_id from the database

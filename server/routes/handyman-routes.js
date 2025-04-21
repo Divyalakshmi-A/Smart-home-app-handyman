@@ -42,7 +42,7 @@ const handymanRoutes = (app) => {
   // login API
   app.post('/api/login', loginAPI);
 
-  // logout API
+  // Logout API
   app.delete('/api/logout', verifyToken, logoutAPI);
 
   // verify handymanEmailId API
