@@ -48,7 +48,7 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
     });
         
     // If an quote already exists for this quote_id, prevent duplicate creation
-    if (existingHandymanQuote) throw {'message':'A price quote has already been submitted by this handyman.', 'status':409};
+    if (existingHandymanQuote) throw {'message':'A price quote has already been submitted by this handyman.', 'status':400};
 
     // Calculate total amount, price per hour, and duration based on quote details and items
     const {totalAmount, pricePerHour, duration} = utils.calculateTotalAmount(quoteDetails, quoteItems);

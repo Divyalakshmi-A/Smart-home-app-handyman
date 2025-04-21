@@ -102,21 +102,20 @@ const updateQuoteDetails = async (quoteDetails, quote_id, handymanId, totalAmoun
     const [handymanQuoteResponse] = await db.sequelize.query(`
       SELECT 
         handyman_id,
-        status,
-        quote_response_id
+        status
       FROM handyman_quote
       WHERE quote_id = :quoteId
-      ORDER BY quote_response_id DESC 
     `, {
       'replacements':{'quoteId':quote_id},
       transaction
     });
     
-    // Check the length of handymanQuoteResponse to ensure that we have at least one entry
+    // Proceed only if there are responses
     if (handymanQuoteResponse.length > 0) {
-      const lastHandyman = handymanQuoteResponse[0];       
-      // Check the status of the last entry (recent quote response)
-      if (lastHandyman.status === 'Quoted') {
+      const hasPending = handymanQuoteResponse.some(item => item.status === 'Pending');
+    
+      // If there's NO "Pending", then update price_quote to "Quoted"
+      if (!hasPending) {
         await db.priceQuote.update(
           {'status':'Quoted'},
           {'where':{'quote_id':quote_id}, transaction}

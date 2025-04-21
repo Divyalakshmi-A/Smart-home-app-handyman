@@ -45,6 +45,7 @@ const bodyJsonSchema = {
           'quantity':{
             'title':'Quantity',
             'type':'integer',
+            'maximum':999,
             'default':1,
             'examples':[12]
           }
@@ -88,7 +89,6 @@ const bodyJsonSchema = {
           'type':'string',
           'minLength':3,
           'maxLength':500,
-          'pattern':'^[A-Za-z0-9\\s.,$!?\'"()-]+$',
           'examples':['The total cost for the service is $250, including materials.']
         }
       }
