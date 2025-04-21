@@ -62,6 +62,14 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
     // If there are quote items, store them in the database under the same quote response ID
     if (quoteItems && quoteItems.length > 0) await utils.storeQuoteItems(quote_response_id, quoteItems, db, transaction);
 
+    pushNotification.pushNotificationEmitter.emit('push', {
+      'handyman_id':requestedService?.handyman_id,
+      'title':'New Booking',
+      'body':notificationMessage,
+      // eslint-disable-next-line no-inline-comments, line-comment-position
+      'retryCount':0 // Initialize retry count as 0
+    });
+    
     // Commit the transaction after successful execution
     await transaction.commit();
 
