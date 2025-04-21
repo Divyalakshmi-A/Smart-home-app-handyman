@@ -36,7 +36,7 @@ const commonRoutes = (app) => {
   app.get('/api/all-cities', getCitiesBasedStatesAPI);
 
   // API to decode and verify the token
-  app.post('/api/decode-token', decodeTokenAPI);
+  app.get('/api/decode-token', decodeTokenAPI);
 };
 
 module.exports = {commonRoutes};
