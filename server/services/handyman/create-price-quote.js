@@ -48,7 +48,7 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
     });
         
     // If an quote already exists for this quote_id, prevent duplicate creation
-    if (existingHandymanQuote) throw {'message':'A price quote has already been submitted by this handyman.', 'status':409};
+    if (existingHandymanQuote) throw {'message':'A price quote has already been submitted by this handyman.', 'status':400};
 
     // Calculate total amount, price per hour, and duration based on quote details and items
     const {totalAmount, pricePerHour, duration} = utils.calculateTotalAmount(quoteDetails, quoteItems);
@@ -62,14 +62,6 @@ const createQuoteDetails = async (handymanId, quote_id, quoteItems, quoteDetails
     // If there are quote items, store them in the database under the same quote response ID
     if (quoteItems && quoteItems.length > 0) await utils.storeQuoteItems(quote_response_id, quoteItems, db, transaction);
 
-    pushNotification.pushNotificationEmitter.emit('push', {
-      'handyman_id':requestedService?.handyman_id,
-      'title':'New Booking',
-      'body':notificationMessage,
-      // eslint-disable-next-line no-inline-comments, line-comment-position
-      'retryCount':0 // Initialize retry count as 0
-    });
-    
     // Commit the transaction after successful execution
     await transaction.commit();
 

@@ -1,6 +1,7 @@
 const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/create-invoice-details');
 const {invoiceEmitter} = require('../../utils/invoice/invoice-creation-main');
+const pushNotification = require('../../utils/events/send-push-notification');
 
 /**
  * @param {number} handymanId - The ID of the handyman associated with the booking.
@@ -29,7 +30,7 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
      */
     const bookingDetails = await db.booking.findOne({
       'where':{'booking_id':booking_id},
-      'attributes':['service_id', 'booking_status', 'booking_id'],
+      'attributes':['service_id', 'booking_status', 'booking_id', 'user_id'],
       'include':[
         {
           'model':db.handymanServices,
@@ -70,6 +71,22 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
 
     // Emit the 'start' event to initiate invoice generation with the handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, and totalItemCost
     invoiceEmitter.emit('start', {handymanId, booking_id, invoiceItems, storedInvoiceDetails, totalAmount, totalDurationPrice, totalItemCost});
+    
+    /**
+     * Emit a push notification to the user when an invoice is generated.
+     * 
+     * - user_id: the ID of the user who will receive the notification.
+     * - title: the title of the notification 
+     * - body: the message body of the notification.
+     * - retryCount: tracks the number of retry attempts if sending fails.
+     */
+    pushNotification.pushNotificationEmitter.emit('push', {
+      'user_id':bookingDetails?.user_id,
+      'title':'New Invoice Generated',
+      'body':'Your invoice has been generated for the requested service',
+      // eslint-disable-next-line no-inline-comments, line-comment-position
+      'retryCount':0 // Initialize retry count as 0
+    });
 
     return {'message':'Invoice details added successfully', 'status':200};
   } catch (error) {
