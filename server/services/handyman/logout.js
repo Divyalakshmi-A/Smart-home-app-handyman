@@ -17,7 +17,7 @@ const logout = async (handyman_id, fcm_id) => {
  
     if (fcm_id) {
     // Check if a record exists with the given handyman_id and fcm_id
-      const fcmRecord = await db.handymanFcmId.findOne({
+      const fcmInfo = await db.handymanFcmId.findOne({
         'where':{
           handyman_id,
           fcm_id
@@ -25,9 +25,9 @@ const logout = async (handyman_id, fcm_id) => {
       });
     
       // If no matching record found, throw unauthorized access error
-      if (!fcmRecord) throw {'status':401, 'message':'Unauthorized access.Please check your login credentials and try again'};
+      if (!fcmInfo) throw {'status':401, 'message':'Unauthorized access'};
         
-      if (fcmRecord) {
+      if (fcmInfo) {
       // Delete the record if it exists
         await db.handymanFcmId.destroy({
           'where':{
