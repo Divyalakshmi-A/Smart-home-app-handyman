@@ -46,7 +46,7 @@ const registerationProperties = {
     'examples':[
       'LLC'
     ],
-    'enum':['LLC', 'Sole propriertorship', 'S-CORP', 'C-CORP']
+    'enum':['LLC', 'Sole proprietorship', 'S-CORP', 'C-CORP']
   },
   'aboutMe':{
     '$id':'#root/aboutMe',
@@ -56,9 +56,9 @@ const registerationProperties = {
     'examples':[
       'I\'m your go-to problem-solver for all things related to home repairs and maintenance. Whether it\'s fixing a leaky faucet, patching drywall, installing shelves, or even doing small electrical or plumbing jobs — I handle it all'
     ],
-    'pattern':'^(?!\\s)[\\S\\s]{2,255}$',
+    'pattern':'^(?!\\s)[\\S\\s]{2,500}$',
     'minLength':3,
-    'maxLength':255
+    'maxLength':500
   },
   'mobileNumber':{
     '$id':'#root/mobileNumber',
@@ -155,7 +155,7 @@ const registerationProperties = {
     'examples':[
       'Los Angeles'
     ],
-    'pattern':'^(?! )[A-Za-z ]{2,40}$',
+    'pattern':'^(?! )[\\p{L}\'’‘ʻ\\-\\.\\s]{2,50}$',
     'minLength':2,
     'maxLength':40
   },
@@ -204,7 +204,7 @@ const registerationProperties = {
       'type':'string',
       'default':'',
       'examples':[
-        'DeviceConfiguration'
+        '1'
       ],
       'pattern':'^[0-9]+$',
       'minLength':1,
@@ -278,6 +278,7 @@ const registerationProperties = {
         'city',
         'state'
       ],
+      'additionalProperties':false,
       'properties':{
         'city':{
           '$id':'#root/serviceAreas/items/city',
@@ -287,7 +288,7 @@ const registerationProperties = {
           'examples':[
             'Los Angeles'
           ],
-          'pattern':'^(?! )[A-Za-z ]{2,40}$',
+          'pattern':'^(?! )[\\p{L}\'’‘ʻ\\-\\.\\s]{2,50}$',
           'minLength':2,
           'maxLength':40
         },
@@ -360,7 +361,8 @@ const registerationProperties = {
         ],
         'pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
       }
-    }
+    },
+    'additionalProperties':false
   },
   'isBackgroundCheck':{
     '$id':'#root/isBackgroundCheck',
@@ -370,7 +372,7 @@ const registerationProperties = {
       true
     ],
     'default':true,
-    'enum':['true', 'false']
+    'enum':['true']
   },
   'handymanFileDetails':{
     'type':'array',

@@ -38,12 +38,14 @@ const getAllServiceRequest = async (handyman_id, status) => {
           'service_id':row.service_id,
           'user_name':`${row.first_name || ''} ${row.last_name || ''}`.trim() || 'N/A',
           'description':row.description,
+          'title':row.title,
           'booking_status':row.booking_status,
           'address_line1':row.address_line1 || 'N/A',
           'address_line2':row.address_line2 || 'N/A',
           'address_city':row.address_city || 'N/A',
           'country':row.country || 'N/A',
           'zip_code':row.zip_code || 'N/A',
+          'land_mark':row.land_mark || 'N/A',
           'contact_number':row.contact_number || 'N/A',
           'alternate_contact_number':row.alternate_contact_number || 'N/A',
           'service_date':row.service_date || 'N/A',
@@ -53,11 +55,12 @@ const getAllServiceRequest = async (handyman_id, status) => {
           'invoice_details':row.invoice_id
             ? {
               'invoice_id':row.invoice_id,
-              'invoice_number':row.invoice_number,
-              'amount':row.invoice_amount,
-              'tax':row.invoice_tax,
-              'total_amount':row.invoice_total,
-              'cost_breakdown':row.cost_breakdown || []
+              'duration':row.duration,
+              'price_per_hour':row.price_per_hour,
+              'tax':row.tax,
+              'total_amount':row.total_amount,
+              'payment_status':row.payment_status,
+              'invoice_items':row.invoice_items || []
             }
             : []
         });

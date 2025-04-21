@@ -41,7 +41,7 @@ const registerAPIDocs = {
         'name':'businessType',
         'type':'string',
         'example':'LLC',
-        'enum':['LLC', 'Sole propriertorship', 'S-CORP', 'C-CORP'],
+        'enum':['LLC', 'Sole proprietorship', 'S-CORP', 'C-CORP'],
         'description':'Type of the business.'
       },
       {
@@ -129,7 +129,7 @@ const registerAPIDocs = {
       },
       {
         'in':'formData',
-        'name':'providingServices',
+        'name':'providingServices[]',
         'type':'array',
         'items':{'type':'string', 'example':'1'},
         'description':'Services provided by the handyman.'
@@ -156,7 +156,7 @@ const registerAPIDocs = {
       },
       {
         'in':'formData',
-        'name':'languagesKnown',
+        'name':'languagesKnown[]',
         'type':'array',
         'items':{'type':'string', 'example':'en'},
         'description':'Languages the handyman can speak in languange code.'
@@ -170,13 +170,23 @@ const registerAPIDocs = {
       },
       {
         'in':'formData',
-        'name':'serviceAreas',
+        'name':'serviceAreas[]',
         'type':'array',
         'items':{
           'type':'object',
           'properties':{
-            'state':{'type':'string', 'example':'California'},
-            'city':{'type':'string', 'example':'Los Angeles'}
+            'state':{
+              'in':'formData',
+              'name':'state',
+              'type':'string',
+              'example':'California'
+            },
+            'city':{
+              'in':'formData',
+              'name':'city',
+              'type':'string',
+              'example':'Los Angeles'
+            }
           }
         },
         'collectionFormat':'multi',
@@ -237,9 +247,9 @@ const registerAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
-              'example':'Password and confirm password are not the same || Id proof is required || Invalid service category || Invalid government ID type || Location already exists || Upload PDF or Image files only || License has expired || License issued date is in the future || License expiry date is before issued date || Please upload the license proof document'
+              'example':'Password and confirm password are not the same || Id proof is required || Limit exceeded. Only one Id proof can be uploaded || Limit exceeded. Only one profile picture can be uploaded || Limit exceeded. Only one license file can be uploaded || Invalid service category || Invalid government ID type || Location already exists || Upload PDF or Image files only || License has expired || License issued date is in the future || License expiry date is before issued date || Please upload the license proof document'
             }
           }
         }
@@ -249,7 +259,7 @@ const registerAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'message':{
+            'error':{
               'type':'string',
               'example':'User already exists with this email Id.'
             }

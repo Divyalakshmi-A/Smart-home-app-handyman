@@ -21,11 +21,7 @@ const handymanPortfolioModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'description':{
-      'type':DataTypes.STRING,
-      'allowNull':true
-    },
-    'file_path':{
-      'type':DataTypes.STRING,
+      'type':DataTypes.TEXT,
       'allowNull':true
     }
   }, {

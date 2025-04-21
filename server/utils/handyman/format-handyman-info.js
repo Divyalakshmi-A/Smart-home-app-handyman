@@ -62,7 +62,8 @@ const formatHandymanInfo = (handymanInfo) => {
         'city':handymanInfo.addresses.city || null,
         'postal_code':handymanInfo.addresses.postal_code || null,
         'country':handymanInfo.addresses.country || null,
-        'land_mark':handymanInfo.addresses.land_mark || null
+        'land_mark':handymanInfo.addresses.land_mark || null,
+        'state_code':getStateCode(handymanInfo.addresses.state) || null
       }
       : null,
     'identityDetails':handymanInfo?.identityDetails
@@ -94,7 +95,7 @@ const formatHandymanInfo = (handymanInfo) => {
       'category':service?.serviceCategory?.category || null,
       'file_path':service?.serviceCategory?.file_path || null,
       'price_id':service?.handymanPricing?.price_id || null,
-      'base_charge':service?.handymanPricing?.base_charge || null,
+      'base_charge':parseInt(service?.handymanPricing?.base_charge) || 'N/A',
       'base_charge_type':service?.handymanPricing?.base_charge_type || null
     })) || [],
     'service_areas':handymanInfo?.serviceAreas?.map((area) => ({
@@ -112,11 +113,14 @@ const formatHandymanInfo = (handymanInfo) => {
 
   const formatHandymanInfo = handymanInfo.status === 'Approved' 
     ? {...handymanData, 
-      'portfolio':handymanInfo?.portfolio?.map((portfolio) => ({
+      'portfolio':handymanInfo.portfolio?.map(portfolio => ({
         'portfolio_id':portfolio?.portfolio_id || null,
-        'title':portfolio?.title || null,
-        'description':portfolio?.description || null,
-        'file_path':portfolio?.file_path || null
+        'title':portfolio.title,
+        'description':portfolio.description,
+        'media':portfolio.portfolioMedia?.map(media => ({
+          'file_path':media.file_path || null,
+          'portfolio_media_id':media?.portfolio_media_id || null
+        })) || []
       })) || [],
       'work_hours':handymanInfo?.workHours?.map((work) => ({
         'work_id':work?.work_id || null,

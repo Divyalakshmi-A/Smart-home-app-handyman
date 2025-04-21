@@ -9,6 +9,7 @@ const model = require('../models/db-connection');
  * @param {function} next - Express middleware next function
  */
 const verifyToken = async (req, res, next) => {
+  
   // Secret Key
   const SECRET_KEY = process.env.JWT_SECRET;
 
@@ -33,6 +34,7 @@ const verifyToken = async (req, res, next) => {
 
     // Assign handyman details to the request
     req.handyman = handymanDetail;
+
     next();
   } catch (err) {
     return res.status(500).json({'error':err});

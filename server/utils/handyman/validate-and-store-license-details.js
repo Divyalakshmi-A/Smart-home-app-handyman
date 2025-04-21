@@ -17,8 +17,9 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
   try {
 
     if (licenseDocument){
+
       // Rename file to include handymanId for uniqueness
-      licenseDocument.originalname = `${licenseDocument?.originalname.split('.')[0]}-${handymanId}.${licenseDocument?.mimetype.split('/')[1]}`;
+      licenseDocument.originalname = `${licenseDocument?.originalname.split('.')[0]}-${handymanId}-${moment().format('YYYYMMDD-HHmmss')}.${licenseDocument?.mimetype.split('/')[1]}`;
 
       // Upload file to Digital Ocean Space and get the file path
       filePath = await space.putObjectInSpace(licenseDocument, 'handyman/documents/licenses');
@@ -78,7 +79,8 @@ const validateLicenseDetails = async(licenseDocument, handymanLicenseInfo, db) =
 
     if (licenseDocument){
     // Validate file format (only PDF allowed)
-      const isValidFileFormat = licenseDocument?.mimetype.split('/')[1] === 'pdf' || 'jpg' || 'png' || 'jpeg';
+      const validFileFormats = ['jpg', 'jpeg', 'png', 'pdf'];
+      const isValidFileFormat = validFileFormats.includes(licenseDocument.mimetype.split('/')[1]);
       if (!isValidFileFormat) throw {'message':'Upload Image or pdf files', 'status':400};
     }
 

@@ -6,39 +6,39 @@
  */
 const adminBankDetailsModel = (sequelize, DataTypes) => {
   const AdminBankDetails = sequelize.define('AdminBankDetails', {
-    'admin_bank_id': {
-      'type': DataTypes.INTEGER,
-      'primaryKey': true,
-      'allowNull': false,
-      'autoIncrement': true
+    'admin_bank_id':{
+      'type':DataTypes.INTEGER,
+      'primaryKey':true,
+      'allowNull':false,
+      'autoIncrement':true
     },
-    'admin_id': {
-      'type': DataTypes.INTEGER,
-      'allowNull': false
+    'admin_id':{
+      'type':DataTypes.INTEGER,
+      'allowNull':false
     },
-    'account_holder_name': {
-      'type': DataTypes.STRING,
-      'allowNull': false
+    'account_holder_name':{
+      'type':DataTypes.STRING,
+      'allowNull':false
     },
-    'bank_name': {
-      'type': DataTypes.STRING,
-      'allowNull': false
+    'bank_name':{
+      'type':DataTypes.STRING,
+      'allowNull':false
     },
-    'account_number': {
-      'type': DataTypes.STRING,
-      'allowNull': false
+    'account_number':{
+      'type':DataTypes.STRING,
+      'allowNull':false
     },
-    'routing_number': {
-      'type': DataTypes.STRING,
-      'allowNull': false
+    'routing_number':{
+      'type':DataTypes.STRING,
+      'allowNull':false
     },
-    'account_type': {
-      'type': DataTypes.ENUM('checking', 'savings', 'other'),
-      'allowNull': false
+    'account_type':{
+      'type':DataTypes.ENUM('checking', 'savings', 'other'),
+      'allowNull':false
     }
-  }, {'tableName': 'admin_bank_details','timestamps': false,});
+  }, {'tableName':'admin_bank_details', 'timestamps':false});
 
   return AdminBankDetails;
 };
 
-module.exports = { adminBankDetailsModel };
+module.exports = {adminBankDetailsModel};

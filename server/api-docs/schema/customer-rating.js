@@ -1,0 +1,44 @@
+const {BookingProps} = require('./booking');
+
+const CustomerRatingProps = {
+  'rating_id':{
+    'type':'string',
+    'required':true,
+    'example':'RAT1234567'
+  },
+  'rating':{
+    'type':'number',
+    'required':true,
+    'example':4.5
+  },
+  'review':{
+    'type':'string',
+    'required':true,
+    'example':'Great service!'
+  },
+  'createdAt':{
+    'type':'string',
+    'format':'date-time',
+    'required':true,
+    'example':'2023-01-15T10:00:00Z'
+  },
+  'updatedAt':{
+    'type':'string',
+    'format':'date-time',
+    'required':true,
+    'example':'2023-01-16T10:00:00Z'
+  },
+  'booking_id':BookingProps['booking_id']
+};
+
+const CustomerRatingSchema = {
+  'CustomerRating':{
+    'type':'object',
+    'properties':{
+      ...CustomerRatingProps
+    },
+    'required':['rating_id', 'rating', 'review', 'created_at', 'updated_at', 'booking_id']
+  }
+};
+
+module.exports = {CustomerRatingProps, CustomerRatingSchema};

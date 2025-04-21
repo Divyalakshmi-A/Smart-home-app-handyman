@@ -1,19 +1,20 @@
-const update = require('./update-service-booking-status');
 const moment = require('moment');
+
+const update = require('./update-service-booking-status');
 
 /**
  * Accepts a service booking if the booking date is today or in the future.
  * Rejects the booking if the date is in the past.
- *
  * @param {string} booking_id - The ID of the service booking.
  * @param {string} serviceDate - The date of the service booking in 'YYYY-MM-DD' format.
  * @param {string} status - The status to update the booking to (e.g., 'Accepted').
  * @param {object} db - The database connection object.
+ * @param {string} handyman_id - The unique ID of the Handyman.
+ * @param {string} user_id - The unique ID of the User. 
  * @returns {Promise<object>} - The result of the status update.
  * @throws {Error} - Throws an error if the booking is expired or update fails.
  */
-
-const acceptServiceBooking = async (booking_id, serviceDate, status, db) => {
+const acceptServiceBooking = async (booking_id, serviceDate, status, db, handyman_id, user_id) => {
   try {
 
     // Convert serviceDate to Moment.js and strip time (date only)
@@ -28,9 +29,9 @@ const acceptServiceBooking = async (booking_id, serviceDate, status, db) => {
     if (isServiceBookingExpired) throw {'status':400, 'message':'Service booking is expired'};
 
     // Update the booking status as "Accepted"
-    const statusUpdationResponse= await update.updateServiceBookingStatus(booking_id, status, db);
-
-    if (statusUpdationResponse[0] === 1) return {'status':200, 'message':'Service booking accepted'};
+    const statusUpdationResponse= await update.updateServiceBookingStatus(booking_id, status, db, null, handyman_id, user_id);
+    
+    if (statusUpdationResponse[0] === 1) return {'status':200, 'message':'Service booking accepted successfully'};
     else throw {'status':400, 'message':'Failed to Accept service booking'};
   } catch (error) {
     // eslint-disable-next-line no-console
