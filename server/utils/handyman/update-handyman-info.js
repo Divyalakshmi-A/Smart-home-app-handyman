@@ -61,6 +61,19 @@ const updateHandymanInfo = async (db, handyman_id, updatePersonalDetails, profil
     if (updatePersonalDetails.type === 'Individual' && (!updatePersonalDetails.first_name || !updatePersonalDetails.last_name)) throw {'status':400, 'message':'First name and last name are required for Individual type.'};
     else if (updatePersonalDetails.type === 'Business' && (!updatePersonalDetails.business_name || !updatePersonalDetails.business_type)) throw {'status':400, 'message':'Business name and business type are required for Business type.'};
 
+    // Restrict name/business updates if status is Approved
+    if (existingHandymanInfo.status === 'Approved') {
+      if (updatePersonalDetails.type === 'Individual') {
+        if (updatePersonalDetails.first_name !== existingHandymanInfo.first_name|| updatePersonalDetails.last_name !== existingHandymanInfo.last_name) {
+          throw {'status':400, 'message':'First and last name cannot be updated once the profile is approved.'};
+        }
+      } else if (updatePersonalDetails.type === 'Business') {
+        if (updatePersonalDetails.business_name !== existingHandymanInfo.business_name|| updatePersonalDetails.business_type !== existingHandymanInfo.business_type) {
+          throw {'status':400, 'message':'Business name and type cannot be updated once the profile is approved.'};
+        }
+      }
+    }
+
     // Fetch existing handyman address details
     const existingHandymanAddress = await db.handymanAddress.findOne({'where':{handyman_id}});
 
