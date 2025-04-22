@@ -1,4 +1,5 @@
-const {chatWithUser} = require('./chat-with-user');
+const {chatWithUser} = require('./handyman/chat-with-user');
+const {chatWithHandyman} = require('./user/chat-with-handyman');
 
 const socket = async (io) => {
   // Event triggered when a new client connects to the socket
@@ -17,21 +18,24 @@ const socket = async (io) => {
         socket.emit('successMessage', {
           'message':`Handyman joined chat room ${chat_id}`
         });
+        const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
+        const numberOfClients = room ? room.size : 0;
+        // eslint-disable-next-line no-console
+        console.log(`Number of clients in room chat_${chat_id}:`, numberOfClients);
 
-        // Pass the socket and io to chatWithUser function
-        chatWithUser(socket, io);  // Ensure to pass io here so that chatWithUser can emit messages to the room.
+        // Pass the socket and io to chatWithUser and chatWithHandyman functions
+        chatWithUser(socket, io);  
+        chatWithHandyman(socket, io);
 
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Error joining chat room:', error);
         socket.emit('errorMessage', {
-          'message':'Handyman failed to join chat room',
+          'message':'Failed to join chat room',
           'status':500
         });
       }
     });
-
-    // Additional socket events can be handled here as needed.
   });
 };
 
