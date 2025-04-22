@@ -137,11 +137,11 @@ const getDashboardDetails = async (handyman_id) => {
     return {
       'active_services':parseInt(dashboardDetails?.total_services || 0),
       'total_bookings':parseInt(dashboardDetails?.total_bookings || 0),
-      'total_revenue':parseInt(dashboardDetails?.total_revenue),
+      'total_revenue':parseFloat(dashboardDetails?.total_revenue).toFixed(2),
       'completed_bookings':parseInt(dashboardDetails?.total_completed_bookings || 0),
       'upcoming_bookings':parseInt(dashboardDetails?.total_upcoming_bookings || 0),
-      'today_earnings':parseFloat(dashboardDetails?.today_earnings || 0),
-      'monthly_revenue':parseFloat(dashboardDetails?.month_earnings || 0),
+      'today_earnings':parseFloat(dashboardDetails?.today_earnings || 0).toFixed(2),
+      'monthly_revenue':parseFloat(dashboardDetails?.month_earnings || 0).toFixed(2),
       'rating_average':parseFloat(dashboardDetails?.rating_average || 0),
       'review_count':parseInt(dashboardDetails?.review_count || 0)
     };
