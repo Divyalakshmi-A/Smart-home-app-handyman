@@ -1,5 +1,7 @@
-const style = require('./invoice-style');
 const path = require('path');
+const moment = require('moment');
+
+const style = require('./invoice-style');
 
 /**
  * Generates the header section of the PDF invoice.
@@ -11,9 +13,9 @@ const path = require('path');
 const generateHeader = (doc, booking_id, invoice_id) => {
   try {
     // Get the logo using absolute path
-    const logoPath = path.join(__dirname, '../SumatoConnect-E9.png'); 
+    const logoPath = path.join(__dirname, './assets/SumatoConnect-E9.png'); 
     // Get the current date
-    const invoiceDate = new Date().toDateString();
+    const invoiceDate = moment.utc().format('ddd MMM DD YYYY');
 
     /**
      * Header Section

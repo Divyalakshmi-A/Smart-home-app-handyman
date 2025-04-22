@@ -15,7 +15,7 @@ const invoiceDetails = async (invoice_id, filePath) => {
     const invoice = await db.invoiceDetails.update({'invoice_document':filePath}, {'where':{'invoice_id':invoice_id}});
 
     // Throw error if invoice details are not updated
-    if (!invoice) throw {'message':'Invoice not found', 'status':400};
+    if (!invoice) throw new Error('Failed to update invoice details');
     return true;
   } catch (error) {
     // eslint-disable-next-line no-console
