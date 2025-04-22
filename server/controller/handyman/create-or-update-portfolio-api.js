@@ -12,14 +12,14 @@ const properties = {
     'title':'Title',
     'type':'string',
     'examples':['HVAC service'],
-    'minLength':1,
+    'minLength':3,
     'maxLength':50
   },
   'description':{
     'title':'Description',
     'type':'string',
-    'minLength':1,
-    'maxLength':255
+    'minLength':3,
+    'maxLength':500
   },
   'removedMediaIds':{
     'title':'Removed Media IDs',

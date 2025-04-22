@@ -62,6 +62,11 @@ const getAllServiceRequestDetailsAPIDocs = {
                     'example':null,
                     'description':'The description of the booking'
                   },
+                  'title':{
+                    'type':'string',
+                    'example':'AC Installation',
+                    'description':'The title of the booking'
+                  },
                   'booking_status':{
                     'type':'string',
                     'example':'Service Completed',
@@ -91,6 +96,11 @@ const getAllServiceRequestDetailsAPIDocs = {
                     'type':'string',
                     'example':'1001',
                     'description':'The ZIP code of the address'
+                  },
+                  'land_mark':{
+                    'type':'string',
+                    'example':'near park',
+                    'description':'The land mark of the address'
                   },
                   'contact_number':{
                     'type':'string',

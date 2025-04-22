@@ -24,6 +24,10 @@ const priceQuoteModel = (sequelize, DataTypes) => {
       'type':DataTypes.STRING,
       'allowNull':false
     },
+    'title':{
+      'type':DataTypes.STRING,
+      'allowNull':false
+    },
     'description':{
       'type':DataTypes.TEXT,
       'allowNull':false
@@ -63,6 +67,13 @@ const priceQuoteModel = (sequelize, DataTypes) => {
     'zip_code':{
       'type':DataTypes.STRING,
       'allowNull':false
+    },
+    'land_mark':{
+      'type':DataTypes.STRING,
+      'allowNull':true,
+      'validate':{
+        'len':[0, 255]
+      }
     },
     'contact_number':{
       'type':DataTypes.STRING,
