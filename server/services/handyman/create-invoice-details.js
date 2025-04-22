@@ -72,6 +72,8 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     // Emit the 'start' event to initiate invoice generation with the handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, and totalItemCost
     invoiceEmitter.emit('start', {handymanId, booking_id, invoiceItems, storedInvoiceDetails, totalAmount, totalDurationPrice, totalItemCost});
     
+    const notificationBody = `An invoice for Booking #${bookingDetails?.booking_id} has been generated. Please verify and complete the payment.`;
+
     /**
      * Emit a push notification to the user when an invoice is generated.
      * 
@@ -82,8 +84,8 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
      */
     pushNotification.pushNotificationEmitter.emit('push', {
       'user_id':bookingDetails?.user_id,
-      'title':'New Invoice Generated',
-      'body':'Your invoice has been generated for the requested service',
+      'title':'Invoice Generated for Your Recent Booking',
+      'body':notificationBody,
       // eslint-disable-next-line no-inline-comments, line-comment-position
       'retryCount':0 // Initialize retry count as 0
     });
