@@ -31,6 +31,14 @@ const getDashboardDetailsAPIDocs = {
               'type':'number',
               'example':'5'
             },
+            'total_bookings':{
+              'type':'number',
+              'example':'10'
+            },
+            'total_revenue':{
+              'type':'number',
+              'example':330
+            },
             'completed_bookings':{
               'type':'number',
               'example':'4'

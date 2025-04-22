@@ -1,5 +1,4 @@
 const model = require('../../models/db-connection');
-const decrypt = require('../../utils/handyman/decrypt-message');
 
 /**
  * Get chat messages for a specific booking for the handyman.
@@ -77,21 +76,19 @@ const getSpecificChat = async (booking_id, chat_id, handyman_id) => {
     const first_name = chatWithMessages[0]['user.first_name'] || '';
     const last_name = chatWithMessages[0]['user.last_name'] || '';
   
-    // Initialize the empty array.
+    // Initialize the empty array
     const formattedMessages = [];
 
-    // Format and decrypt messages
+    // Format the message details
     for (const msg of chatWithMessages) {
-      const encrypted = msg['message.message'];
-
-      // Decrypt the message content.
-      const decrypted = await decrypt.decryptMessage(encrypted);
-  
-      // Push the decrypted and formatted message into the array
+      // If message is not found the continue can skip for loop to continue further process.
+      if (!msg['message.message_id']) continue; 
+    
+      // Push the formatted message details into the array
       formattedMessages.push({
         'message_id':msg['message.message_id'],
         'sender_type':msg['message.sender_type'],
-        'message':decrypted,
+        'message':msg['message.message'],
         'read_status':msg['message.read_status'],
         'created_at':msg['message.createdAt'],
         'updated_at':msg['message.updatedAt']

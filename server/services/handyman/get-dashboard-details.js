@@ -41,6 +41,9 @@ const getDashboardDetails = async (handyman_id) => {
         // Count total active services provided by handyman.
         [fn('COUNT', literal('DISTINCT "services"."service_id"')), 'total_services'],
 
+        // Count total bookings
+        [fn('COUNT', literal('DISTINCT "services->bookings"."booking_id"')), 'total_bookings'],
+
         // Count total completed bookings.
         [fn('SUM', literal(`CASE WHEN "services"."handyman_id" = ${handyman_id} AND "services->bookings"."booking_status" = 'Completed' THEN 1 ELSE 0 END`)), 'total_completed_bookings'],
 
@@ -60,19 +63,39 @@ const getDashboardDetails = async (handyman_id) => {
           'today_earnings'
         ],
 
-        // Calculate total monthly revenue by summing up all paid invoices from the start of the month to today.
+        // Calculate monthly earnings by summing up paid invoices where the `updatedAt` date is greater than or equal to the start of the month.
         [
           fn('COALESCE',
             literal(`(
-              SELECT SUM("total_amount") FROM "invoice_details"
-              WHERE "payment_status" = 'Paid' 
-              AND DATE("updatedAt") >= '${startOfMonth}'
+              SELECT SUM("invoice_details"."total_amount")
+              FROM "invoice_details"
+              INNER JOIN "booking" ON "invoice_details"."booking_id" = "booking"."booking_id"
+              INNER JOIN "handyman_services" ON "booking"."service_id" = "handyman_services"."service_id"
+              WHERE "invoice_details"."payment_status" = 'Paid'
+              AND DATE("invoice_details"."updatedAt") >= '${startOfMonth}'
+              AND "handyman_services"."handyman_id" = ${handyman_id}
             )`),
             0
           ),
           'month_earnings'
         ],
 
+        // Calculate the total revenue for the handyman by summing up all paid invoices.
+        [
+          fn('COALESCE',
+            literal(`(
+              SELECT SUM("invoice_details"."total_amount")
+              FROM "invoice_details"
+              INNER JOIN "booking" ON "invoice_details"."booking_id" = "booking"."booking_id"
+              INNER JOIN "handyman_services" ON "booking"."service_id" = "handyman_services"."service_id"
+              WHERE "invoice_details"."payment_status" = 'Paid'
+              AND "handyman_services"."handyman_id" = ${handyman_id}
+            )`),
+            0
+          ),
+          'total_revenue'
+        ],
+        
         // Retrieve the handyman's average rating.
         col('profile.rating_average'),
 
@@ -113,10 +136,12 @@ const getDashboardDetails = async (handyman_id) => {
 
     return {
       'active_services':parseInt(dashboardDetails?.total_services || 0),
+      'total_bookings':parseInt(dashboardDetails?.total_bookings || 0),
+      'total_revenue':parseFloat(dashboardDetails?.total_revenue).toFixed(2),
       'completed_bookings':parseInt(dashboardDetails?.total_completed_bookings || 0),
       'upcoming_bookings':parseInt(dashboardDetails?.total_upcoming_bookings || 0),
-      'today_earnings':parseFloat(dashboardDetails?.today_earnings || 0),
-      'monthly_revenue':parseFloat(dashboardDetails?.month_earnings || 0),
+      'today_earnings':parseFloat(dashboardDetails?.today_earnings || 0).toFixed(2),
+      'monthly_revenue':parseFloat(dashboardDetails?.month_earnings || 0).toFixed(2),
       'rating_average':parseFloat(dashboardDetails?.rating_average || 0),
       'review_count':parseInt(dashboardDetails?.review_count || 0)
     };
