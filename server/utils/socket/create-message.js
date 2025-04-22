@@ -11,6 +11,9 @@ const moment = require('moment');
  */
 const createMessage = async (db, chat_id, handyman_id, message) => {
   try {
+    // Throw error if message is empty
+    if (!message) throw new Error('Message cannot be empty.');
+
     // Save the message, sender_id, message, sender_type and read_status
     const messageEntry = await db.message.create({
       chat_id,
@@ -22,7 +25,7 @@ const createMessage = async (db, chat_id, handyman_id, message) => {
     });
 
     // Throw error if message entry is not created
-    if (!messageEntry) throw {'status':400, 'message':'Failed to send message please try again later'};
+    if (!messageEntry) throw new Error('Failed to send message please try again later.');
 
     return {
       'chat_id':messageEntry?.chat_id,
