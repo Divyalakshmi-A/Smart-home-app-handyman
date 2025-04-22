@@ -1,49 +1,71 @@
-const {'io':connectToUser} = require('socket.io-client');
-const socketToUser = connectToUser('http://localhost:3001');
+const dbModel = require('../../models/db-connection');
+const {getPaymentStatus} = require('./get-payment-status');
+const {createNotification} = require('./create-notification');
+const {createMessage} = require('./create-message');
 
-const chatWithUser = (io) => {
-  io.on('connection', (socket) => {
-    console.log('🔧 Handyman connected:', socket.id);
 
-    // Handyman joins room and notifies user server to sync
-    socket.on('handymanJoinChatRoom', ({chat_id}) => {
-      const roomName = `chat_${chat_id}`;
-      socket.join(roomName);
-      console.log(`🔧 Handyman joined room: ${roomName}`);
+const chatWithUser = async(socket, io) => {
+  /**
+     * Event to handle send message from the handyman
+     * @param {Object} chatDetails - Object containing chat_id, handyman_id and message
+     */
+  socket.on('handymanSendMessage', async (chatDetails) => {
+    const {chat_id, handyman_id, message} = chatDetails;
+    try {
+      // Initialize models
+      const db = await dbModel.initializeModels();
+      console.log('handymanSendMessage', chatDetails);
+      // Check if chat belongs to the handyman or not
+      const chatExist = await db.chat.findOne({
+        'where':{chat_id, handyman_id},
+        'attributes':['user_id', 'booking_id']
+      });
 
-      const roomSize = io.sockets.adapter.rooms.get(roomName)?.size || 0;
-      console.log(`👥 Clients in ${roomName}: ${roomSize}`);
+      // Throw error if chat is not enabled
+      if (!chatExist) throw {'message':'Chat details not found', 'status':400};
 
-      // Notify user server
-      socketToUser.emit('syncJoinRoomFromHandyman', {chat_id});
-    });
+      // Check payment status every time before sending
+      const {paymentStatus} = await getPaymentStatus(chat_id, db);
 
-    // Listen for user sync event
-    socketToUser.on('syncJoinRoomFromUser', ({chat_id}) => {
-      const roomName = `chat_${chat_id}`;
-      socket.join(roomName);
-      console.log(`🔁 User synced into room: ${roomName} (via Handyman Server)`);
+      // Throw error if payment is confirmed
+      if (paymentStatus === 'Confirmed') {
+        socket.emit('errorMessage', {
+          'message':'Chat is disabled cannot send message.',
+          'status':400
+        });
+        return;
+      }
 
-      const roomSize = io.sockets.adapter.rooms.get(roomName)?.size || 0;
-      console.log(`👥 Clients in ${roomName}: ${roomSize}`);
-    });
+      // Save the message, sender_id, message, sender_type and read_status
+      const messageEntry = await createMessage(db, chat_id, handyman_id, message);
 
-    socket.on('handymanSendMessage', (data) => {
-      const roomName = `chat_${data.chat_id}`;
-      console.log(`📤 Handyman message to ${roomName}:`, data.message);
-      io.to(roomName).emit('userReceiveMessage', data);
-      socketToUser.emit('forwardMessageFromHandyman', data);
-    });
+      // Emit the message back to sender to confirm successful save
+      socket.emit('handymanSuccessMessage', messageEntry);
+        
+      // Emit to the room (to the user)
+      io.to(`chat_${chat_id}`).emit('handymanReceiveMessage', messageEntry);
+        
+      // Count how many clients are in the room
+      const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
+      const numberOfClients = room ? room.size : 0;
 
-    socketToUser.on('forwardMessageFromUser', (msg) => {
-      const roomName = `chat_${msg.chat_id}`;
-      console.log(`📥 User message to ${roomName}:`, msg.message);
-      io.to(roomName).emit('handymanReceiveMessage', msg);
-    });
+      // If only one client gets connected, create notification
+      if (numberOfClients <= 1) await createNotification(db, chat_id, chatExist.user_id, chatExist.booking_id);
 
-    socket.on('disconnect', () => {
-      console.log('🔧 Handyman disconnected:', socket.id);
-    });
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error('Error sending message:', err);
+      socket.emit('handymanErrorMessage', {
+        'message':err.message || 'Something went wrong',
+        'status':err.status || 500
+      });
+    }
+  });
+
+  // Event triggered when the client disconnects from the socket
+  socket.on('disconnect', () => {
+    // eslint-disable-next-line no-console
+    console.log('Socket disconnected:', socket.id);
   });
 };
 
