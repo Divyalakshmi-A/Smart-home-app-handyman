@@ -13,7 +13,7 @@ const style = require('./invoice-style');
 const generateHeader = (doc, booking_id, invoice_id) => {
   try {
     // Get the logo using absolute path
-    const logoPath = path.join(__dirname, './assets/SumatoConnect-E9.png'); 
+    const logoPath = path.join(__dirname, './assets/sumatoconnect.png'); 
     // Get the current date
     const invoiceDate = moment.utc().format('ddd MMM DD YYYY');
 

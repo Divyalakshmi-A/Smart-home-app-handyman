@@ -88,7 +88,7 @@ invoiceEmitter.on('start', async (invoiceDetails) => {
     if (!fileUpload) throw new Error('Failed to upload PDF to Space');
 
     // Update invoice details
-    await resilientOperation(invoiceFilePath.invoiceDetails, [invoice_id, fileUpload]);
+    await resilientOperation(invoiceFilePath.updateInvoiceDetails, [invoice_id, fileUpload]);
 
     // Emit end event
     invoiceEmitter.emit('end', fileUpload, booking_id);

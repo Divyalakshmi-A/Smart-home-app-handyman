@@ -21,7 +21,7 @@ const generateRecipient = (doc, invoiceRecipientDetails, bookingDetails) => {
     // Draw the "Proprietor" label continued used to draw the name in the same line
     doc.text(proprietorLabel, 50, doc.y, {'continued':true});
 
-    // Draw the name next to the "Proprietor" label
+    // Draw the name next to the "Proprietor" label undefined means use the current y position and x position
     doc.fontSize(14).text(` ${name}`, undefined, undefined, {'continued':false});
     doc.fontSize(style.secondaryFontSize).font(style.primaryFont)
       .text(`${invoiceRecipientDetails?.email_id || ''}`)

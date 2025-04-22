@@ -1,17 +1,17 @@
 const dbmodel = require('../../models/db-connection');
 
 /**
- * Update file path of the invoice
+ * Update file path of the invoice details
  * @param {String} invoice_id - Invoice ID 
  * @param {String} filePath - File path of the invoice
  * @returns {Boolean} - Returns true if the invoice details are updated sucessfully
  */
-const invoiceDetails = async (invoice_id, filePath) => {
+const updateInvoiceDetails = async (invoice_id, filePath) => {
   try {
     // Initialize models
     const db = await dbmodel.initializeModels();
 
-    // Update invoice details
+    // Update the file path in invoice details
     const invoice = await db.invoiceDetails.update({'invoice_document':filePath}, {'where':{'invoice_id':invoice_id}});
 
     // Throw error if invoice details are not updated
@@ -24,4 +24,4 @@ const invoiceDetails = async (invoice_id, filePath) => {
   }
 };
 
-module.exports = {invoiceDetails};
+module.exports = {updateInvoiceDetails};
