@@ -1,7 +1,7 @@
 const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/create-invoice-details');
 const {invoiceEmitter} = require('../../utils/invoice/invoice-creation-main');
-const pushNotification = require('../../utils/events/send-push-notification');
+const notification = require('../../utils/notification/notificationEmitter');
 
 /**
  * @param {number} handymanId - The ID of the handyman associated with the booking.
@@ -72,24 +72,10 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     // Emit the 'start' event to initiate invoice generation with the handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, and totalItemCost
     invoiceEmitter.emit('start', {handymanId, booking_id, invoiceItems, storedInvoiceDetails, totalAmount, totalDurationPrice, totalItemCost});
     
-    const notificationBody = `An invoice for Booking #${bookingDetails?.booking_id} has been generated. Please verify and complete the payment.`;
-
-    /**
-     * Emit a push notification to the user when an invoice is generated.
-     * 
-     * - user_id: the ID of the user who will receive the notification.
-     * - title: the title of the notification 
-     * - body: the message body of the notification.
-     * - retryCount: tracks the number of retry attempts if sending fails.
-     */
-    pushNotification.pushNotificationEmitter.emit('push', {
-      'user_id':bookingDetails?.user_id,
-      'title':'Invoice Generated for Your Recent Booking',
-      'body':notificationBody,
-      // eslint-disable-next-line no-inline-comments, line-comment-position
-      'retryCount':0 // Initialize retry count as 0
-    });
-
+    const notificationBody = `An I invoice has been generated for booking #${bookingDetails?.booking_id} Payment is requested.`;
+    // Emit push notification to user about invoice generation
+    notification.notificationEmitter(bookingDetails?.user_id, 'Invoice Generated for Your Recent Booking', notificationBody);
+    
     return {'message':'Invoice details added successfully', 'status':200};
   } catch (error) {
     // Rollback transaction in case of an error
