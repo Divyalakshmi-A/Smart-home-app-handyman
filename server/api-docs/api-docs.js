@@ -30,6 +30,7 @@ const {PriceQuoteSchema} = require('./schema/price-quote');
 const {ChatSchema} = require('./schema/chat');
 const {MessageSchema} = require('./schema/message');
 const {HandymanFcmIdSchema} = require('./schema/handyman-fcm-id');
+const {UserFcmIdSchema} = require('./schema/user-fcm-id');
 
 // Setup DEV and DIT environment host to serve swagger API documentation
 const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3002' : process.env.PRODUCTION_URL;
@@ -78,7 +79,8 @@ const apiDocs = {
     ...HandymanQuotesSchema,
     ...PriceQuoteSchema,
     ...NotificationSchema,
-    ...HandymanFcmIdSchema
+    ...HandymanFcmIdSchema,
+    ...UserFcmIdSchema
   }
 };
 
