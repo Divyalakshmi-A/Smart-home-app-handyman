@@ -36,10 +36,14 @@ const {updateNotificationStatusAPI} = require('../controller/handyman/update-not
 const {getSpecificChatAPI} = require('../controller/handyman/get-specific-chat-api');
 const {getAllNotificationsAPI} = require('../controller/handyman/get-all-notifications-api');
 const {updateChatStatusToReadAPI} = require('../controller/handyman/update-chat-status-to-read-api');
+const {logoutAPI} = require('../controller/handyman/logout-api');
 
 const handymanRoutes = (app) => {
   // login API
   app.post('/api/login', loginAPI);
+
+  // Logout API
+  app.delete('/api/logout', verifyToken, logoutAPI);
 
   // verify handymanEmailId API
   app.post('/api/email-verification', emailVerificationAPI);
