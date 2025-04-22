@@ -3,7 +3,10 @@ const {getPaymentStatus} = require('../common/get-payment-status');
 const {createNotification} = require('./create-notification');
 const {createMessage} = require('./create-message');
 
-
+/**
+ * Initializes WebSocket events for user-handyman chat communication
+ * @param {Object} io - Socket.io instance 
+ */
 const chatWithUser = async(socket, io) => {
   /**
      * Event to handle send message from the handyman
@@ -11,7 +14,9 @@ const chatWithUser = async(socket, io) => {
      */
   socket.on('handymanSendMessage', async (chatDetails) => {
     try {
-      const {chat_id, handyman_id, message} = JSON.parse(chatDetails);
+      if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
+      const {chat_id, handyman_id, message} = chatDetails;
+
       // Initialize models
       const db = await dbModel.initializeModels();
 

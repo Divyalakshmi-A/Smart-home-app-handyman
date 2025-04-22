@@ -14,9 +14,10 @@ const chatWithHandyman = async(socket, io) => {
      * @param {Object} chatDetails - Object containing chat_id, user_id and message
      */
   socket.on('userSendMessage', async (chatDetails) => {
-    const {chat_id, user_id, message} = JSON.parse(chatDetails);
-
     try {
+      if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
+      const {chat_id, user_id, message} = chatDetails;
+
       // Initialize models
       const db = await dbModel.initializeModels();
 
