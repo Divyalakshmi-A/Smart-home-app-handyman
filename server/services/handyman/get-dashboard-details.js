@@ -102,7 +102,7 @@ const getDashboardDetails = async (handyman_id) => {
         // Retrieve the handyman's review count.
         col('profile.review_count'),
 
-        //  Fetch the Handyman details (first_name, last_name, business_name, business_type and type)
+        //  Fetch the Handyman details (first_name, last_name, business_name and business_type)
         'first_name',
         'last_name',
         'business_name',
