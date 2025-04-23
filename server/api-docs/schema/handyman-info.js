@@ -59,6 +59,16 @@ const HandymanInfoProps = {
     'type':'string',
     'required':false,
     'example':'/images/profile/johndoe.jpg'
+  },
+  'business_name':{
+    'type':'string',
+    'required':false,
+    'example':'Newstartup'
+  },
+  'business_type':{
+    'type':'string',
+    'required':false,
+    'example':'LLC'
   }
 };
 
