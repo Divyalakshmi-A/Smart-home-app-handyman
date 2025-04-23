@@ -12,7 +12,7 @@ const {routes} = require('./routes/app-routes');
 const {apiDocs} = require('./api-docs/api-docs');
 const {dbConnection} = require('./models/db-connection');
 const {fileValidation} =require('./controller/common/file-validation');
-const {chatWithUser} = require('./utils/socket/chat-with-user');
+const {socket} = require('./utils/socket/socket-main');
 const cronJob = require('./utils/cron/job-scheduler');
 
 // Create an instance of Express.js
@@ -43,10 +43,17 @@ routes(app);
 const server = http.createServer(app);
 
 // Initialize Socket.io on the created HTTP server with CORS enabled 
-const io = new Server(server, cors({'origin':'*'}));
+const io = new Server(server, {
+  'cors':{
+    'origin':'*', 
+    'methods':['GET', 'POST'],
+    'credentials':true
+  }
+});
+
 
 // Initialize WebSocket event for chat
-chatWithUser(io);
+socket(io);
 
 // Establish a database connection and start the server
 dbConnection().then((message) => {
