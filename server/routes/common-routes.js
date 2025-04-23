@@ -8,6 +8,7 @@ const {getAllLanguagesAPI} = require('../controller/handyman/get-all-languages-a
 const {getCitiesBasedStatesAPI} = require('../controller/common/get-cities-based-states-api');
 const {decodeTokenAPI} = require('../controller/common/decode-token-api');
 
+
 const commonRoutes = (app) => {
   app.get('/', (req, res) => res.json({'message':'Hello World !'}));
 
@@ -36,6 +37,7 @@ const commonRoutes = (app) => {
   
   // API to decode and verify the token
   app.post('/api/decode-token', decodeTokenAPI);
+  
 };
 
 module.exports = {commonRoutes};
