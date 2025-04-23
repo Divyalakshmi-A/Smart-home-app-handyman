@@ -14,7 +14,7 @@ const recipientDetails = async (handyman_id, booking_id) => {
  
     // Get the user and handyman details    
     const recipient = await db.handymanInfo.findOne({
-      'attributes':['first_name', 'last_name', 'email_id', 'contact_number', 'alternate_contact_number', 'handyman_id'],
+      'attributes':['first_name', 'last_name', 'email_id', 'contact_number', 'alternate_contact_number', 'handyman_id', 'business_name'],
       'where':{
         'handyman_id':handyman_id
       },

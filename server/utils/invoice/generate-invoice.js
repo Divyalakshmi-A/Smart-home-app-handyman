@@ -14,10 +14,11 @@ const invoiceFooter = require('./invoice-content-creation/invoice-footer');
  * @param {number} totalItemCost - The total item cost
  * @param {number} totalAmount - The total amount 
  * @param {string} booking_id - The unique booking ID
+ * @param {string} invoice_id - The unique invoice ID
  * @returns {Buffer} - The generated PDF buffer
  * @throws {Error} - Throws an error if the PDF generation fails
  */
-const generateInvoice  = async (invoiceRecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount, booking_id) => {
+const generateInvoice  = async (invoiceRecipientDetails, invoiceItems, storedInvoiceDetails, totalDurationPrice, totalItemCost, totalAmount, booking_id, invoice_id) => {
   try {
     // Check if booking data is available
     const bookingDetails = invoiceRecipientDetails?.services?.[0]?.bookings?.[0];
@@ -35,8 +36,8 @@ const generateInvoice  = async (invoiceRecipientDetails, invoiceItems, storedInv
     // eslint-disable-next-line no-console
     doc.on('end', () => console.log('PDF generation completed'));
 
-    invoiceHeader.generateHeader(doc);
-    invoicerecipient.generateRecipient(doc, invoiceRecipientDetails, bookingDetails, booking_id);
+    invoiceHeader.generateHeader(doc, booking_id, invoice_id);
+    invoicerecipient.generateRecipient(doc, invoiceRecipientDetails, bookingDetails);
     invoiceTable.generateTable(doc, storedInvoiceDetails, invoiceItems);
     invoiceFooter.generateFooter(doc, totalItemCost, totalDurationPrice, totalAmount);
 

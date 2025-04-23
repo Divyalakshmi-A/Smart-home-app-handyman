@@ -68,8 +68,8 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     // Commit the transaction upon successful execution
     await transaction.commit();
 
-    // Emit the 'start' event to initiate invoice generation with the handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, and totalItemCost
-    invoiceEmitter.emit('start', {handymanId, booking_id, invoiceItems, storedInvoiceDetails, totalAmount, totalDurationPrice, totalItemCost});
+    // Emit the 'start' event to initiate invoice generation with the handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, totalItemCost and invoice_id
+    invoiceEmitter.emit('start', {handymanId, booking_id, invoiceItems, storedInvoiceDetails, totalAmount, totalDurationPrice, totalItemCost, invoice_id});
 
     return {'message':'Invoice details added successfully', 'status':200};
   } catch (error) {
