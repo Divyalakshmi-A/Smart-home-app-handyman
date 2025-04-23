@@ -8,9 +8,9 @@ const model = require('../../models/db-connection');
  * Example :-
  * - Top : (/?top=100 - gets first 100 data)
  * - Sort : (/?sort=["handyman_id"] - sort according to the given element)
- * - search(filter) : (/?search="joe" - search similar value from multiple element)
- * - isVerified : (?/isVerified=true - filter option to get data where isVerified is true/false)
- * - status : (?/status=["Pending"] - filter option to get data based on provided status)
+ * - Search(filter) : (/?search="joe" - search similar value from multiple element)
+ * - IsVerified : (?/isVerified=true - filter option to get data where isVerified is true/false)
+ * - Status : (?/status=["Pending"] - filter option to get data based on provided status)
  * - Limit : (/?limit=[0, 20] - gets data between give value from 0 - to 20)
  * - Select : (/?select=["email_id"] - filter to get only provided elements data)
  * Multiple option can be stacked on each other to get desired data :-
@@ -40,11 +40,8 @@ const getHandymanInfoService = async (query) => {
     const validStatus = ['Pending', 'Approved', 'Rejected'];
 
     // Acceptable value for select & sort
-    const validSelectableElement = [
-      'email_id', 'handyman_id', 'first_name', 'last_name', 'contact_number',
-      'alternate_contact_number', 'is_verified', 'status', 'comment', 'profile_picture_path',
-      'year_of_experience', 'about_me', 'type', 'is_background_check', 'business_name',
-      'referral_code', 'is_active'
+    const inValidSelectableElement = [
+      'password', 'profile_picture_path'
     ];
     const validSortElement = [
       'email_id', 'handyman_id', 'first_name', 'last_name', 'year_of_experience', 'business_name'
@@ -166,8 +163,8 @@ const getHandymanInfoService = async (query) => {
       
       const parsedSelect = JSON.parse(query?.select);
       parsedSelect.map((element) => {
-        if (!validSelectableElement.includes(element)) {
-          const invalidValueError = new Error('Only handymanInfo elements are allowed.');
+        if (inValidSelectableElement.includes(element)) {
+          const invalidValueError = new Error('Invalid element (search).');
           invalidValueError.status = 400;
           invalidValueError.name = 'GetHandymanInfoServiceError';
           throw invalidValueError;
@@ -179,18 +176,23 @@ const getHandymanInfoService = async (query) => {
     // Condition for order
     if (query?.sort) {
       const parsedSort = JSON.parse(query?.sort);
-      parsedSort.map((element) => {
-        if (!validSortElement.includes(element)) {
-          const invalidValueError = new Error('Invalid element has been given.');
+      parsedSort.map((value) => {
+        if (
+          !value[0]
+          || !validSortElement.includes(value[0])
+          || !value[1]
+        ) {
+          const invalidValueError = new Error('Invalid element (sort).');
           invalidValueError.status = 400;
           invalidValueError.name = 'GetHandymanInfoServiceError';
           throw invalidValueError;
         }
       });
-      sort = parsedSort.map((element) => {
+
+      sort = parsedSort.map((value) => {
         return [
-          element,
-          'ASC'
+          value[0],
+          value[1]
         ];
       });
     }
@@ -202,12 +204,7 @@ const getHandymanInfoService = async (query) => {
       'order':sort
     });
 
-    if (!handymanData.length > 0) {
-      const notFoundError = new Error('Handyman not found.');
-      notFoundError.status = 404;
-      notFoundError.name = 'GetHandymanInfoServiceError';
-      throw notFoundError;
-    } else return {'handyman_info':handymanData};
+    return {'handyman_info':handymanData};
   } catch (error) {
     throw error;
   }

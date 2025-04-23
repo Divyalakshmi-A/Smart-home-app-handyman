@@ -20,22 +20,9 @@ describe('Get handyman data service', () => {
     sandbox.restore();
   });
 
-  it('Should throw handyman not found as error', async () => {
-
-    findAllMethodStub.findAll.resolves([]);
-
-    const value = {'select':JSON.stringify(['email_id']), 'top':JSON.stringify(100)};
-
-    try {
-      await handymanInfoService.getHandymanInfoService(value);
-    } catch (error) {
-      sinon.assert.match(error.message, 'Handyman not found.');
-    }
-  });
-
   it('Should throw top values must be in number as error', async () => {
 
-    const value = {'top':JSON.stringify(['hi'])};
+    const value = {'top':'hi'};
 
     try {
       await handymanInfoService.getHandymanInfoService(value);
@@ -77,25 +64,25 @@ describe('Get handyman data service', () => {
     }
   });
 
-  it('Should throw only handymanInfo elements are allowed as error', async () => {
+  it('Should throw invalid element (search) as error', async () => {
 
-    const value = {'select':JSON.stringify(['user_id'])};
+    const value = {'select':JSON.stringify(['password'])};
 
     try {
       await handymanInfoService.getHandymanInfoService(value);
     } catch (error) {
-      sinon.assert.match(error.message, 'Only handymanInfo elements are allowed.');
+      sinon.assert.match(error.message, 'Invalid element (search).');
     }
   });
 
-  it('Should throw invalid element has been given as error', async () => {
+  it('Should throw invalid element (sort) as error', async () => {
 
     const value = {'sort':JSON.stringify(['user_id'])};
 
     try {
       await handymanInfoService.getHandymanInfoService(value);
     } catch (error) {
-      sinon.assert.match(error.message, 'Invalid element has been given.');
+      sinon.assert.match(error.message, 'Invalid element (sort).');
     }
   });
 
@@ -111,8 +98,9 @@ describe('Get handyman data service', () => {
     const value = {
       'search':JSON.stringify('bhoo'),
       'select':JSON.stringify(['email_id', 'first_name', 'last_name']),
-      'sort':JSON.stringify(['handyman_id']),
-      'isVerified':JSON.stringify(false)
+      'sort':JSON.stringify([['handyman_id', 'ASC']]),
+      'isVerified':JSON.stringify(false),
+      'top':200
     };
 
     const handymanData = await handymanInfoService.getHandymanInfoService(value);

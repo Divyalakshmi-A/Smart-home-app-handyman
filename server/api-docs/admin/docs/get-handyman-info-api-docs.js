@@ -17,6 +17,92 @@ const getHandymanInfoAPIDocs = {
           'type':'string',
           'example':'Bearer <token>'
         }
+      },
+      {
+        'in':'query',
+        'name':'search',
+        'description':'You can give handyman_info elements (handyman_id, email_id, first_name, last_name, contact_number, alternate_contact_number)',
+        'schema':{
+          'type':'string',
+          'example':'joe'
+        }
+      },
+      {
+        'in':'query',
+        'name':'sort',
+        'description':'You can add sort with some of handyman_info elements (email_id, handyman_id, first_name, last_name, year_of_experience, business_name)',
+        'style':'deepObject',
+        'explode':true,
+        'schema':{
+          'type':'array',
+          'items':{
+            'type':'array',
+            'items':{
+              'type':'string',
+              'example':'email_id'
+            },
+            'minItems':2,
+            'maxItem':2
+          }
+        },
+        'example':[['email_id', 'ASC'], ['first_name', 'DESC']]
+      },
+      {
+        'in':'query',
+        'name':'top',
+        'description':'You can add top which will use handyman_id',
+        'schema':{
+          'type':'number',
+          'example':77
+        }
+      },
+      {
+        'in':'query',
+        'name':'limit',
+        'description':'You can add limit which will use handyman_id',
+        'schema':{
+          'type':'array',
+          'items':{
+            'type':'number',
+            'example':'1, 20'
+          }
+        },
+        'example':[0, 20]
+      },
+      {
+        'in':'query',
+        'name':'select',
+        'description':'You can add select with selected few from handyman_info elements',
+        'schema':{
+          'type':'array',
+          'items':{
+            'type':'string',
+            'example':'email_id'
+          }
+        },
+        'example':['email_id', 'first_name', 'last_name']
+      },
+      {
+        'in':'query',
+        'name':'isVerified',
+        'description':'You can add isVerified which use boolean value',
+        'schema':{
+          'type':'boolean',
+          'example':true
+        }
+      },
+      {
+        'in':'query',
+        'name':'status',
+        'description':'You can add status which uses enum value Pending, Approved and Rejected',
+        'schema':{
+          'type':'array',
+          'items':{
+            'type':'string',
+            'example':'Pending'
+          }
+        },
+        'example':['Pending', 'Approved']
       }
     ],
     'responses':{
@@ -27,7 +113,7 @@ const getHandymanInfoAPIDocs = {
           'properties':{
             'handyman_info':{
               'type':'array',
-              'item':{
+              'items':{
                 'type':'object',
                 'properties':{
                   'handyman_id':{

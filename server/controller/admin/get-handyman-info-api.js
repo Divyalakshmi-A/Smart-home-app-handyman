@@ -21,7 +21,7 @@ const properties = {
     'title':'sort',
     'type':'string',
     'examples':[['email_id'].toString()],
-    'pattern':'^\\["[a-zA-Z0-9_]+"(,"[a-zA-Z0-9_]+")*\\]$'
+    'pattern':'^\\[\\["[a-zA-Z0-9_]+","(ASC|DESC)"\\](,\\["[a-zA-Z0-9_]+","(ASC|DESC)"\\])*\\]$'
   },
   'select':{
     '$id':'#root/select',

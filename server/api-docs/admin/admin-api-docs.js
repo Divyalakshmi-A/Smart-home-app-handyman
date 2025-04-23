@@ -6,7 +6,7 @@ const {getHandymanInfoAPIDocs} = require('./docs/get-handyman-info-api-docs');
  */
 const adminAPIPaths = {
   '/admin/login':adminLoginAPIDocs,
-  '/admin/handyman-info':getHandymanInfoAPIDocs
+  '/admin/handyman':getHandymanInfoAPIDocs
 };
 
 module.exports = {adminAPIPaths};
