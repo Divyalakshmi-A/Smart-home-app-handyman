@@ -2,6 +2,7 @@ const model = require('../../models/db-connection');
 const accept = require('../../utils/handyman/accept-service-booking');
 const reject = require('../../utils/handyman/reject-service-booking');
 const cancel = require('../../utils/handyman/cancel-service-booking');
+const notification = require('../../utils/notification/notificationEmitter');
 
 /**
  * Updates the status of a service booking based on the handyman's action.
@@ -49,22 +50,34 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
     switch (status) {
     case 'Accepted':
       // Allow accepting only if current status is 'Pending'
-      if (currentBookingStatus === 'Pending') response = await accept.acceptServiceBooking(booking_id, serviceDate, status, db, handyman_id, existingServiceBookingDetails.user_id);
-      else if (currentBookingStatus === 'Accepted') throw {'status':400, 'message':'Service booking is already accepted'};
+      if (currentBookingStatus === 'Pending') {
+        response = await accept.acceptServiceBooking(booking_id, serviceDate, status, db, handyman_id, existingServiceBookingDetails.user_id);
+
+        // Send push notification
+        notification.notificationEmitter(existingServiceBookingDetails.user_id, 'Booking Accepted', `Booking #${booking_id} has been accepted for your request`);
+      } else if (currentBookingStatus === 'Accepted') throw {'status':400, 'message':'Service booking is already accepted'};
       else throw {'status':400, 'message':'Service booking cannot be accepted.'};
       break;
 
     case 'Rejected':
       // Allow rejecting only if current status is 'Pending'
-      if (currentBookingStatus === 'Pending') response = await reject.rejectServiceBooking(booking_id, status, db, comment);
-      else if (currentBookingStatus === 'Rejected') throw {'status':400, 'message':'Service booking is already rejected'};
+      if (currentBookingStatus === 'Pending') {
+        response = await reject.rejectServiceBooking(booking_id, status, db, comment);
+          
+        // Send push notification
+        notification.notificationEmitter(existingServiceBookingDetails.user_id, 'Booking Rejected', `Booking #${booking_id} has been rejected for your request`);
+      } else if (currentBookingStatus === 'Rejected') throw {'status':400, 'message':'Service booking is already rejected'};
       else throw {'status':400, 'message':'Service booking cannot be rejected.'};
       break;
 
     case 'Cancelled':
       // Allow cancelling only if current status is 'Accepted'
-      if (currentBookingStatus === 'Accepted') response = await cancel.cancelServiceBooking(booking_id, status, db, comment);
-      else if (currentBookingStatus === 'Cancelled') throw {'status':400, 'message':'Service booking is already cancelled'};
+      if (currentBookingStatus === 'Accepted') {
+        response = await cancel.cancelServiceBooking(booking_id, status, db, comment);
+
+        // Send push notification
+        notification.notificationEmitter(existingServiceBookingDetails.user_id, 'Booking Cancelled', `Booking #${booking_id} has been cancelled for your request`);
+      } else if (currentBookingStatus === 'Cancelled') throw {'status':400, 'message':'Service booking is already cancelled'};
       else throw {'status':400, 'message':'Service booking cannot be cancelled.'};
       break;
 

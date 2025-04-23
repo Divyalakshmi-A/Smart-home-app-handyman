@@ -1,6 +1,7 @@
 const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/create-invoice-details');
 const {invoiceEmitter} = require('../../utils/invoice/invoice-creation-main');
+const notification = require('../../utils/notification/notificationEmitter');
 
 /**
  * @param {number} handymanId - The ID of the handyman associated with the booking.
@@ -29,7 +30,7 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
      */
     const bookingDetails = await db.booking.findOne({
       'where':{'booking_id':booking_id},
-      'attributes':['service_id', 'booking_status', 'booking_id'],
+      'attributes':['service_id', 'booking_status', 'booking_id', 'user_id'],
       'include':[
         {
           'model':db.handymanServices,
@@ -71,6 +72,11 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     // Emit the 'start' event to initiate invoice generation with the handymanId, booking_id, invoiceItems, invoiceDetailsInfo, totalAmount, totalDurationPrice, totalItemCost and invoice_id
     invoiceEmitter.emit('start', {handymanId, booking_id, invoiceItems, storedInvoiceDetails, totalAmount, totalDurationPrice, totalItemCost, invoice_id});
 
+    const notificationBody = `An invoice has been generated for booking #${bookingDetails?.booking_id} Payment is requested.`;
+    
+    // Emit push notification to user about invoice generation
+    notification.notificationEmitter(bookingDetails?.user_id, 'Invoice Generated for Your Recent Booking', notificationBody);
+    
     return {'message':'Invoice details added successfully', 'status':200};
   } catch (error) {
     // Rollback transaction in case of an error

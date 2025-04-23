@@ -89,7 +89,7 @@ const sendPushNotification = async (user_id, title, body) => {
 
     // Remove invalid tokens from database
     if (invalidTokens.length > 0) await db.userFcmId.destroy({'where':{'fcm_id':invalidTokens}});
-
+  
     // Success response
     return {'status':200, 'message':'Notification sent successfully.'};
   } catch (error) {
