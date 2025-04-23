@@ -1,4 +1,5 @@
 const {internalServerResponse} = require('../../common-responses');
+const {HandymanInfoProps} = require('../../schema/handyman-info');
 
 /**
  * Get Dashboard Details API Swagger Documentation
@@ -27,6 +28,10 @@ const getDashboardDetailsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
+            'first_name':HandymanInfoProps.first_name,
+            'last_name':HandymanInfoProps.last_name,
+            'business_name':HandymanInfoProps.business_name,
+            'business_type':HandymanInfoProps.business_type,
             'active_services':{
               'type':'number',
               'example':'5'
