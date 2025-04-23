@@ -62,7 +62,7 @@ const sendPushNotification = async (user_id, title, body) => {
     if (!tokensData.length)  return {'status':200, 'message':'No device found to receive the notification.'};
 
     // Extract unique FCM tokens
-    const fcmTokens = [...new Set(tokensData.map(t => t.fcm_id))];
+    const fcmTokens = [...new Set(tokensData.map(tokenObj => tokenObj.fcm_id))];
     const invalidTokens = [];
 
     // Iterate through all FCM tokens and send notifications
