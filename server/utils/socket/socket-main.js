@@ -1,6 +1,10 @@
 const {chatWithUser} = require('./handyman/chat-with-user');
 const {chatWithHandyman} = require('./user/chat-with-handyman');
 
+/**
+ * Used to initialize WebSocket events
+ * @param {Object} io - Socket.io instance
+ */
 const socket = async (io) => {
   // Event triggered when a new client connects to the socket
   io.on('connection', (socket) => {
@@ -26,7 +30,6 @@ const socket = async (io) => {
         // Pass the socket and io to chatWithUser and chatWithHandyman functions
         chatWithUser(socket, io);  
         chatWithHandyman(socket, io);
-
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Error joining chat room:', error);

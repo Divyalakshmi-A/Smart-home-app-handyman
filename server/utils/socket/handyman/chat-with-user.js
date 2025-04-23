@@ -6,12 +6,13 @@ const {createMessage} = require('./create-message');
 /**
  * Initializes WebSocket events for user-handyman chat communication
  * @param {Object} io - Socket.io instance 
+ * @param {Object} socket - Socket instance
  */
 const chatWithUser = async(socket, io) => {
   /**
-     * Event to handle send message from the handyman
-     * @param {Object} chatDetails - Object containing chat_id, handyman_id and message
-     */
+   * Event to handle send message from the handyman
+   * @param {Object} chatDetails - Object containing chat_id, handyman_id and message
+   */
   socket.on('handymanSendMessage', async (chatDetails) => {
     try {
       if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
@@ -29,11 +30,11 @@ const chatWithUser = async(socket, io) => {
       // Throw error if chat is not enabled
       if (!chatExist) throw {'message':'Chat details not found', 'status':400};
 
-      // Check payment status every time before sending
+      // Check payment status while sending message
       const {paymentStatus} = await getPaymentStatus(chat_id, db);
 
-      // Throw error if payment is confirmed
-      if (paymentStatus === 'Confirmed') {
+      // Throw error if payment is confirmed or paid
+      if (paymentStatus === 'Confirmed' || paymentStatus === 'Paid') {
         socket.emit('handymanStatusErrorMessage', {
           'message':'Chat is disabled cannot send message.',
           'status':400
@@ -58,10 +59,6 @@ const chatWithUser = async(socket, io) => {
 
       // If only one client gets connected, create notification
       if (numberOfClients <= 1) await createNotification(db, chat_id, chatExist.user_id, chatExist.booking_id);
-      socket.on('userReceiveMessage', (messageEntry) => {
-        // eslint-disable-next-line no-console
-        console.log('message from the user', messageEntry);
-      });
 
     } catch (err) {
       // eslint-disable-next-line no-console
