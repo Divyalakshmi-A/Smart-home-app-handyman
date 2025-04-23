@@ -1,6 +1,6 @@
 const EventEmitter = require('events');
 
-const {sendPushNotification} = require('../notification/send-push-notification');
+const notification = require('../notification/send-push-notification');
 
 // Create a new EventEmitter instance for handling push notifications
 const pushNotificationEmitter = new EventEmitter();
@@ -11,8 +11,7 @@ pushNotificationEmitter.on('push', async (notificationDetails) => {
     const {user_id, title, body} = notificationDetails;
 
     // Send the push notification
-    await sendPushNotification(user_id, title, body);
-
+    await notification.sendPushNotification(user_id, title, body);  
   } catch (error) {
     // If the error is marked to skip retry (e.g. validation errors), exit early and don't retry
     if (error.skipRetry)   return;
