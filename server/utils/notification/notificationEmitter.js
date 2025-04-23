@@ -18,7 +18,10 @@ const notificationEmitter = (user_id, title, body) => {
   };
 
   // Emit the notification event
-  pushNotification.pushNotificationEmitter.emit('push', payload);
+  const notify = pushNotification.pushNotificationEmitter.emit('push', payload);
+
+  // eslint-disable-next-line no-console
+  console.log(`-----${title}----`, notify);
 };
 
 module.exports = {notificationEmitter};

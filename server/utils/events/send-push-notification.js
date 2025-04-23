@@ -24,11 +24,8 @@ pushNotificationEmitter.on('push', async (notificationDetails) => {
      * Emit the push notification event again if retry count is within the max allowed limit.
      * Emit an 'error' event if maximum retries have been exceeded.
      */
-    if (notificationDetails.retryCount <= process.env.MAX_RETRY_COUNT) {
-      pushNotificationEmitter.emit('push', notificationDetails);
-    } else {
-      pushNotificationEmitter.emit('error', error);
-    }
+    if (notificationDetails.retryCount <= process.env.MAX_RETRY_COUNT) pushNotificationEmitter.emit('push', notificationDetails);
+    else pushNotificationEmitter.emit('error', error);
   }
 });
 
@@ -39,4 +36,3 @@ pushNotificationEmitter.on('error', (error) => {
 });
 
 module.exports = {pushNotificationEmitter};
-
