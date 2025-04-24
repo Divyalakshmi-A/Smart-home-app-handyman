@@ -100,7 +100,13 @@ const getDashboardDetails = async (handyman_id) => {
         col('profile.rating_average'),
 
         // Retrieve the handyman's review count.
-        col('profile.review_count')
+        col('profile.review_count'),
+
+        //  Fetch the Handyman details (first_name, last_name, business_name and business_type)
+        'first_name',
+        'last_name',
+        'business_name',
+        'business_type'
       ],
       'include':[
         {
@@ -130,11 +136,21 @@ const getDashboardDetails = async (handyman_id) => {
        * This ensures that rating_average  and review_count is correctly assigned while aggregating booking data.
        * handyman_id is used to group the results by handyman.
       */
-      'group':['HandymanInfo.handyman_id', 'profile.rating_average', 'profile.review_count'],
+      'group':['HandymanInfo.handyman_id',
+        'profile.rating_average',
+        'profile.review_count',
+        'HandymanInfo.first_name',
+        'HandymanInfo.last_name',
+        'HandymanInfo.business_name',
+        'HandymanInfo.business_type'],
       'raw':true
     });
 
     return {
+      'first_name':dashboardDetails?.first_name || null,
+      'last_name':dashboardDetails?.last_name || null,
+      'business_name':dashboardDetails?.business_name || null,
+      'business_type':dashboardDetails?.business_type || null,
       'active_services':parseInt(dashboardDetails?.total_services || 0),
       'total_bookings':parseInt(dashboardDetails?.total_bookings || 0),
       'total_revenue':parseFloat(dashboardDetails?.total_revenue).toFixed(2),
