@@ -1,7 +1,7 @@
 const {internalServerResponse} = require('../../common-responses');
 
 const decodeTokenAPI = {
-  'post':{
+  'get':{
     'tags':['Common'],
     'summary':'Decode JWT token and verify the user',
     'description':'Decode JWT token and verify the end user based on role',
