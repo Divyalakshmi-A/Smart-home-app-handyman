@@ -37,6 +37,7 @@ const {getSpecificChatAPI} = require('../controller/handyman/get-specific-chat-a
 const {getAllNotificationsAPI} = require('../controller/handyman/get-all-notifications-api');
 const {updateChatStatusToReadAPI} = require('../controller/handyman/update-chat-status-to-read-api');
 const {logoutAPI} = require('../controller/handyman/logout-api');
+const {changePasswordAPI} = require('../controller/handyman/change-password-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -154,6 +155,9 @@ const handymanRoutes = (app) => {
 
   // Get credit card details API
   app.get('/api/handyman/stripe/credit-card', verifyApprovedHandyman, getCreditCardDetailsAPI);
+
+  // Change handyman password API
+  app.patch('/api/handyman/change-password', verifyToken, changePasswordAPI);
 
 };
 
