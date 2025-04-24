@@ -31,6 +31,8 @@ const validateEmail = async (email_id) => {
       return otpResponse;
     }
   } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Error while validating email and sending OTP:', err);
     throw err;
   }
 };

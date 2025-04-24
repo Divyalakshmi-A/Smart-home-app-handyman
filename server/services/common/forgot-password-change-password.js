@@ -31,6 +31,8 @@ const changePassword = async (handyman_id, newPassword, confirmPassword) => {
       } else throw {'message':'Password and confirm password are not same', 'status':400};
     } else throw {'message':'handyman not found', 'status':404};
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error while changing handyman password:', error);
     throw error;
   }
 };
