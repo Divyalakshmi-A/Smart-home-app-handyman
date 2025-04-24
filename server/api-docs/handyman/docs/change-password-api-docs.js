@@ -1,5 +1,8 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
+/**
+ * Change password API Swagger Documentation
+ */
 const changePasswordAPIDocs = {
   'patch':{
     'tags':['Handyman'],

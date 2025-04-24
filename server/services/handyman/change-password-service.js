@@ -1,10 +1,9 @@
-const utils = require('../../utils/common/change-password');
+const utils = require('../../utils/handyman/change-password');
 const bcrypt = require('../../utils/common/hash-password');
 
 /**
  * Service to handle password change logic for a handyman.
- * Validates old password, compares with database value, checks new & confirm password match,
- * hashes the new password, and updates it in the database.
+ * Validates old password, compares with database value, checks new & confirm password match, hashes the new password, and updates it in the database.
  * 
  * @param {String} oldPassword - The current password entered by the handyman
  * @param {String} newPassword - The new password the handyman wants to set

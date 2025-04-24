@@ -33,7 +33,7 @@ const properties = {
   }
 };
 
-// body JSON schema for AJV validation
+// Body JSON schema for AJV validation
 const bodyJSONSchema = {
   'title':'Root', 
   'type':'object',
