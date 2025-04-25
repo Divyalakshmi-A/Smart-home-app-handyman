@@ -19,6 +19,9 @@ const chatWithHandyman = async(socket, io) => {
       if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
       const {chat_id, user_id, message} = chatDetails;
 
+      // Throw error if message is empty
+      if (!message) throw {'message':'Message cannot be empty', 'status':400};
+
       // Initialize models
       const db = await dbModel.initializeModels();
 
@@ -76,3 +79,4 @@ const chatWithHandyman = async(socket, io) => {
 };
 
 module.exports = {chatWithHandyman};
+        
