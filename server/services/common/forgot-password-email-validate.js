@@ -10,6 +10,7 @@ const model = require('../../models/db-connection');
  */
 const validateEmail = async (email_id) => {
   try {
+    // Initialize database models
     const db = await model.initializeModels();
 
     // Check if the email_id is exists in handyman_info collection

@@ -13,11 +13,9 @@ const checkhandyman = require('./get-handyman-detail');
  */
 const changePassword = async (handyman_id, newPassword, confirmPassword) => {
   try {
-
     // Check whether handyman is available in db
     const handymanInfo = await checkhandyman.getHandymanInfoByHandymanId(handyman_id);
     if (handymanInfo){
-
       // Check both password are same
       if (newPassword === confirmPassword) {
       
@@ -29,7 +27,7 @@ const changePassword = async (handyman_id, newPassword, confirmPassword) => {
         
         return passwordUpdateResult;
       } else throw {'message':'Password and confirm password are not same', 'status':400};
-    } else throw {'message':'handyman not found', 'status':404};
+    } else throw {'message':'Handyman not found', 'status':404};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error while changing handyman password:', error);

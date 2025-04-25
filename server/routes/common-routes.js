@@ -49,6 +49,7 @@ const commonRoutes = (app) => {
   // Forgot-password API -- validateEmail
   app.post('/api/forgot-password-email-validation', validateEmailAPI);
   
+  app.get('/api/decode-token', decodeTokenAPI);
 };
 
 module.exports = {commonRoutes};

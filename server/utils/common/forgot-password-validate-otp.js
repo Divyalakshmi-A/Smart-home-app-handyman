@@ -11,9 +11,8 @@ const bcrypt = require('bcrypt');
  */
 const validateOtp = async (token, handymanEnteredOtp) => {
   try {
-
     // Verify the token and get system-generated-otp and handymanId
-    const decodedData= jwt.verify(token, process.env.JWT_SECRET);
+    const decodedData = jwt.verify(token, process.env.JWT_SECRET);
 
     // Compare handyman-entered-otp with system-generated-otp and return response
     if (await bcrypt.compare(handymanEnteredOtp.toString(), decodedData.otp)) {
@@ -24,7 +23,7 @@ const validateOtp = async (token, handymanEnteredOtp) => {
       };
       // Generate JWT token
       const token = jwt.sign(tokenData, process.env.JWT_SECRET);
-      return {'message':'OTP verification successful', 'token':token};
+      return {'message':'OTP verification successfully', 'token':token};
     } else throw {'status':400, 'message':'Please enter the correct OTP.'};
   } catch (error) {
     throw error;

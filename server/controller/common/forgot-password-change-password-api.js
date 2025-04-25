@@ -44,9 +44,8 @@ const bodyJSONSchema = {
  * @returns {response <JSON>} response => props - message  
  */
 const forgotPasswordAPI = async(req, res) => {
-  try {
-    
-    const authHeader= req.headers.authorization;
+  try { 
+    const authHeader = req.headers.authorization;
     const {newPassword, confirmPassword} = req.body;
 
     // Secret Key
@@ -63,9 +62,9 @@ const forgotPasswordAPI = async(req, res) => {
     const decodedData = jwt.verify(token, SECRET_KEY);
 
     const handyman_id = decodedData?.handyman_id;
-    const is_OTPVerfied = decodedData?.is_OTPVerfied;
+    const is_OTPVerified = decodedData?.is_OTPVerfied;
 
-    if (!is_OTPVerfied) throw {'status':400, 'message':'Email is not verified'};
+    if (!is_OTPVerified) throw {'status':400, 'message':'Email is not verified'};
     
     // Ajv validation to prevent XSS attack and spam
     ajvMethod.ajvValidation(req.body, bodyJSONSchema);

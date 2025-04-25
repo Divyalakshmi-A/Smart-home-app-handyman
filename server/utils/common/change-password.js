@@ -18,9 +18,7 @@ const changePasswordInDB = async (handyman_id, hashedPassword) => {
     await db.handymanInfo.update(
       {'password':hashedPassword},
       {
-        'where':{
-          handyman_id
-        }
+        'where':{handyman_id}
       }
     );
 
