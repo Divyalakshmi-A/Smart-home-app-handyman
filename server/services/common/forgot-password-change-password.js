@@ -18,7 +18,6 @@ const changePassword = async (handyman_id, newPassword, confirmPassword) => {
     if (handymanInfo){
       // Check both password are same
       if (newPassword === confirmPassword) {
-      
         // Calling this function to Hash the Password before Storing
         const hashedPassword = await utils.hashPassword(newPassword);
   
