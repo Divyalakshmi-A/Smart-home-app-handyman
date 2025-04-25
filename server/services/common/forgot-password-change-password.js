@@ -8,7 +8,7 @@ const checkhandyman = require('./get-handyman-detail');
  * @param {Integer} handyman_id 
  * @param {String} newPassword 
  * @param {String} confirmPassword 
- * @returns {Promise<Object>} - A response object with a success message after changing the password in DB
+ * @returns {Promise<Object>} - A response object with a success message after changing the password in DB.
  * @throws {Error} Throws an error if the operation fails.
  */
 const changePassword = async (handyman_id, newPassword, confirmPassword) => {
