@@ -20,7 +20,7 @@ const socket = async (io) => {
       try {
         socket.join(`chat_${chat_id}`);
         socket.emit('successMessage', {
-          'message':`Handyman joined chat room ${chat_id}`
+          'message':`Joined the chat room ${chat_id}`
         });
         const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
         const numberOfClients = room ? room.size : 0;
