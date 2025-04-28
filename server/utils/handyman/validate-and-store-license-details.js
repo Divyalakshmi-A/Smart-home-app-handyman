@@ -35,7 +35,7 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
         'license_issued_date':handymanLicenseInfo?.licenseIssuedDate,
         'license_expiry_date':handymanLicenseInfo?.licenseExpiryDate,
         'license_file_path':filePath ? filePath : handymanLicenseInfo?.license_file_path,
-        'is_verified':false
+        'reviewed_status':'Pending'
       },
       {transaction}
     );

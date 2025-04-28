@@ -63,7 +63,8 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
       'certification_type_id':certificateDetails?.certification_type_id || existingEntry?.certification_type_id,
       'certificate_issued_date':certificateDetails?.certificate_issued_date || existingEntry?.certificate_issued_date,
       'certificate_expiry_date':certificateDetails?.certificate_expiry_date || existingEntry?.certificate_expiry_date,
-      'certificate_file_path':filePath
+      'certificate_file_path':filePath,
+      'reviewed_status':'Pending'
     });
 
     // Throw error if database operation fails

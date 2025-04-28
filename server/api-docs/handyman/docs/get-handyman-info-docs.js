@@ -93,8 +93,7 @@ const getHandymanInfoAPIDocs = {
                   'license_issued_date':{'type':'string', 'example':'2021-10-08'},
                   'license_expiry_date':{'type':'string', 'example':'2026-10-08'},
                   'license_file_path':{'type':'string', 'example':'smart-home-app/handyman/documents/licenses/23-handyman1.jpg'},
-                  'is_verified':{'type':'boolean', 'example':true},
-                  'comment':{'type':'string', 'example':'null'},
+                  'reviewed_status':{'type':'string', 'example':'Pending', 'enum':['Pending', 'Approved', 'Rejected', 'Reviewed']},
                   'license_type_id':{'type':'integer', 'example':2},
                   'license_type':{'type':'string', 'example':'C-10'}
                 }
@@ -203,8 +202,7 @@ const getHandymanInfoAPIDocs = {
                   'certificate_issued_date':{'type':'string', 'example':'2020-06-15'},
                   'certificate_expiry_date':{'type':'string', 'example':'2025-06-15'},
                   'certificate_file_path':{'type':'string', 'example':'uploads/certificates/23-cert.jpg'},
-                  'is_verified':{'type':'boolean', 'example':true},
-                  'comment':{'type':'string', 'example':'null'},
+                  'reviewed_status':{'type':'string', 'example':'Pending', 'enum':['Pending', 'Approved', 'Rejected', 'Reviewed']},
                   'certification_type_id':{'type':'integer', 'example':2},
                   'certification_type':{'type':'string', 'example':'Refrigerant Handling Certification'}
                 }
