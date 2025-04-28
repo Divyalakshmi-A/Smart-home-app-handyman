@@ -34,15 +34,11 @@ const HandymanCertificateProps = {
     'required':true,
     'example':'/uploads/certificates/cert-2024-xyz.pdf'
   },
-  'is_verified':{
-    'type':'boolean',
-    'required':true,
-    'example':false
-  },
-  'comment':{
+  'reviewed_status':{
     'type':'string',
-    'required':false,
-    'example':'Pending verification'
+    'required':true,
+    'example':'Pending',
+    'enum':['Pending', 'Approved', 'Rejected', 'Reviewed']
   }
 };
 
@@ -60,7 +56,7 @@ const HandymanCertificateSchema = {
       'certificate_issued_date',
       'certificate_expiry_date',
       'certificate_file_path',
-      'is_verified'
+      'reviewed_status'
     ]
   }
 };
