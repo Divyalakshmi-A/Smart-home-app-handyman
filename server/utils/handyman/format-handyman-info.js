@@ -83,8 +83,7 @@ const formatHandymanInfo = (handymanInfo) => {
       'license_issued_date':license?.license_issued_date || null,
       'license_expiry_date':license?.license_expiry_date || null,
       'license_file_path':license?.license_file_path || null,
-      'is_verified':license?.is_verified || false,
-      'comment':license?.comment || null,
+      'reviewed_status':license?.reviewed_status || null,
       'license_type_id':license?.licenseType?.license_type_id || null,
       'license_type':license?.licenseType?.license_type || null
     })) || [],
@@ -153,8 +152,7 @@ const formatHandymanInfo = (handymanInfo) => {
         'certificate_issued_date':cert?.certificate_issued_date || null,
         'certificate_expiry_date':cert?.certificate_expiry_date || null,
         'certificate_file_path':cert?.certificate_file_path || null,
-        'is_verified':cert?.is_verified || false,
-        'comment':cert?.comment || null,
+        'reviewed_status':cert?.reviewed_status || null,
         'certification_type_id':cert?.certificationType?.certification_type_id || null,
         'certification_type':cert?.certificationType?.certification_type || null
       })) || [],
