@@ -106,7 +106,6 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
   }
 };
 
-
 /**
  * Generates the invoice table with service and itemized details.
  * @param {object} doc - PDFKit document instance where the table will be drawn.
