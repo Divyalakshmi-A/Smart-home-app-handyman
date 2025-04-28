@@ -41,6 +41,7 @@ const {portfolioMediaModel} = require('../models/handyman/handyman-portfolio-med
 const {addressModel} = require('../models/user/address');
 const {handymanFcmIdModel} = require('../models/handyman/handyman-fcm-id');
 const {userFcmIdModel} = require('../models/user/user-fcm-id');
+const {reviewCommentModel} = require('../models/admin/review-comments');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -92,6 +93,7 @@ const dbModel = async (sequelize) => {
   const address = addressModel(sequelize, Sequelize.DataTypes);
   const handymanFcmId = handymanFcmIdModel(sequelize, Sequelize.DataTypes);
   const userFcmId = userFcmIdModel(sequelize, Sequelize.DataTypes);
+  const reviewComments = reviewCommentModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -144,8 +146,11 @@ const dbModel = async (sequelize) => {
   creditCardDetails.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
   handymanInfo.hasMany(handymanFcmId, {'foreignKey':'handyman_id', 'as':'handymanFcmId'});
-  handymanFcmId.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});  
-
+  handymanFcmId.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'}); 
+  
+  handymanInfo.hasMany(reviewComments, {'foreignKey':'handyman_id', 'as':'reviewComments'});
+  reviewComments.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'}); 
+  
   identityType.hasMany(handymanIdentity, {'foreignKey':'identity_type_id', 'as':'handymanIdentity'});
   handymanIdentity.belongsTo(identityType, {'foreignKey':'identity_type_id', 'as':'identityType'});
 
@@ -257,7 +262,7 @@ const dbModel = async (sequelize) => {
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, customerRating, invoiceDetails,
     paymentDetails, user, adminBankDetails,
-    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address, handymanFcmId, userFcmId
+    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address, handymanFcmId, userFcmId, reviewComments
   };
 
   // Sync all models with the database
