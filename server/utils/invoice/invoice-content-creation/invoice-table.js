@@ -58,9 +58,25 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
 
     // Draw table rows (data entries)
     rowData.forEach(row => {
+      let maxRowHeight = 0; 
+
+      // Iterate over each header to fetch corresponding data
+      headers.forEach((header, columnIndex) => {
+        const key = keyMapping[header];
+        const value = row[key] !== undefined ? row[key].toString() : ''; 
+        
+        columnWidths.slice(0, columnIndex).reduce((sum, width) => sum + width, 0);
+
+        // Measure the text height dynamically for the current value
+        const textHeight = doc.heightOfString(value, {'width':columnWidths[columnIndex]});
+        maxRowHeight = Math.max(maxRowHeight, textHeight);
+      });
+
+      // Adjust the row height based on the tallest text in the row
+      const dynamicRowHeight = Math.max(rowHeight, maxRowHeight + 10); 
       // Draw a rectangle for each row (creates table borders)
       doc.fillColor(style.primaryColor)
-        .rect(startX, currentY, tableWidth, rowHeight)
+        .rect(startX, currentY, tableWidth, dynamicRowHeight)
         .stroke();
 
       /**
@@ -69,9 +85,10 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
        */
       headers.forEach((header, columnIndex) => {
         const key = keyMapping[header];
-        // Convert value to string. 
+        // Convert value to string
         const value = row[key] !== undefined ? row[key].toString() : ''; 
         const columnOffset = columnWidths.slice(0, columnIndex).reduce((sum, width) => sum + width, 0);
+        
         // Render the value at the calculated position
         doc.text(value, startX + columnOffset + 5, currentY + 5, { 
           'width':columnWidths[columnIndex], 
@@ -79,8 +96,8 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
         });
       });
 
-      // Move Y-position to the next row.
-      currentY += rowHeight; 
+      // Move Y-position to the next row, adjusting for dynamic height.
+      currentY += dynamicRowHeight;
     });
   } catch (error) {
     // eslint-disable-next-line no-console
