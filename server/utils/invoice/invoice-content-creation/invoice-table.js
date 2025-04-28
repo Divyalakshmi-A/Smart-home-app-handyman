@@ -79,9 +79,13 @@ const drawTable = (doc, headers, rowData, startX, startY, columnWidths, keyMappi
         .rect(startX, currentY, tableWidth, dynamicRowHeight)
         .stroke();
 
-      // Iterate over each header to render data in the row
+      /**
+       * Iterate over each header to fetch corresponding data
+       * KeyMapping is used to map the value to corresponding column.
+       */
       headers.forEach((header, columnIndex) => {
         const key = keyMapping[header];
+        // Convert value to string
         const value = row[key] !== undefined ? row[key].toString() : ''; 
         const columnOffset = columnWidths.slice(0, columnIndex).reduce((sum, width) => sum + width, 0);
         
