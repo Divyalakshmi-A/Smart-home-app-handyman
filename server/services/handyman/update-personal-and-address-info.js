@@ -19,7 +19,9 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
     const ROOT = process.env.NODE_ENV === 'DEV' ? `${process.env.SPACE_ROOT_FOLDER}-dev` : process.env.SPACE_ROOT_FOLDER;
 
     // Initialize database models
-    const db = await model.initializeModels();
+    const db = await model.initializeModels();  
+    
+    if (existingHandymanInfo.type !== updatePersonalDetails.type) throw {'status':400, 'message':'Invalid type'};
 
     // Fetch existing profile picture path
     const existingProfilePicturePath = existingHandymanInfo?.profile_picture_path;
