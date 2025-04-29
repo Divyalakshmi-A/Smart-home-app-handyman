@@ -3,6 +3,7 @@ const accept = require('../../utils/handyman/accept-service-booking');
 const reject = require('../../utils/handyman/reject-service-booking');
 const cancel = require('../../utils/handyman/cancel-service-booking');
 const notification = require('../../utils/notification/notificationEmitter');
+const inAppNotification = require('../../utils/events/store-in-app-notification');
 
 /**
  * Updates the status of a service booking based on the handyman's action.
@@ -20,7 +21,7 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
 
     // Fetch existing service booking details and extract raw json data
     const existingServiceBookingDetails = await db.booking.findOne({
-      'attributes':['booking_status', 'service_id', 'service_date', 'user_id'],
+      'attributes':['booking_status', 'service_id', 'service_date', 'user_id', 'title'],
       'where':{booking_id},
       'raw':true
     });
@@ -44,7 +45,7 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
     // Get the booking date and time
     const serviceDate = existingServiceBookingDetails.service_date;
 
-    let response;
+    let response, title, message;
 
     // Handle different status updates ("Accepted", "Rejected", "Cancelled")
     switch (status) {
@@ -53,8 +54,11 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
       if (currentBookingStatus === 'Pending') {
         response = await accept.acceptServiceBooking(booking_id, serviceDate, status, db, handyman_id, existingServiceBookingDetails.user_id);
 
+        title = 'Booking Accepted';
+        message = `Booking #${booking_id} has been Accepted for your request: ${existingServiceBookingDetails.title}`;
+
         // Send push notification
-        notification.notificationEmitter(existingServiceBookingDetails.user_id, 'Booking Accepted', `Booking #${booking_id} has been accepted for your request`);
+        notification.notificationEmitter(existingServiceBookingDetails.user_id, 'Booking Accepted', `Booking #${booking_id} has been accepted for your request`);      
       } else if (currentBookingStatus === 'Accepted') throw {'status':400, 'message':'Service booking is already accepted'};
       else throw {'status':400, 'message':'Service booking cannot be accepted.'};
       break;
@@ -63,7 +67,10 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
       // Allow rejecting only if current status is 'Pending'
       if (currentBookingStatus === 'Pending') {
         response = await reject.rejectServiceBooking(booking_id, status, db, comment);
-          
+        
+        title = 'Booking Rejected';
+        message = `Booking #${booking_id} has been rejected for your request: ${existingServiceBookingDetails.title}`;
+
         // Send push notification
         notification.notificationEmitter(existingServiceBookingDetails.user_id, 'Booking Rejected', `Booking #${booking_id} has been rejected for your request`);
       } else if (currentBookingStatus === 'Rejected') throw {'status':400, 'message':'Service booking is already rejected'};
@@ -75,6 +82,9 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
       if (currentBookingStatus === 'Accepted') {
         response = await cancel.cancelServiceBooking(booking_id, status, db, comment);
 
+        title = 'Booking Cancelled';
+        message = `Booking #${booking_id} has been cancelled for your request: ${existingServiceBookingDetails.title}`;
+
         // Send push notification
         notification.notificationEmitter(existingServiceBookingDetails.user_id, 'Booking Cancelled', `Booking #${booking_id} has been cancelled for your request`);
       } else if (currentBookingStatus === 'Cancelled') throw {'status':400, 'message':'Service booking is already cancelled'};
@@ -84,6 +94,17 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
     default:
       break;
     }
+
+    // Emit an in-app notification event to notify the assigned handyman about a service cancellation/completion.
+    inAppNotification.InAppNotificationEmitter.emit('start', {
+      booking_id,
+      'recipient_id':existingServiceBookingDetails.user_id,
+      'recipient_type':'User',
+      title,
+      message,
+      // eslint-disable-next-line no-inline-comments, line-comment-position
+      'retryCount':0 // Initialize retry count as 0
+    });
 
     return response;
   } catch (error) {
