@@ -2,6 +2,7 @@ const model = require('../../models/db-connection');
 const utils = require('../../utils/handyman/create-invoice-details');
 const {invoiceEmitter} = require('../../utils/invoice/invoice-creation-main');
 const notification = require('../../utils/notification/notificationEmitter');
+const inAppNotification = require('../../utils/events/store-in-app-notification');
 
 /**
  * @param {number} handymanId - The ID of the handyman associated with the booking.
@@ -77,6 +78,20 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     // Emit push notification to user about invoice generation
     notification.notificationEmitter(bookingDetails?.user_id, 'Invoice Generated for Your Recent Booking', notificationBody);
     
+    title = 'Payment requested';
+    message = `An invoice has been generated for booking #${booking_id} Payment is requested.`;
+
+    // Emit an in-app notification event to notify the assigned handyman about a service cancellation/completion.
+    inAppNotification.InAppNotificationEmitter.emit('start', {
+      booking_id,
+      'recipient_id':handymanId,
+      'recipient_type':'User',
+      title,
+      message,
+      // eslint-disable-next-line no-inline-comments, line-comment-position
+      'retryCount':0 // Initialize retry count as 0
+    });
+
     return {'message':'Invoice details added successfully', 'status':200};
   } catch (error) {
     // Rollback transaction in case of an error
