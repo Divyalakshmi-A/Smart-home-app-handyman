@@ -84,7 +84,7 @@ const createInvoiceDetails = async (handymanId, booking_id, invoiceItems, invoic
     // Emit an in-app notification event to notify the assigned handyman about a service cancellation/completion.
     inAppNotification.InAppNotificationEmitter.emit('start', {
       booking_id,
-      'recipient_id':handymanId,
+      'recipient_id':bookingDetails.user_id,
       'recipient_type':'User',
       title,
       message,

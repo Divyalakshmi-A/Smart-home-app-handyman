@@ -98,7 +98,7 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
     // Emit an in-app notification event to notify the assigned handyman about a service cancellation/completion.
     inAppNotification.InAppNotificationEmitter.emit('start', {
       booking_id,
-      'recipient_id':handyman_id,
+      'recipient_id':existingServiceBookingDetails.user_id,
       'recipient_type':'User',
       title,
       message,
