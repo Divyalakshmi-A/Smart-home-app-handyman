@@ -41,7 +41,7 @@ const validateOtpAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'OTP verification successful'
+              'example':'OTP verified successfully'
             },
             'token':{
               'type':'string',
