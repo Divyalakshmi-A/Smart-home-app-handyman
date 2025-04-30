@@ -52,7 +52,7 @@ const chatWithHandyman = async(socket, io) => {
       if (numberOfClients >=2) status = 'Read';
 
       // Save the message, sender_id, message, sender_type and read_status
-      const messageEntry = await createMessage(db, chat_id, handyman_id, message, status);
+      const messageEntry = await createMessage(db, chat_id, user_id, message, status);
 
       // Emit the message back to sender to confirm successful save
       socket.emit('userSucessMessage', messageEntry);
