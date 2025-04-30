@@ -24,7 +24,7 @@ const reviewCommentModel = (sequelize, DataTypes) => {
       'type':DataTypes.ENUM('Profile', 'License', 'Certificate'),
       'allowNull':false
     },
-    'modified_at':{
+    'resubmitted_at':{
       'type':DataTypes.DATE,
       'allowNull':true
     }

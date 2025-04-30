@@ -21,6 +21,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
     // Initialize database models
     const db = await model.initializeModels();  
     
+    // Check if the type is valid or not.
     if (existingHandymanInfo.type !== updatePersonalDetails.type) throw {'status':400, 'message':'Invalid type'};
 
     // Fetch existing profile picture path
