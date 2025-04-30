@@ -24,7 +24,7 @@ const logout = async (handyman_id, fcm_id) => {
         }
       });
     
-      // If no matching record found, throw unauthorized access error
+      // Throw Bad Request if FCM ID does not match
       if (!fcmInfo) throw {'status':400, 'message':'Bad Request'};
         
       if (fcmInfo) {
