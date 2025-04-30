@@ -53,6 +53,18 @@ const logoutAPIDocs = {
           }
         }
       },
+      '400':{
+        'description':'Bad Request',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'Bad Request'
+            }
+          }
+        }
+      },
       '500':internalServerResponse,
       '422':validationErrorResponse
     }
