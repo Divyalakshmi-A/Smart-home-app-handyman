@@ -23,6 +23,10 @@ const reviewCommentModel = (sequelize, DataTypes) => {
     'type':{
       'type':DataTypes.ENUM('Profile', 'License', 'Certificate'),
       'allowNull':false
+    },
+    'resubmitted_at':{
+      'type':DataTypes.DATE,
+      'allowNull':true
     }
   }, {
     'tableName':'review_comments',
