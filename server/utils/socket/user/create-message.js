@@ -9,7 +9,7 @@ const moment = require('moment');
  * @returns {Object} - Returns object with chat_id, sender_type, message, read_status and createdAt
  * @throws {Error} - Throws error if message entry is not created
  */
-const createMessage = async (db, chat_id, user_id, message) => {
+const createMessage = async (db, chat_id, user_id, message, status) => {
   try {
     // Save the message, sender_id, message, sender_type and read_status
     const messageEntry = await db.message.create({
@@ -17,7 +17,7 @@ const createMessage = async (db, chat_id, user_id, message) => {
       'sender_id':user_id,
       'message':message,
       'sender_type':'user',
-      'read_status':'Unread',
+      'read_status':status,
       'createdAt':moment.utc().toDate()
     });
 
