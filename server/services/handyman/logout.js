@@ -25,7 +25,7 @@ const logout = async (handyman_id, fcm_id) => {
       });
     
       // If no matching record found, throw unauthorized access error
-      if (!fcmInfo) throw {'status':400, 'message':'Unauthorized access'};
+      if (!fcmInfo) throw {'status':400, 'message':'Bad Request'};
         
       if (fcmInfo) {
       // Delete the record if it exists
