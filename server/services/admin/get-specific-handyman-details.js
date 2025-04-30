@@ -1,111 +1,77 @@
-const model = require('../../models/db-connection');
 const common = require('../stripe/get-credit-card-details');
+const utils = require('../../utils/admin/get-specific-handyman-details');
 
 /**
- * Get handyman profile by ID with different views based on approval status
+ * Get specific handyman details 
+ * 
+ * @param {number} handyman_id - ID of the handyman.
+ * @returns {object} - A structured object containing an specific Hanyman information
  */
-const getSpecificHandymanDetails= async (handyman_id) => {
+const getSpecificHandymanDetails = async (handyman_id) => {
   try {
-    const db = await model.initializeModels(); 
 
-    if (!handyman_id) return res.status(400).json({'message':'Handyman ID is required.'});
+    // The `getSpecificHandymanDetailsQuery` function is called to fetch the complete details of a handyman based on their `handyman_id`.
+    const handymanInfo = await utils.getSpecificHandymanDetailsQuery(handyman_id);
+    
+    // If no handyman record is found, return 404 Not Found response
+    if (!handymanInfo) throw {'status':404, 'message':'Handyman not found'};
 
-    // 1. Fetch Basic handyman info first
-    const handymanInfo = await db.handymanInfo.findOne({
-      'where':{'handyman_id':handyman_id},
-      'attributes':{
-        'exclude':['password', 'fcm_id'] 
-      },
-      'include':[
-        {
-          'model':db.handymanAddress,
-          'required':false 
-        },
-        {
-          'model':db.handymanLanguage,
-          'required':false 
-        },
-        {
-          'model':db.handymanIdentity,
-          'required':false 
-        },
-        {
-          'model':db.handymanServices,
-          'where':{'is_active':true},
-          'required':false 
-        },
-        {
-          'model':db.handymanServiceArea,
-          'required':false 
-        },
-        {
-          'model':db.reviewComments,
-          'required':false 
-        },
-        // After approval
-        {
-          'model':db.handymanWorkHours,
-          'required':false 
-        },
-        {
-          'model':db.handymanCertificate,
-          'required':false 
-        },
-        {
-          'model':db.handymanPortfolio,
-          'required':false 
-        },
-        {
-          'model':db.handymanInsurance,
-          'required':false 
-        },
-        {
-          'model':db.handymanPricing,
-          'required':false 
-        },
-        {
-          'model':db.handymanWorkPreference,
-          'required':false 
-        },
-        {
-          'model':db.handymanLicense,
-          'required':false 
-        }
-      ]
-    });
-
-    if (!handymanInfo) return res.status(404).json({'message':'Handyman not found.'});
-
+    // Check if the handyman's status is "Approved"
     const isApproved = handymanInfo.status === 'Approved';
 
-    // 2. Now build response object based on approval status
-    const response = {'basicDetails':handymanInfo};
+    /** Constructs the response object containing handyman's basic information, 
+     * associated addresses, language proficiencies, identity details, services, 
+     * service areas, and review history. If no data is available, it returns an empty array or null.
+     */
+    const response = {
+      'basicInfo':handymanInfo ? {
+        'handyman_id':handymanInfo.handyman_id,
+        'first_name':handymanInfo.first_name,
+        'last_name':handymanInfo.last_name,
+        'email':handymanInfo.email_id,
+        'phone':handymanInfo.contact_number,
+        'alternate_phone':handymanInfo.alternate_contact_number,
+        'status':handymanInfo.status,
+        'profile_picture_path':handymanInfo.profile_picture_path,
+        'year_of_experience':handymanInfo.year_of_experience,
+        'type':handymanInfo.type,
+        ...(handymanInfo.type === 'business' && {
+          'business_name':handymanInfo.business_name,
+          'business_type':handymanInfo.business_type
+        }),
+        'createdAt':handymanInfo.createdAt,
+        'updatedAt':handymanInfo.updatedAt
+      } : null,
+      'address':Array.isArray(handymanInfo?.addresses) ? handymanInfo.addresses : [],
+      'languageProficiency':Array.isArray(handymanInfo?.languageProficiencies) ? handymanInfo.languageProficiencies : [],
+      'identityDetails':handymanInfo?.identityDetails || null,
+      'serviceDetails':Array.isArray(handymanInfo?.services)
+        ? handymanInfo.services.map(service => ({
+          'service_id':service.service_id,
+          'category_id':service.category_id,
+          'is_active':service.is_active
+        }))
+        : [],
+      'serviceArea':Array.isArray(handymanInfo?.serviceAreas) ? handymanInfo.serviceAreas : [],
+      'reviewHistory':Array.isArray(handymanInfo?.reviewComments) ? handymanInfo.reviewComments : []
+    };
 
-    if (!isApproved) {
-      // BEFORE Approval (Handled with the 'include' already in the query)
-      response.address = handymanInfo.handymanAddress;
-      response.languageProficiency = handymanInfo.handymanLanguages;
-      response.identityDetails = handymanInfo.handymanIdentities;
-      response.serviceDetails = handymanInfo.handymanServices;
-      response.serviceArea = handymanInfo.handymanServiceAreas;
-      response.reviewHistory = handymanInfo.reviewComments;
-    } else {
-      // AFTER Approval (Handled with the 'include' already in the query)
-      response.workHours = handymanInfo.handymanWorkHours;
-      response.certificateDetails = handymanInfo.handymanCertificates;
-      response.portfolio = handymanInfo.handymanPortfolios;
-      response.insuranceDetails = handymanInfo.handymanInsurance;
-      response.pricing = handymanInfo.handymanPricings;
-      response.workPreference = handymanInfo.handymanWorkPreferences;
-      response.licenseDetails = handymanInfo.handymanLicenses;
+    // Additional fields for Approved Handyman
+    if (isApproved) {
+      response.workHours = handymanInfo.workHours;
+      response.certificateDetails = handymanInfo.certificates;
+      response.portfolio = handymanInfo.portfolio;
+      response.insuranceDetails = handymanInfo.insurances;
+      response.pricing = handymanInfo.services?.map(service => service.handymanPricing).filter(Boolean);
+      response.workPreference = handymanInfo.workPreference;
+      response.licenseDetails = handymanInfo.licenses;
 
-      // Fetch Stripe credit card details if approved
+      // Fetch stripe credit card details
       const creditCardDetails = await common.getCreditCardDetails(handyman_id);
       response.creditDetails = creditCardDetails;
     }
-
-    return response;
-
+    
+    return {'handymanDetails':response};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error fetching handyman profile:', error);

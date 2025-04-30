@@ -20,6 +20,7 @@ const paramsJSONSchema = {
 
 /**
  * Get Specific Handyman Details Based on Booking .
+ * 
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response.
  * @returns {response<JSON>} Specific Booking Details
