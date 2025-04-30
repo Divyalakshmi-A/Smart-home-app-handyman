@@ -41,6 +41,7 @@ const {portfolioMediaModel} = require('../models/handyman/handyman-portfolio-med
 const {addressModel} = require('../models/user/address');
 const {handymanFcmIdModel} = require('../models/handyman/handyman-fcm-id');
 const {userFcmIdModel} = require('../models/user/user-fcm-id');
+const {adminSettingModel} = require('./admin/admin-settings');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -80,6 +81,7 @@ const dbModel = async (sequelize) => {
   const user = userModel(sequelize, Sequelize.DataTypes);
   const adminBankDetails = adminBankDetailsModel(sequelize, Sequelize.DataTypes);
   const adminLoginInfo = adminLoginInfoModel(sequelize, Sequelize.DataTypes);
+  const adminSettings = adminSettingModel(sequelize, Sequelize.DataTypes);
   const chat = chatModel(sequelize, Sequelize.DataTypes);
   const message = messageModel(sequelize, Sequelize.DataTypes);
   const notification = notificationModel(sequelize, Sequelize.DataTypes);
@@ -256,7 +258,7 @@ const dbModel = async (sequelize) => {
     handymanWorkPreference, identityType, insuranceType,
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, customerRating, invoiceDetails,
-    paymentDetails, user, adminBankDetails,
+    paymentDetails, user, adminBankDetails, adminSettings,
     adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address, handymanFcmId, userFcmId
   };
 
