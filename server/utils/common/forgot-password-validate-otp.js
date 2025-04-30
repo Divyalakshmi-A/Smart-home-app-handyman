@@ -23,7 +23,7 @@ const validateOtp = async (token, handymanEnteredOtp) => {
       };
       // Generate JWT token
       const token = jwt.sign(tokenData, process.env.JWT_SECRET);
-      return {'message':'OTP verification successfully', 'token':token};
+      return {'message':'OTP verified successfully', 'token':token};
     } else throw {'status':400, 'message':'Please enter the correct OTP.'};
   } catch (error) {
     throw error;
