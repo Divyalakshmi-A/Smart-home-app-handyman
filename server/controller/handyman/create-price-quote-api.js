@@ -39,7 +39,7 @@ const bodyJsonSchema = {
           'unit_cost':{
             'title':'Unitcost',
             'type':'string',
-            'pattern':'^(?!0(\\.00?)?$)(0|[1-9]\\d{0,3})(\\.\\d{1,2})?$',
+            'pattern':'^(?!0(\\.00?)?$)(0|[1-9]\\d{0,2})(\\.\\d{1,2})?$',
             'examples':['1.23', '23.45', '245.5', '2345.90', '9999.99']
           },
           'quantity':{
