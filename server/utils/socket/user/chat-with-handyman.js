@@ -46,6 +46,12 @@ const chatWithHandyman = async(socket, io) => {
         return;
       }
 
+      // Count how many clients are in the room
+      const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
+      const numberOfClients = room ? room.size : 0;
+      // eslint-disable-next-line no-console
+      console.log(`Number of clients in room chat_${chat_id}:`, numberOfClients);
+ 
       // Initialize read_status
       let status = 'Unread'; 
       // If more than one client gets connected, set read_status to read
