@@ -38,7 +38,6 @@ const createPaymentIntents = async (customerId, leadCharge) => {
     };
     
     return paymentIntent;
-
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error creating payment Intent:', error);
