@@ -28,3 +28,33 @@ const createOTPMailContent = async(otp, email_id, templateId) => {
 module.exports = {
   createOTPMailContent
 };
+
+/**
+ * Create a email content for sending email notification
+ * @param {String} - from sender email_id
+ * @param {String} - to receiver email_id
+ * @param {String} - templateId for email templates
+ * @param {object} - notificationDetails contains handyman_name, admin_name, type.
+ * @returns {Object} response
+ */
+const emailContent = async(from, to, templateId, notificationDetails) => {
+  try {
+
+    // sendSmtpEmail used to set up the details of the mail
+    const mailContent = new Sib.SendSmtpEmail();
+
+    mailContent.sender = {'email':from};
+    mailContent.receiver = {'email':to};
+    mailContent.templateId = +templateId;
+    mailContent.params = {
+      'handyman_name':notificationDetails.handyman_name,
+      'admin_name':notificationDetails.admin_name,
+      'type':notificationDetails.type
+    };   
+    return (mailContent);
+  } catch (err) {
+    throw err;
+  }
+};
+
+module.exports = {emailContent};
