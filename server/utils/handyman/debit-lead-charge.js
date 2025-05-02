@@ -37,8 +37,6 @@ const storeLeadChargePaymentId = async (paymentId, booking_id, db) => {
  */
 const debitLeadCharge = async (handyman_id, booking_id, db) => {
   try {
-    let leadCharge;
-    
     // Get the card details for a handyman
     const creditCardDetails = await db.creditCardDetails.findOne({
       'where':{'handyman_id':handyman_id}
@@ -52,8 +50,8 @@ const debitLeadCharge = async (handyman_id, booking_id, db) => {
       'where':{'key':'Lead Charge'}
     });
 
-    if (!leadChargeSetting || isNaN(+leadChargeSetting?.value)) leadCharge = 10;
-    else leadCharge = +leadChargeSetting.value;
+    // If the lead charge is not configured in admin settings or invalid, default to $10
+    const leadCharge = (!leadChargeSetting || isNaN(+leadChargeSetting?.value)) ? 10 : +leadChargeSetting.value;
 
     // Charge the handyman's saved card with the lead charge
     const paymentIntentResponse = await utils.createPaymentIntents(creditCardDetails.customer_id, leadCharge);

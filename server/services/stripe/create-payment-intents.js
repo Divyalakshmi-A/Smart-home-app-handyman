@@ -32,10 +32,8 @@ const createPaymentIntents = async (customerId, leadCharge) => {
       'confirm':true
     });
 
-    if (paymentIntent?.status !== 'succeeded') throw {
-      'status':402,
-      'message':`Payment failed with status: ${paymentIntent.status}. Please check your payment method or try again.`
-    };
+    if (paymentIntent?.status !== 'succeeded') 
+      throw {'status':402, 'message':'Failed to debit lead charge. Please try accepting the booking later.'};
     
     return paymentIntent;
   } catch (error) {
