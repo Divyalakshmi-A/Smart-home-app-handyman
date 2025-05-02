@@ -41,7 +41,7 @@ const handymanCertificateModel = (sequelize, DataTypes) => {
       'allowNull':false,
       'defaultValue':false
     },
-    'comment':{
+    'rejection_comment':{
       'type':DataTypes.STRING,
       'allowNull':true
     }
