@@ -46,18 +46,25 @@ const chatWithHandyman = async(socket, io) => {
         return;
       }
 
+      // Count how many clients are in the room
+      const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
+      const numberOfClients = room ? room.size : 0;
+      // eslint-disable-next-line no-console
+      console.log(`Number of clients in room chat_${chat_id}:`, numberOfClients);
+ 
+      // Initialize read_status
+      let status = 'Unread'; 
+      // If more than one client gets connected, set read_status to read
+      if (numberOfClients >=2) status = 'Read';
+
       // Save the message, sender_id, message, sender_type and read_status
-      const messageEntry = await createMessage(db, chat_id, user_id, message);
+      const messageEntry = await createMessage(db, chat_id, user_id, message, status);
 
       // Emit the message back to sender to confirm successful save
       socket.emit('userSucessMessage', messageEntry);
         
       // Emit to the room (to the handyman)
       io.to(`chat_${chat_id}`).emit('forwardMessageToHandyman', messageEntry);
-
-      // Count how many clients are in the room
-      const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
-      const numberOfClients = room ? room.size : 0;
 
       // If only one client gets connected, create notification
       if (numberOfClients <= 1) await createNotification(db, chat_id, chatInfo.handyman_id, chatInfo.booking_id);
