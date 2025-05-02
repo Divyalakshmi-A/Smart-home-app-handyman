@@ -243,10 +243,6 @@ const dbModel = async (sequelize) => {
   chat.hasMany(notification, {'foreignKey':'chat_id', 'as':'notification'});
   notification.belongsTo(chat, {'foreignKey':'chat_id', 'as':'chat'});
 
-  message.belongsTo(user, {'foreignKey':'sender_id', 'as':'senderUser', 'scope':{'sender_type':'user'}});
-
-  message.belongsTo(handymanInfo, {'foreignKey':'sender_id', 'as':'senderHandyman', 'scope':{'sender_type':'handyman'}});
-
   // ========= ADMIN =========
 
   adminLoginInfo.hasOne(adminBankDetails, {'foreignKey':'admin_id', 'as':'adminBankDetail'});
