@@ -5,7 +5,7 @@ const Stripe = require('stripe');
  * 
  * @param {string} customerId - The Stripe customer ID whose saved payment method will be charged.
  * @param {number} leadCharge - The lead charge to be debited from the handyman.
- * @returns {Object} - An object indicating success status and the PaymentIntent details if successful.
+ * @returns {Object} - An object containig the PaymentIntent details if successful.
  * 
  * Notes:
  * - Stripe expects the amount to be provided in the smallest currency unit (e.g., cents for USD).
@@ -37,7 +37,9 @@ const createPaymentIntents = async (customerId, leadCharge) => {
       'message':`Payment failed with status: ${paymentIntent.status}. Please check your payment method or try again.`
     };
     
-    return true;
+    console.log(paymentIntent);
+    
+    return paymentIntent;
 
   } catch (error) {
     // eslint-disable-next-line no-console
