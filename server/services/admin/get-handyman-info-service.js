@@ -107,7 +107,7 @@ const getHandymanInfoService = async (query) => {
       }
     }
     
-    // Get value from 1 to given value using between
+    // Get value for the give number using limit
     if (query?.top) {
       const parsedTop = Number(query?.top);
       if (isNaN(parsedTop)){
