@@ -8,7 +8,7 @@ const {createMessage} = require('./create-message');
  * @param {Object} io - Socket.io instance 
  * @param {Object} socket - Socket instance
  */
-const chatWithHandyman = async(socket, io) => {
+const chatWithHandyman = async(socket, io, type, roomTypesMap) => {
 
   /**
    * Event to handle send message from the user
@@ -16,6 +16,7 @@ const chatWithHandyman = async(socket, io) => {
    */
   socket.on('userSendMessage', async (chatDetails) => {
     try {
+      // Check if chatDetails is a string or not if it is a string, parse it
       if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
       const {chat_id, user_id, message} = chatDetails;
 
@@ -46,14 +47,24 @@ const chatWithHandyman = async(socket, io) => {
         return;
       }
 
-      // Count how many clients are in the room
-      const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
-      const numberOfClients = room ? room.size : 0;
-      // eslint-disable-next-line no-console
-      console.log(`Number of clients in room chat_${chat_id}:`, numberOfClients);
- 
+      /**
+         * Check if this chat_id (i.e. room) is already being tracked.
+         * If not, it initializes a new Set() to hold the participant types ('user' or 'handyman') for that chat room.
+         */
+      if (!roomTypesMap.has(chat_id)) roomTypesMap.set(chat_id, new Set());
+
+      /**
+        * Add the current participant's type (either 'user' or 'handyman') into the set for this chat_id.
+        * This ensures you don’t double-count the same role.
+        */
+      roomTypesMap.get(chat_id).add(type); 
+
+      // Count unique participant types
+      const numberOfClients = roomTypesMap.get(chat_id).size;
+          
       // Initialize read_status
       let status = 'Unread'; 
+
       // If more than one client gets connected, set read_status to read
       if (numberOfClients >=2) status = 'Read';
 
