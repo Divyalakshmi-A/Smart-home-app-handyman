@@ -8,15 +8,19 @@ const {createMessage} = require('./create-message');
  * @param {Object} io - Socket.io instance 
  * @param {Object} socket - Socket instance
  */
-const chatWithUser = async(socket, io) => {
+const chatWithUser = async(socket, io, type, roomTypesMap) => {
   /**
    * Event to handle send message from the handyman
    * @param {Object} chatDetails - Object containing chat_id, handyman_id and message
    */
   socket.on('handymanSendMessage', async (chatDetails) => {
     try {
+      // Check if chatDetails is a string or not if it is a string, parse it
       if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
       const {chat_id, handyman_id, message} = chatDetails;
+      
+      // Throw error if message is empty
+      if (!message) throw {'message':'Message cannot be empty', 'status':400};
 
       // Initialize models
       const db = await dbModel.initializeModels();
@@ -42,24 +46,38 @@ const chatWithUser = async(socket, io) => {
         return;
       }
 
+      /**
+         * Check if this chat_id (i.e. room) is already being tracked.
+         * If not, it initializes a new Set() to hold the participant types ('user' or 'handyman') for that chat room.
+         */
+      if (!roomTypesMap.has(chat_id)) roomTypesMap.set(chat_id, new Set());
+
+      /**
+        * Add the current participant's type (either 'user' or 'handyman') into the set for this chat_id.
+        * This ensures you don’t double-count the same role.
+        */
+      roomTypesMap.get(chat_id).add(type); 
+
+      // Count unique participant types
+      const numberOfClients = roomTypesMap.get(chat_id).size;
+
+      // Initialize read_status
+      let status = 'Unread'; 
+
+      // If more than one client gets connected, set read_status to read
+      if (numberOfClients >=2) status = 'Read';
+
       // Save the message, sender_id, message, sender_type and read_status
-      const messageEntry = await createMessage(db, chat_id, handyman_id, message);
+      const messageEntry = await createMessage(db, chat_id, handyman_id, message, status);
 
       // Emit the message back to sender to confirm successful save
       socket.emit('handymanSuccessMessage', messageEntry);
         
       // Emit to the room (to the user)
       io.to(`chat_${chat_id}`).emit('forwardMessageToUser', messageEntry);
-        
-      // Count how many clients are in the room
-      const room = io.sockets.adapter.rooms.get(`chat_${chat_id}`);
-      const numberOfClients = room ? room.size : 0;
-      // eslint-disable-next-line no-console
-      console.log(`Number of clients in room chat_${chat_id}:`, numberOfClients);
 
       // If only one client gets connected, create notification
       if (numberOfClients <= 1) await createNotification(db, chat_id, chatExist.user_id, chatExist.booking_id);
-
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('Error sending message:', err);

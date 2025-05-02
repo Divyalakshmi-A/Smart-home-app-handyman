@@ -7,7 +7,6 @@ const utils = require('../../services/stripe/create-payment-intents');
  * @param {number} booking_id - The ID of the service booking.
  * @param {object} db - The database connection object.
  * @returns {Promise<boolean>} - Returns true if the payment ID is successfully stored.
- * @throws {Error} - Throws an error if the update fails.
  */
 const storeLeadChargePaymentId = async (paymentId, booking_id, db) => {
   try {
@@ -16,14 +15,14 @@ const storeLeadChargePaymentId = async (paymentId, booking_id, db) => {
       {'where':{booking_id}}
     );
 
-    // Ensure the update affected at least one row
-    if (result[0] === 0) throw {'status':400, 'message':'Failed to store payment ID in booking record'};
+    // eslint-disable-next-line no-console
+    if (result[0] === 0) console.warn(`Warning: Payment ID (${paymentId}) not stored for booking ID ${booking_id}`);
 
     return true;
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error('Error storing payment ID:', error);
-    throw error;
+    console.error(`Failed to store payment ID (${paymentId}) for booking ID ${booking_id}:`, error);
+    return;
   }
 };
 

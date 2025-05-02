@@ -7,11 +7,11 @@ const model = require('../../models/db-connection');
  * If query is added then get data based on :-
  * Example :-
  * - Top : (/?top=100 - gets first 100 data)
- * - Sort : (/?sort=["handyman_id"] - sort according to the given element)
+ * - Sort : (/?sort=["handyman_id","ASC"] - sort according to the given element)
  * - Search(filter) : (/?search="joe" - search similar value from multiple element)
  * - IsVerified : (?/isVerified=true - filter option to get data where isVerified is true/false)
  * - Status : (?/status=["Pending"] - filter option to get data based on provided status)
- * - Limit : (/?limit=[0, 20] - gets data between give value from 0 - to 20)
+ * - Limit : (/?limit=["0","20"] - gets data between give value from 0 - to 20)
  * - Select : (/?select=["email_id"] - filter to get only provided elements data)
  * Multiple option can be stacked on each other to get desired data :-
  * Example :-
@@ -32,6 +32,9 @@ const getHandymanInfoService = async (query) => {
 
     // Array that holds element (order)
     let sort = [];
+
+    // Top value
+    let topValue = 0;
 
     // Array that holds attributes of elements name (attribute)
     let attributes = undefined;
@@ -104,7 +107,7 @@ const getHandymanInfoService = async (query) => {
       }
     }
     
-    // Get value from 1 to given value using between
+    // Get value for the give number using limit
     if (query?.top) {
       const parsedTop = Number(query?.top);
       if (isNaN(parsedTop)){
@@ -113,15 +116,13 @@ const getHandymanInfoService = async (query) => {
         invalidValueError.name = 'GetHandymanInfoServiceError';
         throw invalidValueError;
       }
-      whereClause.handyman_id = {
-        [Op.between]:[1, parsedTop]
-      };
+      topValue = parsedTop;
     }
 
     // Get value from 0 - n using between
     if (query?.limit) {
       const parsedLimit = JSON.parse(query?.limit);
-      if (parsedLimit[0] > parsedLimit[1]) {
+      if (+parsedLimit[0] > +parsedLimit[1]) {
         const invalidValueError = new Error('limit[0] cannot be higher than limit[1].');
         invalidValueError.status = 400;
         invalidValueError.name = 'GetHandymanInfoServiceError';
@@ -201,7 +202,8 @@ const getHandymanInfoService = async (query) => {
     const handymanData = await db.handymanInfo.findAll({
       'where':whereClause,
       ...(attributes && {attributes}),
-      'order':sort
+      'order':sort,
+      'limit':topValue
     });
 
     return {'handyman_info':handymanData};

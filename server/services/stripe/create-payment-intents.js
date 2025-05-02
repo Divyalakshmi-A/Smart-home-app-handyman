@@ -37,8 +37,6 @@ const createPaymentIntents = async (customerId, leadCharge) => {
       'message':`Payment failed with status: ${paymentIntent.status}. Please check your payment method or try again.`
     };
     
-    console.log(paymentIntent);
-    
     return paymentIntent;
 
   } catch (error) {

@@ -7,6 +7,9 @@ const {serveSpaceImageFile} = require('../controller/common/serve-space-image-fi
 const {getAllLanguagesAPI} = require('../controller/handyman/get-all-languages-api');
 const {getCitiesBasedStatesAPI} = require('../controller/common/get-cities-based-states-api');
 const {decodeTokenAPI} = require('../controller/common/decode-token-api');
+const {forgotPasswordAPI} = require('../controller/common/forgot-password-change-password-api');
+const {validateOtpAPI} = require('../controller/common/forgot-password-otp-validate-api');
+const {validateEmailAPI} = require('../controller/common/forgot-password-email-validate-api');
 
 const commonRoutes = (app) => {
   app.get('/', (req, res) => res.json({'message':'Hello World !'}));
@@ -35,6 +38,17 @@ const commonRoutes = (app) => {
   app.get('/api/all-cities', getCitiesBasedStatesAPI);
   
   // API to decode and verify the token
+  app.post('/api/decode-token', decodeTokenAPI);
+
+  // Forgot-password API -- change password
+  app.post('/api/forgot-password-change-password', forgotPasswordAPI);
+
+  // Forgot-password API -- validateOtp
+  app.post('/api/forgot-password-validate-otp', validateOtpAPI);
+
+  // Forgot-password API -- validateEmail
+  app.post('/api/forgot-password-email-validation', validateEmailAPI);
+  
   app.get('/api/decode-token', decodeTokenAPI);
 };
 

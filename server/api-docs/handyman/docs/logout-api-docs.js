@@ -53,6 +53,18 @@ const logoutAPIDocs = {
           }
         }
       },
+      '400':{
+        'description':'FCM ID mismatch. The provided FCM token does not match the registered device token.',
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'Bad Request'
+            }
+          }
+        }
+      },
       '500':internalServerResponse,
       '422':validationErrorResponse
     }

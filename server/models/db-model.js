@@ -42,6 +42,7 @@ const {addressModel} = require('../models/user/address');
 const {handymanFcmIdModel} = require('../models/handyman/handyman-fcm-id');
 const {userFcmIdModel} = require('../models/user/user-fcm-id');
 const {adminSettingModel} = require('./admin/admin-settings');
+const {reviewCommentModel} = require('../models/admin/review-comments');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -94,6 +95,7 @@ const dbModel = async (sequelize) => {
   const address = addressModel(sequelize, Sequelize.DataTypes);
   const handymanFcmId = handymanFcmIdModel(sequelize, Sequelize.DataTypes);
   const userFcmId = userFcmIdModel(sequelize, Sequelize.DataTypes);
+  const reviewComments = reviewCommentModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -146,8 +148,11 @@ const dbModel = async (sequelize) => {
   creditCardDetails.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});
 
   handymanInfo.hasMany(handymanFcmId, {'foreignKey':'handyman_id', 'as':'handymanFcmId'});
-  handymanFcmId.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'});  
-
+  handymanFcmId.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'}); 
+  
+  handymanInfo.hasMany(reviewComments, {'foreignKey':'handyman_id', 'as':'reviewComments'});
+  reviewComments.belongsTo(handymanInfo, {'foreignKey':'handyman_id', 'as':'handyman'}); 
+  
   identityType.hasMany(handymanIdentity, {'foreignKey':'identity_type_id', 'as':'handymanIdentity'});
   handymanIdentity.belongsTo(identityType, {'foreignKey':'identity_type_id', 'as':'identityType'});
 
@@ -240,10 +245,6 @@ const dbModel = async (sequelize) => {
   chat.hasMany(notification, {'foreignKey':'chat_id', 'as':'notification'});
   notification.belongsTo(chat, {'foreignKey':'chat_id', 'as':'chat'});
 
-  message.belongsTo(user, {'foreignKey':'sender_id', 'as':'senderUser', 'scope':{'sender_type':'user'}});
-
-  message.belongsTo(handymanInfo, {'foreignKey':'sender_id', 'as':'senderHandyman', 'scope':{'sender_type':'handyman'}});
-
   // ========= ADMIN =========
 
   adminLoginInfo.hasOne(adminBankDetails, {'foreignKey':'admin_id', 'as':'adminBankDetail'});
@@ -259,7 +260,7 @@ const dbModel = async (sequelize) => {
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, customerRating, invoiceDetails,
     paymentDetails, user, adminBankDetails, adminSettings,
-    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address, handymanFcmId, userFcmId
+    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address, handymanFcmId, userFcmId, reviewComments
   };
 
   // Sync all models with the database

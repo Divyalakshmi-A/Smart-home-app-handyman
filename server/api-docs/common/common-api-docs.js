@@ -9,11 +9,18 @@ const {getAllLanguagesAPIDocs} = require('../common/docs/get-all-languages-api-d
 const {getCitiesBasedStatesAPIDocs} = require('../common/docs/get-cities-based-states-api-docs');
 const {sendOtpAPIDocs} = require('./docs/send-otp-api-docs');
 const {decodeTokenAPI} = require('./docs/decode-token-api-docs');
+const {forgotPasswordAPIDocs} = require('./docs/forgot-password-change-password-api-docs');
+const {validateOtpAPIDocs} = require('./docs/forgot-password-otp-validate-api-docs');
+const {validateEmailAPIDocs} = require('../common/docs/forgot-password-email-validate');
+
 /**
  * Handyman API documents lists
  */
 const commonAPIPaths = {
   '/otp':sendOtpAPIDocs,
+  '/forgot-password-validate-otp':validateOtpAPIDocs,
+  '/forgot-password-change-password':forgotPasswordAPIDocs,
+  '/forgot-password-email-validation':validateEmailAPIDocs,
   '/service-category':getServiceCategoryDetailsAPIDocs,
   '/identity-type':getIdentityTypeDetailsAPIDocs,
   '/certificate-types':getCertificateTypesAPIDocs,
