@@ -31,10 +31,11 @@ const getHandymanInfoService = async (query) => {
     let whereClause = {};
 
     // Array that holds element (order)
-    let sort = [];
+    let sort = [['handyman_id', 'ASC']];
 
     // Top value
-    let topValue = 0;
+    let topValue = null;
+    let offSetValue = null;
 
     // Array that holds attributes of elements name (attribute)
     let attributes = undefined;
@@ -119,18 +120,19 @@ const getHandymanInfoService = async (query) => {
       topValue = parsedTop;
     }
 
-    // Get value from 0 - n using between
+    // Skip and Get value
     if (query?.limit) {
       const parsedLimit = JSON.parse(query?.limit);
-      if (+parsedLimit[0] > +parsedLimit[1]) {
-        const invalidValueError = new Error('limit[0] cannot be higher than limit[1].');
+      const parsedOffSetValue = Number(parsedLimit[0]);
+      const parsedLimitValue = Number(parsedLimit[1]);
+      if (isNaN(parsedOffSetValue) || isNaN(parsedLimitValue)) {
+        const invalidValueError = new Error('limit[0] || limit[1] must be number.');
         invalidValueError.status = 400;
         invalidValueError.name = 'GetHandymanInfoServiceError';
         throw invalidValueError;
       }
-      whereClause.handyman_id = {
-        [Op.between]:[parsedLimit[0], parsedLimit[1]]
-      };
+      offSetValue = parsedOffSetValue;
+      topValue = parsedLimitValue;
     }
 
     // Get values with only is_verified as true
@@ -203,6 +205,7 @@ const getHandymanInfoService = async (query) => {
       'where':whereClause,
       ...(attributes && {attributes}),
       'order':sort,
+      'offset':offSetValue,
       'limit':topValue
     });
 
