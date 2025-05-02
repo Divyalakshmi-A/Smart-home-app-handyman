@@ -10,6 +10,7 @@ const utils = require('../../services/stripe/create-payment-intents');
  */
 const storeLeadChargePaymentId = async (paymentId, booking_id, db) => {
   try {
+    // Store the lead charge payment ID in the corresponding booking record
     const result = await db.booking.update(
       {'lead_charge_payment_id':paymentId},
       {'where':{booking_id}}
