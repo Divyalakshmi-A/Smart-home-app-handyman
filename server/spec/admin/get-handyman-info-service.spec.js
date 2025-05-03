@@ -31,14 +31,14 @@ describe('Get handyman data service', () => {
     }
   });
 
-  it('Should throw limit[0] cannot be higher than limit[1] as error', async () => {
+  it('Should throw limit[0] || limit[1] must be number as error', async () => {
 
-    const value = {'limit':JSON.stringify([20, 1])};
+    const value = {'limit':JSON.stringify([20, 'A'])};
 
     try {
       await handymanInfoService.getHandymanInfoService(value);
     } catch (error) {
-      sinon.assert.match(error.message, 'limit[0] cannot be higher than limit[1].');
+      sinon.assert.match(error.message, 'limit[0] || limit[1] must be number.');
     }
   });
 
