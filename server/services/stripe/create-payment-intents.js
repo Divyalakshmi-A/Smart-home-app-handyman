@@ -5,7 +5,10 @@ const Stripe = require('stripe');
  * 
  * @param {string} customerId - The Stripe customer ID whose saved payment method will be charged.
  * @param {number} leadCharge - The lead charge to be debited from the handyman.
- * @returns {Object} - An object containig the PaymentIntent details if successful.
+ * @returns {Object} - An object containing the PaymentIntent details if successful.
+ * @throws {Error} - Throws an error if the payment fails due to issues like insufficient funds, 
+ * invalid customer setup, or lack of a default payment method. Also throws if the payment status 
+ * is not 'succeeded' after confirmation.
  * 
  * Notes:
  * - Stripe expects the amount to be provided in the smallest currency unit (e.g., cents for USD).

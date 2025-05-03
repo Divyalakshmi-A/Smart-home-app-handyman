@@ -1,7 +1,6 @@
 const moment = require('moment');
 
 const update = require('./update-service-booking-status');
-const utils = require('./debit-lead-charge');
 
 /**
  * Accepts a service booking if the booking date is today or in the future.
@@ -28,9 +27,6 @@ const acceptServiceBooking = async (booking_id, serviceDate, status, db, handyma
     const isServiceBookingExpired = bookingDate.isBefore(currentDate);
 
     if (isServiceBookingExpired) throw {'status':400, 'message':'Service booking is expired'};
-
-    // Charge the handyman a lead fee before confirming the booking
-    await utils.debitLeadCharge(handyman_id, booking_id, db);
 
     // Update the booking status as "Accepted"
     const statusUpdationResponse= await update.updateServiceBookingStatus(booking_id, status, db, null, handyman_id, user_id);
