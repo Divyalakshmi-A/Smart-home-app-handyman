@@ -1,7 +1,7 @@
 const ajvMethod = require('../../services/common/ajv-validation');
 const handyman = require('../../services/admin/update-approve-status');
 
-// Validation schemas
+// Properties for AJV validation
 const properties = {
   'handyman_id':{
     'title':'Handyman ID',
@@ -16,22 +16,38 @@ const properties = {
     'enum':['License', 'Certificate', 'Profile']
   }
 };
+
+// Body JSON schema for AJV validation
 const bodyJSONSchema = {
+  'title':'Root',
   'type':'object',
   'properties':properties,
   'required':['handyman_id', 'type'],
   'additionalProperties':false
 };
+
+/**
+ * Updates the approval status of a handyman's document (Certificate, License, or Profile).
+ * 
+ * @param {Request} req - request object
+ * @param {Response} res - response object
+ * @returns {Response<JSON>} - JSON response with status
+ */
 const updateApproveStatus = async (req, res) => {
   try {
+    // Extract the handyman ID from the request object (if available)
     const handyman_id = req.params?.handyman_id;
+
+    // Extract the type from the request body
     const {type}= req.body;
 
     // Validate both parts separately
     ajvMethod.ajvValidation({...req.body, handyman_id}, bodyJSONSchema);
 
+    // Call the service function to update the approval status
     const response = await handyman.updateApproveStatus(handyman_id, type);
 
+    // Return success response with status 200
     return res.status(200).json({...response});
   } catch (err) {
     if (err?.status) return res.status(err.status).json({'error':err.message});
