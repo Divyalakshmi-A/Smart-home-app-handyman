@@ -10,6 +10,7 @@ const sequelize = new Sequelize({
   'host':process.env.DB_HOST,
   'dialect':'postgres',
   'port':process.env.DB_PORT,
+  'logging':process.env.DB_LOGGING || false,
   'pool':{
     'max':process.env.DB_MAX_POOL || 20,
     'min':process.env.DB_MIN_POOL || 1,
