@@ -1,6 +1,7 @@
 const EventEmitter = require('events');
 
 const email = require('../../services/mail/mail-content');
+const mail = require('../../services/mail/send-mail');
 
 // Create a new EventEmitter instance for handling Email-app notifications
 const EmailAppNotificationEmitter = new EventEmitter();
@@ -9,7 +10,10 @@ const EmailAppNotificationEmitter = new EventEmitter();
 EmailAppNotificationEmitter.on('start', async(notificationDetails) => {
   try {
     // Call this function for email content.
-    await email.emailContent(notificationDetails);
+    const response = await email.emailContent(notificationDetails);
+
+    // Call this function to send Mail.
+    await mail.sendMail(response);
 
   } catch (error){
     // Increment the retry count on failure
