@@ -47,7 +47,7 @@ const getSpecificHandymanDetailsAPIDocs = {
                     'first_name':{'type':'string', 'example':'John'},
                     'last_name':{'type':'string', 'example':'Doe'},
                     'email':{'type':'string', 'example':'john.doe@example.com'},
-                    'phone':{'type':'string', 'example':'+1234567890'},
+                    'contact_number':{'type':'string', 'example':'+1234567890'},
                     'status':{'type':'string', 'example':'Approved'}
                   }
                 },
@@ -67,7 +67,7 @@ const getSpecificHandymanDetailsAPIDocs = {
                     }
                   ]
                 },
-                'languageProficiency':{
+                'language_Proficiency':{
                   'type':'array',
                   'items':{'type':'object'},
                   'example':[
@@ -75,7 +75,7 @@ const getSpecificHandymanDetailsAPIDocs = {
                     {'handyman_language_id':173, 'language':'en'}
                   ]
                 },
-                'identityDetails':{
+                'identity_Details':{
                   'type':'object',
                   'example':{
                     'identity_id':8,
@@ -86,7 +86,7 @@ const getSpecificHandymanDetailsAPIDocs = {
                     'file_path':'smart-home-app/handyman/documents/government-id-proof/24-771f42c1-abef-472d-93a8-010c1c6e01b4-handyman1.pdf'
                   }
                 },
-                'serviceDetails':{
+                'service_Details':{
                   'type':'array',
                   'items':{'type':'object'},
                   'example':[
@@ -94,7 +94,7 @@ const getSpecificHandymanDetailsAPIDocs = {
                     {'service_id':233, 'category_id':5, 'is_active':true}
                   ]
                 },
-                'serviceArea':{
+                'service_Area':{
                   'type':'array',
                   'items':{'type':'object'},
                   'example':[
@@ -102,21 +102,21 @@ const getSpecificHandymanDetailsAPIDocs = {
                     {'service_area_id':158, 'state':'California', 'city':'San Diego'}
                   ]
                 },
-                'reviewHistory':{
+                'review_History':{
                   'type':'array',
                   'items':{'type':'object'},
                   'example':[
                     {'review_id':1, 'comment':'Name mismatched', 'type':'Profile'}
                   ]
                 },
-                'workHours':{
+                'work_Hours':{
                   'type':'array',
                   'items':{'type':'object'},
                   'example':[
                     {'work_id':240, 'day_of_week':'Monday', 'start_time':'09:00:00', 'end_time':'18:00:00', 'is_available':true}
                   ]
                 },
-                'certificateDetails':{
+                'certificate_Details':{
                   'type':'array',
                   'items':{'type':'object'},
                   'example':[
@@ -149,7 +149,7 @@ const getSpecificHandymanDetailsAPIDocs = {
                     }
                   ]
                 },
-                'insuranceDetails':{
+                'insurance_Details':{
                   'type':'array',
                   'items':{'type':'object'},
                   'example':[
@@ -172,7 +172,7 @@ const getSpecificHandymanDetailsAPIDocs = {
                     {'price_id':1, 'service_id':25, 'base_charge':'25.99', 'base_charge_type':'Hourly'}
                   ]
                 },
-                'workPreference':{
+                'work_Preference':{
                   'type':'object',
                   'example':{
                     'work_preference_id':2,
@@ -181,7 +181,7 @@ const getSpecificHandymanDetailsAPIDocs = {
                     'emergency_availability':false
                   }
                 },
-                'licenseDetails':{
+                'license_Details':{
                   'type':'array',
                   'items':{'type':'object'},
                   'example':[
@@ -197,7 +197,7 @@ const getSpecificHandymanDetailsAPIDocs = {
                     }
                   ]
                 },
-                'creditDetails':{
+                'credit_Card_Details':{
                   'type':'object',
                   'example':{
                     'creditCardDetails':{

@@ -93,7 +93,8 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
           'model':db.handymanWorkHours,
           'as':'workHours',
           'required':false,
-          'attributes':['work_id', 'day_of_week', 'start_time', 'end_time', 'is_available']
+          'attributes':['work_id', 'day_of_week', 'start_time', 'end_time', 'is_available'],
+          'order':[['day_of_week', 'ASC']]
         },
         {
           'model':db.handymanCertificate,
@@ -119,42 +120,19 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
           'model':db.handymanInsurance,
           'as':'insurances',
           'required':false,
-          'attributes':[
-            'insurance_id',
-            'policy_number',
-            'insurance_type_id',
-            'liability_proof_path',
-            'issued_date',
-            'expiry_date',
-            'is_verified',
-            'comment'
-          ]
+          'attributes':['insurance_id', 'policy_number', 'insurance_type_id', 'liability_proof_path', 'issued_date', 'expiry_date', 'is_verified', 'comment']
         },
         {
           'model':db.handymanWorkPreference,
           'as':'workPreference',
           'required':false,
-          'attributes':[
-            'work_preference_id',
-            'same_hours_every_day',
-            'same_hours_week_days',
-            'emergency_availability'
-          ]
+          'attributes':['work_preference_id', 'same_hours_every_day', 'same_hours_week_days', 'emergency_availability']
         },
         {
           'model':db.handymanLicense,
           'as':'licenses',
           'required':false,
-          'attributes':[
-            'license_id',
-            'handyman_id',
-            'license_number',
-            'license_type_id',
-            'license_issued_date',
-            'license_expiry_date',
-            'license_file_path',
-            'reviewed_status'
-          ]
+          'attributes':['license_id', 'license_number', 'license_type_id', 'license_issued_date', 'license_expiry_date', 'license_file_path', 'reviewed_status']
         }       
       ]
     });
