@@ -9,6 +9,8 @@ const {createMessage} = require('./create-message');
  * @param {Object} socket - Socket instance
  */
 const chatWithHandyman = async(socket, io, type, roomTypesMap) => {
+  // Initialize number of clients
+  let numberOfClients = 0;
 
   /**
    * Event to handle send message from the user
@@ -60,7 +62,7 @@ const chatWithHandyman = async(socket, io, type, roomTypesMap) => {
       roomTypesMap.get(chat_id).add(type); 
 
       // Count unique participant types
-      const numberOfClients = roomTypesMap.get(chat_id).size;
+      numberOfClients = roomTypesMap.get(chat_id).size;
           
       // Initialize read_status
       let status = 'Unread'; 
@@ -93,6 +95,28 @@ const chatWithHandyman = async(socket, io, type, roomTypesMap) => {
   socket.on('disconnect', () => {
     // eslint-disable-next-line no-console
     console.log('Socket disconnected:', socket.id);
+
+    // Destructure chat_id and type
+    const {chat_id, type} = socket.chatContext;
+
+    /**
+     * Remove the current participant's type (either 'user' or 'handyman') from the set for this chat_id.
+     * This ensures you don’t double-count the same role.
+     */
+    if (chat_id && type) {
+      const numberOfClients = roomTypesMap.get(chat_id);
+      if (numberOfClients) {
+        numberOfClients.delete(type);
+
+        // eslint-disable-next-line no-console
+        console.log(`Updated Count: ${numberOfClients.size}`);
+
+        // Clean up if no participants left
+        if (numberOfClients.size === 0) {
+          roomTypesMap.delete(chat_id);
+        }
+      }
+    }
   });
 };
 
