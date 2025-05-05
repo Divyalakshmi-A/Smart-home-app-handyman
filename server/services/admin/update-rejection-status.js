@@ -82,20 +82,26 @@ const updateRejectionStatus = async (handymanId, type, rejectionComment) => {
     // Fetch handyman's email and name from handymanInfo for email notification
     const handymanInfo = await db.handymanInfo.findOne({
       'where':{'handyman_id':handymanId},
-      'attributes':['full_name', 'email']
+      'attributes':['email_id']
     });
-
-    if (handymanInfo && handymanInfo.email) {
+    
+    /**  Check if handyman information and email ID are available.If so, trigger an email notification to inform the handyman about the rejection of a specific type of document or request.
+     * The notification includes:
+     *  - Sender email ID (from environment variables)
+     *  - Recipient email ID (handyman's email)
+     *  - Subject line with the type of rejection
+     *  - Template ID for the email (from environment variables)
+     *  - Rejection type and comment (passed as data)
+     */
+    if (handymanInfo && handymanInfo.email_id) {
       // Trigger email notification
       EmailAppNotificationEmitter.emit('start', {
-        'to':handymanInfo.email,
+        'from':process.env.SENDER_EMAILID,
+        'to':handymanInfo.email_id,
         'subject':`${type} Rejection Notice`,
-        'template':'handyman-rejection',
-        'data':{
-          'name':handymanInfo.full_name,
-          type,
-          'rejection_comment':rejectionComment
-        }
+        'templateId':process.env.DOCUMENT_REJECTION_TEMPLATEID,
+        type,
+        'rejection_comment':rejectionComment
       });
     }
 
