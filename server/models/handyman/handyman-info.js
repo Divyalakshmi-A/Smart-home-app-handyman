@@ -102,6 +102,10 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'type':DataTypes.BOOLEAN,
       'allowNull':false,
       'default':true
+    },
+    'rejection_comment':{
+      'type':DataTypes.STRING,
+      'allowNull':true
     }
   }, {'tableName':'handyman_info', 'timestamps':true});
 
