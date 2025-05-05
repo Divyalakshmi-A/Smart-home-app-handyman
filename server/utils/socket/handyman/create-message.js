@@ -9,7 +9,7 @@ const moment = require('moment');
  * @returns {Object} - Returns object with chat_id, sender_type, message, read_status and createdAt
  * @throws {Error} - Throws error if message entry is not created
  */
-const createMessage = async (db, chat_id, handyman_id, message) => {
+const createMessage = async (db, chat_id, handyman_id, message, status) => {
   try {
     // Throw error if message is empty
     if (!message) throw new Error('Message cannot be empty.');
@@ -20,7 +20,7 @@ const createMessage = async (db, chat_id, handyman_id, message) => {
       'sender_id':handyman_id,
       'message':message,
       'sender_type':'handyman',
-      'read_status':'Unread',
+      'read_status':status,
       'createdAt':moment.utc().toDate()
     });
 

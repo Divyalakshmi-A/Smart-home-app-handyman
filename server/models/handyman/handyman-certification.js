@@ -39,6 +39,10 @@ const handymanCertificateModel = (sequelize, DataTypes) => {
     'reviewed_status':{
       'type':DataTypes.ENUM('Pending', 'Approved', 'Rejected', 'Reviewed'),
       'allowNull':false
+    },
+    'rejection_comment':{
+      'type':DataTypes.STRING,
+      'allowNull':true
     }
   }, {
     'tableName':'handyman_certificate', 'timestamps':true});
