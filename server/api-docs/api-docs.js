@@ -31,6 +31,13 @@ const {ChatSchema} = require('./schema/chat');
 const {MessageSchema} = require('./schema/message');
 const {HandymanFcmIdSchema} = require('./schema/handyman-fcm-id');
 const {UserFcmIdSchema} = require('./schema/user-fcm-id');
+const {CreditCardDetailsSchema}= require('./schema/credit-card');
+const {LicenseTypeSchema}= require('./schema/license-type');
+const {HandymanLicenseSchema}= require('./schema/handyman-license');
+const {HandymanPricingSchema}= require('./schema/handyman-pricing');
+const {HandymanServiceAreaSchema}= require('./schema/handyman-service-area');
+const {HandymanWorkHoursSchema}= require('./schema/handyman-work-hours');
+const {HandymanWorkPreferenceSchema}= require('./schema/handyman-work-preference');
 
 // Setup DEV and DIT environment host to serve swagger API documentation
 const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3002' : process.env.PRODUCTION_URL;
@@ -80,7 +87,15 @@ const apiDocs = {
     ...PriceQuoteSchema,
     ...NotificationSchema,
     ...HandymanFcmIdSchema,
-    ...UserFcmIdSchema
+    ...UserFcmIdSchema,
+    ...CreditCardDetailsSchema,
+    ...InsuranceTypeSchema,
+    ...LicenseTypeSchema,
+    ...HandymanLicenseSchema,
+    ...HandymanPricingSchema,
+    ...HandymanServiceAreaSchema,
+    ...HandymanWorkHoursSchema,
+    ...HandymanWorkPreferenceSchema
   }
 };
 

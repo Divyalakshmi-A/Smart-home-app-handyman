@@ -64,7 +64,7 @@ const getSpecificHandymanDetails = async (handyman_id) => {
       formattedHandymanDetails.insurance_Details = handymanInfo.insurances;
 
       // Map through services to extract handymanPricing, then filter out any null or undefined values
-      formattedHandymanDetails.pricing = handymanInfo.services?.map(service => service.handymanPricing);
+      formattedHandymanDetails.pricing = handymanInfo.services?.map(service => service.handymanPricing).filter(Boolean);
       formattedHandymanDetails.work_Preference = handymanInfo.workPreference;
       formattedHandymanDetails.license_Details = handymanInfo.licenses;
 
