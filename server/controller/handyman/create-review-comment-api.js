@@ -2,6 +2,13 @@ const ajvMethod = require('../../services/common/ajv-validation');
 const handyman = require('../../services/handyman/create-review-comment');
 
 const properties = {
+  'handyman_id':{
+    '$id':'#root/handyman_id',
+    'title':'Handyman_id',
+    'type':'string',
+    'examples':[3],
+    'pattern':'^[0-9]+$'
+  },
   'comment':{
     '$id':'#root/comment',
     'title':'Comment',
@@ -26,12 +33,17 @@ const properties = {
 const bodyJSONSchema = {
   'title':'Root',
   'type':'object',
-  'required':['comment', 'type'],
+  'required':['handyman_id', 'comment', 'type'],
   'properties':properties,
   'additionalProperties':false
 };
 
-
+/**
+ * Create a review comment and update the status
+ * @param {Request} req - HTTP request
+ * @param {Response} res - HTTP response
+ * @returns {Response<JSON>} Response message
+ */
 const  createReviewComment = async(req, res) => {
   try {
     // Get the handyman id from the request
@@ -41,7 +53,7 @@ const  createReviewComment = async(req, res) => {
     const {comment, type} = req.body;
 
     // Validate the request body using AJV and the defined JSON Schema
-    ajvMethod.ajvValidation(req.body, bodyJSONSchema);
+    ajvMethod.ajvValidation({...req.body, handyman_id}, bodyJSONSchema);
 
     // Call the function to create a review comment
     const response = await handyman.createReviewComment(handyman_id, comment, type);

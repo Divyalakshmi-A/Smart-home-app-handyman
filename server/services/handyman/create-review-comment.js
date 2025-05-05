@@ -1,15 +1,31 @@
 const dbmodel = require('../../models/db-connection');
+const {EmailAppNotificationEmitter} = require('../../utils/events/send-email-notification');
 
+/**
+ * Create a review comment and update the status according to the review type
+ * @param {number} handyman_id - The unique ID of the Handyman
+ * @param {String} comment - The review comment
+ * @param {String} type - The type of the review
+ * @returns {Object} - Returns an success message
+ */
 const createReviewComment = async (handyman_id, comment, type) => {
+  let transaction;
   try {
     // Initializing the database models
     const db = await dbmodel.initializeModels();
 
     // Start a transaction
-    const transaction = await db.sequelize.transaction();
+    transaction = await db.sequelize.transaction();
 
+    // Initialize variables
     let statusCheck;
 
+    /**
+     * Switch case to check the status of the review
+     * @type {string} - The type of the review
+     * To check the status of the review is pending or not
+     * If the status is not pending then throw an error
+     */
     switch (type) {
     case 'Profile':
       statusCheck = await db.handymanInfo.findOne({
@@ -43,9 +59,14 @@ const createReviewComment = async (handyman_id, comment, type) => {
       type
     }, {transaction});
 
-    if (!response) throw {'status':400, 'message':'Failed to create review comment'};
+    // Throw an error if the review comment is not created
+    if (!response) throw {'status':400, 'message':'Failed to add review comment'};
 
-    // Update status based on type
+    /**
+     * Switch case to update the status of the review
+     * @type {string} - The type of the review  
+     * To update the status of the review
+     */
     switch (type) {
     case 'Profile':
       await db.handymanInfo.update(
@@ -72,9 +93,34 @@ const createReviewComment = async (handyman_id, comment, type) => {
       throw {'status':400, 'message':'Invalid type'};
     }
 
+    // Fetch handyman's emailId,name,type and business_name from handymanInfo for email notification
+    const handymanInfo = await db.handymanInfo.findOne({
+      'where':{'handyman_id':handyman_id},
+      'attributes':['first_name', 'last_name', 'email_id', 'type', 'business_name']
+    });
+  
+    /**
+   * If handyman information and email ID are available,
+   * this block triggers an email notification using the EmailAppNotificationEmitter.
+   * It dynamically sets the handyman's name based on whether the type is 'Individual' or a business.
+   * Uses the environment variables for sender email and email template ID.
+   * Passes the type and rejection comment to the email payload.
+   */
+    if (handymanInfo && handymanInfo.email_id) {
+    // Trigger email notification
+      EmailAppNotificationEmitter.emit('start', {
+        'handyman_name':handymanInfo.type === 'Individual' ? `${handymanInfo.first_name} ${handymanInfo.last_name}` : handymanInfo.business_name,
+        'from':process.env.SENDER_EMAILID,
+        'to':handymanInfo.email_id,
+        'templateId':process.env.DOCUMENT_REJECTION_TEMPLATEID,
+        type,
+        'rejection_comment':comment
+      });
+    } 
+    
     // Commit the transaction
     await transaction.commit();
-    return {'status':200, 'message':'Review comment created successfully'};
+    return {'status':200, 'message':'Review comment added successfully'};
   } catch (err){
     // Rollback the transaction
     await transaction.rollback();

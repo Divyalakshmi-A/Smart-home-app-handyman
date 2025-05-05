@@ -9,7 +9,7 @@ const adminRoutes = (app) => {
 
   app.post('/api/admin/login', adminLoginAPI);
   app.get('/api/admin/handyman', verifyAdminToken, getHandymanInfoAPI);
-  app.post('/api/handyman/review/:handyman_id', createReviewComment);
+  app.post('/api/handyman/review/:handyman_id', verifyAdminToken, createReviewComment);
 };
 
 module.exports = {adminRoutes};
