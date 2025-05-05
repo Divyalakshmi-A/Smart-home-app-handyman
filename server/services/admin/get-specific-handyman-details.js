@@ -52,8 +52,7 @@ const getSpecificHandymanDetails = async (handyman_id) => {
         : [],
       'service_Area':handymanInfo?.serviceAreas || [],
       'review_History':handymanInfo?.reviewComments || []
-    };
-      
+    };    
 
     // Additional fields for Approved Handyman
     if (isApproved) {
@@ -68,7 +67,6 @@ const getSpecificHandymanDetails = async (handyman_id) => {
 
       // Fetch stripe credit card details
       formattedHandymanDetails.credit_Card_Details = await common.getCreditCardDetails(handyman_id);
-
     }
     
     return {'handymanDetails':formattedHandymanDetails};
