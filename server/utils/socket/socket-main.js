@@ -68,14 +68,8 @@ const socket = async (io) => {
           }
         });
 
-        // eslint-disable-next-line no-console
-        console.log('Before Emit Status count:', statusCount);
-
         // Emit isLastMessageStatus if there are any unread messages
         if (statusCount > 0) io.to(roomName).emit('isLastMessageStatus', true);
-
-        // eslint-disable-next-line no-console
-        console.log('Status count:', statusCount);
 
         // Pass socket, io and number of unique participant count instead of raw socket count
         chatWithUser(socket, io, type, roomTypesMap);
