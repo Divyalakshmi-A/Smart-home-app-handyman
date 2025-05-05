@@ -59,7 +59,7 @@ const emailContent = async (notificationDetails) => {
 
     mailContent.params = params;
 
-    // Optional: Use replyTo if you want dynamic reply address
+    // Optional: Use replyTo for dynamic reply address
     if (notificationDetails.replyTo) mailContent.replyTo = {'email':notificationDetails.replyTo};
     
     return mailContent;
