@@ -57,13 +57,8 @@ const updateRejectionStatus = async (handymanId, type, rejectionComment) => {
      * Only allow rejection if the current status is "Pending".
      * Prevents overwriting already reviewed statuses.
      */
-    if (handymanDetails[statusField] !== 'Pending') {
-      throw {
-        'status':400,
-        'message':`Only records with status "Pending" can be rejected. Current status is "${handymanDetails[statusField]}".`
-      };
-    }
-
+    if (handymanDetails[statusField] !== 'Pending') throw {'status':400, 'message':`Only records with status "Pending" can be rejected. Current status is "${handymanDetails[statusField]}".`};
+  
     /**
      * Update the record by:
      * - Setting the status to 'Rejected'
@@ -98,7 +93,6 @@ const updateRejectionStatus = async (handymanId, type, rejectionComment) => {
       EmailAppNotificationEmitter.emit('start', {
         'from':process.env.SENDER_EMAILID,
         'to':handymanInfo.email_id,
-        'subject':`${type} Rejection Notice`,
         'templateId':process.env.DOCUMENT_REJECTION_TEMPLATEID,
         type,
         'rejection_comment':rejectionComment
