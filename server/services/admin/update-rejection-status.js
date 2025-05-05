@@ -100,7 +100,7 @@ const updateRejectionStatus = async (handymanId, type, rejectionComment) => {
     }
 
     // Return success response message
-    return {'message':`${type} rejected and handyman notified.`};
+    return {'message':`${type} has been rejected and notify the handyman.`};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error while updating the rejection status:', error);

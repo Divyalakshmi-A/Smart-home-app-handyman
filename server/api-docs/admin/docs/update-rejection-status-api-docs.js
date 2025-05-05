@@ -63,7 +63,7 @@ const updateRejectionStatusAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Certificate rejected and handyman notified.'
+              'example':'Certificate has been rejected and notify the handyman.`};'
             }
           }
         }
