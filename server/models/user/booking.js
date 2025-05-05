@@ -88,6 +88,10 @@ const bookingModel = (sequelize, DataTypes) => {
     'comment':{
       'type':DataTypes.STRING,
       'allowNull':true
+    },
+    'lead_charge_payment_id':{
+      'type':DataTypes.STRING,
+      'allowNull':true
     }
   }, {
     'tableName':'booking', 'timestamps':true});

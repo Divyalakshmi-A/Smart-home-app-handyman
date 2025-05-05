@@ -32,6 +32,12 @@ const socket = async (io) => {
         const roomName = `chat_${chat_id}`;
         socket.join(roomName);
 
+        // Store chat_id and type in socket
+        socket.chatContext = {
+          chat_id,
+          type
+        };
+
         /**
          * Check if this chat_id (i.e. room) is already being tracked.
          * If not, it initializes a new Set() to hold the participant types ('user' or 'handyman') for that chat room.
@@ -63,9 +69,7 @@ const socket = async (io) => {
         });
 
         // Emit isLastMessageStatus if there are any unread messages
-        if (statusCount > 0) {
-          socket.emit('isLastMessageStatus', true);
-        }
+        if (statusCount > 0) io.to(roomName).emit('isLastMessageStatus', true);
 
         // Pass socket, io and number of unique participant count instead of raw socket count
         chatWithUser(socket, io, type, roomTypesMap);

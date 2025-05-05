@@ -105,7 +105,7 @@ const updateServiceBookingStatus = async (booking_id, handyman_id, status, comme
       // eslint-disable-next-line no-inline-comments, line-comment-position
       'retryCount':0 // Initialize retry count as 0
     });
-
+     
     return response;
   } catch (error) {
     // eslint-disable-next-line no-console

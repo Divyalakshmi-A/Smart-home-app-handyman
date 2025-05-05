@@ -60,7 +60,7 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'allowNull':false,
       'defaultValue':'Pending'
     },
-    'comment':{
+    'rejection_comment':{
       'type':DataTypes.STRING,
       'allowNull':true
     },
