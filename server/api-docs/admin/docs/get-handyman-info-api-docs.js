@@ -67,7 +67,7 @@ const getHandymanInfoAPIDocs = {
             'example':'1, 20'
           }
         },
-        'example':[0, 20]
+        'example':['0', '20']
       },
       {
         'in':'query',
@@ -214,7 +214,7 @@ const getHandymanInfoAPIDocs = {
             'error':{
               'type':'string',
               'example':`Top values must be in number.||
-              limit[0] cannot be higher than limit[1].||
+              limit[0] || limit[1] must be number.||
               Only true/false is allowed.||
               Only valid status like Pending, Approved and Rejected are allowed.||
               Only handymanInfo elements are allowed.||

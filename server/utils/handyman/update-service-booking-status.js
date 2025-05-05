@@ -1,3 +1,5 @@
+const utils = require('./debit-lead-charge');
+
 /**
  * Updates the status of a service booking in the database.
  * @param {string} booking_id - The ID of the booking to be updated.
@@ -26,8 +28,16 @@ const updateServiceBookingStatus = async (booking_id, status, db, comment = null
       transaction
     });
 
-    // Perform the create operation on the chat table if status is Accepted
-    if (status === 'Accepted') await db.chat.create({'booking_id':booking_id, 'handyman_id':handyman_id, 'user_id':user_id}, {transaction});
+    /**
+     * When the booking is accepted:
+     * - Create a chat session between the user and handyman.
+     * - Deduct the lead charge from the handyman's saved card.
+     */
+    if (status === 'Accepted') {
+      await db.chat.create({'booking_id':booking_id, 'handyman_id':handyman_id, 'user_id':user_id}, {transaction});
+
+      await utils.debitLeadCharge(handyman_id, booking_id, db, transaction);
+    }
 
     // Commit the transaction
     await transaction.commit();
