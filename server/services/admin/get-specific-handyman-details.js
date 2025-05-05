@@ -9,7 +9,6 @@ const utils = require('../../utils/admin/get-specific-handyman-details');
  */
 const getSpecificHandymanDetails = async (handyman_id) => {
   try {
-
     // The `getSpecificHandymanDetailsQuery` function is called to fetch the complete details of a handyman based on their `handyman_id`.
     const handymanInfo = await utils.getSpecificHandymanDetailsQuery(handyman_id);
     

@@ -9,7 +9,8 @@ const adminRoutes = (app) => {
   app.post('/api/admin/login', adminLoginAPI);
 
   app.get('/api/admin/handyman', verifyAdminToken, getHandymanInfoAPI);
-
+  
+  // Get Specific Handyman Details API
   app.get('/api/admin/handyman/:handyman_id', verifyAdminToken, getSpecificHandymanDetailsAPI);
 
 };

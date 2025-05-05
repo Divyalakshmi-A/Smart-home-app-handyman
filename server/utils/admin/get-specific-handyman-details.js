@@ -60,35 +60,20 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
           'model':db.handymanIdentity,
           'as':'identityDetails',
           'required':false,
-          'attributes':[
-            'identity_id',
-            'identity_number',
-            'identity_type_id',
-            'issued_date',
-            'expiry_date',
-            'file_path'
-          ]
+          'attributes':['identity_id', 'identity_number', 'identity_type_id', 'issued_date', 'expiry_date', 'file_path']
         },
         {
           'model':db.handymanServices,
           'as':'services',
           'where':{'is_active':true},
           'required':false,
-          'attributes':[
-            'service_id',
-            'category_id',
-            'is_active'
-          ],
+          'attributes':['service_id', 'category_id', 'is_active'],
           'include':[
             {
               'model':db.handymanPricing,
               'as':'handymanPricing',
               'required':false,
-              'attributes':[
-                'price_id',
-                'service_id',
-                'base_charge',
-                'base_charge_type'
+              'attributes':['price_id', 'service_id', 'base_charge', 'base_charge_type'
               ]
             }
           ]},
@@ -96,67 +81,37 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
           'model':db.handymanServiceArea,
           'as':'serviceAreas',
           'required':false,
-          'attributes':[
-            'service_area_id',
-            'state',
-            'city'
-          ]
+          'attributes':['service_area_id', 'state', 'city']
         },
         {
           'model':db.reviewComments,
           'as':'reviewComments',
           'required':false,
-          'attributes':[
-            'review_id',
-            'comment',
-            'type'
-          ]
+          'attributes':['review_id', 'comment', 'type']
         },
         {
           'model':db.handymanWorkHours,
           'as':'workHours',
           'required':false,
-          'attributes':[
-            'work_id',
-            'day_of_week',
-            'start_time',
-            'end_time',
-            'is_available'
-          ]
+          'attributes':['work_id', 'day_of_week', 'start_time', 'end_time', 'is_available']
         },
         {
           'model':db.handymanCertificate,
           'as':'certificates',
           'required':false,
-          'attributes':[
-            'certificate_id',
-            'certification_type_id',
-            'certification_number',
-            'certificate_issued_date',
-            'certificate_expiry_date',
-            'certificate_file_path',
-            'reviewed_status'
-          ]
+          'attributes':['certificate_id', 'certification_type_id', 'certification_number', 'certificate_issued_date', 'certificate_expiry_date', 'certificate_file_path', 'reviewed_status']
         },
         {
           'model':db.handymanPortfolio,
           'as':'portfolio',
           'required':false,
-          'attributes':[
-            'portfolio_id',
-            'title',
-            'description'
-          ],
+          'attributes':['portfolio_id', 'title', 'description'],
           'include':[
             {
               'model':db.portfolioMedia,
               'as':'portfolioMedia',
               'required':false,
-              'attributes':[
-                'portfolio_media_id',
-                'portfolio_id',
-                'file_path'
-              ]
+              'attributes':['portfolio_media_id', 'portfolio_id', 'file_path']
             }
           ]
         },

@@ -27,7 +27,7 @@ const paramsJSONSchema = {
  */
 const getSpecificHandymanDetailsAPI = async (req, res) => {
   try {
-    // Get the booking ID from request parameters
+    // Get the booking ID from the params
     const {handyman_id} = req.params;
 
     // Ajv validation to prevent XSS attack and spam
