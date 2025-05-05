@@ -25,10 +25,6 @@ const createOTPMailContent = async(otp, email_id, templateId) => {
   }
 };
 
-module.exports = {
-  createOTPMailContent
-};
-
 /**
  * Create a email content for sending email notification
  * @param {object} - notificationDetails contains from,to,templateId,handyman_name, admin_name, type, replyTo.
@@ -39,8 +35,13 @@ const emailContent = async (notificationDetails) => {
     // SendSmtpEmail used to set up the details of the mail
     const mailContent = new Sib.SendSmtpEmail();
 
+    // Set the sender email address dynamically
     mailContent.sender = {'email':notificationDetails.from};
+
+    // Set the recipient email address as an array required format for multiple recipients
     mailContent.to = [{'email':notificationDetails.to}];
+
+    // Set the template ID ensure it's cast to a number if stored as string in env
     mailContent.templateId = +notificationDetails.templateId;
 
     // Build params dynamically
@@ -49,9 +50,13 @@ const emailContent = async (notificationDetails) => {
       'retryCount':notificationDetails.retryCount
     };
 
+    /**
+     * Check if the notificationDetails contains the admin_name or type or rejection_comment_review_comment
+     * append the details into params.
+     */
     if (notificationDetails.admin_name) params.admin_name = notificationDetails.admin_name;
 
-    if (notificationDetails.document_type) params.document_type = notificationDetails.document_type;
+    if (notificationDetails.type) params.type = notificationDetails.type;
 
     if (notificationDetails.rejection_comment) params.rejection_comment = notificationDetails.rejection_comment;
 
@@ -68,4 +73,4 @@ const emailContent = async (notificationDetails) => {
   }
 };
 
-module.exports = {emailContent};
+module.exports = {emailContent, createOTPMailContent};
