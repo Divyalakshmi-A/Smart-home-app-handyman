@@ -18,7 +18,8 @@ const getSpecificHandymanDetails = async (handyman_id) => {
     // Check if the handyman's status is "Approved"
     const isApproved = handymanInfo.status === 'Approved';
 
-    /** Constructs the formattedHandymanDetails object containing handyman's basic information, 
+    /** 
+     * Constructs the formattedHandymanDetails object containing handyman's basic information, 
      * associated addresses, language proficiencies, identity details, services, 
      * service areas, and review history. If no data is available, it returns an empty array or null.
      */
@@ -39,6 +40,7 @@ const getSpecificHandymanDetails = async (handyman_id) => {
         'createdAt':handymanInfo.createdAt,
         'updatedAt':handymanInfo.updatedAt
       } : null,
+      
       // Ensure 'addresses' is an array; fallback to empty array if it's undefined or not an array
       'address':handymanInfo?.addresses || [],
       'language_Proficiency':handymanInfo?.languageProficiencies || [],
@@ -60,8 +62,9 @@ const getSpecificHandymanDetails = async (handyman_id) => {
       formattedHandymanDetails.certificate_Details = handymanInfo.certificates;
       formattedHandymanDetails.portfolio = handymanInfo.portfolio;
       formattedHandymanDetails.insurance_Details = handymanInfo.insurances;
+
       // Map through services to extract handymanPricing, then filter out any null or undefined values
-      formattedHandymanDetails.pricing = handymanInfo.services?.map(service => service.handymanPricing).filter(Boolean);
+      formattedHandymanDetails.pricing = handymanInfo.services?.map(service => service.handymanPricing);
       formattedHandymanDetails.work_Preference = handymanInfo.workPreference;
       formattedHandymanDetails.license_Details = handymanInfo.licenses;
 
