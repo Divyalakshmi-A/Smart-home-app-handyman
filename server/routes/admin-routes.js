@@ -4,7 +4,6 @@ const {verifyAdminToken} = require('../middleware/verify-admin-token');
 const {getSpecificHandymanDetailsAPI} = require('../controller/admin/get-specific-handyman-details-api'); 
 const {createReviewComment} = require('../controller/admin/create-review-comment-api');
 
-
 const adminRoutes = (app) => {
   app.get('/admin', (req, res) => res.json({'message':'Hello admin !'}));
 

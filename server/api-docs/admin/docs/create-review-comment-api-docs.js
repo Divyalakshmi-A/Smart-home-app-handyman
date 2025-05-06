@@ -2,7 +2,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 
 const createReviewCommentAPIDocs = {
   'post':{
-    'tags':['Handyman'],
+    'tags':['Admin'],
     'summary':'Create a review comment for handyman document',
     'description':'Creates a review comment for a handyman profile, certificate, or license and updates its status to Reviewed.',
     'produces':['application/json'],
@@ -62,7 +62,7 @@ const createReviewCommentAPIDocs = {
               'properties':{
                 'message':{
                   'type':'string',
-                  'example':'Review comment has been  added successfully'
+                  'example':'Review comment has been  added successfully and notified the handyman'
                 }
               }
             }
@@ -78,7 +78,7 @@ const createReviewCommentAPIDocs = {
               'properties':{
                 'error':{
                   'type':'string',
-                  'example':'Handyman profile is not in pending status'
+                  'example':'Handyman profile is not in pending status || Handyman certificate is not in pending status || Handyman license is not in pending status || Invalid type || Failed to add review comment'
                 }
               }
             }

@@ -120,7 +120,7 @@ const createReviewComment = async (handyman_id, comment, type) => {
     
     // Commit the transaction
     await transaction.commit();
-    return {'status':200, 'message':'Review comment has been  added successfully'};
+    return {'status':200, 'message':'Review comment has been  added successfully and notified the handyman'};
   } catch (err){
     // Rollback the transaction
     await transaction.rollback();
