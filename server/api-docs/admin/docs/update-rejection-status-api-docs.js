@@ -75,7 +75,7 @@ const updateRejectionStatusAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Only records with status "Pending" can be rejected. Current status is "Approved".'
+              'example':'Rejection is only allowed when the status is Pending.'
             }
           }
         }

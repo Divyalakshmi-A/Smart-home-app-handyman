@@ -5,11 +5,14 @@ const {updateRejectionStatusAPI} = require('../controller/admin/update-rejection
 
 const adminRoutes = (app) => {
   app.get('/admin', (req, res) => res.json({'message':'Hello admin !'}));
-
+  
+  // Login API
   app.post('/api/admin/login', adminLoginAPI);
 
+  // Get Handyman Info API
   app.get('/api/admin/handyman', verifyAdminToken, getHandymanInfoAPI);
-
+  
+  // Update Rejection status API
   app.put('/api/admin/handyman/reject/:handyman_id', verifyAdminToken, updateRejectionStatusAPI);
 };
 

@@ -1,5 +1,5 @@
 const model = require('../../models/db-connection');
-const {EmailAppNotificationEmitter} = require('../../utils/events/send-email-notification');
+const emailNotification = require('../../utils/events/send-email-notification');
 
 /**
  * Updates the rejection status of a handyman's document (Certificate, License, or Profile).
@@ -55,10 +55,10 @@ const updateRejectionStatus = async (handymanId, type, rejectionComment) => {
 
     /**
      * Only allow rejection if the current status is "Pending".
-     * Prevents overwriting already reviewed statuses.
+     * Prevents overwriting already reviewed status.
      */
-    if (handymanDetails[statusField] !== 'Pending') throw {'status':400, 'message':`Only records with status "Pending" can be rejected. Current status is "${handymanDetails[statusField]}".`};
-  
+    if (handymanDetails[statusField] !== 'Pending') throw {'status':400, 'message':'Rejection is only allowed when the status is Pending.'};
+
     /**
      * Update the record by:
      * - Setting the status to 'Rejected'
@@ -89,7 +89,7 @@ const updateRejectionStatus = async (handymanId, type, rejectionComment) => {
      */
     if (handymanInfo && handymanInfo.email_id) {
       // Trigger email notification
-      EmailAppNotificationEmitter.emit('start', {
+      emailNotification.EmailAppNotificationEmitter.emit('start', {
         'handyman_name':handymanInfo.type === 'Individual' ? `${handymanInfo.first_name} ${handymanInfo.last_name}` : handymanInfo.business_name,
         'from':process.env.SENDER_EMAILID,
         'to':handymanInfo.email_id,
@@ -100,7 +100,7 @@ const updateRejectionStatus = async (handymanId, type, rejectionComment) => {
     }
 
     // Return success response message
-    return {'message':`${type} has been rejected and notify the handyman.`};
+    return {'message':`${type} has been rejected and notified the handyman.`};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error while updating the rejection status:', error);
