@@ -41,13 +41,13 @@ const updateApproveStatus = async (req, res) => {
     // Extract the type from the request body
     const {type}= req.body;
 
-    // Validate both parts separately
+    // Validate the request body using AJV and the defined JSON Schema 
     ajvMethod.ajvValidation({...req.body, handyman_id}, bodyJSONSchema);
 
     // Call the service function to update the approval status
     const response = await handyman.updateApproveStatus(handyman_id, type);
 
-    // Return success response with status 200
+    // Return success response 
     return res.status(200).json({...response});
   } catch (err) {
     if (err?.status) return res.status(err.status).json({'error':err.message});

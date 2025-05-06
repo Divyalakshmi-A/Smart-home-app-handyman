@@ -48,7 +48,7 @@ const updateApproveStatus = async (handyman_id, type) => {
       'where':{'handyman_id':handyman_id}
     });
 
-    // Check if handymanDetails exists and its status is 'Pending'
+    // If the handyman details is not found, throw an error
     if (!handymanDetails) throw {'status':404, 'message':'Handyman not found'};
     
     // Ensure the status is 'Pending' before proceeding with approval
