@@ -3,7 +3,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 /**
  * API documentation for Update Approved Status 
  */
-const updateRejectionStatusAPIDocs = {
+const updateApproveStatusAPIDocs = {
   'patch':{
     'tags':['Admin'],
     'summary':'Approve Handyman Certificate, License, or Profile',
@@ -91,4 +91,4 @@ const updateRejectionStatusAPIDocs = {
   }
 };
 
-module.exports = {updateRejectionStatusAPIDocs};
+module.exports = {updateApproveStatusAPIDocs};
