@@ -68,19 +68,7 @@ const updateApproveStatusAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Approval is only allowed when the status is Pending.'
-            }
-          }
-        }
-      },
-      '404':{
-        'description':'Handyman not found',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'error':{
-              'type':'string',
-              'example':'Handyman not found.'
+              'example':'Approval is only allowed when the status is Pending || Handyman not found.'
             }
           }
         }

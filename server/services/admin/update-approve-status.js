@@ -48,7 +48,7 @@ const updateApproveStatus = async (handyman_id, type) => {
     });
 
     // If the handyman details is not found, throw an error
-    if (!handymanDetails) throw {'status':404, 'message':'Handyman not found'};
+    if (!handymanDetails) throw {'status':400, 'message':'Handyman not found'};
     
     // Ensure the status is 'Pending' before proceeding with approval
     if (handymanDetails[statusfield] !== 'Pending') throw {'status':400, 'message':'Approval is only allowed when the status is Pending.'};
