@@ -9,7 +9,7 @@ const {getSpecificHandymanDetailsAPIDocs} = require('./docs/get-specific-handyma
 const adminAPIPaths = {
   '/admin/login':adminLoginAPIDocs,
   '/admin/handyman':getHandymanInfoAPIDocs,
-  '/admin/handyman/approve/:handyman_id':updateApproveStatusAPIDocs,
+  '/admin/handyman/approve/{handyman_id}':updateApproveStatusAPIDocs,
   '/admin/handyman/{handyman_id}':getSpecificHandymanDetailsAPIDocs
 };
 

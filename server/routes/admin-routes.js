@@ -12,7 +12,7 @@ const adminRoutes = (app) => {
   app.get('/api/admin/handyman', verifyAdminToken, getHandymanInfoAPI);
 
   // Update approve status 
-  app.patch('/api/admin/handyman/approve/:handyman_id', verifyAdminToken, updateApproveStatus );
+  app.put('/api/admin/handyman/approve/:handyman_id', verifyAdminToken, updateApproveStatus );
   
   // Get Specific Handyman Details API
   app.get('/api/admin/handyman/:handyman_id', verifyAdminToken, getSpecificHandymanDetailsAPI);
