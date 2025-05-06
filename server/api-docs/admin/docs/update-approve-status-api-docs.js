@@ -4,7 +4,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
  * API documentation for Update Approved Status 
  */
 const updateRejectionStatusAPIDocs = {
-  'put':{
+  'patch':{
     'tags':['Admin'],
     'summary':'Approve Handyman Certificate, License, or Profile',
     'description':'Allows the admin to Approve a handyman certificate, license, or profile by updating its status. Only records with "Pending" status are eligible for approval.',
