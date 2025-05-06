@@ -62,7 +62,7 @@ const createReviewCommentAPIDocs = {
               'properties':{
                 'message':{
                   'type':'string',
-                  'example':'Review comment created successfully'
+                  'example':'Review comment has been  added successfully'
                 }
               }
             }
@@ -78,7 +78,7 @@ const createReviewCommentAPIDocs = {
               'properties':{
                 'error':{
                   'type':'string',
-                  'example':'Certificate status is not pending'
+                  'example':'Handyman profile is not in pending status'
                 }
               }
             }

@@ -1,5 +1,5 @@
 const ajvMethod = require('../../services/common/ajv-validation');
-const handyman = require('../../services/handyman/create-review-comment');
+const handyman = require('../../services/admin/create-review-comment');
 
 const properties = {
   'handyman_id':{

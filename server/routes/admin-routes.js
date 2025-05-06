@@ -1,7 +1,7 @@
 const {adminLoginAPI} = require('../controller/admin/admin-login-api');
 const {getHandymanInfoAPI} = require('../controller/admin/get-handyman-info-api');
 const {verifyAdminToken} = require('../middleware/verify-admin-token');
-const {createReviewComment} = require('../controller/handyman/create-review-comment-api');
+const {createReviewComment} = require('../controller/admin/create-review-comment-api');
 
 
 const adminRoutes = (app) => {
@@ -9,7 +9,9 @@ const adminRoutes = (app) => {
 
   app.post('/api/admin/login', adminLoginAPI);
   app.get('/api/admin/handyman', verifyAdminToken, getHandymanInfoAPI);
-  app.post('/api/handyman/review/:handyman_id', verifyAdminToken, createReviewComment);
+
+  // API to create a review comment
+  app.post('/api/admin/review/:handyman_id', verifyAdminToken, createReviewComment);
 };
 
 module.exports = {adminRoutes};

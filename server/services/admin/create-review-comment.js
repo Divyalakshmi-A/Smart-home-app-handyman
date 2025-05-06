@@ -31,21 +31,21 @@ const createReviewComment = async (handyman_id, comment, type) => {
       statusCheck = await db.handymanInfo.findOne({
         'where':{handyman_id, 'status':'Pending'}
       });
-      if (!statusCheck) throw {'status':400, 'message':'Profile status is not pending'};
+      if (!statusCheck) throw {'status':400, 'message':'Handyman profile is not in pending status'};
       break;
 
     case 'Certificate':
       statusCheck = await db.handymanCertificate.findOne({
         'where':{handyman_id, 'reviewed_status':'Pending'}
       });
-      if (!statusCheck) throw {'status':400, 'message':'Certificate status is not pending'};
+      if (!statusCheck) throw {'status':400, 'message':'Handyman certificate is not in pending status'};
       break;
 
     case 'License':
       statusCheck = await db.handymanLicense.findOne({
         'where':{handyman_id, 'reviewed_status':'Pending'}
       });
-      if (!statusCheck) throw {'status':400, 'message':'License status is not pending'};
+      if (!statusCheck) throw {'status':400, 'message':'Handyman license is not in pending status'};
       break;
 
     default:
@@ -112,15 +112,15 @@ const createReviewComment = async (handyman_id, comment, type) => {
         'handyman_name':handymanInfo.type === 'Individual' ? `${handymanInfo.first_name} ${handymanInfo.last_name}` : handymanInfo.business_name,
         'from':process.env.SENDER_EMAILID,
         'to':handymanInfo.email_id,
-        'templateId':process.env.DOCUMENT_REJECTION_TEMPLATEID,
+        'templateId':process.env.DOCUMENT_REVIEWED_TEMPLATEID,
         type,
-        'rejection_comment':comment
+        'review_comment':comment
       });
     } 
     
     // Commit the transaction
     await transaction.commit();
-    return {'status':200, 'message':'Review comment added successfully'};
+    return {'status':200, 'message':'Review comment has been  added successfully'};
   } catch (err){
     // Rollback the transaction
     await transaction.rollback();
