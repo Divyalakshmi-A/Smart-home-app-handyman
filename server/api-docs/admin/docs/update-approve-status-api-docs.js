@@ -56,7 +56,7 @@ const updateApproveStatusAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Certificate has been approved and notified the handyman.'
+              'example':'Certificate has been approved successfully and notified the handyman.'
             }
           }
         }
