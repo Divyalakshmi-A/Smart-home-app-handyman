@@ -20,6 +20,35 @@ const createReviewComment = async (handyman_id, comment, type) => {
     // Initialize variables
     let statusCheck;
 
+    // Initialize variables
+    let handymanCheck;
+
+    switch (type) {
+    case 'Profile':
+      handymanCheck = await db.handymanInfo.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman profile is not found'};
+      break;
+  
+    case 'Certificate':
+      handymanCheck = await db.handymanCertificate.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman certificate is not found'};
+      break;
+  
+    case 'License':
+      handymanCheck = await db.handymanLicense.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman license is not found'};
+      break;
+  
+    default:
+      throw {'status':400, 'message':'Invalid type'};
+    }
+
     /**
      * Switch case to check the status of the review
      * @type {string} - The type of the review
@@ -110,10 +139,10 @@ const createReviewComment = async (handyman_id, comment, type) => {
     // Trigger email notification
       emailNotification.EmailAppNotificationEmitter.emit('start', {
         'handyman_name':handymanInfo.type === 'Individual' ? `${handymanInfo.first_name} ${handymanInfo.last_name}` : handymanInfo.business_name,
+        'type':type,
         'from':process.env.SENDER_EMAILID,
-        'to':handymanInfo.email_id,
-        'templateId':process.env.DOCUMENT_REVIEWED_TEMPLATEID,
-        type,
+        'to':'sandeepjoe.a@kaaviansys.com',
+        'templateId':process.env.PROFILE_REVIEWED_TEMPLATEID,
         'review_comment':comment
       });
     } 
@@ -122,8 +151,8 @@ const createReviewComment = async (handyman_id, comment, type) => {
     await transaction.commit();
     return {'status':200, 'message':'Review comment has been  added successfully and notified the handyman'};
   } catch (err){
-    // Rollback the transaction
-    await transaction.rollback();
+    // Rollback only if transaction was started
+    if (transaction) await transaction.rollback();
     throw err;
   }
 };
