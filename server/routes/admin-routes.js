@@ -14,7 +14,7 @@ const adminRoutes = (app) => {
   app.get('/api/admin/handyman', verifyAdminToken, getHandymanInfoAPI);
   
   // Update Rejection status API
-  app.put('/api/admin/handyman/reject/:handyman_id', verifyAdminToken, updateRejectionStatusAPI);
+  app.patch('/api/admin/handyman/reject/:handyman_id', verifyAdminToken, updateRejectionStatusAPI);
   
   // Get Specific Handyman Details API
   app.get('/api/admin/handyman/:handyman_id', verifyAdminToken, getSpecificHandymanDetailsAPI);
