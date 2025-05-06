@@ -24,48 +24,22 @@ const createReviewComment = async (handyman_id, comment, type) => {
     let handymanCheck;
 
     /**
-     * Switch case to check the handyman existence
-     * @type {string} - The type of the review
-     * To check the existence of the handyman profile, certificate, or license
-     * If the handyman is not found then throw an error
-     */
-    switch (type) {
-    case 'Profile':
-      handymanCheck = await db.handymanInfo.findOne({
-        'where':{handyman_id}
-      });
-      if (!handymanCheck) throw {'status':400, 'message':'Handyman profile is not found'};
-      break;
-  
-    case 'Certificate':
-      handymanCheck = await db.handymanCertificate.findOne({
-        'where':{handyman_id}
-      });
-      if (!handymanCheck) throw {'status':400, 'message':'Handyman certificate is not found'};
-      break;
-  
-    case 'License':
-      handymanCheck = await db.handymanLicense.findOne({
-        'where':{handyman_id}
-      });
-      if (!handymanCheck) throw {'status':400, 'message':'Handyman license is not found'};
-      break;
-  
-    default:
-      throw {'status':400, 'message':'Invalid type'};
-    }
-
-    /**
-     * Switch case to check the status of the review
+     * Switch case to check the status of the review and the existence of the handyman profile, certificate, or license
      * @type {string} - The type of the review
      * To check the status of the review is pending or not
+     * To check the existence of the handyman profile, certificate, or license
      * If the status is not pending then throw an error
+     * If the handyman profile, certificate, or license does not exist then throw an error
      */
     switch (type) {
     case 'Profile':
       statusCheck = await db.handymanInfo.findOne({
         'where':{handyman_id, 'status':'Pending'}
       });
+      handymanCheck = await db.handymanInfo.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman profile is not found'};
       if (!statusCheck) throw {'status':400, 'message':'Handyman profile is not in pending status'};
       break;
 
@@ -73,6 +47,10 @@ const createReviewComment = async (handyman_id, comment, type) => {
       statusCheck = await db.handymanCertificate.findOne({
         'where':{handyman_id, 'reviewed_status':'Pending'}
       });
+      handymanCheck = await db.handymanCertificate.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman certificate is not found'};
       if (!statusCheck) throw {'status':400, 'message':'Handyman certificate is not in pending status'};
       break;
 
@@ -80,6 +58,10 @@ const createReviewComment = async (handyman_id, comment, type) => {
       statusCheck = await db.handymanLicense.findOne({
         'where':{handyman_id, 'reviewed_status':'Pending'}
       });
+      handymanCheck = await db.handymanLicense.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman license is not found'};
       if (!statusCheck) throw {'status':400, 'message':'Handyman license is not in pending status'};
       break;
 
