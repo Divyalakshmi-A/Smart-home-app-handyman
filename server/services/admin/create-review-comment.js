@@ -1,5 +1,5 @@
 const dbmodel = require('../../models/db-connection');
-const {EmailAppNotificationEmitter} = require('../../utils/events/send-email-notification');
+const emailNotification = require('../../utils/events/send-email-notification');
 
 /**
  * Create a review comment and update the status according to the review type
@@ -108,7 +108,7 @@ const createReviewComment = async (handyman_id, comment, type) => {
    */
     if (handymanInfo && handymanInfo.email_id) {
     // Trigger email notification
-      EmailAppNotificationEmitter.emit('start', {
+      emailNotification.EmailAppNotificationEmitter.emit('start', {
         'handyman_name':handymanInfo.type === 'Individual' ? `${handymanInfo.first_name} ${handymanInfo.last_name}` : handymanInfo.business_name,
         'from':process.env.SENDER_EMAILID,
         'to':handymanInfo.email_id,
