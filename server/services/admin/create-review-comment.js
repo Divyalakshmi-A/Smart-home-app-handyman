@@ -23,6 +23,12 @@ const createReviewComment = async (handyman_id, comment, type) => {
     // Initialize variables
     let handymanCheck;
 
+    /**
+     * Switch case to check the handyman existence
+     * @type {string} - The type of the review
+     * To check the existence of the handyman profile, certificate, or license
+     * If the handyman is not found then throw an error
+     */
     switch (type) {
     case 'Profile':
       handymanCheck = await db.handymanInfo.findOne({
@@ -141,7 +147,7 @@ const createReviewComment = async (handyman_id, comment, type) => {
         'handyman_name':handymanInfo.type === 'Individual' ? `${handymanInfo.first_name} ${handymanInfo.last_name}` : handymanInfo.business_name,
         'type':type,
         'from':process.env.SENDER_EMAILID,
-        'to':'sandeepjoe.a@kaaviansys.com',
+        'to':handymanInfo.email_id,
         'templateId':process.env.PROFILE_REVIEWED_TEMPLATEID,
         'review_comment':comment
       });

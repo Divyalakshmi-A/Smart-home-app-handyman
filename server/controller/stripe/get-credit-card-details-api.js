@@ -8,11 +8,11 @@ const stripe = require('../../services/stripe/get-credit-card-details');
  */
 const getCreditCardDetailsAPI = async (req, res) => {
   try {
-    // Get the customer id from the request
-    const customer_id = req?.customer?.customer_id;
+    // Get the handyman id from the request
+    const handyman_id = req?.handyman?.handyman_id;
 
-    // Passing the customer id to the credit card details query
-    const response = await stripe.getCreditCardDetails(customer_id);
+    // Passing the handyman id to the credit card details query
+    const response = await stripe.getCreditCardDetails(handyman_id);
 
     return res.status(200).json({...response});
   } catch (err) {
