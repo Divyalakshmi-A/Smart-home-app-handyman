@@ -1,5 +1,5 @@
 const model = require('../../models/db-connection');
-const {EmailAppNotificationEmitter} = require('../../utils/events/send-email-notification');
+const emailNotification = require('../../utils/events/send-email-notification');
 
 /**
  * Updates the Approve status of a handyman's document (Certificate, License, or Profile).
@@ -67,7 +67,7 @@ const updateApproveStatus = async (handyman_id, type) => {
       }
     );
 
-    // Fetch handyman's email and first_name from handymanInfo for email notification
+    // Fetch handyman's email_id, first_name, last_name, type and business_name from handymanInfo for email notification
     const handymanInfo = await db.handymanInfo.findOne({
       'where':{'handyman_id':handyman_id},
       'attributes':['first_name', 'email_id', 'first_name', 'last_name', 'type', 'business_name']
@@ -100,7 +100,7 @@ const updateApproveStatus = async (handyman_id, type) => {
         * Uses an event emitter to trigger background email service with the appropriate template.
         * Based on the handyman type, it sends either the first and last name or the business name.
         */
-      EmailAppNotificationEmitter.emit('start', {
+      emailNotification.EmailAppNotificationEmitter.emit('start', {
         'from':process.env.SENDER_EMAILID,
         'to':handymanInfo.email_id,
         'templateId':template,
