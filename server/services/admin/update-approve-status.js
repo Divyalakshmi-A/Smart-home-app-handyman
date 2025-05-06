@@ -14,9 +14,8 @@ const updateApproveStatus = async (handyman_id, type) => {
     // Initialize Sequelize models from db-connection
     const db = await model.initializeModels();
 
-    let entity;
-    let statusfield;
-  
+    let entity, statusfield;
+    
     /**
      * Determine which table and status field to use based on the Approval type.
      * - handymanCertificate: use 'reviewed_status'
