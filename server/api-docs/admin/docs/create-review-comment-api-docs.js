@@ -55,32 +55,24 @@ const createReviewCommentAPIDocs = {
     'responses':{
       '200':{
         'description':'Review comment created successfully',
-        'content':{
-          'application/json':{
-            'schema':{
-              'type':'object',
-              'properties':{
-                'message':{
-                  'type':'string',
-                  'example':'Review comment has been  added successfully and notified the handyman'
-                }
-              }
+        'schema':{
+          'type':'object',
+          'properties':{
+            'message':{
+              'type':'string',
+              'example':'Review comment has been  added successfully and notified the handyman'
             }
           }
         }
       },
       '400':{
         'description':'Bad Request – Invalid input or type not pending',
-        'content':{
-          'application/json':{
-            'schema':{
-              'type':'object',
-              'properties':{
-                'error':{
-                  'type':'string',
-                  'example':'Handyman profile is not in pending status || Handyman certificate is not in pending status || Handyman license is not in pending status || Invalid type || Failed to add review comment'
-                }
-              }
+        'schema':{
+          'type':'object',
+          'properties':{
+            'error':{
+              'type':'string',
+              'example':'Handyman profile is not in pending status || Handyman certificate is not in pending status || Handyman license is not in pending status || Invalid type || Failed to add review comment || Handyman certificate is not in pending status || Handyman license is not in pending status'
             }
           }
         }

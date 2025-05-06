@@ -20,17 +20,26 @@ const createReviewComment = async (handyman_id, comment, type) => {
     // Initialize variables
     let statusCheck;
 
+    // Initialize variables
+    let handymanCheck;
+
     /**
-     * Switch case to check the status of the review
+     * Switch case to check the status of the review and the existence of the handyman profile, certificate, or license
      * @type {string} - The type of the review
      * To check the status of the review is pending or not
+     * To check the existence of the handyman profile, certificate, or license
      * If the status is not pending then throw an error
+     * If the handyman profile, certificate, or license does not exist then throw an error
      */
     switch (type) {
     case 'Profile':
       statusCheck = await db.handymanInfo.findOne({
         'where':{handyman_id, 'status':'Pending'}
       });
+      handymanCheck = await db.handymanInfo.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman profile is not found'};
       if (!statusCheck) throw {'status':400, 'message':'Handyman profile is not in pending status'};
       break;
 
@@ -38,6 +47,10 @@ const createReviewComment = async (handyman_id, comment, type) => {
       statusCheck = await db.handymanCertificate.findOne({
         'where':{handyman_id, 'reviewed_status':'Pending'}
       });
+      handymanCheck = await db.handymanCertificate.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman certificate is not found'};
       if (!statusCheck) throw {'status':400, 'message':'Handyman certificate is not in pending status'};
       break;
 
@@ -45,6 +58,10 @@ const createReviewComment = async (handyman_id, comment, type) => {
       statusCheck = await db.handymanLicense.findOne({
         'where':{handyman_id, 'reviewed_status':'Pending'}
       });
+      handymanCheck = await db.handymanLicense.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman license is not found'};
       if (!statusCheck) throw {'status':400, 'message':'Handyman license is not in pending status'};
       break;
 
@@ -110,10 +127,10 @@ const createReviewComment = async (handyman_id, comment, type) => {
     // Trigger email notification
       emailNotification.EmailAppNotificationEmitter.emit('start', {
         'handyman_name':handymanInfo.type === 'Individual' ? `${handymanInfo.first_name} ${handymanInfo.last_name}` : handymanInfo.business_name,
+        'type':type,
         'from':process.env.SENDER_EMAILID,
         'to':handymanInfo.email_id,
-        'templateId':process.env.DOCUMENT_REVIEWED_TEMPLATEID,
-        type,
+        'templateId':process.env.PROFILE_REVIEWED_TEMPLATEID,
         'review_comment':comment
       });
     } 
@@ -122,8 +139,8 @@ const createReviewComment = async (handyman_id, comment, type) => {
     await transaction.commit();
     return {'status':200, 'message':'Review comment has been  added successfully and notified the handyman'};
   } catch (err){
-    // Rollback the transaction
-    await transaction.rollback();
+    // Rollback only if transaction was started
+    if (transaction) await transaction.rollback();
     throw err;
   }
 };
