@@ -2,6 +2,7 @@ const {adminLoginAPI} = require('../controller/admin/admin-login-api');
 const {getHandymanInfoAPI} = require('../controller/admin/get-handyman-info-api');
 const {verifyAdminToken} = require('../middleware/verify-admin-token');
 const {updateRejectionStatusAPI} = require('../controller/admin/update-rejection-status-api');
+const {updateApproveStatus} = require('../controller/admin/update-approve-status-api');
 const {getSpecificHandymanDetailsAPI} = require('../controller/admin/get-specific-handyman-details-api'); 
 
 const adminRoutes = (app) => {
@@ -12,6 +13,9 @@ const adminRoutes = (app) => {
 
   // Get Handyman Info API
   app.get('/api/admin/handyman', verifyAdminToken, getHandymanInfoAPI);
+
+  // Update approve status 
+  app.put('/api/admin/handyman/approve/:handyman_id', verifyAdminToken, updateApproveStatus );
   
   // Update Rejection status API
   app.patch('/api/admin/handyman/reject/:handyman_id', verifyAdminToken, updateRejectionStatusAPI);
