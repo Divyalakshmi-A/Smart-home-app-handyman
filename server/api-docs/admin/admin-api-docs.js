@@ -2,6 +2,7 @@ const {adminLoginAPIDocs} = require('./docs/admin-login-api-docs');
 const {getHandymanInfoAPIDocs} = require('./docs/get-handyman-info-api-docs');
 const {updateApproveStatusAPIDocs} = require('./docs/update-approve-status-api-docs');
 const {getSpecificHandymanDetailsAPIDocs} = require('./docs/get-specific-handyman-details-api-docs');
+const {createReviewCommentAPIDocs} = require('./docs/create-review-comment-api-docs');
 
 /**
  * Admin API document lists
