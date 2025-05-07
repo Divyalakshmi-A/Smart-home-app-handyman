@@ -23,7 +23,7 @@ const creditCardDetailsModel = (sequelize, DataTypes) => {
     'is_available':{
       'type':DataTypes.BOOLEAN,
       'allowNull':false,
-      'defaultValue':true
+      'defaultValue':false
     }
   }, {
     'tableName':'credit_card_details',
