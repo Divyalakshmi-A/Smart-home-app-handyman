@@ -38,6 +38,7 @@ const {HandymanPricingSchema}= require('./schema/handyman-pricing');
 const {HandymanServiceAreaSchema}= require('./schema/handyman-service-area');
 const {HandymanWorkHoursSchema}= require('./schema/handyman-work-hours');
 const {HandymanWorkPreferenceSchema}= require('./schema/handyman-work-preference');
+const {ReviewCommentsSchema} = require('./schema/review-comments');
 
 // Setup DEV and DIT environment host to serve swagger API documentation
 const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3002' : process.env.PRODUCTION_URL;
@@ -95,7 +96,8 @@ const apiDocs = {
     ...HandymanPricingSchema,
     ...HandymanServiceAreaSchema,
     ...HandymanWorkHoursSchema,
-    ...HandymanWorkPreferenceSchema
+    ...HandymanWorkPreferenceSchema,
+    ...ReviewCommentsSchema
   }
 };
 
