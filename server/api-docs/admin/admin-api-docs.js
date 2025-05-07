@@ -10,7 +10,7 @@ const {createReviewCommentAPIDocs} = require('./docs/create-review-comment-api-d
 const adminAPIPaths = {
   '/admin/login':adminLoginAPIDocs,
   '/admin/handyman':getHandymanInfoAPIDocs,
-  '/handyman/review/{handyman_id}':createReviewCommentAPIDocs,
+  '/admin/review/{handyman_id}':createReviewCommentAPIDocs,
   '/admin/handyman/approve/{handyman_id}':updateApproveStatusAPIDocs,
   '/admin/handyman/{handyman_id}':getSpecificHandymanDetailsAPIDocs
 };
