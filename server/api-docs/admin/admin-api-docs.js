@@ -12,7 +12,7 @@ const adminAPIPaths = {
   '/admin/login':adminLoginAPIDocs,
   '/admin/handyman':getHandymanInfoAPIDocs,
   '/admin/handyman/reject/{handyman_id}':updateRejectionStatusAPIDocs,
-  '/admin/review/{handyman_id}':createReviewCommentAPIDocs,
+  '/admin/handyman/review/{handyman_id}':createReviewCommentAPIDocs,
   '/admin/handyman/approve/{handyman_id}':updateApproveStatusAPIDocs,
   '/admin/handyman/{handyman_id}':getSpecificHandymanDetailsAPIDocs
 };
