@@ -18,7 +18,7 @@ const getCreditCardDetails = async (handymanId) => {
     // Fetch credit card details from the database
     const creditCardDetails = await db.creditCardDetails.findOne({
       'where':{'handyman_id':handymanId},
-      'attributes':['card_id', 'customer_id']
+      'attributes':['customer_id', 'is_available']
     });
 
     // Throw error if credit card details not found
@@ -29,10 +29,14 @@ const getCreditCardDetails = async (handymanId) => {
      * RetrieveSource method returns the credit card details
      * By using customer id and card id
      */
-    const stripeCustomer = await stripe.customers.retrieveSource(creditCardDetails.customer_id, creditCardDetails.card_id);
+    if (creditCardDetails.is_available === false) return {'creditCardDetails':null};
 
+    // Fetch credit card details from Stripe
+    const cards = await stripe.customers.listSources(creditCardDetails.customer_id, {
+      'object':'card'
+    });
     // Return the credit card details
-    return {'creditCardDetails':stripeCustomer ? stripeCustomer : null};
+    return {'creditCardDetails':cards.data.length > 0 ? cards.data : null};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.log('Error getting credit card details: ', error);
