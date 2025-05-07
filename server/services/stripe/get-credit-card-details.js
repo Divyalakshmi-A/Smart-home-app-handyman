@@ -21,19 +21,15 @@ const getCreditCardDetails = async (handymanId) => {
       'attributes':['customer_id', 'is_available']
     });
 
-    // Throw error if credit card details not found
-    if (!creditCardDetails) return {'creditCardDetails':null};
-
-    // Return null if credit card details is not available
-    if (creditCardDetails.is_available === false) return {'creditCardDetails':null};
+    // Return null if credit card details or is_available is false not found
+    if (!creditCardDetails || creditCardDetails.is_available === false) return {'creditCardDetails':null};
 
     /**
      * Fetch credit card details from Stripe
      * ListSources method returns the credit card details
      * By using customer id
      */
-    const cards = await stripe.customers.listSources(creditCardDetails.customer_id, {
-    });
+    const cards = await stripe.customers.listSources(creditCardDetails.customer_id, {'object':'card'});
 
     // Return the credit card details
     return {'creditCardDetails':cards.data.length > 0 ? cards.data : null};
