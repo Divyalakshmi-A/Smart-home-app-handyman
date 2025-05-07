@@ -9,6 +9,7 @@ const {HandymanPortfolioProps} = require('../../schema/handyman-portfolio');
 const {HandymanInsuranceProps} = require('../../schema/handyman-insurance');
 const {InsuranceTypeProps} = require('../../schema/insurance-type');
 const {HandymanPortfolioMediaProps} = require('../../schema/handyman-portfolio-media');
+const {ReviewCommentsProps} = require('../../schema/review-comments');
 
 /**
  * Get Handyman Info API swagger document
@@ -135,6 +136,20 @@ const getHandymanInfoAPIDocs = {
                   'handyman_language_id':{'type':'integer', 'example':1},
                   'language_code':{'type':'string', 'example':'en'},
                   'language_name':{'type':'string', 'example':'English'}
+                }
+              }
+            },
+            'review_comments':{
+              'type':'array',
+              'items':{
+                'type':'object',
+                'properties':{
+                  'review_id':ReviewCommentsProps.review_id,
+                  'comment':ReviewCommentsProps.comment,
+                  'type':ReviewCommentsProps.type,
+                  'resubmitted_at':ReviewCommentsProps.resubmitted_at,
+                  'created_at':ReviewCommentsProps.created_at,
+                  'updated_at':ReviewCommentsProps.updated_at
                 }
               }
             },
