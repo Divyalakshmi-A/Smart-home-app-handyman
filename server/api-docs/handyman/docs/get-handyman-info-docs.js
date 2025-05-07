@@ -45,7 +45,7 @@ const getHandymanInfoAPIDocs = {
                 'first_name':HandymanInfoProps.first_name,
                 'last_name':HandymanInfoProps.last_name,
                 'email_id':HandymanInfoProps.email_id,
-                'rejection_comments':HandymanInfoProps.rejection_comment,
+                'rejection_comment':HandymanInfoProps.rejection_comment,
                 'contact_number':HandymanInfoProps.contact_number,
                 'alternate_contact_number':HandymanInfoProps.alternate_contact_number,
                 'profile_picture_path':HandymanInfoProps.profile_picture_path,

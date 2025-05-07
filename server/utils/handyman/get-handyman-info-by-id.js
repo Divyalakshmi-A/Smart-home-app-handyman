@@ -123,7 +123,7 @@ const getHandymanInfoById = async (handyman_id) => {
         {
           'model':db.handymanCertificate,
           'as':'certificates',
-          'attributes':['certificate_id', 'certification_number', 'certificate_issued_date', 'certificate_expiry_date',  'certificate_file_path',  'reviewed_status', 'reviewed_status', 'rejection_comment'],
+          'attributes':['certificate_id', 'certification_number', 'certificate_issued_date', 'certificate_expiry_date',  'certificate_file_path',  'reviewed_status', 'rejection_comment'],
           'include':[
             {
               'model':db.certificationType,
