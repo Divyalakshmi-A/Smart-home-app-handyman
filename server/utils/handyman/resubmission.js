@@ -64,11 +64,16 @@ const updateResubmissionTimestamp = async (type, handyman_id, db, transaction) =
 
     // If type is not found for the handyman, throw error 
     if (!matchedType) throw {'status':400, 'message':'Document type does not belong to this handyman'};
+    
+    /**
+     * Format the current UTC time as a string in the format: 'YYYY-MM-DD HH:mm:ss.SSS+00'
+     * This format includes date, time, milliseconds, and UTC offset
+     */
+    const formattedDate = `${moment.utc().format('YYYY-MM-DD HH:mm:ss.SSS')  }+00`;
 
     // Update the 'resubmitted_at' timestamp only for entries where it is currently null
     await db.reviewComments.update(
-      // Set the current UTC timestamp in ISO 8601 format 
-      {'resubmitted_at':moment.utc().format('YYYY-MM-DD HH:mm:ss.SSSZ')},
+      {'resubmitted_at':formattedDate},
       {'where':{handyman_id, type, 'resubmitted_at':null}, transaction}
     );
 
