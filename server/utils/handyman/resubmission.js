@@ -68,7 +68,7 @@ const updateResubmissionTimestamp = async (type, handyman_id, db, transaction) =
     // Update the 'resubmitted_at' timestamp only for entries where it is currently null
     await db.reviewComments.update(
       // Set the current UTC timestamp in ISO 8601 format 
-      {'resubmitted_at':moment.utc().toISOString()},
+      {'resubmitted_at':moment.utc().format('YYYY-MM-DD HH:mm:ss.SSSZ')},
       {'where':{handyman_id, type, 'resubmitted_at':null}, transaction}
     );
 
