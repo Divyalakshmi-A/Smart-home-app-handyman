@@ -19,7 +19,7 @@ const getHandymanInfoById = async (handyman_id) => {
     const handymanInfo = await db.handymanInfo.findOne({
       'where':{'handyman_id':handyman_id, 'is_verified':true, 'is_active':true},
       'attributes':['first_name', 'last_name', 'email_id', 'password', 'contact_number', 'about_me', 'alternate_contact_number', 'is_verified', 
-        'status', 'comment', 'profile_picture_path', 'year_of_experience', 'about_me',
+        'status', 'rejection_comment', 'profile_picture_path', 'year_of_experience', 'about_me',
         'fcm_id', 'type', 'is_background_check', 'business_name', 'business_type', 'referral_code', 'is_active'
       ],
       'include':[
@@ -111,7 +111,7 @@ const getHandymanInfoById = async (handyman_id) => {
         {
           'model':db.creditCardDetails,
           'as':'creditCardDetails',
-          'attributes':['credit_card_id', 'card_id', 'customer_id'],
+          'attributes':['is_available'],
           'required':false
         },
         {
@@ -137,6 +137,12 @@ const getHandymanInfoById = async (handyman_id) => {
           'model':db.handymanInsurance,
           'as':'insurances',
           'attributes':['insurance_id', 'policy_number', 'insurance_type_id', 'liability_proof_path', 'issued_date', 'expiry_date', 'is_verified'],
+          'required':false
+        },
+        {
+          'model':db.reviewComments,
+          'as':'reviewComments',
+          'attributes':['review_id', 'comment', 'type', 'resubmitted_at', 'createdAt', 'updatedAt'],
           'required':false
         }
       ]
