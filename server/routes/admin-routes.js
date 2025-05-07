@@ -16,7 +16,7 @@ const adminRoutes = (app) => {
   app.get('/api/admin/handyman', verifyAdminToken, getHandymanInfoAPI);
 
   // API to create a review comment
-  app.post('/api/admin/review/:handyman_id', verifyAdminToken, createReviewComment);
+  app.post('/api/admin/handyman/review/:handyman_id', verifyAdminToken, createReviewComment);
 
   // Update approve status 
   app.put('/api/admin/handyman/approve/:handyman_id', verifyAdminToken, updateApproveStatus );
