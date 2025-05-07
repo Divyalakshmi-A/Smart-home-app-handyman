@@ -44,7 +44,7 @@ const getHandymanInfoById = async (handyman_id) => {
         {
           'model':db.handymanLicense,
           'as':'licenses',
-          'attributes':['license_id', 'license_number', 'license_issued_date', 'license_expiry_date', 'license_file_path', 'reviewed_status'],
+          'attributes':['license_id', 'license_number', 'license_issued_date', 'license_expiry_date', 'license_file_path', 'reviewed_status', 'rejection_comment'],
           'include':[
             {
               'model':db.licenseType,
@@ -123,7 +123,7 @@ const getHandymanInfoById = async (handyman_id) => {
         {
           'model':db.handymanCertificate,
           'as':'certificates',
-          'attributes':['certificate_id', 'certification_number', 'certificate_issued_date', 'certificate_expiry_date',  'certificate_file_path',  'reviewed_status'],
+          'attributes':['certificate_id', 'certification_number', 'certificate_issued_date', 'certificate_expiry_date',  'certificate_file_path',  'reviewed_status', 'reviewed_status', 'rejection_comment'],
           'include':[
             {
               'model':db.certificationType,

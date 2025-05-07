@@ -84,6 +84,7 @@ const formatHandymanInfo = (handymanInfo) => {
       'license_expiry_date':license?.license_expiry_date || null,
       'license_file_path':license?.license_file_path || null,
       'reviewed_status':license?.reviewed_status || null,
+      'rejection_comment':license?.rejection_comment || null,
       'license_type_id':license?.licenseType?.license_type_id || null,
       'license_type':license?.licenseType?.license_type || null
     })) || [],
@@ -94,7 +95,7 @@ const formatHandymanInfo = (handymanInfo) => {
       'category':service?.serviceCategory?.category || null,
       'file_path':service?.serviceCategory?.file_path || null,
       'price_id':service?.handymanPricing?.price_id || null,
-      'base_charge':parseInt(service?.handymanPricing?.base_charge) || 'N/A',
+      'base_charge':parseFloat(service?.handymanPricing?.base_charge) || 'N/A',
       'base_charge_type':service?.handymanPricing?.base_charge_type || null
     })) || [],
     'service_areas':handymanInfo?.serviceAreas?.map((area) => ({
@@ -159,6 +160,7 @@ const formatHandymanInfo = (handymanInfo) => {
         'certificate_expiry_date':cert?.certificate_expiry_date || null,
         'certificate_file_path':cert?.certificate_file_path || null,
         'reviewed_status':cert?.reviewed_status || null,
+        'rejection_comment':cert?.rejection_comment || null,
         'certification_type_id':cert?.certificationType?.certification_type_id || null,
         'certification_type':cert?.certificationType?.certification_type || null
       })) || [],
