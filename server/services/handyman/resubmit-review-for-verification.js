@@ -38,10 +38,10 @@ const resubmitReviewForVerification = async (handymanId, type) => {
       throw {'status':400, 'message':'Invalid type'};
     }
 
-    // Call the Update the status function
+    // Update the resubmission status for the given entity and type 
     const updateStatusDetail = await utils.updateResubmissionStatusByType(entity, transaction, handymanId, statusField, type);
  
-    // call the Update the resubmitted_at function
+    // Update the 'resubmitted_at' timestamp for the given handyman and type within the current transaction context
     await utils.updateResubmissionDate(type, handymanId, db, transaction);
     
     // Commit the transaction to save all changes
