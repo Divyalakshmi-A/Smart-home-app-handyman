@@ -12,7 +12,7 @@ const moment = require('moment');
  * @returns {Promise<Object>} - Success message.
  * @throws {Error} Throws an error if the insurance file is not found.
  */
-const resubmitHandymanDocumentStatus = async (entity, transaction, handymanId, statusField, type) => {  
+const updateResubmissionStatusByType = async (entity, transaction, handymanId, statusField, type) => {  
   try {
     // Fetch the handyman Detail from the respective entity using the handymanId
     const handymanDetails = await entity.findOne({
@@ -49,7 +49,7 @@ const resubmitHandymanDocumentStatus = async (entity, transaction, handymanId, s
  * @returns {Boolean} - Return true on successful update
  * @throws {Error} Throws an error if the insurance file is not found.
  */
-const setResubmissionTimestamp = async (type, handyman_id, db, transaction) => {
+const updateResubmissionDate = async (type, handyman_id, db, transaction) => {
   try {
     // Fetch all review comments for the given handyman_id
     const handymanDetails = await db.reviewComments.findAll({
@@ -57,7 +57,7 @@ const setResubmissionTimestamp = async (type, handyman_id, db, transaction) => {
     });
     
     // If no review comments found for the handyman, throw a 'Handyman not found' error
-    if (!handymanDetails || handymanDetails.length === 0) throw {'status':400, 'message':'Admin has not reviewed yet.'};
+    if (!handymanDetails || handymanDetails.length === 0) throw {'status':400, 'message':'No review comments found'};
     
     // Check if the specified document type exists in the handyman's review comments
     const isDocumentTypeMatch = handymanDetails.find(document => document.type === type);
@@ -69,7 +69,7 @@ const setResubmissionTimestamp = async (type, handyman_id, db, transaction) => {
      * Format the current UTC time as a string in the format: 'YYYY-MM-DD HH:mm:ss.SSS+00'
      * This format includes date, time, milliseconds, and UTC offset
      */
-    const formattedDate = `${moment.utc().format('YYYY-MM-DD HH:mm:ss.SSS')  }+00`;
+    const formattedDate = `${moment.utc().format('YYYY-MM-DD HH:mm:ss.SSS')}`;
 
     // Update the 'resubmitted_at' timestamp only for entries where it is currently null
     await db.reviewComments.update(
@@ -84,4 +84,4 @@ const setResubmissionTimestamp = async (type, handyman_id, db, transaction) => {
   }
 };
 
-module.exports = {resubmitHandymanDocumentStatus, setResubmissionTimestamp};
+module.exports = {updateResubmissionStatusByType, updateResubmissionDate};

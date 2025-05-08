@@ -144,7 +144,7 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman/read-status/:chat_id', verifyApprovedHandyman, updateChatStatusToReadAPI);
   
   // Resubmit updated documents and change status to "Pending" API
-  app.put('/api/handyman/resubmit', verifyToken, resubmitReviewForVerificationAPI);
+  app.put('/api/handyman/resubmit-review', verifyToken, resubmitReviewForVerificationAPI);
 
   // ---------------------> Stripe API's <--------------------
 

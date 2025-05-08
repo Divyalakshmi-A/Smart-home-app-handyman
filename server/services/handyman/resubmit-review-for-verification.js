@@ -39,10 +39,10 @@ const resubmitReviewForVerification = async (handymanId, type) => {
     }
 
     // Call the Update the status function
-    const updateStatusDetail = await utils.resubmitHandymanDocumentStatus(entity, transaction, handymanId, statusField, type);
+    const updateStatusDetail = await utils.updateResubmissionStatusByType(entity, transaction, handymanId, statusField, type);
  
     // call the Update the resubmitted_at function
-    await utils.setResubmissionTimestamp(type, handymanId, db, transaction);
+    await utils.updateResubmissionDate(type, handymanId, db, transaction);
     
     // Commit the transaction to save all changes
     await transaction.commit();

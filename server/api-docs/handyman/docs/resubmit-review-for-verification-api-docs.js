@@ -3,7 +3,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
 /**
  * Swagger Documentation for Resubmit Review For Verification API
  */
-const ResubmitReviewForVerificationAPIDocs = {
+const resubmitReviewForVerificationAPIDocs = {
   'put':{
     'tags':['Handyman'],
     'description':'API to update handyman document status (Certificate, License, Profile) and resubmission timestamp.',
@@ -56,7 +56,7 @@ const ResubmitReviewForVerificationAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Only reviewed documents can be resubmitted || Document type does not belong to this handyman || Invalid type || Admin has not reviewed yet.'
+              'example':'Only reviewed documents can be resubmitted || Document type does not belong to this handyman || Invalid type || No review comments found'
             }
           }
         }
@@ -79,4 +79,4 @@ const ResubmitReviewForVerificationAPIDocs = {
   }
 };
 
-module.exports = {ResubmitReviewForVerificationAPIDocs};
+module.exports = {resubmitReviewForVerificationAPIDocs};
