@@ -38,7 +38,7 @@ const {getAllNotificationsAPI} = require('../controller/handyman/get-all-notific
 const {updateChatStatusToReadAPI} = require('../controller/handyman/update-chat-status-to-read-api');
 const {logoutAPI} = require('../controller/handyman/logout-api');
 const {changePasswordAPI} = require('../controller/handyman/change-password-api');
-const {ResubmissionAPI} = require('../controller/handyman/resubmission-api');
+const {resubmitReviewForVerificationAPI} = require('../controller/handyman/resubmit-review-for-verification-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -144,7 +144,7 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman/read-status/:chat_id', verifyApprovedHandyman, updateChatStatusToReadAPI);
   
   // Resubmit updated documents and change status to "Pending" API
-  app.put('/api/handyman/resubmit', verifyToken, ResubmissionAPI);
+  app.put('/api/handyman/resubmit', verifyToken, resubmitReviewForVerificationAPI);
 
   // ---------------------> Stripe API's <--------------------
 

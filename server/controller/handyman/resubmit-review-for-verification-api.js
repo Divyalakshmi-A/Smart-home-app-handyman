@@ -1,5 +1,5 @@
 const ajvMethod = require('../../services/common/ajv-validation');
-const handyman = require('../../services/handyman/resubmission');
+const handyman = require('../../services/handyman/resubmit-review-for-verification');
 
 // Properties for AJV validation
 const properties = {
@@ -7,7 +7,7 @@ const properties = {
     'title':'Rejection Type',
     'type':'string',
     'enum':['Certificate', 'License', 'Profile'],
-    'examples':['certificate']
+    'examples':['Certificate']
   }
 };
 
@@ -29,7 +29,7 @@ const bodyJSONSchema = {
  * @returns {Response<JSON>} - A JSON response object containing the status and message.
  * @throws {Error} If validation fails or an issue occurs during the resubmission process, an error is thrown with a corresponding status and message.
  */
-const ResubmissionAPI = async (req, res) => {
+const resubmitReviewForVerificationAPI = async (req, res) => {
   try {
     const handyman_id = req?.handyman?.handyman_id;
 
@@ -39,8 +39,8 @@ const ResubmissionAPI = async (req, res) => {
     // Validate request parameters against JSON schema
     ajvMethod.ajvValidation(req.body, bodyJSONSchema);
 
-    // Call service to handle the rejection logic
-    const response = await handyman.Resubmission(handyman_id, type);
+    // Call resubmission handler for the handyman’s rejected document
+    const response = await handyman.resubmitReviewForVerification(handyman_id, type);
 
     // Return success response
     return res.status(200).json({...response});
@@ -52,4 +52,4 @@ const ResubmissionAPI = async (req, res) => {
   }
 };
 
-module.exports = {ResubmissionAPI};
+module.exports = {resubmitReviewForVerificationAPI};

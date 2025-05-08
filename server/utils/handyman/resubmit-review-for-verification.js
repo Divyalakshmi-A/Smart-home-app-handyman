@@ -12,15 +12,16 @@ const moment = require('moment');
  * @returns {Promise<Object>} - Success message.
  * @throws {Error} Throws an error if the insurance file is not found.
  */
-const updateStatusToPending = async (entity, transaction, handymanId, statusField, type) => {  
+const resubmitHandymanDocumentStatus = async (entity, transaction, handymanId, statusField, type) => {  
   try {
     // Fetch the handyman Detail from the respective entity using the handymanId
     const handymanDetails = await entity.findOne({
       'where':{'handyman_id':handymanId}
     });
 
-    // If no matching record is found, throw a 404 error
-    if (!handymanDetails) throw {'status':404, 'message':'Handyman not found.'};
+    if (!handymanDetails && entity === 'handymanInfo') throw {'status':404, 'message':'Handyman not found.'};
+    
+    else if (!handymanDetails) throw {'status':404, 'message':`${type} not found.`}; 
 
     // Check if the current status of the document is 'Reviewed'
     if (handymanDetails[statusField] === 'Reviewed') {
@@ -49,7 +50,7 @@ const updateStatusToPending = async (entity, transaction, handymanId, statusFiel
  * @returns {Boolean} - Return true on successful update
  * @throws {Error} Throws an error if the insurance file is not found.
  */
-const updateResubmissionTimestamp = async (type, handyman_id, db, transaction) => {
+const setResubmissionTimestamp = async (type, handyman_id, db, transaction) => {
   try {
     // Fetch all review comments for the given handyman_id
     const handymanDetails = await db.reviewComments.findAll({
@@ -57,13 +58,13 @@ const updateResubmissionTimestamp = async (type, handyman_id, db, transaction) =
     });
     
     // If no review comments found for the handyman, throw a 'Handyman not found' error
-    if (!handymanDetails || handymanDetails.length === 0) throw {'status':404, 'message':'Handyman not found'};
+    if (!handymanDetails || handymanDetails.length === 0) throw {'status':400, 'message':'Admin has not reviewed yet.'};
     
     // Check if the specified document type exists in the handyman's review comments
-    const matchedType = handymanDetails.find(document => document.type === type);
+    const isDocumentTypeMatch = handymanDetails.find(document => document.type === type);
 
     // If type is not found for the handyman, throw error 
-    if (!matchedType) throw {'status':400, 'message':'Document type does not belong to this handyman'};
+    if (!isDocumentTypeMatch) throw {'status':400, 'message':'Document type does not belong to this handyman'};
     
     /**
      * Format the current UTC time as a string in the format: 'YYYY-MM-DD HH:mm:ss.SSS+00'
@@ -84,4 +85,4 @@ const updateResubmissionTimestamp = async (type, handyman_id, db, transaction) =
   }
 };
 
-module.exports = {updateStatusToPending, updateResubmissionTimestamp};
+module.exports = {resubmitHandymanDocumentStatus, setResubmissionTimestamp};
