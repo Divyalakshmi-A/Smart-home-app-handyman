@@ -77,7 +77,7 @@ const handymanAPIPaths = {
   '/handyman/read-status/{chat_id}':updateChatStatusToReadAPIDocs,
   '/logout':logoutAPIDocs,
   '/handyman/change-password':changePasswordAPIDocs,
-  '/handyman/resubmit':resubmitReviewForVerificationAPIDocs
+  '/handyman/resubmit-review':resubmitReviewForVerificationAPIDocs
 };
 
 module.exports = {
