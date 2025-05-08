@@ -36,6 +36,7 @@ const {updateChatStatusToReadAPIDocs} = require('./docs/update-chat-status-to-re
 const {logoutAPIDocs} = require('./docs/logout-api-docs');
 const {changePasswordAPIDocs}= require('./docs/change-password-api-docs');
 const {updateCreditCardFlagAPIDocs} = require('./docs/update-credit-card-flag-api-docs');
+
 /**
  * Handyman API documents lists
  */
