@@ -1,5 +1,5 @@
 const ajvMethod = require('../../services/common/ajv-validation');
-const admin = require('../../services/admin/get-handyman-certificate-info-service');
+const admin = require('../../services/admin/get-all-certificate-details');
 
 const properties = {
   'top':{
@@ -28,7 +28,7 @@ const properties = {
     'title':'select',
     'type':'string',
     'examples':[[
-      'email_id', 'handyman_id', 'first_name', 'last_name', 'business_name'
+      'email_id', 'handyman_id', 'first_name', 'last_name', 'business_name', 'status'
     ].toString()],
     'pattern':'^\\["[a-zA-Z0-9_]+"(,"[a-zA-Z0-9_]+")*\\]$'
   },
@@ -39,13 +39,6 @@ const properties = {
     'examples':['first_name', 'last_name', 'status', 'email_id', 'handyman_id'
     ],
     'pattern':'^.{1,100}$'
-  },
-  'status':{
-    '$id':'#root/status',
-    'title':'status',
-    'type':'string',
-    'examples':[['Pending', 'Approved', 'Rejected'].toString()],
-    'pattern':'^\\["[a-zA-Z0-9_]+"(,"[a-zA-Z0-9_]+")*\\]$'
   }
 };
 
@@ -65,7 +58,6 @@ const queryDataJSONSchema = {
  */
 const getAllCertificateDetailsAPI = async (req, res) => {
   try {
-
     // AJV validation
     ajvMethod.ajvValidation(req.query, queryDataJSONSchema);
 
