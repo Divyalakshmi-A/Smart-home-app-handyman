@@ -39,7 +39,6 @@ const resubmitHandymanDocumentStatus = async (entity, transaction, handymanId, s
   }
 };
 
-
 /**
  * Updates the `resubmitted_at` field in `handymanResubmissions` table using UTC time.
  *
