@@ -156,7 +156,7 @@ const handymanRoutes = (app) => {
   app.post('/api/handyman/stripe/credit-card', verifyApprovedHandyman, storeCreditCardDetailsAPI);
 
   // Delete handyman credit card details.
-  app.delete('/api/handyman/stripe/credit-card/:credit_card_id', verifyApprovedHandyman, deleteCreditCardDetailsAPI);
+  app.delete('/api/handyman/stripe/credit-card', verifyApprovedHandyman, deleteCreditCardDetailsAPI);
 
   // Get credit card details API
   app.get('/api/handyman/stripe/credit-card', verifyApprovedHandyman, getCreditCardDetailsAPI);
