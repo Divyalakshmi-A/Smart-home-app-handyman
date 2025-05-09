@@ -5,14 +5,15 @@ const utils = require('../../utils/admin/get-specific-handyman-details');
  * Get specific handyman details 
  * 
  * @param {number} handyman_id - ID of the handyman.
- * @returns {object} - A structured object containing an specific Hanyman information
+ * @param {object} options - Optional parameters to customize the details fetched (e.g., reviews, credit card details).
+ * @returns {object} - A structured object containing specific handyman information
  */
-const getSpecificHandymanDetails = async (handyman_id) => {
+const getSpecificHandymanDetails = async (handyman_id, options = {}) => {
   try {
-    // The `getSpecificHandymanDetailsQuery` function is called to fetch the complete details of a handyman based on their `handyman_id`.
-    const handymanInfo = await utils.getSpecificHandymanDetailsQuery(handyman_id);
+    // The `getSpecificHandymanDetailsQuery` function is called to fetch the complete details of a handyman based on their `handyman_id`, with optional filters via `options`.
+    const handymanInfo = await utils.getSpecificHandymanDetailsQuery(handyman_id, options);
     
-    // If no handyman record is found, return 404 Not Found formattedHandymanDetails
+    // If no handyman record is found, return 404 Not Found
     if (!handymanInfo) throw {'status':404, 'message':'Handyman not found'};
 
     // Check if the handyman's status is "Approved"
@@ -68,14 +69,14 @@ const getSpecificHandymanDetails = async (handyman_id) => {
       formattedHandymanDetails.work_Preference = handymanInfo.workPreference;
       formattedHandymanDetails.license_Details = handymanInfo.licenses;
 
-      // Fetch stripe credit card details
-      formattedHandymanDetails.credit_Card_Details = await common.getCreditCardDetails(handyman_id);
+      // Fetch stripe credit card details if requested in options
+      if (options.includeCreditCard) formattedHandymanDetails.credit_Card_Details = await common.getCreditCardDetails(handyman_id);
     }
-    
+
     return {'handymanDetails':formattedHandymanDetails};
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error('Error while get specific handyman details:', error);
+    console.error('Error while getting specific handyman details:', error);
     throw error;
   }
 };
