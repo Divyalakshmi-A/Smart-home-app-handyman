@@ -36,6 +36,7 @@ const {updateChatStatusToReadAPIDocs} = require('./docs/update-chat-status-to-re
 const {logoutAPIDocs} = require('./docs/logout-api-docs');
 const {changePasswordAPIDocs}= require('./docs/change-password-api-docs');
 const {resubmitReviewForVerificationAPIDocs} = require('./docs/resubmit-review-for-verification-api-docs');
+const {updateCreditCardFlagAPIDocs} = require('./docs/update-credit-card-flag-api-docs');
 
 /**
  * Handyman API documents lists
@@ -77,7 +78,8 @@ const handymanAPIPaths = {
   '/handyman/read-status/{chat_id}':updateChatStatusToReadAPIDocs,
   '/logout':logoutAPIDocs,
   '/handyman/change-password':changePasswordAPIDocs,
-  '/handyman/resubmit-review':resubmitReviewForVerificationAPIDocs
+  '/handyman/resubmit-review':resubmitReviewForVerificationAPIDocs,
+  '/handyman/stripe/credit-card-flag':updateCreditCardFlagAPIDocs
 };
 
 module.exports = {

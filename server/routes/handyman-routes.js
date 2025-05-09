@@ -39,6 +39,7 @@ const {updateChatStatusToReadAPI} = require('../controller/handyman/update-chat-
 const {logoutAPI} = require('../controller/handyman/logout-api');
 const {changePasswordAPI} = require('../controller/handyman/change-password-api');
 const {resubmitReviewForVerificationAPI} = require('../controller/handyman/resubmit-review-for-verification-api');
+const {updateCreditCardFlag} = require('../controller/stripe/update-credit-card-flag-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -162,6 +163,8 @@ const handymanRoutes = (app) => {
 
   // Change handyman password API
   app.patch('/api/handyman/change-password', verifyToken, changePasswordAPI);
+
+  app.patch('/api/handyman/stripe/credit-card-flag', verifyToken, updateCreditCardFlag);
 
 };
 

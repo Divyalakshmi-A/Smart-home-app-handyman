@@ -60,8 +60,16 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
           'model':db.handymanIdentity,
           'as':'identityDetails',
           'required':false,
-          'attributes':['identity_id', 'identity_number', 'identity_type_id', 'issued_date', 'expiry_date', 'file_path']
-        },
+          'attributes':['identity_id', 'identity_number', 'identity_type_id', 'issued_date', 'expiry_date', 'file_path'],
+          'include':[
+            {
+              'model':db.identityType,
+              'as':'identityType', 
+              'attributes':['identity_type'],
+              'required':false
+            }
+          ]
+        },        
         {
           'model':db.handymanServices,
           'as':'services',
