@@ -67,10 +67,10 @@ const updateApproveStatus = async (handyman_id, type) => {
       }
     );
 
-    // Fetch handyman's email_id, first_name, last_name, type and business_name from handymanInfo for email notification
+    // Fetch handyman's email, first_name, last_name, type and business_name from handymanInfo for email notification
     const handymanInfo = await db.handymanInfo.findOne({
       'where':{'handyman_id':handyman_id},
-      'attributes':['first_name', 'email_id', 'last_name', 'type', 'business_name']
+      'attributes':['first_name', 'email_id', 'first_name', 'last_name', 'type', 'business_name']
     });
     
     let template;
