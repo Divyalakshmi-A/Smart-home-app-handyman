@@ -1,4 +1,4 @@
-const admin = require('../../services/admin/get-all-license-details');
+const admin = require('../../services/admin/get-all-licenses-details');
 const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
@@ -56,21 +56,17 @@ const queryDataJSONSchema = {
  * @param {Response} res 
  * @returns {Response<JSON>} Returns the license details
  */
-const getAllLicenseDetailsApi = async(req, res) => {
-  console.log('GetAll', req);
-  
+const getAllLicensesDetailsAPI = async(req, res) => {  
   try {
 
     // Get the handyman id, filterquery, selectquery, limit and sort from the query
     const {handyman_id, filterquery, selectquery, limit, top, sort} = req.query;
 
-    console.log(typeof(handyman_id), handyman_id, 'handyman_id');
-
     // Validate the input body against the defined schema
     ajvMethod.ajvValidation(req.query, queryDataJSONSchema);
 
     // Pass the handyman id, filterquery, selectquery, limit and sort to the getAllLicenseDetails function
-    const response = admin.getAllLicenseDetails(handyman_id, filterquery, selectquery, limit, top, sort);
+    const response = await admin.getAllLicensesDetails(handyman_id, filterquery, selectquery, limit, top, sort);
 
     return res.status(200).json({...response});
   } catch (err) {
@@ -80,4 +76,5 @@ const getAllLicenseDetailsApi = async(req, res) => {
   }
 };
 
-module.exports = {getAllLicenseDetailsApi};
+
+module.exports = {getAllLicensesDetailsAPI};

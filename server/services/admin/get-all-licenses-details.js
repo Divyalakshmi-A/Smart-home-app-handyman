@@ -1,7 +1,7 @@
 const dbModel = require('../../models/db-connection');
 const {Op} = require('sequelize');
 
-const getAllLicenseDetails = async (handyman_id, filterquery, selectquery, limit, top, sort) => {
+const getAllLicensesDetails = async (handyman_id, filterquery, selectquery, limit, top, sort) => {
   try {
     const db = await dbModel.initializeModels();
 
@@ -118,13 +118,13 @@ const getAllLicenseDetails = async (handyman_id, filterquery, selectquery, limit
         {
           'model':db.handymanLicense,
           'as':'licenses',
-          'attributes':['license_number', 'license_issued_date', 'license_expiry_date', 'license_type_id', 'license_file_path', 'created_at', 'updated_at', 'reviewed_status']
+          'attributes':['license_number', 'license_issued_date', 'license_expiry_date', 'license_type_id', 'license_file_path', 'createdAt', 'updatedAt', 'reviewed_status']
           
         },
         {
           'model':db.reviewComments,
           'as':'reviewComments',
-          'attributes':['comment', 'type', 'created_at', 'updated_at', 'resubmitted_at']
+          'attributes':['comment', 'type', 'createdAt', 'updatedAt', 'resubmitted_at']
         }
       ]
     });
@@ -137,4 +137,4 @@ const getAllLicenseDetails = async (handyman_id, filterquery, selectquery, limit
   }
 };
 
-module.exports = {getAllLicenseDetails};
+module.exports = {getAllLicensesDetails};

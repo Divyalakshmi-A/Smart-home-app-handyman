@@ -5,8 +5,7 @@ const {updateRejectionStatusAPI} = require('../controller/admin/update-rejection
 const {updateApproveStatus} = require('../controller/admin/update-approve-status-api');
 const {getSpecificHandymanDetailsAPI} = require('../controller/admin/get-specific-handyman-details-api'); 
 const {createReviewComment} = require('../controller/admin/create-review-comment-api');
-const {getAllLicenseDetailsApi} = require('../controller/admin/get-all-license-details-api');
-
+const {getAllLicensesDetailsAPI} = require('../controller/admin/get-all-licenses-details-api');
 const adminRoutes = (app) => {
   app.get('/admin', (req, res) => res.json({'message':'Hello admin !'}));
   
@@ -28,8 +27,8 @@ const adminRoutes = (app) => {
   // Get Specific Handyman Details API
   app.get('/api/admin/handyman/:handyman_id', verifyAdminToken, getSpecificHandymanDetailsAPI);
 
-  // Get All License Details API
-  app.get('/api/admin/handyman/licenses', verifyAdminToken, getAllLicenseDetailsApi);
+  // Get All Licenses Details API
+  app.get('/api/admin/handyman/licenses', verifyAdminToken, getAllLicensesDetailsAPI);
 
 };
 
