@@ -39,6 +39,13 @@ const properties = {
     'examples':['first_name', 'last_name', 'status', 'email_id', 'handyman_id'
     ],
     'pattern':'^.{1,100}$'
+  },
+  'status':{
+    '$id':'#root/status',
+    'title':'status',
+    'type':'string',
+    'examples':[['Pending', 'Approved', 'Rejected', 'Reviewed'].toString()],
+    'pattern':'^\\["[a-zA-Z0-9_]+"(,"[a-zA-Z0-9_]+")*\\]$'
   }
 };
 
