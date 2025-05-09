@@ -19,6 +19,8 @@ const sendMail = async (mailContent) => {
     const mailResponse = await transactionalEmailApi.sendTransacEmail(mailContent);
     return mailResponse;
   } catch (err) {
+    // eslint-disable-next-line no-console
+    console.log('Error in sendMail:', err);
     throw err;
   }
 };
