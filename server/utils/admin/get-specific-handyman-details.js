@@ -14,7 +14,16 @@ const getSpecificHandymanDetailsQuery = async (handyman_id, options = {}) => {
   try {
     // Initialize database model
     const db = await model.initializeModels();
-
+    
+    /**
+     * Fetches specific handyman details from the database based on the provided handyman_id.
+     * Includes basic information such as name, contact, status, profile, etc.
+     * Also includes associated data such as addresses, language proficiency, identity details, active services, 
+     * service areas, review comments, work hours, certificates, portfolio, insurance details, work preferences, and licenses.
+     * The query performs multiple joins with the relevant models (e.g., handymanAddress, handymanLanguage, handymanIdentity, etc.
+     * selects specific attributes from each related table to ensure only necessary data is retrieved.
+     * If any error occurs during the query execution, the error is caught and thrown for handling at a higher level.
+     */
     const handymanInfo = await db.handymanInfo.findOne({
       'where':{handyman_id},
       'attributes':[
