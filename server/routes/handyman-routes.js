@@ -38,6 +38,7 @@ const {getAllNotificationsAPI} = require('../controller/handyman/get-all-notific
 const {updateChatStatusToReadAPI} = require('../controller/handyman/update-chat-status-to-read-api');
 const {logoutAPI} = require('../controller/handyman/logout-api');
 const {changePasswordAPI} = require('../controller/handyman/change-password-api');
+const {verifyOtpForPaymentConfirmationAPI} = require('../controller/payment/verify-otp-for-payment-confirmation-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -158,6 +159,11 @@ const handymanRoutes = (app) => {
 
   // Change handyman password API
   app.patch('/api/handyman/change-password', verifyToken, changePasswordAPI);
+
+  // ----> Payment API
+
+  // Verify OTP for payment confirmation API
+  app.patch('/api/handyman/verify-otp/:invoice_id', verifyToken, verifyOtpForPaymentConfirmationAPI);
 
 };
 
