@@ -19,8 +19,7 @@ const updateResubmissionStatusByType = async (entity, transaction, handymanId, s
       'where':{'handyman_id':handymanId}
     });
 
-    if (!handymanDetails && entity === 'handymanInfo') throw {'status':404, 'message':'Handyman not found.'}; 
-    else if (!handymanDetails) throw {'status':404, 'message':`${type} not found.`}; 
+    if (!handymanDetails) throw {'status':404, 'message':`${type} not found.`}; 
 
     // Check if the current status of the document is 'Reviewed'
     if (handymanDetails[statusField] === 'Reviewed') {

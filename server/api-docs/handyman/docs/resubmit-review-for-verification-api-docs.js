@@ -68,7 +68,7 @@ const resubmitReviewForVerificationAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Handyman not found'
+              'example':'Profile not found'
             }
           }
         }
