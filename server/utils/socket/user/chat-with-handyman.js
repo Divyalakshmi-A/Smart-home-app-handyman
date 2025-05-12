@@ -15,6 +15,9 @@ const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id) => {
   // Initialize room id
   let roomId = chat_id;
 
+  // Initialize message pattern
+  const pattern = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+
   /**
    * Event to handle send message from the user
    * @param {Object} chatDetails - Object containing chat_id, user_id and message
@@ -27,6 +30,9 @@ const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id) => {
 
       // Throw error if roomId is not equal to chat_id
       if (chat_id !== roomId) throw {'message':'Invalid chat id', 'status':400};
+
+      // Throw error if message is not encoded      
+      if (!pattern.test(message)) throw {'message':'Invalid message', 'status':400};
 
       // Throw error if message is empty
       if (!message) throw {'message':'Message cannot be empty', 'status':400};
