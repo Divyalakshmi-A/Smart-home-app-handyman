@@ -59,6 +59,8 @@ const deleteCreditCardDetails = async (handymanId) => {
 
     return {'message':'Credit card details deleted successfully'};
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.log('Error deleting credit card details: ', error);
     throw error;
   }
 };
