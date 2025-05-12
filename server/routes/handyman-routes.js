@@ -40,6 +40,7 @@ const {logoutAPI} = require('../controller/handyman/logout-api');
 const {changePasswordAPI} = require('../controller/handyman/change-password-api');
 const {resubmitReviewForVerificationAPI} = require('../controller/handyman/resubmit-review-for-verification-api');
 const {updateCreditCardFlag} = require('../controller/stripe/update-credit-card-flag-api');
+const {onboardHandymanToStripeAPI} = require('../controller/stripe/onboard-handyman-to-stripe-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -60,6 +61,9 @@ const handymanRoutes = (app) => {
   // Update Handyman Personal Info
   app.put('/api/handyman-info', verifyToken, updatePersonalAndAddressInfoAPI);
 
+  // Change handyman password API
+  app.patch('/api/handyman/change-password', verifyToken, changePasswordAPI);
+  
   // Update service booking status API
   app.put('/api/service-booking-status', verifyApprovedHandyman, updateServiceBookingStatusAPI);
 
@@ -161,11 +165,11 @@ const handymanRoutes = (app) => {
   // Get credit card details API
   app.get('/api/handyman/stripe/credit-card', verifyApprovedHandyman, getCreditCardDetailsAPI);
 
-  // Change handyman password API
-  app.patch('/api/handyman/change-password', verifyToken, changePasswordAPI);
-
+  // Update credit card flag API
   app.patch('/api/handyman/stripe/credit-card-flag', verifyToken, updateCreditCardFlag);
 
+  // Onboard handyman to stripe API
+  app.post('/api/handyman/stripe/onboard', verifyApprovedHandyman, onboardHandymanToStripeAPI);
 };
 
 module.exports = {handymanRoutes};
