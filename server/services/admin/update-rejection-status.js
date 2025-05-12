@@ -51,7 +51,7 @@ const updateRejectionStatus = async (handymanId, type, rejectionComment) => {
     });
 
     // If no matching record is found, throw a 404 error
-    if (!handymanDetails) throw {'status':404, 'message':'Handyman not found.'};
+    if (!handymanDetails) throw {'status':404, 'message':`${type} not found.`};
 
     /**
      * Only allow rejection if the current status is "Pending".
