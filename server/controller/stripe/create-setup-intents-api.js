@@ -1,4 +1,4 @@
-const Stripe = require('../../services/stripe/create-customer');
+const stripe = require('../../services/stripe/create-customer');
 
 /**
  * API to create a SetupIntent and create an Stripe customer (handyman).
@@ -12,7 +12,7 @@ const createCustomerAndSetupIntentAPI  = async (req, res) => {
     const handyman_id = req.handyman?.handyman_id;
 
     //  Call the function to create a customer and setup intent
-    const setupIntents = await Stripe.createCustomerAndSetupIntent(handyman_id);
+    const setupIntents = await stripe.createCustomerAndSetupIntent(handyman_id);
 
     res.json({setupIntents});
   } catch (error) {
