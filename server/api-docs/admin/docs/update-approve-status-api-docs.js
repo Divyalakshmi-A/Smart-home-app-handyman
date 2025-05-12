@@ -68,7 +68,7 @@ const updateApproveStatusAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Handyman profile not in pending status || Handyman certificate not in pending status || Handyman license not in pending status || Invalid type || Handyman certificate not found|| Handyman license not found|| Handyman profile not found'
+              'example':'Profile not found || Certificate not found || License not found || Approval is only allowed when the status is Pending.' 
             }
           }
         }

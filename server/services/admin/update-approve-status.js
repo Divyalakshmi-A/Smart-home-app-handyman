@@ -38,13 +38,20 @@ const updateApproveStatus = async (handyman_id, type) => {
     default:
       throw {'status':400, 'message':'Invalid type'};
     }
+  
+    /**
+     * Fetch the handyman record from the appropriate table using handyman_id.
+     * This checks if the record exists before trying to update it.
+     */
+    const handymanDetails = await entity.findOne({
+      'where':{'handyman_id':handyman_id}
+    });
+
     // If the handyman details is not found, throw an error
-    const handymanCheck = await entity.findOne({'where':{handyman_id}});
-    if (!handymanCheck) throw {'status':400, 'message':`Handyman ${type.toLowerCase()} not found`};
+    if (!handymanDetails) throw {'status':400, 'message':`${type} not found`};
 
     // Ensure the status is 'Pending' before proceeding with approval
-    const statusCheck = await entity.findOne({'where':{handyman_id, [statusfield]:'Pending'}});
-    if (!statusCheck) throw {'status':400, 'message':`Handyman ${type.toLowerCase()} not in pending status`};
+    if (handymanDetails[statusfield] !== 'Pending') throw {'status':400, 'message':'Approval is only allowed when the status is Pending.'};
    
     /**
      * Update the record by:
@@ -88,9 +95,6 @@ const updateApproveStatus = async (handyman_id, type) => {
         throw {'status':400, 'message':'Invalid type template'};
       }
       
-      // eslint-disable-next-line no-console
-      console.log(template);
-
       /**
         * Send approval email notification to the handyman based on the type of approval.
         * Uses an event emitter to trigger background email service with the appropriate template.
