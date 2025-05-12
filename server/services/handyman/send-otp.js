@@ -29,7 +29,7 @@ const generateAndSendOTP = async (email_id, handyman_id, is_verified, templateId
       const hashedOTP = await hashOTP.hashPassword(otp);
 
       // Create a JWT token with the OTP, user ID, email ID  and verification status
-      const tokenData = {handyman_id, is_verified, 'otp':hashedOTP, email_id};
+      const tokenData = {handyman_id, is_verified, 'otp':hashedOTP, email_id, 'role':'Handyman'};
       const token = jwt.sign(tokenData, process.env.JWT_SECRET);
 
       // Return success response with token

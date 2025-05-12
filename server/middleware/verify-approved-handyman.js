@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const model = require('../models/db-connection');
+const handyman = require('../utils/handyman/get-handyman-detail-by-id');
 
 /**
  * Middleware to validate JWT token and check handyman existence in the database
@@ -21,21 +21,17 @@ const verifyApprovedHandyman = async (req, res, next) => {
   if (!token) return res.status(401).json({'error':'Token missing'});
 
   try {
-    const db = await model.initializeModels();
 
     // Verify token
     const decodedData = jwt.verify(token, SECRET_KEY);
 
-    // Check if the handyman exists and is verified
-    const handymanDetail = await db.handymanInfo.findOne({
-      'where':{
-        'handyman_id':decodedData.handyman_id,
-        'email_id':decodedData.email_id,
-        'is_verified':true
-      }
-    });
+    if (decodedData?.role !== 'Handyman') return res.status(403).json({'error':'Unauthorized access'});
 
-    if (!handymanDetail) return res.status(404).json({'error':'Handyman not found'});
+    // Check if the handyman exists and is verified
+    const handymanDetail = await handyman.getHandymanInfoById(decodedData?.handyman_id, decodedData?.email_id);
+    
+    // Check if handyman is verified
+    if (!handymanDetail.is_verified) return res.status(403).json({'error':'Your account is not verified yet'});
 
     // Check approval status
     if (handymanDetail.status !== 'Approved') return res.status(403).json({'error':'Your account is not approved yet. Access is restricted to approved users only.'});
