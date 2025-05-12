@@ -7,6 +7,7 @@ const {getSpecificHandymanDetailsAPI} = require('../controller/admin/get-specifi
 const {createReviewComment} = require('../controller/admin/create-review-comment-api');
 const {getAllLicensesDetailsAPI} = require('../controller/admin/get-all-licenses-details-api');
 const adminRoutes = (app) => {
+
   app.get('/admin', (req, res) => res.json({'message':'Hello admin !'}));
   
   // Login API
@@ -14,6 +15,9 @@ const adminRoutes = (app) => {
 
   // Get Handyman Info API
   app.get('/api/admin/handyman', verifyAdminToken, getHandymanInfoAPI);
+
+  // Get All Licenses Details API
+  app.get('/api/admin/handyman/licenses', verifyAdminToken, getAllLicensesDetailsAPI);
 
   // API to create a review comment
   app.post('/api/admin/handyman/review/:handyman_id', verifyAdminToken, createReviewComment);
@@ -23,12 +27,9 @@ const adminRoutes = (app) => {
   
   // Update Rejection status API
   app.patch('/api/admin/handyman/reject/:handyman_id', verifyAdminToken, updateRejectionStatusAPI);
-  
-  // Get Specific Handyman Details API
-  app.get('/api/admin/handyman/:handyman_id', verifyAdminToken, getSpecificHandymanDetailsAPI);
 
-  // Get All Licenses Details API
-  app.get('/api/admin/handyman/licenses', verifyAdminToken, getAllLicensesDetailsAPI);
+  // Get Specific Handyman Details API <----> NOTE : Make sure this route should be last <---->
+  app.get('/api/admin/handyman/:handyman_id', verifyAdminToken, getSpecificHandymanDetailsAPI);
 
 };
 
