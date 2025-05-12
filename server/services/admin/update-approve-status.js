@@ -14,44 +14,61 @@ const updateApproveStatus = async (handyman_id, type) => {
     // Initialize Sequelize models from db-connection
     const db = await model.initializeModels();
 
-    let entity, statusfield;
+    let entity, statusfield, handymanCheck, statusCheck;
     
     /**
      * Determine which table and status field to use based on the Approval type.
      * - handymanCertificate: use 'reviewed_status'
      * - handymanLicense: use 'reviewed_status'
      * - handymanInfo: use 'status'
+     * Validates the handyman entity (Profile, Certificate, or License) by type.
+     * Sets the entity and status field, checks existence, and ensures status is 'Pending'.
+     * Throws 400 error if not found or not in 'Pending' status.
      */
     switch (type) {
     case 'Certificate':
       entity = db.handymanCertificate;
       statusfield = 'reviewed_status';
+      statusCheck = await db.handymanCertificate.findOne({
+        'where':{handyman_id, 'reviewed_status':'Pending'
+
+        }});
+      handymanCheck = await db.handymanCertificate.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman certificate not found'};
+      if (!statusCheck) throw {'status':400, 'message':'Handyman certificate not in pending status'};
       break;
+
     case 'License':
       entity = db.handymanLicense;
       statusfield = 'reviewed_status';
+      statusCheck = await db.handymanLicense.findOne({
+        'where':{handyman_id, 'reviewed_status':'Pending'}
+      });
+      handymanCheck = await db.handymanLicense.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman license not found'};
+      if (!statusCheck) throw {'status':400, 'message':'Handyman license not in pending status'};
       break;
+
     case 'Profile':
       entity = db.handymanInfo;
       statusfield = 'status';
+      statusCheck = await db.handymanInfo.findOne({
+        'where':{handyman_id, 'status':'Pending'}
+      });
+      handymanCheck = await db.handymanInfo.findOne({
+        'where':{handyman_id}
+      });
+      if (!handymanCheck) throw {'status':400, 'message':'Handyman profile not found'};
+      if (!statusCheck) throw {'status':400, 'message':'Handyman profile not in pending status'};
       break;
+
     default:
       throw {'status':400, 'message':'Invalid type'};
     }
-  
-    /**
-     * Fetch the handyman record from the appropriate table using handyman_id.
-     * This checks if the record exists before trying to update it.
-     */
-    const handymanDetails = await entity.findOne({
-      'where':{'handyman_id':handyman_id}
-    });
-
-    // If the handyman details is not found, throw an error
-    if (!handymanDetails) throw {'status':400, 'message':'Handyman not found'};
-    
-    // Ensure the status is 'Pending' before proceeding with approval
-    if (handymanDetails[statusfield] !== 'Pending') throw {'status':400, 'message':'Approval is only allowed when the status is Pending.'};
    
     /**
      * Update the record by:
@@ -108,7 +125,7 @@ const updateApproveStatus = async (handyman_id, type) => {
       });
     }
        
-    return {'message':`${type} has been Approved  Successfully and notified the handyman.`};
+    return {'message':`${type} has been Approved Successfully and notified the handyman.`};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error while updating the Approve status', error);
