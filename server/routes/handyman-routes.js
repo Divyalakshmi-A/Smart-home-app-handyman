@@ -122,7 +122,7 @@ const handymanRoutes = (app) => {
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
 
   // Get dashboard details
-  app.get('/api/handyman/dashboard', verifyApprovedHandyman, getDashboardDetailsAPI);
+  app.get('/api/handyman/dashboard', verifyToken, getDashboardDetailsAPI);
 
   // Create invoice details API
   app.post('/api/handyman/invoice/:booking_id', verifyToken, createInvoiceDetailsAPI);
