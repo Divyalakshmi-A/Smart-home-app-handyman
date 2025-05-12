@@ -24,7 +24,7 @@ const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-cer
 const {storeCreditCardDetailsAPI} = require('../controller/stripe/store-credit-card-details-api');
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
 const {getSpecificBookingDetailsAPI} = require('../controller/handyman/get-specific-booking-details-api');
-const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-intents-api');
+const {createCustomerAndSetupIntentAPI} = require('../controller/stripe/create-setup-intents-api');
 const {verifyApprovedHandyman} = require('../middleware/verify-approved-handyman');
 const {getCreditCardDetailsAPI} = require('../controller/stripe/get-credit-card-details-api');
 const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit-card-details-api');
@@ -38,6 +38,7 @@ const {getAllNotificationsAPI} = require('../controller/handyman/get-all-notific
 const {updateChatStatusToReadAPI} = require('../controller/handyman/update-chat-status-to-read-api');
 const {logoutAPI} = require('../controller/handyman/logout-api');
 const {changePasswordAPI} = require('../controller/handyman/change-password-api');
+const {resubmitReviewForVerificationAPI} = require('../controller/handyman/resubmit-review-for-verification-api');
 const {updateCreditCardFlag} = require('../controller/stripe/update-credit-card-flag-api');
 
 const handymanRoutes = (app) => {
@@ -142,17 +143,20 @@ const handymanRoutes = (app) => {
 
   // Update chat status to read API
   app.put('/api/handyman/read-status/:chat_id', verifyApprovedHandyman, updateChatStatusToReadAPI);
+  
+  // Resubmit updated documents and change status to "Pending" API
+  app.put('/api/handyman/resubmit-review', verifyToken, resubmitReviewForVerificationAPI);
 
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details
-  app.post('/api/handyman/stripe/setup-intents', verifyApprovedHandyman, createSetupIntentsAPI);
+  app.post('/api/handyman/stripe/setup-intents', verifyApprovedHandyman, createCustomerAndSetupIntentAPI);
 
   // Store handyman credit card details.
   app.post('/api/handyman/stripe/credit-card', verifyApprovedHandyman, storeCreditCardDetailsAPI);
 
   // Delete handyman credit card details.
-  app.delete('/api/handyman/stripe/credit-card/:credit_card_id', verifyApprovedHandyman, deleteCreditCardDetailsAPI);
+  app.delete('/api/handyman/stripe/credit-card', verifyApprovedHandyman, deleteCreditCardDetailsAPI);
 
   // Get credit card details API
   app.get('/api/handyman/stripe/credit-card', verifyApprovedHandyman, getCreditCardDetailsAPI);
