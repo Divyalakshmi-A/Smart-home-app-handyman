@@ -7,7 +7,7 @@ const utils = require('../../utils/stripe/create-customer');
 /**
  * Creates a Stripe customer for the handyman if not exists, stores the customer in DB,
  * and then creates a SetupIntent for saving card info.
- * @handyman_id - Handyman ID to create a customer in stripe.
+ * @param {number} handyman_id - create a customer in stripe.
  * @returns {Promise<Object>} - SetupIntent object
  * @throws {Error} - If Stripe or DB operations fail
  */

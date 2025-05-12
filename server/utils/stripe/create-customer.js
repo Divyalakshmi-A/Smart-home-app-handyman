@@ -5,7 +5,7 @@ const stripe = require('stripe');
  * If storage fails, delete the Stripe customer to prevent orphaned data.
  *
  * @param {string} customer_id - The Stripe customer ID to be stored.
- * @param {string} handyman_id - The handyman ID associated with the customer.
+ * @param {number} handyman_id - The handyman ID associated with the customer.
  * @param {Object} db - Database instance for storing credit card details.
  * @returns {Promise<Object>} - The created creditCardDetails .
  * @throws {Error} - Throws an error if database storage fails.

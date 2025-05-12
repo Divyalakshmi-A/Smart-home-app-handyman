@@ -23,13 +23,11 @@ const createSetupIntents = async (customer_id) => {
     });
 
     return setupIntents;
-
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error creating Setup Intent:', error);
     throw error;
   }
-
 };
 
 module.exports = {createSetupIntents};
