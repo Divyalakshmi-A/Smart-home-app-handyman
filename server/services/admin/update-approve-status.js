@@ -55,7 +55,7 @@ const updateApproveStatus = async (handyman_id, type) => {
    
     /**
      * Update the record by:
-     * - Setting the status to 'Approved'
+     * - Update the status to 'Approved'
      * - Adding the rejection comment
      */
     await entity.update(
