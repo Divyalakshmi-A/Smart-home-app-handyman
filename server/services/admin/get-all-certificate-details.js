@@ -40,7 +40,7 @@ const getAllCertificateDetails = async (query) => {
     let attributes = ['handyman_id', 'first_name', 'last_name', 'status', 'profile_picture_path', 'type', 'contact_number', 'email_id', 'createdAt', 'updatedAt'];
     
     // Acceptable value for select & sort
-    const inValidSelectableElement = ['password', 'profile_picture_path'];
+    const invalidSelectedFields = ['password', 'profile_picture_path'];
 
     // Acceptable value for select & sort (you can add more handyman-related fields if needed)
     const validSortElement = ['handyman_id', 'createdAt', 'updatedAt'];
@@ -100,7 +100,7 @@ const getAllCertificateDetails = async (query) => {
     const parsedSelect = query?.select ? JSON.parse(query.select) : [];
     if (query?.select) {
       parsedSelect.map((element) => {
-        if (inValidSelectableElement.includes(element)) {
+        if (invalidSelectedFields.includes(element)) {
           const invalidValueError = new Error('Invalid element (search).');
           invalidValueError.status = 400;
           invalidValueError.name = 'GetAllCertificateServiceError';
