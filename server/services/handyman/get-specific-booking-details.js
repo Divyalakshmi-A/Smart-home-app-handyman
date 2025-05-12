@@ -31,7 +31,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             'booking_id', 'user_id', 'service_id', 'address_line1', 'address_line2',
             'address_state', 'address_city', 'first_name', 'last_name',
             'country', 'zip_code', 'contact_number', 'alternate_contact_number',
-            'service_date', 'createdAt', 'comment', 'updatedAt', 'description',
+            'service_date', 'createdAt', 'comment', 'updatedAt', 'description', 'title', 'land_mark',
             'booking_status', 'service_name'
           ],
           'where':{booking_id},
@@ -66,27 +66,19 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
             {
               'model':db.chat,
               'as':'chat',
-              'attributes':['chat_id', 'createdAt', 'updatedAt'],
-              'include':[
-                {
-                  'model':db.message,
-                  'as':'message',
-                  'where':{'sender_type':'user', 'read_status':'Unread'},
-                  'attributes':[
-                    [
-                      Sequelize.literal(`(
-                        SELECT COUNT(*) 
-                        FROM "message" AS m
-                        WHERE m.chat_id = "bookings->chat"."chat_id"
-                        AND m.sender_type = 'user'
-                        AND m.read_status = 'Unread'
-                      )`),
-                      'count'
-                    ]
-                  ]
-                }
+              'attributes':['chat_id', 'createdAt', 'updatedAt',
+                [
+                  Sequelize.literal(`(
+                    SELECT COUNT(*) 
+                    FROM "message" AS m
+                    WHERE m.chat_id = "bookings->chat"."chat_id"
+                    AND m.sender_type = 'user'
+                    AND m.read_status = 'Unread'
+                  )`),
+                  'unread_count'
+                ]
               ]
-            }
+            }  
           ]
         }
       ]
@@ -120,6 +112,8 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'description':bookingInfo.description,
       'booking_status':bookingInfo.booking_status,
       'service_name':bookingInfo.service_name,
+      'title':bookingInfo.title,
+      'land_mark':bookingInfo.land_mark,
       'email_id':bookingInfo?.user?.email_id,
       'invoice_details':bookingInfo?.invoices && Object.keys(bookingInfo?.invoices).length > 0
         ? {
@@ -166,7 +160,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
       'chat':bookingInfo?.chat?.length > 0
         ? {
           'chat_id':bookingInfo.chat[0]?.chat_id || null,
-          'count':parseInt(bookingInfo.chat[0]?.message?.[0]?.dataValues?.count) || 0,
+          'count':parseInt(bookingInfo.chat[0]?.dataValues?.unread_count || 0),
           'created_at':bookingInfo.chat[0]?.createdAt || null,
           'updated_at':bookingInfo.chat[0]?.updatedAt || null
         }

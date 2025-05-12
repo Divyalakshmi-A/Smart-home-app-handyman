@@ -25,9 +25,19 @@ const {getSpecificBookingDetailsAPIDocs} = require('../handyman/docs/get-specifi
 const {getSpaceDocumentsAPIDocs} = require('../handyman/docs/get-space-documents-api-docs');  
 const {creditCardAPIDocs} = require('./docs/credit-card-api-docs');
 const {createSetupIntentsAPIDocs} = require('./docs/create-setup-intents-api-docs');
-const {deleteCreditCardDetailsAPIDocs} = require('./docs/delete-credit-card-details-api-docs');
 const {getDashboardDetailsAPIDocs} = require('./docs/get-dashboard-details-api-docs');
 const {createInvoiceDetailsAPIDocs}=require('./docs/create-invoice-details-api-docs');
+const {createPriceQuoteAPIDocs}=require('./docs/create-price-quote-api-docs');
+const {updateNotificationStatusAPIDocs} = require('./docs/update-notification-status-api-docs');
+const {getSpecificChatAPIDocs} = require('../handyman/docs/get-specific-chat-api-docs');
+const {getAllNotificationsAPIDocs} = require('./docs/get-all-notifictions-api-docs');
+const {updateChatStatusToReadAPIDocs} = require('./docs/update-chat-status-to-read-api-docs');
+const {logoutAPIDocs} = require('./docs/logout-api-docs');
+const {changePasswordAPIDocs}= require('./docs/change-password-api-docs');
+const {verifyOtpForPaymentConfirmationAPIDocs} = require('./docs/verify-otp-for-payment-confirmation-api-docs');
+const {resubmitReviewForVerificationAPIDocs} = require('./docs/resubmit-review-for-verification-api-docs');
+const {updateCreditCardFlagAPIDocs} = require('./docs/update-credit-card-flag-api-docs');
+
 /**
  * Handyman API documents lists
  */
@@ -58,9 +68,18 @@ const handymanAPIPaths = {
   '/handyman/documents':getSpaceDocumentsAPIDocs,
   '/handyman/stripe/credit-card':creditCardAPIDocs,
   '/handyman/stripe/setup-intents':createSetupIntentsAPIDocs,
-  '/handyman/stripe/credit-card/{credit_card_id}':deleteCreditCardDetailsAPIDocs,
+  '/handyman/invoice/{booking_id}':createInvoiceDetailsAPIDocs,
+  '/handyman/quote/{quote_id}':createPriceQuoteAPIDocs,
   '/handyman/dashboard':getDashboardDetailsAPIDocs,
-  '/handyman/invoice/{booking_id}':createInvoiceDetailsAPIDocs
+  '/handyman/notifications/{notification_id}':updateNotificationStatusAPIDocs,
+  '/handyman/chat/{booking_id}/{chat_id}':getSpecificChatAPIDocs,
+  '/handyman/notifications':getAllNotificationsAPIDocs,
+  '/handyman/read-status/{chat_id}':updateChatStatusToReadAPIDocs,
+  '/logout':logoutAPIDocs,
+  '/handyman/change-password':changePasswordAPIDocs,
+  '/handyman/verify-otp/{invoice_id}':verifyOtpForPaymentConfirmationAPIDocs,
+  '/handyman/resubmit-review':resubmitReviewForVerificationAPIDocs,
+  '/handyman/stripe/credit-card-flag':updateCreditCardFlagAPIDocs
 };
 
 module.exports = {

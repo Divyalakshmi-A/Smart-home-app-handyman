@@ -24,19 +24,19 @@ const generateFooter = async (doc, totalItemCost, totalDurationPrice, totalAmoun
     doc.moveDown(2);
     doc.fontSize(style.secondaryFontSize)
       .text('Item Total', labelX-27, doc.y)
-      .text(`$${totalItemCost.toFixed(2)}`, valueX, doc.y-12, {'align':'right'});
+      .text(`$${totalItemCost.toFixed(2)}`, valueX-20, doc.y-12, {'align':'right'});
 
     doc.moveDown(0.5);
     doc.fontSize(style.secondaryFontSize).font(style.primaryFont)
       .text('Service Total', labelX-27, doc.y)
-      .text(`$${totalDurationPrice.toFixed(2)}`, valueX, doc.y-12, {'align':'right'});
+      .text(`$${totalDurationPrice.toFixed(2)}`, valueX-20, doc.y-12, {'align':'right'});
 
     doc.moveDown(0.5).fontSize(5).text('------------------------------------------------------------------------------------------------------', labelX-27, doc.y-5);
 
     doc.moveDown(0.5);
     doc.fontSize(style.secondaryFontSize).fillColor(style.primaryColor).font(style.secondaryFont)
       .text('Total', labelX-27, doc.y, {'bold':true})
-      .text(`$${totalAmount.toFixed(2)}`, valueX-5, doc.y-12, {'align':'right'}, {'bold':true});
+      .text(`$${totalAmount.toFixed(2)}`, valueX-20, doc.y-12, {'align':'right'}, {'bold':true});
 
     doc.moveDown(0.5).fontSize(5).text('------------------------------------------------------------------------------------------------------', labelX-27, doc.y-5);
 

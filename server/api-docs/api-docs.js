@@ -23,7 +23,22 @@ const {UserInfoSchema} = require('./schema/user-info');
 const {AddressSchema} = require('./schema/address');
 const {HandymanPortfolioSchema} = require('./schema/handyman-portfolio');
 const {HandymanPortfolioMediaSchema}= require('./schema/handyman-portfolio-media');
+const {NotificationSchema} = require('./schema/notification');
+const {HandymanQuotesSchema} = require('./schema/handyman-quote');
+const {HandymanQuoteItemSchema} = require('./schema/handyman-quote-item');
+const {PriceQuoteSchema} = require('./schema/price-quote');
 const {ChatSchema} = require('./schema/chat');
+const {MessageSchema} = require('./schema/message');
+const {HandymanFcmIdSchema} = require('./schema/handyman-fcm-id');
+const {UserFcmIdSchema} = require('./schema/user-fcm-id');
+const {CreditCardDetailsSchema}= require('./schema/credit-card');
+const {LicenseTypeSchema}= require('./schema/license-type');
+const {HandymanLicenseSchema}= require('./schema/handyman-license');
+const {HandymanPricingSchema}= require('./schema/handyman-pricing');
+const {HandymanServiceAreaSchema}= require('./schema/handyman-service-area');
+const {HandymanWorkHoursSchema}= require('./schema/handyman-work-hours');
+const {HandymanWorkPreferenceSchema}= require('./schema/handyman-work-preference');
+const {ReviewCommentsSchema} = require('./schema/review-comments');
 
 // Setup DEV and DIT environment host to serve swagger API documentation
 const host = process.env.NODE_ENV === 'DEV' ? 'localhost:3002' : process.env.PRODUCTION_URL;
@@ -66,7 +81,23 @@ const apiDocs = {
     ...AddressSchema,
     ...HandymanPortfolioSchema,
     ...HandymanPortfolioMediaSchema,
-    ...ChatSchema
+    ...HandymanQuoteItemSchema,
+    ...ChatSchema,
+    ...MessageSchema,
+    ...HandymanQuotesSchema,
+    ...PriceQuoteSchema,
+    ...NotificationSchema,
+    ...HandymanFcmIdSchema,
+    ...UserFcmIdSchema,
+    ...CreditCardDetailsSchema,
+    ...InsuranceTypeSchema,
+    ...LicenseTypeSchema,
+    ...HandymanLicenseSchema,
+    ...HandymanPricingSchema,
+    ...HandymanServiceAreaSchema,
+    ...HandymanWorkHoursSchema,
+    ...HandymanWorkPreferenceSchema,
+    ...ReviewCommentsSchema
   }
 };
 

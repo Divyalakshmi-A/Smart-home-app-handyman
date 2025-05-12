@@ -36,12 +36,11 @@ const handymanCertificateModel = (sequelize, DataTypes) => {
       'type':DataTypes.STRING,
       'allowNull':false
     },
-    'is_verified':{
-      'type':DataTypes.BOOLEAN,
-      'allowNull':false,
-      'defaultValue':false
+    'reviewed_status':{
+      'type':DataTypes.ENUM('Pending', 'Approved', 'Rejected', 'Reviewed'),
+      'allowNull':false
     },
-    'comment':{
+    'rejection_comment':{
       'type':DataTypes.STRING,
       'allowNull':true
     }

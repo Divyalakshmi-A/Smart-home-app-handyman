@@ -39,7 +39,8 @@ const adminLogin = async (email_Id, password) => {
     // Generate a JWT token
     const tokenData = {
       'admin_id':adminInfo.admin_id,
-      'email_id':email_Id
+      'email_id':email_Id,
+      'role':'Admin'
     };
     const token = jwt.sign(tokenData, process.env.JWT_SECRET);
 

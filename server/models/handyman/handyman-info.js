@@ -56,11 +56,11 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'defaultValue':false
     },
     'status':{
-      'type':DataTypes.ENUM('Pending', 'Approved', 'Rejected'),
+      'type':DataTypes.ENUM('Pending', 'Approved', 'Rejected', 'Reviewed'),
       'allowNull':false,
       'defaultValue':'Pending'
     },
-    'comment':{
+    'rejection_comment':{
       'type':DataTypes.STRING,
       'allowNull':true
     },
@@ -74,7 +74,7 @@ const handymanInfoModel = (sequelize, DataTypes) => {
       'allowNull':false
     },
     'about_me':{
-      'type':DataTypes.STRING,
+      'type':DataTypes.TEXT,
       'allowNull':false
     },
     'type':{

@@ -1,7 +1,8 @@
-const dbmodel = require('../../models/db-connection');
 const Stripe = require('stripe');
-const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+
+const dbmodel = require('../../models/db-connection');
 const SetupIntents = require('./create-setup-intents');
+const utils = require('../../utils/stripe/create-customer');
 
 /**
  * Creates a Stripe customer for the handyman if not exists, stores the customer in DB,
@@ -13,10 +14,13 @@ const SetupIntents = require('./create-setup-intents');
  * @throws {Error} - If Stripe or DB operations fail
  */
 const createCustomerAndSetupIntent = async (handyman_id) => {  
-  // Initializing the database models
-  const db = await dbmodel.initializeModels();
-  
   try {
+    // Initialize Stripe with the secret key
+    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+
+    // Initializing the database models
+    const db = await dbmodel.initializeModels();
+    
     // Fetch handyman's email_id, first_name, last_name, type and business_name from handymanInfo for storing an name in Stripe customer
     const handymanInfo = await db.handymanInfo.findOne({
       'where':{'handyman_id':handyman_id},
@@ -42,13 +46,9 @@ const createCustomerAndSetupIntent = async (handyman_id) => {
       'email':handymanInfo.email_id
     });
 
-    // Save the customer_id, is_available as default 'false' and handyman_id in the database
-    await db.creditCardDetails.create({
-      'handyman_id':handyman_id,
-      'customer_id':customer.id,
-      'is_available':false
-    });
-    
+    // Save customer ID in CreditCardDetails table
+    await utils.storeCreditCardInDb(customer.id, handyman_id, db);
+
     // Create SetupIntent for the new customer
     return await SetupIntents.createSetupIntents(customer.id);
   } catch (error) {
