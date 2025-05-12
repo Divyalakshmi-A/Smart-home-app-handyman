@@ -12,7 +12,7 @@ const {getCreditCardDetailsByHandymanId} = require('../../utils/handyman/get-cre
  * 
  * @param {number} handymanId - Unique identifier of the handyman.
  * @param {string} businessType - Business type of the handyman (Individual || Business)
- * @returns {Promise<{ account_id: string, url: string }>} An object containing the Stripe account ID and onboarding URL.
+ * @returns {Promise<{ stripe_account_id: string, stripe_onboarding_url: string }>} An object containing the Stripe account ID and onboarding URL.
  * @throws Will throw an error if onboarding fails at any step.
  */
 const onboardHandymanToStripe = async (handymanId, businessType) => {
@@ -46,7 +46,7 @@ const onboardHandymanToStripe = async (handymanId, businessType) => {
 
     if (!accountLink || !accountLink.url) throw new Error('Failed to generate Stripe onboarding link');
 
-    return {'account_id':accountId, 'url':accountLink.url};
+    return {'stripe_account_id':accountId, 'stripe_onboarding_url':accountLink.url};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error in onboardHandymanToStripe:', error);
