@@ -5,7 +5,7 @@ const {internalServerResponse} = require('../../common-responses');
  */
 const onboardHandymanToStripeAPIDocs  = {
   'post':{
-    'tags':['Handyman'],
+    'tags':['Stripe'],
     'summary':'Onboard Handyman to Stripe Connected account',
     'description':'API to create a connected account for handyman and return the onboarding link',
     'produces':['application/json'],

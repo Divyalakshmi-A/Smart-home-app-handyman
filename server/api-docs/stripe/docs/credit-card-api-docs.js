@@ -1,4 +1,4 @@
-const {getCreditCardDetailsAPIDocs} = require('../../handyman/docs/get-credit-card-details-api-docs');
+const {getCreditCardDetailsAPIDocs} = require('./get-credit-card-details-api-docs');
 const {storeCreditCardAPIDocs} = require('./store-credit-card-details-api-docs');
 const {deleteCreditCardDetailsAPIDocs} = require('./delete-credit-card-details-api-docs');
 

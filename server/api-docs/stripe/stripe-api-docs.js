@@ -3,7 +3,7 @@ const {createSetupIntentsAPIDocs} = require('./docs/create-setup-intents-api-doc
 const {onboardHandymanToStripeAPIDocs} = require('./docs/onboard-handyman-to-stripe-api-docs');
 
 /**
- * Handyman API documents lists
+ * Stripe API's swagger documents
  */
 const stripeAPIPaths = {
   '/handyman/stripe/credit-card':creditCardAPIDocs,
