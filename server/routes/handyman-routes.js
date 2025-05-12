@@ -38,6 +38,7 @@ const {getAllNotificationsAPI} = require('../controller/handyman/get-all-notific
 const {updateChatStatusToReadAPI} = require('../controller/handyman/update-chat-status-to-read-api');
 const {logoutAPI} = require('../controller/handyman/logout-api');
 const {changePasswordAPI} = require('../controller/handyman/change-password-api');
+const {verifyOtpForPaymentConfirmationAPI} = require('../controller/payment/verify-otp-for-payment-confirmation-api');
 const {resubmitReviewForVerificationAPI} = require('../controller/handyman/resubmit-review-for-verification-api');
 const {updateCreditCardFlag} = require('../controller/stripe/update-credit-card-flag-api');
 const {onboardHandymanToStripeAPI} = require('../controller/stripe/onboard-handyman-to-stripe-api');
@@ -125,7 +126,7 @@ const handymanRoutes = (app) => {
   app.get('/api/handyman/documents', verifyToken, getSpaceDocumentsAPI);
 
   // Get dashboard details
-  app.get('/api/handyman/dashboard', verifyApprovedHandyman, getDashboardDetailsAPI);
+  app.get('/api/handyman/dashboard', verifyToken, getDashboardDetailsAPI);
 
   // Create invoice details API
   app.post('/api/handyman/invoice/:booking_id', verifyToken, createInvoiceDetailsAPI);
@@ -151,6 +152,11 @@ const handymanRoutes = (app) => {
   // Resubmit updated documents and change status to "Pending" API
   app.put('/api/handyman/resubmit-review', verifyToken, resubmitReviewForVerificationAPI);
 
+  // ---------------------> Payment API's <-------------------- 
+
+  // Verify OTP for payment confirmation API
+  app.patch('/api/handyman/verify-otp/:invoice_id', verifyToken, verifyOtpForPaymentConfirmationAPI);
+
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details
@@ -170,6 +176,7 @@ const handymanRoutes = (app) => {
 
   // Onboard handyman to stripe API
   app.post('/api/handyman/stripe/onboard', verifyApprovedHandyman, onboardHandymanToStripeAPI);
+  
 };
 
 module.exports = {handymanRoutes};

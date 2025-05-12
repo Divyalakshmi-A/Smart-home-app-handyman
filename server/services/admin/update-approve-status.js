@@ -94,6 +94,9 @@ const updateApproveStatus = async (handyman_id, type) => {
       default:
         throw {'status':400, 'message':'Invalid type template'};
       }
+      
+      // eslint-disable-next-line no-console
+      console.log(template);
 
       /**
         * Send approval email notification to the handyman based on the type of approval.
