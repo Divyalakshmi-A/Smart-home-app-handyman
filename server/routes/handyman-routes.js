@@ -24,7 +24,7 @@ const {upsertCertificateDetailsAPI} = require('../controller/handyman/upsert-cer
 const {storeCreditCardDetailsAPI} = require('../controller/stripe/store-credit-card-details-api');
 const {getSpaceDocumentsAPI} = require('../controller/handyman/get-space-documents-api');
 const {getSpecificBookingDetailsAPI} = require('../controller/handyman/get-specific-booking-details-api');
-const {createCustomerAndSetupIntentAPI} = require('../controller/stripe/create-setup-intents-api');
+const {createSetupIntentsAPI} = require('../controller/stripe/create-setup-intents-api');
 const {verifyApprovedHandyman} = require('../middleware/verify-approved-handyman');
 const {getCreditCardDetailsAPI} = require('../controller/stripe/get-credit-card-details-api');
 const {deleteCreditCardDetailsAPI} = require('../controller/stripe/delete-credit-card-details-api');
@@ -150,7 +150,7 @@ const handymanRoutes = (app) => {
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details
-  app.post('/api/handyman/stripe/setup-intents', verifyApprovedHandyman, createCustomerAndSetupIntentAPI);
+  app.post('/api/handyman/stripe/setup-intents', verifyApprovedHandyman, createSetupIntentsAPI);
 
   // Store handyman credit card details.
   app.post('/api/handyman/stripe/credit-card', verifyApprovedHandyman, storeCreditCardDetailsAPI);
