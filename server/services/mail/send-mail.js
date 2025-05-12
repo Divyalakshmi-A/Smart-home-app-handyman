@@ -9,7 +9,7 @@ require('dotenv').config();
 const sendMail = async (mailContent) => {
   try {
     // assign apikey and make a call with sendinblue
-    Sib.ApiClient.instance.authentications['api-key'].apiKey = process.env.API_KEY_BREVO;
+    Sib.ApiClient.instance.authentications['api-key'].apiKey = process.env.API_KEY_SENDINBLUE;
 
     // used to access the methods provided by the transactionalEmailApi
     const transactionalEmailApi = new Sib.TransactionalEmailsApi();
