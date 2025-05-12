@@ -25,7 +25,8 @@ const verifyApprovedHandyman = async (req, res, next) => {
     // Verify token
     const decodedData = jwt.verify(token, SECRET_KEY);
 
-    if (decodedData?.role !== 'Handyman') return res.status(403).json({'error':'Unauthorized access'});
+    // Deny access if role or handyman details are missing
+    if (decodedData?.role !== 'Handyman' || !decodedData?.handyman_id || !decodedData?.email_id) return res.status(403).json({'error':'Unauthorized access'});
 
     // Check if the handyman exists and is verified
     const handymanDetail = await handyman.getHandymanInfoById(decodedData?.handyman_id, decodedData?.email_id);

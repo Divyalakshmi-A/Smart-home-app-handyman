@@ -26,6 +26,7 @@ const verifyToken = async (req, res, next) => {
     // Verify token
     const decodedData = jwt.verify(token, SECRET_KEY);
 
+    // Deny access if the user role is not 'Handyman'
     if (decodedData?.role !== 'Handyman') return res.status(403).json({'error':'Unauthorized access'});
 
     // Check if the handyman exists in the database
