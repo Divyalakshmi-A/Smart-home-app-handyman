@@ -2,27 +2,15 @@ const model = require('../../models/db-connection');
 
 /**
  * Retrieves detailed information for a specific handyman by their ID.
+ * Optimized to avoid timeout by limiting nested associations and enabling modular loading.
  *
  * @async
  * @function getSpecificHandymanDetailsQuery
- * @param {number|string} handyman_id - The unique identifier of the handyman to fetch.
- * @returns {Promise<object>} - A Promise that resolves to an object containing the handyman's details including:
- *   - Basic information (name, contact, profile, status, etc.)
- *   - Addresses
- *   - Language proficiencies
- *   - Identity details
- *   - Active services and related pricing
- *   - Service areas
- *   - Review comments
- *   - Work hours
- *   - Certificates
- *   - Portfolio and media
- *   - Insurance details
- *   - Work preferences
- *   - Licenses
- * @throws {Error} - Throws an error if the database query fails.
+ * @param {number|string} handyman_id - Handyman ID to fetch.
+ * @param {object} options - Optional config (e.g., { includeReviews: true, reviewLimit: 10 }).
+ * @returns {Promise<object>} - The handyman's details.
  */
-const getSpecificHandymanDetailsQuery = async (handyman_id) => {
+const getSpecificHandymanDetailsQuery = async (handyman_id, options = {}) => {
   try {
     // Initialize database model
     const db = await model.initializeModels();
@@ -64,12 +52,12 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
           'include':[
             {
               'model':db.identityType,
-              'as':'identityType', 
+              'as':'identityType',
               'attributes':['identity_type'],
               'required':false
             }
           ]
-        },        
+        },
         {
           'model':db.handymanServices,
           'as':'services',
@@ -81,36 +69,36 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
               'model':db.handymanPricing,
               'as':'handymanPricing',
               'required':false,
-              'attributes':['price_id', 'service_id', 'base_charge', 'base_charge_type'
-              ]
+              'attributes':['price_id', 'service_id', 'base_charge', 'base_charge_type']
             }
-          ]},
+          ]
+        },
         {
           'model':db.handymanServiceArea,
           'as':'serviceAreas',
           'required':false,
           'attributes':['service_area_id', 'state', 'city']
         },
-        {
+        ...(options.includeReviews ? [{
           'model':db.reviewComments,
           'as':'reviewComments',
           'required':false,
-          'attributes':['review_id', 'comment', 'type']
-        },
+          'attributes':['review_id', 'comment', 'type'],
+          'order':[['createdAt', 'DESC']]
+        }] : []),
         {
           'model':db.handymanWorkHours,
           'as':'workHours',
           'required':false,
-          'attributes':['work_id', 'day_of_week', 'start_time', 'end_time', 'is_available'],
-          'order':[['day_of_week', 'ASC']]
+          'attributes':['work_id', 'day_of_week', 'start_time', 'end_time', 'is_available']
         },
-        {
+        ...(options.includeCertificates ? [{
           'model':db.handymanCertificate,
           'as':'certificates',
           'required':false,
           'attributes':['certificate_id', 'certification_type_id', 'certification_number', 'certificate_issued_date', 'certificate_expiry_date', 'certificate_file_path', 'reviewed_status']
-        },
-        {
+        }] : []),
+        ...(options.includePortfolio ? [{
           'model':db.handymanPortfolio,
           'as':'portfolio',
           'required':false,
@@ -123,13 +111,13 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
               'attributes':['portfolio_media_id', 'portfolio_id', 'file_path']
             }
           ]
-        },
-        {
+        }] : []),
+        ...(options.includeInsurance ? [{
           'model':db.handymanInsurance,
           'as':'insurances',
           'required':false,
           'attributes':['insurance_id', 'policy_number', 'insurance_type_id', 'liability_proof_path', 'issued_date', 'expiry_date', 'is_verified', 'comment']
-        },
+        }] : []),
         {
           'model':db.handymanWorkPreference,
           'as':'workPreference',
@@ -141,7 +129,7 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
           'as':'licenses',
           'required':false,
           'attributes':['license_id', 'license_number', 'license_type_id', 'license_issued_date', 'license_expiry_date', 'license_file_path', 'reviewed_status']
-        }       
+        }
       ]
     });
 

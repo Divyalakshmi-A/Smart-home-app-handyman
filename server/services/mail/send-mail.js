@@ -8,7 +8,6 @@ require('dotenv').config();
  */
 const sendMail = async (mailContent) => {
   try {
-
     // assign apikey and make a call with sendinblue
     Sib.ApiClient.instance.authentications['api-key'].apiKey = process.env.API_KEY_SENDINBLUE;
 
@@ -17,9 +16,7 @@ const sendMail = async (mailContent) => {
 
     // sendTransacEmail allows to send transactional emails
     const mailResponse = await transactionalEmailApi.sendTransacEmail(mailContent);
-    // eslint-disable-next-line no-console
-    console.log(mailResponse);
-    
+      
     return mailResponse;
   } catch (err) {
     // eslint-disable-next-line no-console

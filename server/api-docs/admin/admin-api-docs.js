@@ -6,6 +6,7 @@ const {getSpecificHandymanDetailsAPIDocs} = require('./docs/get-specific-handyma
 const {createReviewCommentAPIDocs} = require('./docs/create-review-comment-api-docs');
 const {getAllLicensesDetailsAPIDocs} = require('./docs/get-all-licenses-details-api-docs');
 
+const {getAllCertificateDetailsAPIDocs} = require('./docs/get-all-certificate-details-api-docs');
 /**
  * Admin API document lists
  */
@@ -16,7 +17,8 @@ const adminAPIPaths = {
   '/admin/handyman/review/{handyman_id}':createReviewCommentAPIDocs,
   '/admin/handyman/approve/{handyman_id}':updateApproveStatusAPIDocs,
   '/admin/handyman/{handyman_id}':getSpecificHandymanDetailsAPIDocs,
-  '/admin/handyman/licenses':getAllLicensesDetailsAPIDocs
+  '/admin/handyman/licenses':getAllLicensesDetailsAPIDocs,
+  '/admin/handyman/certificates':getAllCertificateDetailsAPIDocs
 };
 
 module.exports = {adminAPIPaths};
