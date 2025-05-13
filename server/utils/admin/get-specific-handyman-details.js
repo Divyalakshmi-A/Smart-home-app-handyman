@@ -1,153 +1,26 @@
-// const model = require('../../models/db-connection');
-
-// /**
-//  * Retrieves detailed information for a specific handyman by their ID.
-//  * Optimized to avoid timeout by limiting nested associations and enabling modular loading.
-//  *
-//  * @async
-//  * @function getSpecificHandymanDetailsQuery
-//  * @param {number|string} handyman_id - Handyman ID to fetch.
-//  * @param {object} options - Optional config (e.g., { includeReviews: true, reviewLimit: 10 }).
-//  * @returns {Promise<object>} - The handyman's details.
-//  */
-// const getSpecificHandymanDetailsQuery = async (handyman_id) => {
-//   try {
-//     // Initialize database model
-//     const db = await model.initializeModels();
-    
-//     /**
-//      * Fetches specific handyman details from the database based on the provided handyman_id.
-//      * Includes basic information such as name, contact, status, profile, etc.
-//      * Also includes associated data such as addresses, language proficiency, identity details, active services, 
-//      * service areas, review comments, work hours, certificates, portfolio, insurance details, work preferences, and licenses.
-//      * The query performs multiple joins with the relevant models (e.g., handymanAddress, handymanLanguage, handymanIdentity, etc.
-//      * selects specific attributes from each related table to ensure only necessary data is retrieved.
-//      * If any error occurs during the query execution, the error is caught and thrown for handling at a higher level.
-//      */
-//     const handymanInfo = await db.handymanInfo.findOne({
-//       'where':{handyman_id},
-//       'attributes':[
-//         'handyman_id', 'first_name', 'last_name', 'email_id', 'contact_number',
-//         'alternate_contact_number', 'status', 'profile_picture_path', 'year_of_experience',
-//         'type', 'business_name', 'business_type', 'createdAt', 'updatedAt'
-//       ],
-//       'include':[
-//         {
-//           'model':db.handymanAddress,
-//           'as':'addresses',
-//           'attributes':['address_id', 'address_line1', 'address_line2', 'state', 'city', 'postal_code', 'country', 'land_mark'],
-//           'required':false
-//         },
-//         {
-//           'model':db.handymanLanguage,
-//           'as':'languageProficiencies',
-//           'attributes':['handyman_language_id', 'language'],
-//           'required':false
-//         },
-//         {
-//           'model':db.handymanIdentity,
-//           'as':'identityDetails',
-//           'required':false,
-//           'attributes':['identity_id', 'identity_number', 'identity_type_id', 'issued_date', 'expiry_date', 'file_path'],
-//           'include':[
-//             {
-//               'model':db.identityType,
-//               'as':'identityType',
-//               'attributes':['identity_type'],
-//               'required':false
-//             }
-//           ]
-//         },
-//         {
-//           'model':db.handymanServices,
-//           'as':'services',
-//           'where':{'is_active':true},
-//           'required':false,
-//           'attributes':['service_id', 'category_id', 'is_active'],
-//           'include':[
-//             {
-//               'model':db.handymanPricing,
-//               'as':'handymanPricing',
-//               'required':false,
-//               'attributes':['price_id', 'service_id', 'base_charge', 'base_charge_type']
-//             }
-//           ]
-//         },
-//         {
-//           'model':db.handymanServiceArea,
-//           'as':'serviceAreas',
-//           'required':false,
-//           'attributes':['service_area_id', 'state', 'city']
-//         },
-//         {
-//           'model':db.reviewComments,
-//           'as':'reviewComments',
-//           'required':false,
-//           'attributes':['review_id', 'comment', 'type'],
-//           'order':[['createdAt', 'DESC']]
-//         },
-//         {
-//           'model':db.handymanWorkHours,
-//           'as':'workHours',
-//           'required':false,
-//           'attributes':['work_id', 'day_of_week', 'start_time', 'end_time', 'is_available']
-//         },
-//         {
-//           'model':db.handymanCertificate,
-//           'as':'certificates',
-//           'required':false,
-//           'attributes':['certificate_id', 'certification_type_id', 'certification_number', 'certificate_issued_date', 'certificate_expiry_date', 'certificate_file_path', 'reviewed_status']
-//         },
-//         {
-//           'model':db.handymanPortfolio,
-//           'as':'portfolio',
-//           'required':false,
-//           'attributes':['portfolio_id', 'title', 'description'],
-//           'include':[
-//             {
-//               'model':db.portfolioMedia,
-//               'as':'portfolioMedia',
-//               'required':false,
-//               'attributes':['portfolio_media_id', 'portfolio_id', 'file_path']
-//             }
-//           ]
-//         },
-//         {
-//           'model':db.handymanInsurance,
-//           'as':'insurances',
-//           'required':false,
-//           'attributes':['insurance_id', 'policy_number', 'insurance_type_id', 'liability_proof_path', 'issued_date', 'expiry_date', 'is_verified', 'comment']
-//         },
-//         {
-//           'model':db.handymanWorkPreference,
-//           'as':'workPreference',
-//           'required':false,
-//           'attributes':['work_preference_id', 'same_hours_every_day', 'same_hours_week_days', 'emergency_availability']
-//         },
-//         {
-//           'model':db.handymanLicense,
-//           'as':'licenses',
-//           'required':false,
-//           'attributes':['license_id', 'license_number', 'license_type_id', 'license_issued_date', 'license_expiry_date', 'license_file_path', 'reviewed_status']
-//         }
-//       ]
-//     });
-
-//     return handymanInfo;
-//   } catch (error) {
-//     throw error;
-//   }
-// };
-
-// module.exports = {getSpecificHandymanDetailsQuery};
-
 const {sequelize} = require('../../models/db-connection');
 
+/**
+ * The query uses JSON aggregation for nested data and returns a single structured object
+ * representing the handyman’s complete profile.
+ *
+ * @async
+ * @function getSpecificHandymanDetailsQuery
+ * @param {number} handyman_id - Unique identifier of the handyman to retrieve.
+ * @returns {Promise<Object|null>} A promise that resolves to an object containing detailed handyman info,
+ * or `null` if no handyman is found.
+ *
+ * @throws {Error} If the database query fails or an unexpected error occurs.
+ */
 const getSpecificHandymanDetailsQuery = async (handyman_id) => {
   try {
 
-    const query = `
-SELECT 
+    /** 
+     * This query retrieves detailed information about a specific handyman based on the provided `handyman_id`. 
+     * It includes personal info, addresses, language proficiencies, identity documents, and services along with related pricing data. 
+     * Additionally, it fetches nested JSON data for certificates, portfolios, reviews, licenses, and other attributes.
+     */
+    const query = `SELECT 
   hi.handyman_id,
   hi.first_name,
   hi.last_name,
@@ -282,7 +155,7 @@ SELECT
       'portfolio_id', hp2.portfolio_id,
       'title', hp2.title,
       'description', hp2.description,
-      'media', (
+      'portfolio_media', (
         SELECT jsonb_agg(jsonb_build_object(
           'portfolio_media_id', pm.portfolio_media_id,
           'file_path', pm.file_path
@@ -343,15 +216,19 @@ FROM handyman_info hi
 WHERE hi.handyman_id = :handyman_id;
 `;
 
-    const result = await sequelize.query(query, {
+    /**
+     * Execute a raw SQL query using Sequelize to fetch detailed handyman information
+     * The `query` variable contains the full SQL statement with placeholders (e.g., :handyman_id)
+     * `replacements` provides the actual values to bind to the query's placeholders
+     * `sequelize.QueryTypes.SELECT` specifies that this is a SELECT query and expects a result set
+     * The result will be an array of rows; for a single handyman, we typically access the first item with handymanInfo[0]
+     */
+    const handymanInfo = await sequelize.query(query, {
       'replacements':{handyman_id},
       'type':sequelize.QueryTypes.SELECT
     });   
 
-    console.log(result[0]);
-    
-    
-    return result[0];
+    return handymanInfo[0];
   } catch (error) {
     throw error;
   }

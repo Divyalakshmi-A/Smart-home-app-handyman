@@ -11,20 +11,13 @@ const getSpecificHandymanDetails = async (handyman_id) => {
   try {
     const handymanInfo = await utils.getSpecificHandymanDetailsQuery(handyman_id);
 
-    
-    if (!handymanInfo) {
-      throw {'status':404, 'message':'Handyman not found'};
-    }
+    // If handyman is not found throw error 
+    if (!handymanInfo) throw {'status':404, 'message':'Handyman not found'};
 
+    // Check if handyman status is 'Approved'
     const isApproved = handymanInfo.status === 'Approved';
 
-    if (!isApproved) {
-      // If not approved, return only minimal or raw data
-      return {'handymanDetails':handymanInfo};
-    }
-
-    // If approved, include only cleaned & required fields
-    const formattedHandymanDetails = {
+    const unapprovedHandymanDetails = {
       'handyman_id':handymanInfo.handyman_id,
       'first_name':handymanInfo.first_name,
       'last_name':handymanInfo.last_name,
@@ -40,25 +33,38 @@ const getSpecificHandymanDetails = async (handyman_id) => {
       'createdAt':handymanInfo.createdAt,
       'updatedAt':handymanInfo.updatedAt,
       'addresses':handymanInfo.addresses || [],
-      'languageproficiencies':handymanInfo.languageproficiencies || [],
-      'identitydetails':handymanInfo.identitydetails || [],
-      'serviceareas':handymanInfo.serviceareas || [],
-      'services':handymanInfo.services || [],
-      'reviewcomments':handymanInfo.reviewcomments || [],
-      'work_Hours':handymanInfo.workHours || [],
-      'work_Preference':handymanInfo.workPreference || null,
+      'language_proficiencies':handymanInfo.languageproficiencies || [],
+      'identity_details':handymanInfo.identitydetails || [],
+      'service_Details':handymanInfo?.services
+        ? handymanInfo.services.map(service => ({
+          'service_id':service.service_id,
+          'category_id':service.category_id,
+          'is_active':service.is_active
+        }))
+        : [],
+      'service_areas':handymanInfo.serviceareas || [],
+      'review_comments':handymanInfo.reviewcomments || []
+    };
+
+    // If status is Pending, return only unapproved handyman details
+    if (!isApproved) return {'handymanDetails':unapprovedHandymanDetails};
+
+    // If status is Approved, return both unapproved and approved handyman details
+    const approvedHandymanDetails = {
+      ...unapprovedHandymanDetails,
+      'work_Hours':handymanInfo.workhours || [],
+      'work_Preference':handymanInfo.workpreference || null,
       'certificate_Details':handymanInfo.certificates || [],
-      'portfolio':handymanInfo.portfolio || [],
+      'portfolio_Details':handymanInfo.portfolio || [],
       'insurance_Details':handymanInfo.insurances || [],
       'license_Details':handymanInfo.licenses || [],
-      'pricing':(handymanInfo.services || [])
+      'handyman_pricing':(handymanInfo.services || [])
         .map(service => service.handymanPricing)
         .filter(Boolean),
       'credit_Card_Details':await common.getCreditCardDetails(handyman_id)
     };
-
-    return {'handymanDetails':formattedHandymanDetails};
-
+    
+    return {'handymanDetails':approvedHandymanDetails};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error while getting specific handyman details:', error);
