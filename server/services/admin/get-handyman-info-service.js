@@ -48,7 +48,7 @@ const getHandymanInfoService = async (query) => {
       'password', 'profile_picture_path'
     ];
     const validSortElement = [
-      'email_id', 'handyman_id', 'first_name', 'last_name', 'year_of_experience', 'business_name'
+      'email_id', 'handyman_id', 'first_name', 'last_name', 'year_of_experience', 'business_name', 'createdAt', 'updatedAt'
     ];
 
     /**

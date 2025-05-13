@@ -8,9 +8,15 @@ const {createMessage} = require('./create-message');
  * @param {Object} io - Socket.io instance 
  * @param {Object} socket - Socket instance
  */
-const chatWithHandyman = async(socket, io, type, roomTypesMap) => {
+const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id) => {
   // Initialize number of clients
   let numberOfClients = 0;
+
+  // Initialize room id
+  let roomId = chat_id;
+
+  // Initialize message pattern
+  const pattern = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
   /**
    * Event to handle send message from the user
@@ -21,6 +27,12 @@ const chatWithHandyman = async(socket, io, type, roomTypesMap) => {
       // Check if chatDetails is a string or not if it is a string, parse it
       if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
       const {chat_id, user_id, message} = chatDetails;
+
+      // Throw error if roomId is not equal to chat_id
+      if (chat_id !== roomId) throw {'message':'Invalid chat id', 'status':400};
+
+      // Throw error if message is not encoded      
+      if (!pattern.test(message)) throw {'message':'Invalid message', 'status':400};
 
       // Throw error if message is empty
       if (!message) throw {'message':'Message cannot be empty', 'status':400};

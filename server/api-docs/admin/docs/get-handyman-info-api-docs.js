@@ -30,7 +30,7 @@ const getHandymanInfoAPIDocs = {
       {
         'in':'query',
         'name':'sort',
-        'description':'You can add sort with some of handyman_info elements (email_id, handyman_id, first_name, last_name, year_of_experience, business_name)',
+        'description':'You can add sort with some of handyman_info elements (email_id, handyman_id, first_name, last_name, year_of_experience, business_name, updatedAt, createdAt)',
         'style':'deepObject',
         'explode':true,
         'schema':{

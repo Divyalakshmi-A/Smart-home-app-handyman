@@ -1,5 +1,6 @@
 // API paths requirements
 const {handymanAPIPaths} = require('./handyman/handyman-api-docs');
+const {stripeAPIPaths} = require('./stripe/stripe-api-docs');
 const {commonAPIPaths} = require('./common/common-api-docs');
 const {adminAPIPaths} = require('./admin/admin-api-docs');
 
@@ -58,6 +59,7 @@ const apiDocs = {
   'basePath':'/api',
   'paths':{
     ...handymanAPIPaths,
+    ...stripeAPIPaths,
     ...commonAPIPaths,
     ...adminAPIPaths
   },
