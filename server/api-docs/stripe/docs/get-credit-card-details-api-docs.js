@@ -4,7 +4,7 @@ const {internalServerResponse} = require('../../common-responses');
  * Get Credit Card Details API swagger document
  */
 const getCreditCardDetailsAPIDocs = {
-  'tags':['Handyman'],
+  'tags':['Stripe'],
   'summary':'Get Handyman Credit Card Details',
   'description':'Fetches credit card details for a specific handyman using the handyman ID.',
   'produces':['application/json'],

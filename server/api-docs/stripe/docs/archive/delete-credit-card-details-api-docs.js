@@ -1,4 +1,4 @@
-const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+const {internalServerResponse, validationErrorResponse} = require('../../../common-responses');
 
 /**
  * Delete Credit Card Details API Swagger Documentation

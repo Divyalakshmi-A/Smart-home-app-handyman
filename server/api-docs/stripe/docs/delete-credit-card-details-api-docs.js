@@ -4,7 +4,7 @@ const {internalServerResponse} = require('../../common-responses');
  * Delete Credit Card Details API Swagger Documentation
  */
 const deleteCreditCardDetailsAPIDocs = {
-  'tags':['Handyman'],
+  'tags':['Stripe'],
   'summary':'Delete credit card details for a specific handyman',
   'description':'Delete a specific credit card entry from the database and Stripe if it belongs to the given handyman.',
   'produces':['application/json'],

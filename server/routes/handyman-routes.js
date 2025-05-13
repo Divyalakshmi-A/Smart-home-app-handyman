@@ -41,6 +41,7 @@ const {changePasswordAPI} = require('../controller/handyman/change-password-api'
 const {verifyOtpForPaymentConfirmationAPI} = require('../controller/payment/verify-otp-for-payment-confirmation-api');
 const {resubmitReviewForVerificationAPI} = require('../controller/handyman/resubmit-review-for-verification-api');
 const {updateCreditCardFlag} = require('../controller/stripe/update-credit-card-flag-api');
+const {onboardHandymanToStripeAPI} = require('../controller/stripe/onboard-handyman-to-stripe-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -61,6 +62,9 @@ const handymanRoutes = (app) => {
   // Update Handyman Personal Info
   app.put('/api/handyman-info', verifyToken, updatePersonalAndAddressInfoAPI);
 
+  // Change handyman password API
+  app.patch('/api/handyman/change-password', verifyToken, changePasswordAPI);
+  
   // Update service booking status API
   app.put('/api/service-booking-status', verifyApprovedHandyman, updateServiceBookingStatusAPI);
 
@@ -148,6 +152,11 @@ const handymanRoutes = (app) => {
   // Resubmit updated documents and change status to "Pending" API
   app.put('/api/handyman/resubmit-review', verifyToken, resubmitReviewForVerificationAPI);
 
+  // ---------------------> Payment API's <-------------------- 
+
+  // Verify OTP for payment confirmation API
+  app.patch('/api/handyman/verify-otp/:invoice_id', verifyToken, verifyOtpForPaymentConfirmationAPI);
+
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details
@@ -162,16 +171,11 @@ const handymanRoutes = (app) => {
   // Get credit card details API
   app.get('/api/handyman/stripe/credit-card', verifyApprovedHandyman, getCreditCardDetailsAPI);
 
-  // Change handyman password API
-  app.patch('/api/handyman/change-password', verifyToken, changePasswordAPI);
-
-  // ----> Payment API
-
-  // Verify OTP for payment confirmation API
-  app.patch('/api/handyman/verify-otp/:invoice_id', verifyToken, verifyOtpForPaymentConfirmationAPI);
-
-  // Update handyman credit card flag API
+  // Update credit card flag API
   app.patch('/api/handyman/stripe/credit-card-flag', verifyToken, updateCreditCardFlag);
+
+  // Onboard handyman to stripe connect API
+  app.post('/api/handyman/stripe/onboard', verifyApprovedHandyman, onboardHandymanToStripeAPI);
 
 };
 
