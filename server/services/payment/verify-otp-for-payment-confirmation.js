@@ -101,7 +101,7 @@ const verifyOtpForPaymentConfirmation = async (invoice_id, enteredOtp, handyman_
     // Commit the transaction to save changes to the database
     await transaction.commit();
 
-    return {'status':200, 'message':'OTP verified successfully. Payment confirmed.'};
+    return {'status':200, 'message':'OTP verified successfully and payment has been confirmed.'};
   } catch (error) {
     // Rollback the transaction in case of error
     await transaction.rollback();

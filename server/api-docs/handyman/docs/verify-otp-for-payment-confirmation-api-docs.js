@@ -56,7 +56,7 @@ const verifyOtpForPaymentConfirmationAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'OTP verified successfully.Payment confirmed.'
+              'example':'OTP verified successfully and payment has been confirmed.'
             }
           }
         }
