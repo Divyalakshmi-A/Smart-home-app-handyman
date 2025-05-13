@@ -1,4 +1,7 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+const {HandymanInfoProps} = require('../../schema/handyman-info');
+const {HandymanCertificateProps} = require('../../schema/handyman-certificate');
+const {ReviewCommentsProps} = require('../../schema/review-comments'); 
 
 /**
  * API documentation for Get All Certificate Details API 
@@ -100,54 +103,19 @@ const getAllCertificateDetailsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'handyman_id':{'type':'number', 'example':37},
-            'first_name':{'type':'string', 'example':'divya'},
-            'last_name':{'type':'string', 'example':'a'},
-            'email_id':{'type':'string', 'example':'divyalakshmi10901@gmail.com'},
-            'contact_number':{'type':'string', 'example':'(123) 456-7899'},
-            'status':{'type':'string', 'example':'Approved'},
-            'profile_picture_path':{
-              'type':'string',
-              'example':'smart-home-app/handyman/profile-pictures/35-Untitled design (6).png'
-            },
-            'type':{'type':'string', 'example':'Individual'},
-            'createdAt':{'type':'string', 'example':'2025-02-06T12:21:57.404Z'},
-            'updatedAt':{'type':'string', 'example':'2025-05-08T11:06:49.536Z'},
+            ...HandymanInfoProps,
             'certificates':{
               'type':'array',
               'items':{
                 'type':'object',
-                'properties':{
-                  'certificate_id':{'type':'number', 'example':52},
-                  'certification_type_id':{'type':'number', 'example':2},
-                  'certification_number':{'type':'string', 'example':'CERT67823'},
-                  'certificate_issued_date':{'type':'string', 'example':'2024-09-27'},
-                  'certificate_expiry_date':{'type':'string', 'example':'2025-04-21'},
-                  'certificate_file_path':{
-                    'type':'string',
-                    'example':'smart-home-app/handyman/documents/certificates/24-handyman1-24.jpeg'
-                  },
-                  'reviewed_status':{
-                    'type':'string',
-                    'enum':['Pending', 'Approved', 'Rejected', 'Reviewed'],
-                    'example':'Pending'
-                  },
-                  'rejection_comment':{'type':['string', 'null'], 'example':null},
-                  'createdAt':{'type':'string', 'example':'2025-03-17T11:55:02.075Z'},
-                  'updatedAt':{'type':'string', 'example':'2025-05-08T07:29:57.663Z'}
-                }
+                'properties':HandymanCertificateProps
               }
             },
             'reviewComments':{
               'type':'array',
               'items':{
                 'type':'object',
-                'properties':{
-                  'review_id':{'type':'number', 'example':8},
-                  'comment':{'type':'string', 'example':'Mismatch'},
-                  'type':{'type':'string', 'example':'Certificate'},
-                  'resubmitted_at':{'type':'string', 'example':'2025-05-08T07:29:58.273Z'}
-                }
+                'properties':ReviewCommentsProps
               }
             }
           }
