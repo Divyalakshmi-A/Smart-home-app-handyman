@@ -11,6 +11,14 @@ const getHandymanInfoByApprovedStatus = async (handyman_id) => {
     // Initialize db models.
     const db = await model.initializeModels();
 
+    /**
+     * Query to get the handyman details based on handyman_id, including various related entities such as address, identity, licenses, services, etc.
+     * Uses multiple subqueries and JSON aggregations to return a fully structured and nested JSON response in a single DB call.
+     * COALESCE ensures that if the aggregation result is NULL (i.e., no rows found), it defaults to an empty JSON array `[]`.
+     * This prevents `null` in the final response.
+     * jsonb_agg is used to aggregate multiple related rows (e.g., multiple licenses, services, or languages) into a JSON array.
+     * Each element inside the array is built using jsonb_build_object to represent each item as a JSON object with named fields.
+     */
     const handymanDetails = await db.sequelize.query(
       `SELECT 
         hi.first_name, 
@@ -278,6 +286,14 @@ const getHandymanInfoByPendingStatus = async (handyman_id) => {
     // Initialize db models.
     const db = await model.initializeModels();
 
+    /**
+     * Query to get the handyman details based on handyman_id, including various related entities such as address, identity, licenses, services, etc.
+     * Uses multiple subqueries and JSON aggregations to return a fully structured and nested JSON response in a single DB call.
+     * COALESCE ensures that if the aggregation result is NULL (i.e., no rows found), it defaults to an empty JSON array `[]`.
+     * This prevents `null` in the final response.
+     * jsonb_agg is used to aggregate multiple related rows (e.g., multiple licenses, services, or languages) into a JSON array.
+     * Each element inside the array is built using jsonb_build_object to represent each item as a JSON object with named fields.
+     */
     const handymanDetails = await db.sequelize.query(
       `SELECT 
         hi.first_name, 
