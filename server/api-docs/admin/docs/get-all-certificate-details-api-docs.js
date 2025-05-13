@@ -161,7 +161,7 @@ const getAllCertificateDetailsAPIDocs = {
         'properties':{
           'error':{
             'type':'string',
-            'example':'Top value must be a number.|| No handyman found with the given filters. || Limit values must be numbers.|| Invalid element (search).|| Invalid sort element. || top and limit cannot be used at the same time || Only valid status like Pending, Approved, Rejected, and Reviewed are allowed. '
+            'example':'Top value must be a number.|| No handyman found with the given filters. || Limit values must be numbers.|| Invalid field selected || Invalid sort element. || top and limit cannot be used at the same time || Only valid status like Pending, Approved, Rejected, and Reviewed are allowed. '
           }
         }
       }

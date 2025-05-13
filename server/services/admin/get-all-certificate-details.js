@@ -74,9 +74,9 @@ const getAllCertificateDetails = async (query) => {
 
     // Prevent using both top and limit at the same time
     if (query?.top && query?.limit) {
-      const conflictError = new Error('top and limit cannot be used at the same time.');
+      const conflictError = new Error('Top and limit cannot be used at the same time.');
       conflictError.status = 400;
-      conflictError.name = 'GetAllCertificateServiceError';
+      conflictError.name = 'GetAllCertificateError';
       throw conflictError;
     }
     
@@ -92,6 +92,8 @@ const getAllCertificateDetails = async (query) => {
       const parsedLimit = JSON.parse(query?.limit);
       const parsedOffSetValue = Number(parsedLimit[0]);
       const parsedLimitValue = Number(parsedLimit[1]);
+
+      // Validate that limit and offset values are numeric
       if (isNaN(parsedOffSetValue) || isNaN(parsedLimitValue)) throw new Error('Limit values must be numbers.');
       offSetValue = parsedOffSetValue;
       topValue = parsedLimitValue;
@@ -102,9 +104,9 @@ const getAllCertificateDetails = async (query) => {
     if (query?.select) {
       parsedSelect.map((element) => {
         if (invalidSelectedFields.includes(element)) {
-          const invalidValueError = new Error('Invalid element (search).');
+          const invalidValueError = new Error('Invalid field selected');
           invalidValueError.status = 400;
-          invalidValueError.name = 'GetAllCertificateServiceError';
+          invalidValueError.name = 'GetAllCertificateError';
           throw invalidValueError;
         }
       });
@@ -131,7 +133,7 @@ const getAllCertificateDetails = async (query) => {
         if (!validStatus.includes(element)) {
           const invalidValueError = new Error('Only valid status like Pending, Approved, Rejected, and Reviewed are allowed.');
           invalidValueError.status = 400;
-          invalidValueError.name = 'GetAllCertificateServiceError';
+          invalidValueError.name = 'GetAllCertificateError';
           throw invalidValueError;
         }
       });
@@ -143,12 +145,16 @@ const getAllCertificateDetails = async (query) => {
         'as':'certificates',
         'required':!!parsedStatus, 
         'where':parsedStatus ? {'reviewed_status':{[Op.in]:parsedStatus}} : undefined,
+
+        // Exclude handyman_id from the response when not needed
         'attributes':parsedSelect.length > 0 ? [] : {'exclude':['handyman_id']}
       },
       {
         'model':db.reviewComments,
         'as':'reviewComments',
         'required':false,
+        
+        // Exclude handyman_id from the response when not needed
         'attributes':parsedSelect.length > 0 ? [] : {'exclude':['handyman_id']}
       }
     ];
