@@ -10,7 +10,7 @@ const model = require('../../models/db-connection');
 const getHandymanInfoById = async (handyman_id, email_id) => {
   try {
 
-    // Initialize models
+    // Initialize db models
     const db = await model.initializeModels();
     
     // Check if handyman data exists in the database
