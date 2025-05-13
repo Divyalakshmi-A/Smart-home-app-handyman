@@ -30,9 +30,8 @@ const creditCardDetailsModel = (sequelize, DataTypes) => {
       'allowNull':true
     },
     'stripe_onboarding_status':{
-      'type':DataTypes.ENUM('not_started', 'in_progress', 'completed', 'requires_more_info', 'errored', 'restricted'),
-      'allowNull':false,
-      'defaultValue':'not_started'
+      'type':DataTypes.ENUM('Enabled', 'Complete', 'Pending', 'Restricted', 'Restricted soon', 'Rejected'),
+      'allowNull':true
     }
   }, {
     'tableName':'credit_card_details',

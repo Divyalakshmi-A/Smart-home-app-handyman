@@ -55,12 +55,12 @@ const storeStripeAccountId = async (db, handymanId, accountId, existingCreditCar
      * Otherwise create a new entry in creditCardDetails table
      */
     if (existingCreditCardDetails) 
-      await existingCreditCardDetails.update({'stripe_account_id':accountId, 'stripe_onboarding_status':'not_started'});
+      await existingCreditCardDetails.update({'stripe_account_id':accountId, 'stripe_onboarding_status':'Pending'});
     else 
       await db.creditCardDetails.create({
         'handyman_id':handymanId,
         'stripe_account_id':accountId,
-        'stripe_onboarding_status':'not_started'
+        'stripe_onboarding_status':'Pending'
       });
 
     return true;
