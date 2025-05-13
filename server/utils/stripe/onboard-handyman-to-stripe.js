@@ -7,8 +7,6 @@ const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
  * This account allows the handyman to receive payments and manage their Stripe identity.
  * 
  * Stripe Connect accounts can be of type 'express', 'standard', or 'custom'.
- * This implementation uses 'express', which provides a streamlined onboarding experience 
- * with a hosted Stripe dashboard while giving the platform control over payout flows.
  *
  * @param {String} businessType - The business type for the handyman.
  *                                Accepted values: 'individual' (sole proprietors) or 'company' (registered businesses).
@@ -18,13 +16,13 @@ const createStripeAccount = async (businessType) => {
   try {
 
     /**
-     * - `type`: 'express' — simplifies onboarding with Stripe-hosted UI and dashboard access for the handyman
+     * - `type`:  Defaults to 'express' — simplifies onboarding with Stripe-hosted UI and dashboard access for the handyman
      * - `country`: Defaults to 'US' if not provided via environment variables
      * - `business_type`: Required by Stripe; can be:
      *    - individual: For sole proprietors or freelancers
      *    - company: For registered businesses or LLCs
      * - `capabilities.card_payments`: Requested to allow the handyman to accept card payments directly.
-     *   - This is **required** when using **Direct Charges** (the handyman is the merchant of record).
+     *   - This is required when using direct charges (the handyman is the merchant of record).
      */
     const accountDetails =  await stripe.accounts.create({
       'type':process.env.STRIPE_ACCOUNT_TYPE || 'express',
@@ -42,7 +40,7 @@ const createStripeAccount = async (businessType) => {
 };
 
 /**
- * Saves or updates the Stripe account ID for a handyman in the database.
+ * Store or updates the Stripe account ID for a handyman in the database.
  *
  * @param {Object} db - Initialized Sequelize DB models.
  * @param {number} handymanId - Unique ID of the handyman.
@@ -50,10 +48,10 @@ const createStripeAccount = async (businessType) => {
  * @param {Object|null} existingCreditCardDetails - Existing credit card details for the handyman if available.
  * @returns {Promise<boolean>} Returns true after the operation is completed.
  */
-const saveStripeAccountId = async (db, handymanId, accountId, existingCreditCardDetails) => {
+const storeStripeAccountId = async (db, handymanId, accountId, existingCreditCardDetails) => {
   try {
     /**
-     * Update the account id in existing card details if found
+     * Update the account id and onboarding status in existing credit card details if found
      * Otherwise create a new entry in creditCardDetails table
      */
     if (existingCreditCardDetails) 
@@ -92,8 +90,8 @@ const createStripeAccountLink = async (accountId) => {
      */
     const accountLink =  await stripe.accountLinks.create({
       'account':accountId,
-      'refresh_url':`${process.env.DEEP_LINK}/onboarding-failed`,
-      'return_url':`${process.env.DEEP_LINK}/onboarding-success`,
+      'refresh_url':`${process.env.STRIPE_ONBOARDING_REFRESH_URL}`,
+      'return_url':`${process.env.STRIPE_ONBOARDING_RETURN_URL}`,
       'type':'account_onboarding'
     });
   
@@ -103,4 +101,4 @@ const createStripeAccountLink = async (accountId) => {
   }
 };
 
-module.exports = {createStripeAccount, saveStripeAccountId, createStripeAccountLink};
+module.exports = {createStripeAccount, storeStripeAccountId, createStripeAccountLink};

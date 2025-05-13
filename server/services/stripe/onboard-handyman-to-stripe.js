@@ -22,7 +22,7 @@ const onboardHandymanToStripe = async (handymanId, businessType) => {
     // Get existing credit card details (if any) for the handyman
     const creditCardDetails = await getCreditCardDetailsByHandymanId(db, handymanId);
 
-    if (creditCardDetails?.stripe_onboarding_status === 'completed') throw {'status':400, 'message':'You have already completed Stripe onboarding'};
+    if (creditCardDetails?.stripe_onboarding_status === 'completed') throw {'status':400, 'message':'You have already completed stripe onboarding'};
 
     // Check if a Stripe account already exists
     let accountId = creditCardDetails?.stripe_account_id;
@@ -33,18 +33,18 @@ const onboardHandymanToStripe = async (handymanId, businessType) => {
     // If no Stripe account exists, create a stripe account and save it to the DB
     if (!accountId) {
       const account = await utils.createStripeAccount(stripeBusinessType);
-      accountId = account.id;
+      accountId = account?.id;
 
       if (!accountId) throw new Error('Failed to create stripe connected account');
       
-      // Save the Stripe account ID in the database
-      await utils.saveStripeAccountId(db, handymanId, accountId, creditCardDetails);
+      // Store the Stripe account ID in the database
+      await utils.storeStripeAccountId(db, handymanId, accountId, creditCardDetails);
     }
 
     // Generate a Stripe account onboarding link
     const accountLink = await utils.createStripeAccountLink(accountId);
 
-    if (!accountLink || !accountLink.url) throw new Error('Failed to generate Stripe onboarding link');
+    if (!accountLink || !accountLink.url) throw new Error('Failed to generate stripe onboarding link');
 
     return {'stripe_account_id':accountId, 'stripe_onboarding_url':accountLink.url};
   } catch (error) {
