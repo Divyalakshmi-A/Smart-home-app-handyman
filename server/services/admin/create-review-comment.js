@@ -90,7 +90,6 @@ const createReviewComment = async (handymanId, comment, type) => {
      * Send email notification if email is available.
      * If email is not available, no notification will be sent.
      * Notification will be sent to the handyman's email.
-     * Template will be based on the type of document being reviewed.
      * 'Certificate', 'License', or 'Profile'
      */
     if (handymanInfo && handymanInfo.email_id) {
