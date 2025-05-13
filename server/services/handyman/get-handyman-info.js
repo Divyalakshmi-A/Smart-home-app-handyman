@@ -15,9 +15,9 @@ const getHandymanInfo = async (handyman_id) => {
 
     if (!handymanInfo) throw {'status':400, 'message':'Handyman not found'};
 
-    const formattedHandymanInfo = formatHandymanInfo(handymanInfo);
+    // const formattedHandymanInfo = formatHandymanInfo(handymanInfo);
 
-    return formattedHandymanInfo;
+    return handymanInfo;
   } catch (error) {
     throw error;
   }
