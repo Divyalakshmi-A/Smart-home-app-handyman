@@ -88,6 +88,10 @@ const createReviewComment = async (handymanId, comment, type) => {
 
     /**
      * Send email notification if email is available.
+     * If email is not available, no notification will be sent.
+     * Notification will be sent to the handyman's email.
+     * Template will be based on the type of document being reviewed.
+     * 'Certificate', 'License', or 'Profile'
      */
     if (handymanInfo && handymanInfo.email_id) {
       emailNotification.EmailAppNotificationEmitter.emit('start', {
@@ -104,7 +108,7 @@ const createReviewComment = async (handymanId, comment, type) => {
 
     // Commit transaction and return success
     await transaction.commit();
-    return {'message':`${type} has been reviewed and handyman has been notified.`};
+    return {'message':`${type} has been successfully reviewed and notified the handyman.`};
   } catch (error) {
     // Rollback transaction if started
     if (transaction) await transaction.rollback();

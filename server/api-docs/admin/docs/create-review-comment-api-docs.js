@@ -60,7 +60,7 @@ const createReviewCommentAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Review comment has been  added successfully and notified the handyman'
+              'example':'Profile has been successfully reviewed and notified the handyman || License has been successfully reviewed and notified the handyman || Certificate has been successfully reviewed and notified the handyman'
             }
           }
         }
