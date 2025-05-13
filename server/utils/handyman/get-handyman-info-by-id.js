@@ -1,242 +1,13 @@
-// const model = require('../../models/db-connection');
-
-// const getHandymanInfoById = async (handyman_id) => {
-//   try {
-//     const db = await model.initializeModels();
-
-//     const [handymanProfile] = await db.sequelize.query(
-//       `SELECT 
-//   hi.first_name, 
-//   hi.last_name, 
-//   hi.email_id,
-//   hi.contact_number, 
-//   hi.about_me, 
-//   hi.alternate_contact_number, 
-//   hi.status, 
-//   hi.rejection_comment, 
-//   hi.profile_picture_path, 
-//   hi.year_of_experience,
-//   hi.fcm_id, 
-//   hi.type, 
-//   hi.is_background_check, 
-//   hi.business_name, 
-//   hi.business_type, 
-//   hi.referral_code,
-
-//   -- Address
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'address_id', ha.address_id,
-//         'address_line1', ha.address_line1,
-//         'address_line2', ha.address_line2,
-//         'state', ha.state,
-//         'city', ha.city,
-//         'postal_code', ha.postal_code,
-//         'country', ha.country,
-//         'land_mark', ha.land_mark
-//       )
-//     )
-//     FROM handyman_address ha 
-//     WHERE ha.handyman_id = hi.handyman_id
-//   ) AS addressDetails,
-
-//   -- Identity Details
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'identity_id', hid.identity_id,
-//         'identity_number', hid.identity_number,
-//         'issued_date', hid.issued_date,
-//         'expiry_date', hid.expiry_date,
-//         'file_path', hid.file_path
-//       )
-//     )
-//     FROM handyman_identity_details hid
-//     WHERE hid.handyman_id = hi.handyman_id
-//   ) AS identityDetails,
-
-//   -- Licenses
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'license_id', hl.license_id,
-//         'license_number', hl.license_number,
-//         'license_issued_date', hl.license_issued_date,
-//         'license_expiry_date', hl.license_expiry_date,
-//         'license_file_path', hl.license_file_path,
-//         'reviewed_status', hl.reviewed_status,
-//         'rejection_comment', hl.rejection_comment
-//       )
-//     )
-//     FROM handyman_license hl 
-//     WHERE hl.handyman_id = hi.handyman_id
-//   ) AS licenses,
-
-//   -- Services + Category + Pricing
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'service_id', hs.service_id,
-//         'is_active', hs.is_active,
-//         'category_id', sc.category_id,
-//         'category', sc.category,
-//         'file_path', sc.file_path,
-//         'price_id', hp.price_id,
-//         'base_charge', hp.base_charge::TEXT,
-//         'base_charge_type', hp.base_charge_type
-//       )
-//     )
-//     FROM handyman_services hs 
-//     LEFT JOIN service_category sc ON sc.category_id = hs.category_id
-//     LEFT JOIN handyman_pricing hp ON hp.service_id = hs.service_id
-//     WHERE hs.handyman_id = hi.handyman_id AND hs.is_active = true
-//   ) AS services,
-
-//   -- Service Areas
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'service_area_id', hsa.service_area_id,
-//         'state', hsa.state,
-//         'city', hsa.city
-//       )
-//     )
-//     FROM handyman_service_area hsa
-//     WHERE hsa.handyman_id = hi.handyman_id
-//   ) AS service_areas,
-
-//   -- Languages
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'handyman_language_id', hlp.handyman_language_id,
-//         'language', hlp.language
-//       )
-//     )
-//     FROM handyman_language_proficiency hlp 
-//     WHERE hlp.handyman_id = hi.handyman_id
-//   ) AS language_proficiencies,
-
-//   -- Portfolio with Media nested
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'portfolio_id', hpfo.portfolio_id,
-//         'title', hpfo.title,
-//         'description', hpfo.description,
-//         'media', COALESCE((
-//           SELECT jsonb_agg(
-//             jsonb_build_object(
-//               'portfolio_media_id', hpm.portfolio_media_id,
-//               'file_path', hpm.file_path
-//             )
-//           )
-//           FROM handyman_portfolio_media hpm
-//           WHERE hpm.portfolio_id = hpfo.portfolio_id
-//         ), '[]'::jsonb)  -- Ensures an empty array if no media is found
-//       )
-//     )
-//     FROM handyman_portfolio hpfo
-//     WHERE hpfo.handyman_id = hi.handyman_id
-//   ) AS portfolio,
-
-//   -- Work Hours
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'work_id', hwh.work_id,
-//         'handyman_id', hwh.handyman_id,
-//         'day_of_week', hwh.day_of_week,
-//         'start_time', hwh.start_time,
-//         'end_time', hwh.end_time,
-//         'is_available', hwh.is_available
-//       )
-//     )
-//     FROM handyman_work_hours hwh
-//     WHERE hwh.handyman_id = hi.handyman_id
-//   ) AS workHours,
-
-//   -- Credit Card
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object('is_available', ccd.is_available)
-//     )
-//     FROM credit_card_details ccd
-//     WHERE ccd.handyman_id = hi.handyman_id
-//   ) AS creditCardDetails,
-
-//   -- Certificates
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'certificate_id', hc.certificate_id,
-//         'certification_number', hc.certification_number,
-//         'certificate_issued_date', hc.certificate_issued_date,
-//         'certificate_expiry_date', hc.certificate_expiry_date,
-//         'certificate_file_path', hc.certificate_file_path,
-//         'reviewed_status', hc.reviewed_status,
-//         'rejection_comment', hc.rejection_comment
-//       )
-//     )
-//     FROM handyman_certificate hc
-//     WHERE hc.handyman_id = hi.handyman_id
-//   ) AS certificates,
-
-//   -- Insurance
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'insurance_id', hiu.insurance_id,
-//         'policy_number', hiu.policy_number,
-//         'insurance_type_id', hiu.insurance_type_id,
-//         'liability_proof_path', hiu.liability_proof_path,
-//         'issued_date', hiu.issued_date,
-//         'expiry_date', hiu.expiry_date,
-//         'is_verified', hiu.is_verified
-//       )
-//     )
-//     FROM handyman_insurance hiu
-//     WHERE hiu.handyman_id = hi.handyman_id
-//   ) AS insurances,
-
-//   -- Review Comments
-//   (
-//     SELECT jsonb_agg(
-//       jsonb_build_object(
-//         'review_id', rc.review_id,
-//         'comment', rc.comment,
-//         'type', rc.type,
-//         'resubmitted_at', rc.resubmitted_at
-//       )
-//     )
-//     FROM review_comments rc
-//     WHERE rc.handyman_id = hi.handyman_id
-//   ) AS reviewComments
-
-// FROM handyman_info hi
-// WHERE hi.handyman_id = :handyman_id
-//   AND hi.is_verified = true
-//   AND hi.is_active = true;`,
-//       {
-//         'replacements':{handyman_id},
-//         'type':db.Sequelize.QueryTypes.SELECT
-//       }
-//     );
-
-//     return {'handymanInfo':handymanProfile};
-//   } catch (error) {
-//     // eslint-disable-next-line no-console
-//     console.error('Error fetching handyman details:', error);
-//     throw error;
-//   }
-// };
-
-// module.exports = {getHandymanInfoById};
 const model = require('../../models/db-connection');
 
+/**
+ * Get specific handyman details including Handyman info, identity, licenses, service, area, work hours, pricing, languages, portfolio, certifications, bank details ,insurances.
+ * @param {number} handyman_id - The unique ID of the handyman.
+ * @returns {object} - A structured object containing detailed handyman information.
+ */
 const getHandymanInfoById = async (handyman_id) => {
   try {
+    // Initialize db models.
     const db = await model.initializeModels();
 
     const [handymanProfile] = await db.sequelize.query(
@@ -272,7 +43,7 @@ const getHandymanInfoById = async (handyman_id) => {
           FROM handyman_address ha 
           WHERE ha.handyman_id = hi.handyman_id
           LIMIT 1
-        ) AS addressDetails,
+        ) AS address_details,
 
         -- Identity as single object
         (
@@ -286,7 +57,7 @@ const getHandymanInfoById = async (handyman_id) => {
           FROM handyman_identity_details hid
           WHERE hid.handyman_id = hi.handyman_id
           LIMIT 1
-        ) AS identityDetails,
+        ) AS identity_details,
 
       
       -- Bank Details
@@ -302,25 +73,27 @@ const getHandymanInfoById = async (handyman_id) => {
         FROM handyman_bank_details hbd
         WHERE hbd.handyman_id = hi.handyman_id
         LIMIT 1
-      ) AS bankDetails
+      ) AS bank_details
       ,
         -- License details
-        (
-          SELECT jsonb_agg(
-            jsonb_build_object(
-              'license_id', hl.license_id,
-              'license_number', hl.license_number,
-              'license_issued_date', hl.license_issued_date,
-              'license_expiry_date', hl.license_expiry_date,
-              'license_file_path', hl.license_file_path,
-              'reviewed_status', hl.reviewed_status,
-              'rejection_comment', hl.rejection_comment
-            )
+        COALESCE((
+        SELECT jsonb_agg(
+          jsonb_build_object(
+            'license_id', hl.license_id,
+            'license_number', hl.license_number,
+            'license_issued_date', hl.license_issued_date,
+            'license_expiry_date', hl.license_expiry_date,
+            'license_file_path', hl.license_file_path,
+            'reviewed_status', hl.reviewed_status,
+            'rejection_comment', hl.rejection_comment
           )
-          FROM handyman_license hl 
-          WHERE hl.handyman_id = hi.handyman_id
-        ) AS licenses,
+        )
+        FROM handyman_license hl 
+        WHERE hl.handyman_id = hi.handyman_id
+      ), '[]'::jsonb) AS licenses,
 
+
+        -- Service Details
         (
           SELECT jsonb_agg(
             jsonb_build_object(
@@ -340,6 +113,7 @@ const getHandymanInfoById = async (handyman_id) => {
           WHERE hs.handyman_id = hi.handyman_id AND hs.is_active = true
         ) AS services,
 
+        -- Service area details
         (
           SELECT jsonb_agg(
             jsonb_build_object(
@@ -352,6 +126,7 @@ const getHandymanInfoById = async (handyman_id) => {
           WHERE hsa.handyman_id = hi.handyman_id
         ) AS service_areas,
 
+        -- Language proficiency details
         (
           SELECT jsonb_agg(
             jsonb_build_object(
@@ -363,6 +138,7 @@ const getHandymanInfoById = async (handyman_id) => {
           WHERE hlp.handyman_id = hi.handyman_id
         ) AS language_proficiencies,
 
+        -- Portfolio details
         (
           SELECT jsonb_agg(
             jsonb_build_object(
@@ -385,6 +161,7 @@ const getHandymanInfoById = async (handyman_id) => {
           WHERE hpfo.handyman_id = hi.handyman_id
         ) AS portfolio,
 
+        -- Availability Details 
         (
           SELECT jsonb_agg(
             jsonb_build_object(
@@ -398,16 +175,18 @@ const getHandymanInfoById = async (handyman_id) => {
           )
           FROM handyman_work_hours hwh
           WHERE hwh.handyman_id = hi.handyman_id
-        ) AS workHours,
+        ) AS work_hours,
 
+        -- CreditCard Details
         (
           SELECT jsonb_agg(
             jsonb_build_object('is_available', ccd.is_available)
           )
           FROM credit_card_details ccd
           WHERE ccd.handyman_id = hi.handyman_id
-        ) AS creditCardDetails,
+        ) AS credit_card_details,
 
+        -- Certificate Details
         (
           SELECT jsonb_agg(
             jsonb_build_object(
@@ -424,6 +203,7 @@ const getHandymanInfoById = async (handyman_id) => {
           WHERE hc.handyman_id = hi.handyman_id
         ) AS certificates,
 
+        -- Insurance Details
         (
           SELECT jsonb_agg(
             jsonb_build_object(
@@ -440,6 +220,7 @@ const getHandymanInfoById = async (handyman_id) => {
           WHERE hiu.handyman_id = hi.handyman_id
         ) AS insurances,
 
+        -- ReviewComment Details
         (
           SELECT jsonb_agg(
             jsonb_build_object(
@@ -453,7 +234,7 @@ const getHandymanInfoById = async (handyman_id) => {
           )
           FROM review_comments rc
           WHERE rc.handyman_id = hi.handyman_id
-        ) AS reviewComments
+        ) AS review_comments
 
       FROM handyman_info hi
       WHERE hi.handyman_id = :handyman_id
@@ -467,6 +248,7 @@ const getHandymanInfoById = async (handyman_id) => {
 
     return {'handymanInfo':handymanProfile};
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error('Error fetching handyman details:', error);
     throw error;
   }
