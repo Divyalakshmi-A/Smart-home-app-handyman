@@ -44,7 +44,7 @@ const onboardHandymanToStripe = async (handymanId, businessType) => {
     // Generate a Stripe account onboarding link
     const accountLink = await utils.createStripeAccountLink(accountId);
 
-    if (!accountLink || !accountLink.url) throw new Error('Failed to generate stripe onboarding link');
+    if (!accountLink || !accountLink?.url) throw new Error('Failed to generate stripe onboarding link');
 
     return {'stripe_account_id':accountId, 'stripe_onboarding_url':accountLink.url};
   } catch (error) {
