@@ -174,7 +174,7 @@ const handymanRoutes = (app) => {
   // Update credit card flag API
   app.patch('/api/handyman/stripe/credit-card-flag', verifyToken, updateCreditCardFlag);
 
-  // Onboard handyman to stripe API
+  // Onboard handyman to stripe connect API
   app.post('/api/handyman/stripe/onboard', verifyApprovedHandyman, onboardHandymanToStripeAPI);
 
 };

@@ -1,7 +1,7 @@
 const stripeService = require('../../services/stripe/onboard-handyman-to-stripe');
 
 /**
- * Onboard Handyman to Stripe API
+ * Onboard Handyman to Stripe Connected Account API
  * 
  * @param {Request} req - HTTP Request containing authenticated handyman info
  * @param {Response} res - HTTP Response
@@ -10,7 +10,7 @@ const stripeService = require('../../services/stripe/onboard-handyman-to-stripe'
 const onboardHandymanToStripeAPI = async (req, res) => {
   try {
 
-    // To onboard handyman to stripe express by passing the handymanId and businessType
+    // To onboard handyman to stripe connect by passing the handymanId and businessType
     const response = await stripeService.onboardHandymanToStripe(req?.handyman?.handyman_id, req?.handyman?.type);
 
     return res.status(200).json({...response});

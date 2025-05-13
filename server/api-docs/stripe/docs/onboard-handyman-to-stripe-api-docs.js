@@ -45,7 +45,7 @@ const onboardHandymanToStripeAPIDocs  = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'You have already completed Stripe onboarding'
+              'example':'You have already completed stripe onboarding'
             }
           }
         }
