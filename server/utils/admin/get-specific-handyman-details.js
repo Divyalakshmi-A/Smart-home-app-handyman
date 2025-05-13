@@ -140,3 +140,66 @@ const getSpecificHandymanDetailsQuery = async (handyman_id, options = {}) => {
 };
 
 module.exports = {getSpecificHandymanDetailsQuery};
+
+// const model = require('../../models/db-connection');
+
+// /**
+//  * Retrieves detailed information for a specific handyman by their ID using raw SQL.
+//  * Supports conditional inclusion of nested data like reviews, certificates, etc.
+//  *
+//  * @param {number|string} handyman_id
+//  * @param {object} options - e.g., { includeReviews: true, includeCertificates: true }
+//  * @returns {Promise<object>}
+//  */
+// const getSpecificHandymanDetailsQuery = async (handyman_id, options = {}) => {
+//   try {
+//     const db = await model.initializeModels();
+
+//     // Base SELECT with main handyman info
+//     let sql = `
+//       SELECT h.*, 
+//         ha.address_id, ha.address_line1, ha.address_line2, ha.state AS address_state, ha.city AS address_city, ha.postal_code, ha.country, ha.land_mark,
+//         hl.handyman_language_id, hl.language,
+//         hi.identity_id, hi.identity_number, hi.identity_type_id, hi.issued_date, hi.expiry_date, hi.file_path,
+//         it.identity_type,
+//         hs.service_id, hs.category_id, hs.is_active,
+//         hp.price_id, hp.base_charge, hp.base_charge_type,
+//         hsa.service_area_id, hsa.state AS service_area_state, hsa.city AS service_area_city,
+//         hw.work_id, hw.day_of_week, hw.start_time, hw.end_time, hw.is_available,
+//         hwf.work_preference_id, hwf.same_hours_every_day, hwf.same_hours_week_days, hwf.emergency_availability,
+//         hlc.license_id, hlc.license_number, hlc.license_type_id, hlc.license_issued_date, hlc.license_expiry_date, hlc.license_file_path, hlc.reviewed_status
+//         ${options.includeReviews ? ', rc.review_id, rc.comment, rc.type' : ''}
+//         ${options.includeCertificates ? ', hc.certificate_id, hc.certification_type_id, hc.certification_number, hc.certificate_issued_date, hc.certificate_expiry_date, hc.certificate_file_path, hc.reviewed_status' : ''}
+//         ${options.includePortfolio ? ', hpft.portfolio_id, hpft.title, hpft.description, pm.portfolio_media_id, pm.file_path' : ''}
+//         ${options.includeInsurance ? ', hiu.insurance_id, hiu.policy_number, hiu.insurance_type_id, hiu.liability_proof_path, hiu.issued_date AS insurance_issued_date, hiu.expiry_date AS insurance_expiry_date, hiu.is_verified, hiu.comment AS insurance_comment' : ''}
+//       FROM handyman_info h
+//         LEFT JOIN handyman_address ha ON h.handyman_id = ha.handyman_id
+//         LEFT JOIN handyman_language_proficiency hl ON h.handyman_id = hl.handyman_id
+//         LEFT JOIN handyman_identity_details hi ON h.handyman_id = hi.handyman_id
+//         LEFT JOIN identity_type it ON hi.identity_type_id = it.identity_type_id
+//         LEFT JOIN handyman_services hs ON h.handyman_id = hs.handyman_id AND hs.is_active = TRUE
+//         LEFT JOIN handyman_pricing hp ON hs.service_id = hp.service_id
+//         LEFT JOIN handyman_service_area hsa ON h.handyman_id = hsa.handyman_id
+//         LEFT JOIN handyman_work_hours hw ON h.handyman_id = hw.handyman_id
+//         LEFT JOIN handyman_work_preference hwf ON h.handyman_id = hwf.handyman_id
+//         LEFT JOIN handyman_license hlc ON h.handyman_id = hlc.handyman_id
+//         ${options.includeReviews ? 'LEFT JOIN review_comments rc ON h.handyman_id = rc.handyman_id' : ''}
+//         ${options.includeCertificates ? 'LEFT JOIN handyman_certificate hc ON h.handyman_id = hc.handyman_id' : ''}
+//         ${options.includePortfolio ? 'LEFT JOIN handyman_portfolio hpft ON h.handyman_id = hpft.handyman_id LEFT JOIN handyman_portfolio_media pm ON hpft.portfolio_id = pm.portfolio_id' : ''}
+//         ${options.includeInsurance ? 'LEFT JOIN handyman_insurance hiu ON h.handyman_id = hiu.handyman_id' : ''}
+//       WHERE h.handyman_id = :handyman_id
+//     `;
+
+//     // You can also add LIMIT/OFFSET or GROUP BY if needed
+//     const [results] = await db.sequelize.query(sql, {
+//       'replacements':{handyman_id},
+//       'type':db.sequelize.QueryTypes.SELECT
+//     });
+
+//     return results;
+//   } catch (error) {
+//     throw error;
+//   }
+// };
+
+// module.exports = {getSpecificHandymanDetailsQuery};
