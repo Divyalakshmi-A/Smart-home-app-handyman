@@ -48,14 +48,14 @@ const updateApproveStatus = async (handyman_id, type) => {
     });
 
     // If the handyman details is not found, throw an error
-    if (!handymanDetails) throw {'status':400, 'message':'Handyman not found'};
-    
+    if (!handymanDetails) throw {'status':400, 'message':`${type} not found`};
+
     // Ensure the status is 'Pending' before proceeding with approval
     if (handymanDetails[statusfield] !== 'Pending') throw {'status':400, 'message':'Approval is only allowed when the status is Pending.'};
    
     /**
      * Update the record by:
-     * - Setting the status to 'Approved'
+     * - Update the status to 'Approved'
      * - Adding the rejection comment
      */
     await entity.update(
@@ -94,7 +94,7 @@ const updateApproveStatus = async (handyman_id, type) => {
       default:
         throw {'status':400, 'message':'Invalid type template'};
       }
-
+      
       /**
         * Send approval email notification to the handyman based on the type of approval.
         * Uses an event emitter to trigger background email service with the appropriate template.
@@ -108,7 +108,7 @@ const updateApproveStatus = async (handyman_id, type) => {
       });
     }
        
-    return {'message':`${type} has been Approved  Successfully and notified the handyman.`};
+    return {'message':`${type} has been Approved Successfully and notified the handyman.`};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error while updating the Approve status', error);
