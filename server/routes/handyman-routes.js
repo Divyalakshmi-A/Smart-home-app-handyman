@@ -177,6 +177,16 @@ const handymanRoutes = (app) => {
   // Onboard handyman to stripe connect API
   app.post('/api/handyman/stripe/onboard', verifyApprovedHandyman, onboardHandymanToStripeAPI);
 
+  // Redirect handyman to mobile app after successful onboarding
+  app.get('/handyman/stripe/onboard/success', (req, res) => {
+    return res.send(`<html><script>window.location.href = '${process.env.STRIPE_ONBOARDING_SUCCESS_MOBILE_URL}';</script></html>`);
+  });
+
+  // Redirect handyman to mobile app after failed onboarding
+  app.get('/handyman/stripe/onboard/failed', (req, res) => {
+    return res.send(`<html><script>window.location.href = '${process.env.STRIPE_ONBOARDING_FAILURE_MOBILE_URL}';</script></html>`);
+  });
+
 };
 
 module.exports = {handymanRoutes};
