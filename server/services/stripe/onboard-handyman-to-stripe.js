@@ -11,7 +11,7 @@ const {getCreditCardDetailsByHandymanId} = require('../../utils/handyman/get-cre
  * - Generates a Stripe onboarding link and returns it.
  * 
  * @param {number} handymanId - Unique identifier of the handyman.
- * @param {number} emailId - Email ID of the handyman.
+ * @param {string} emailId - Email Id of the handyman.
  * @param {string} businessType - Business type of the handyman (Individual || Business)
  * @returns {Promise<{ stripe_account_id: string, stripe_onboarding_url: string }>} An object containing the Stripe account ID and onboarding URL.
  * @throws Will throw an error if onboarding fails at any step.

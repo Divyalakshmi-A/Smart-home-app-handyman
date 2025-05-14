@@ -8,8 +8,8 @@ const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
  * 
  * Stripe Connect accounts can be of type 'express', 'standard', or 'custom'.
  *
- * @param {String} emailId - Email of the handyman 
- * @param {String} businessType - The business type for the handyman.
+ * @param {string} emailId - Email Id of the handyman 
+ * @param {string} businessType - The business type for the handyman.
  *                                Accepted values: 'individual' (sole proprietors) or 'company' (registered businesses).
  * @returns {Promise<Object>} The newly created Stripe account object.
  */
