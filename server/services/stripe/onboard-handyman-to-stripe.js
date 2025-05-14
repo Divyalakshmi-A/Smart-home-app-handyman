@@ -23,7 +23,8 @@ const onboardHandymanToStripe = async (handymanId, emailId, businessType) => {
     // Get existing credit card details (if any) for the handyman
     const creditCardDetails = await getCreditCardDetailsByHandymanId(db, handymanId);
 
-    if (creditCardDetails?.stripe_onboarding_status === 'Enabled') throw {'status':400, 'message':'You have already completed stripe onboarding'};
+    if (creditCardDetails?.stripe_onboarding_status === 'Enabled' || creditCardDetails?.stripe_onboarding_status === 'Complete') 
+      throw {'status':400, 'message':'You have already completed stripe onboarding'};
 
     // Check if a Stripe account already exists
     let accountId = creditCardDetails?.stripe_account_id;
