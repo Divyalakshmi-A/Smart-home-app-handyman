@@ -184,6 +184,9 @@ const handymanRoutes = (app) => {
 
   // Redirect handyman to mobile app after failed onboarding
   app.get('/handyman/stripe/onboard/failed', (req, res) => {
+    // eslint-disable-next-line no-console
+    console.log(`<html><script>window.location.href = '${process.env.STRIPE_ONBOARDING_FAILURE_MOBILE_URL}';</script></html>`);
+    
     return res.send(`<html><script>window.location.href = '${process.env.STRIPE_ONBOARDING_FAILURE_MOBILE_URL}';</script></html>`);
   });
 
