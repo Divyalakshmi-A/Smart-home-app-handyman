@@ -8,28 +8,33 @@ const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
  * 
  * Stripe Connect accounts can be of type 'express', 'standard', or 'custom'.
  *
- * @param {String} businessType - The business type for the handyman.
+ * @param {string} emailId - Email Id of the handyman 
+ * @param {string} businessType - The business type for the handyman.
  *                                Accepted values: 'individual' (sole proprietors) or 'company' (registered businesses).
  * @returns {Promise<Object>} The newly created Stripe account object.
  */
-const createStripeAccount = async (businessType) => {
+const createStripeAccount = async (emailId, businessType) => {
   try {
 
     /**
      * - `type`:  Defaults to 'express' — simplifies onboarding with Stripe-hosted UI and dashboard access for the handyman
      * - `country`: Defaults to 'US' if not provided via environment variables
+     * - `email`: The handyman’s email address, used for onboarding communications.
      * - `business_type`: Required by Stripe; can be:
      *    - individual: For sole proprietors or freelancers
      *    - company: For registered businesses or LLCs
-     * - `capabilities.card_payments`: Requested to allow the handyman to accept card payments directly.
-     *   - This is required when using direct charges (the handyman is the merchant of record).
+     * - `capabilities`:
+     *   - `card_payments`: This is required when using direct charges (the handyman is the merchant of record).
+     *   - `transfers`: Required even with direct charges to allow fund movement from Stripe to the handyman.
      */
     const accountDetails =  await stripe.accounts.create({
       'type':process.env.STRIPE_ACCOUNT_TYPE || 'express',
       'country':process.env.STRIPE_ACCOUNT_COUNTRY || 'US',
+      'email':emailId,
       'business_type':businessType,
       'capabilities':{
-        'card_payments':{'requested':true}
+        'card_payments':{'requested':true},
+        'transfers':{'requested':true}
       }
     });
   

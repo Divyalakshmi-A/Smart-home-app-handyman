@@ -11,18 +11,20 @@ const {getCreditCardDetailsByHandymanId} = require('../../utils/handyman/get-cre
  * - Generates a Stripe onboarding link and returns it.
  * 
  * @param {number} handymanId - Unique identifier of the handyman.
+ * @param {string} emailId - Email Id of the handyman.
  * @param {string} businessType - Business type of the handyman (Individual || Business)
  * @returns {Promise<{ stripe_account_id: string, stripe_onboarding_url: string }>} An object containing the Stripe account ID and onboarding URL.
  * @throws Will throw an error if onboarding fails at any step.
  */
-const onboardHandymanToStripe = async (handymanId, businessType) => {
+const onboardHandymanToStripe = async (handymanId, emailId, businessType) => {
   try {
     const db = await dbmodel.initializeModels();
 
     // Get existing credit card details (if any) for the handyman
     const creditCardDetails = await getCreditCardDetailsByHandymanId(db, handymanId);
 
-    if (creditCardDetails?.stripe_onboarding_status === 'Complete') throw {'status':400, 'message':'You have already completed stripe onboarding'};
+    if (creditCardDetails?.stripe_onboarding_status === 'Enabled' || creditCardDetails?.stripe_onboarding_status === 'Complete') 
+      throw {'status':400, 'message':'You have already completed stripe onboarding'};
 
     // Check if a Stripe account already exists
     let accountId = creditCardDetails?.stripe_account_id;
@@ -32,7 +34,7 @@ const onboardHandymanToStripe = async (handymanId, businessType) => {
 
     // If no Stripe account exists, create a stripe account and save it to the DB
     if (!accountId) {
-      const account = await utils.createStripeAccount(stripeBusinessType);
+      const account = await utils.createStripeAccount(emailId, stripeBusinessType);
       accountId = account?.id;
 
       if (!accountId) throw new Error('Failed to create stripe connected account');
