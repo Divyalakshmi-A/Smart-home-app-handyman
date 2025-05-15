@@ -9,6 +9,7 @@ const utils = require('../../utils/admin/get-specific-handyman-details');
  */
 const getSpecificHandymanDetails = async (handyman_id) => {
   try {
+    // Fetch specific handyman details
     const handymanInfo = await utils.getSpecificHandymanDetailsQuery(handyman_id);
 
     // If handyman is not found throw error 
@@ -17,7 +18,7 @@ const getSpecificHandymanDetails = async (handyman_id) => {
     // Check if handyman status is 'Approved'
     const isApproved = handymanInfo.status === 'Approved';
 
-    const unapprovedHandymanDetails = {
+    const handymanDetails = {
       'handyman_id':handymanInfo.handyman_id,
       'first_name':handymanInfo.first_name,
       'last_name':handymanInfo.last_name,
@@ -32,7 +33,7 @@ const getSpecificHandymanDetails = async (handyman_id) => {
       'business_type':handymanInfo.business_type,
       'createdAt':handymanInfo.createdAt,
       'updatedAt':handymanInfo.updatedAt,
-      'addresses':handymanInfo.addresses || [],
+      'address':handymanInfo.addresses || [],
       'language_proficiencies':handymanInfo.languageproficiencies || [],
       'identity_details':handymanInfo.identitydetails || [],
       'service_Details':handymanInfo?.services
@@ -46,12 +47,12 @@ const getSpecificHandymanDetails = async (handyman_id) => {
       'review_comments':handymanInfo.reviewcomments || []
     };
 
-    // If status is Pending, return only unapproved handyman details
-    if (!isApproved) return {'handymanDetails':unapprovedHandymanDetails};
+    // If status is Pending, return only handyman details
+    if (!isApproved) return {'handymanDetails':handymanDetails};
 
-    // If status is Approved, return both unapproved and approved handyman details
+    // If status is Approved, return both handyman details and approved handyman details
     const approvedHandymanDetails = {
-      ...unapprovedHandymanDetails,
+      ...handymanDetails,
       'work_Hours':handymanInfo.workhours || [],
       'work_Preference':handymanInfo.workpreference || null,
       'certificate_Details':handymanInfo.certificates || [],

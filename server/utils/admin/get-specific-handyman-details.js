@@ -7,9 +7,7 @@ const {sequelize} = require('../../models/db-connection');
  * @async
  * @function getSpecificHandymanDetailsQuery
  * @param {number} handyman_id - Unique identifier of the handyman to retrieve.
- * @returns {Promise<Object|null>} A promise that resolves to an object containing detailed handyman info,
- * or `null` if no handyman is found.
- *
+ * @returns {Promise<Object|null>} A promise that resolves to an object containing detailed handyman info, or `null` if no handyman is found.
  * @throws {Error} If the database query fails or an unexpected error occurs.
  */
 const getSpecificHandymanDetailsQuery = async (handyman_id) => {
