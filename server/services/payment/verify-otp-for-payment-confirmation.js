@@ -81,6 +81,12 @@ const verifyOtpForPaymentConfirmation = async (invoice_id, enteredOtp, handyman_
       {'where':{invoice_id}}
     );
 
+    // Store the payment details.
+    await db.paymentDetails.create({
+      'invoice_id':invoice_id,
+      'payment_method':'cash'
+    });
+
     // Send push notification
     notification.notificationEmitter(invoiceDetails?.booking?.user_id, 'Payment confirmed', 'Your cash payment has been confirmed. Thank you for choosing our service.');      
 
