@@ -30,19 +30,20 @@ const deleteCreditCardDetails = async (handymanId) => {
     // Convert customer ID to string
     const customerId = String(creditCardDetails.customer_id);
 
-    // List cards (sources) for the customer to get card ID
-    const cards = await stripe.customers.listSources(customerId, {
-      'object':'card'
+    // List cards (sources) for the customer to get payment method ID
+    const paymentMethods = await stripe.paymentMethods.list({
+      'customer':customerId,
+      'type':'card'
     });
 
     // Throw error if credit card details not found
-    if (cards.data.length === 0) throw {'message':'Credit card details not found in stripe', 'status':400};
+    if (paymentMethods.data.length === 0) throw {'message':'Credit card details not found in stripe', 'status':400};
 
-    // Convert card ID to string
-    const cardId = String(cards.data[0].id);
+    // Convert payment method ID to string
+    const paymentMethodId = String(paymentMethods.data[0].id);
 
     // Delete credit card details from Stripe
-    const stripeDeletion = await stripe.customers.deleteSource(customerId, cardId);
+    const stripeDeletion = await stripe.paymentMethods.detach(paymentMethodId);
 
     // Throw error if credit card details not deleted in stripe
     if (!stripeDeletion) throw {'message':'Failed to delete credit card details from Stripe', 'status':400};
