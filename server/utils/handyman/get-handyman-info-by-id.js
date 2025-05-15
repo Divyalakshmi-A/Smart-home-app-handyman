@@ -182,7 +182,10 @@ const getApprovedHandymanDetails = async (handyman_id) => {
         -- CreditCard Details
         (
           SELECT jsonb_agg(
-            jsonb_build_object('is_available', ccd.is_available)
+            jsonb_build_object(
+            'is_available', ccd.is_available,
+            'stripe_onboarding_status',ccd.stripe_onboarding_status
+            )
           )
           FROM credit_card_details ccd
           WHERE ccd.handyman_id = hi.handyman_id
