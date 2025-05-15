@@ -22,9 +22,7 @@ const {createOrUpdateAvailabilityAPIDocs} = require('../handyman/docs/create-or-
 const {createOrUpdateInsuranceAPIDocs} = require('./docs/create-or-update-insurance-api-docs');
 const {upsertCertificateDetailsAPIDocs} = require('./docs/upsert-certificate-details-api-docs');
 const {getSpecificBookingDetailsAPIDocs} = require('../handyman/docs/get-specific-booking-details-api-docs');
-const {getSpaceDocumentsAPIDocs} = require('../handyman/docs/get-space-documents-api-docs');  
-const {creditCardAPIDocs} = require('./docs/credit-card-api-docs');
-const {createSetupIntentsAPIDocs} = require('./docs/create-setup-intents-api-docs');
+const {getSpaceDocumentsAPIDocs} = require('../handyman/docs/get-space-documents-api-docs'); 
 const {getDashboardDetailsAPIDocs} = require('./docs/get-dashboard-details-api-docs');
 const {createInvoiceDetailsAPIDocs}=require('./docs/create-invoice-details-api-docs');
 const {createPriceQuoteAPIDocs}=require('./docs/create-price-quote-api-docs');
@@ -66,8 +64,6 @@ const handymanAPIPaths = {
   '/handyman/certificate':upsertCertificateDetailsAPIDocs,
   '/handyman/bookings/{booking_id}':getSpecificBookingDetailsAPIDocs,
   '/handyman/documents':getSpaceDocumentsAPIDocs,
-  '/handyman/stripe/credit-card':creditCardAPIDocs,
-  '/handyman/stripe/setup-intents':createSetupIntentsAPIDocs,
   '/handyman/invoice/{booking_id}':createInvoiceDetailsAPIDocs,
   '/handyman/quote/{quote_id}':createPriceQuoteAPIDocs,
   '/handyman/dashboard':getDashboardDetailsAPIDocs,

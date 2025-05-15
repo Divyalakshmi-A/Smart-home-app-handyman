@@ -49,7 +49,7 @@ const debitLeadCharge = async (handyman_id, booking_id, db, transaction) => {
     });
     
     // If no card is found, throw an error. Only handyman who added their credit card details can able to accept a booking
-    if (!creditCardDetails) throw {'status':400, 'message':'To accept a booking, your credit card must be added to your profile'};
+    if (!creditCardDetails || !creditCardDetails?.is_available) throw {'status':400, 'message':'To accept a booking, your credit card must be added to your profile'};
 
     // Retrieve the lead charge value from admin settings
     const leadChargeSetting = await db.adminSettings.findOne({

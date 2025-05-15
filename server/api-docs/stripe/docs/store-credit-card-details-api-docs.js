@@ -4,7 +4,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
  * Store credit card API swagger document
  */
 const storeCreditCardAPIDocs = {
-  'tags':['Handyman'],
+  'tags':['Stripe'],
   'summary':'Store handyman credit card details',
   'description':'Give Stripe token for credit card',
   'produces':['application/json'],
