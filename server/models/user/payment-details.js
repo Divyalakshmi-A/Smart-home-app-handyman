@@ -1,4 +1,3 @@
-
 /**
  * Defines the PaymentDetails model using Sequelize.
  * @param {object} sequelize - The Sequelize instance.
@@ -22,7 +21,7 @@ const paymentDetailsModel = (sequelize, DataTypes) => {
       'allowNull':true
     },
     'payment_method':{
-      'type':DataTypes.ENUM('in_app', 'cash'),
+      'type':DataTypes.ENUM('IN_HAND', 'IN_APP'),
       'allowNull':false
     }
   }, {
