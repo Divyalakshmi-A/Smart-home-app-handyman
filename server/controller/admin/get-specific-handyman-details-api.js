@@ -30,20 +30,11 @@ const getSpecificHandymanDetailsAPI = async (req, res) => {
     // Get the handyman ID from the params
     const {handyman_id} = req.params;
 
-    // Define default options 
-    const options = {
-      'includeReviews':true,        
-      'includeCreditCard':true,              
-      'includeCertificates':true,  
-      'includePortfolio':true,     
-      'includeInsurance':true      
-    };
-
     // Ajv validation to prevent XSS attack and spam
     ajvMethod.ajvValidation(req.params, paramsJSONSchema);
 
     // Passing the handyman ID and options to the service function
-    const response = await handyman.getSpecificHandymanDetails(handyman_id, options);
+    const response = await handyman.getSpecificHandymanDetails(handyman_id);
     
     // Return the response as JSON
     return res.status(200).json({...response});
