@@ -22,7 +22,7 @@ const getStateCode = (stateName) => {
 
 /**
  * Formatting the handyman info
- * @param {number} handymanDetails - handymanDetails contains details about the handyman.
+ * @param {Array<object>} handymanDetails - handymanDetails contains details about the handyman.
  * @returns {object} - A structured object containing detailed handyman information.
  */
 const formattedHandymanInfo = (handymanDetails) => {

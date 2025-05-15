@@ -6,7 +6,7 @@ const handyman = require('../../utils/handyman/format-handyman-info');
  * @param {number} handyman_id - The unique ID of the handyman.
  * @returns {object} - A structured object containing detailed handyman information.
  */
-const getHandymanInfoByApprovedStatus = async (handyman_id) => {
+const getApprovedHandymanDetails = async (handyman_id) => {
   try {  
     // Initialize db models.
     const db = await model.initializeModels();
@@ -268,6 +268,7 @@ const getHandymanInfoByApprovedStatus = async (handyman_id) => {
     );
 
     const handymanInfo = handyman.formattedHandymanInfo(handymanDetails);
+
     return {'handyman_info':handymanInfo};
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -281,7 +282,7 @@ const getHandymanInfoByApprovedStatus = async (handyman_id) => {
  * @param {number} handyman_id - The unique ID of the handyman.
  * @returns {object} - A structured object containing detailed handyman information.
  */
-const getHandymanInfoByPendingStatus = async (handyman_id) => {
+const getHandymanDetails = async (handyman_id) => {
   try {  
     // Initialize db models.
     const db = await model.initializeModels();
@@ -437,6 +438,7 @@ const getHandymanInfoByPendingStatus = async (handyman_id) => {
     );
 
     const handymanInfo = handyman.formattedHandymanInfo(handymanDetails);
+
     return {'handyman_info':handymanInfo};
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -445,4 +447,4 @@ const getHandymanInfoByPendingStatus = async (handyman_id) => {
   }
 };
 
-module.exports = {getHandymanInfoByApprovedStatus, getHandymanInfoByPendingStatus};
+module.exports = {getApprovedHandymanDetails, getHandymanDetails};
