@@ -19,6 +19,11 @@ const serviceCategoryModel = (sequelize, DataTypes) => {
     'file_path':{
       'type':DataTypes.STRING, 
       'allowNull':true
+    },
+    'status':{
+      'type':DataTypes.ENUM('Active', 'Inactive'),
+      'defaultValue':'Inactive',
+      'allowNull':false
     }
   }, {
     'tableName':'service_category', 'timestamps':true
