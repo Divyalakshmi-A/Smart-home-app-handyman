@@ -121,7 +121,7 @@ const getAllCertificateDetails = async (query) => {
     }
 
     // Include relationships with handyman and optionally review comments
-    const include = [
+    const include= [
       {
         'model':db.handymanInfo,
         'as':'handyman',
@@ -139,7 +139,7 @@ const getAllCertificateDetails = async (query) => {
       }
     ];
 
-    // Execute final query
+    // Fetch certificate records with filters
     const certificates = await db.handymanCertificate.findAll({
       'where':whereClause,
       ...(attributes && {attributes}),
@@ -154,10 +154,10 @@ const getAllCertificateDetails = async (query) => {
       const handymanDetails = certificates
         .map((certificate) => certificate.handyman)
         .filter((handyman) => handyman !== null);
-      return {'Handyman details':handymanDetails.length > 0 ? handymanDetails : null};
+      return {'Handyman details':handymanDetails};
     }
 
-    return {'Certificate details':certificates.length > 0 ? certificates : null};
+    return {'Certificate details':certificates};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error);
