@@ -30,19 +30,24 @@ const deleteCreditCardDetails = async (handymanId) => {
     // Convert customer ID to string
     const customerId = String(creditCardDetails.customer_id);
 
-    // List cards (sources) for the customer to get payment method ID
+    // Fetch payment method ID from Stripe by customer ID
     const paymentMethods = await stripe.paymentMethods.list({
       'customer':customerId,
       'type':'card'
     });
 
-    // Throw error if credit card details not found
+    // Throw error if payment method with type card not found
     if (paymentMethods.data.length === 0) throw {'message':'Credit card details not found in stripe', 'status':400};
 
-    // Convert payment method ID to string
+    /**
+     * Convert payment method ID to string
+     * Sometimes payment method ID is returned as an object or any other data type
+     * Hence converting it to string to avoid errors
+     * For deletion the payment method ID should be a string
+     */
     const paymentMethodId = String(paymentMethods.data[0].id);
 
-    // Delete credit card details from Stripe
+    // Delete payment method from Stripe
     const stripeDeletion = await stripe.paymentMethods.detach(paymentMethodId);
 
     // Throw error if credit card details not deleted in stripe
