@@ -84,12 +84,10 @@ const verifyOtpForPaymentConfirmation = async (invoice_id, enteredOtp, handyman_
     if (updateInvoiceDetails === 0) throw {'status':400, 'message':'Please try again...something went wrong.'};
 
     // Store the payment details.
-    const storePaymentDetails = await db.paymentDetails.create({
+    await db.paymentDetails.create({
       'invoice_id':invoice_id,
       'payment_method':'IN_HAND'
     }, {transaction});
-
-    if (!storePaymentDetails) throw {'status':400, 'message':'Please try again...something went wrong.'};
 
     // Send push notification
     notification.notificationEmitter(invoiceDetails?.booking?.user_id, 'Payment confirmed', 'Your cash payment has been confirmed. Thank you for choosing our service.');      
@@ -117,7 +115,10 @@ const verifyOtpForPaymentConfirmation = async (invoice_id, enteredOtp, handyman_
     await transaction.rollback();
     // eslint-disable-next-line no-console
     console.error('Error while verifying OTP:', error);
-    throw error;
+
+    if (error?.status && error?.message) throw error;
+
+    throw new Error('Please try again...something went wrong.');
   }
 };
 
