@@ -37,15 +37,16 @@ const deleteCreditCardDetails = async (handymanId) => {
     });
 
     // Throw error if payment method with type card not found
-    if (paymentMethods.data.length === 0) throw {'message':'Credit card details not found in stripe', 'status':400};
-
+    if (!paymentMethods.data || paymentMethods.data.length === 0) {
+      throw {'message':'Credit card details not found in Stripe', 'status':400};
+    }
     /**
      * Convert payment method ID to string
      * Sometimes payment method ID is returned as an object or any other data type
      * Hence converting it to string to avoid errors
      * For deletion the payment method ID should be a string
      */
-    const paymentMethodId = String(paymentMethods.data[0].id);
+    const paymentMethodId = String(paymentMethods.data[0]?.id);
 
     // Delete payment method from Stripe
     const stripeDeletion = await stripe.paymentMethods.detach(paymentMethodId);
@@ -57,7 +58,7 @@ const deleteCreditCardDetails = async (handymanId) => {
     const updatedCreditCardDetails = await db.creditCardDetails.update({
       'is_available':false
     }, {
-      'where':{'handyman_id':handymanId}
+      'where':{'handyman_id':handymanId, 'customer_id':creditCardDetails.customer_id}
     });
 
     // Throw error if credit card details not updated in db
