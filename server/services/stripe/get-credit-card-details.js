@@ -29,7 +29,8 @@ const getCreditCardDetails = async (handymanId) => {
      * ListSources method returns the credit card details
      * By using customer id
      */
-    const cards = await stripe.customers.listSources(creditCardDetails.customer_id, {'object':'card'});
+    const customerId = String(creditCardDetails.customer_id);
+    const cards = await stripe.customers.listSources(customerId, {'object':'card', 'limit':1});
 
     // Return the credit card details
     return {'creditCardDetails':cards.data.length > 0 ? cards.data : null};
