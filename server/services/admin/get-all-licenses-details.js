@@ -2,204 +2,165 @@ const {Op} = require('sequelize');
 
 const dbModel = require('../../models/db-connection');
 
-const getAllLicensesDetails = async (handyman_id, filterquery, selectquery, limit, top, sort, status) => {
+const getAllLicensesDetails = async (handyman_id, filterquery, selectquery, limit, sort, status) => {
   try {
-    // Initialize models
+    // Initializing model
     const db = await dbModel.initializeModels();
 
-    // If limit and top is provided then throw error
-    if (limit && top) throw {'message':'This filtering is not supported', 'status':400};
-
-    // Object to hold where conditions
+    // Initializing variables
     let whereClause = {};
-
-    // Sort default
-    let order = [['handyman_id', 'ASC']];
-
-    // Pagination values
-    let topValue = null;
-    let offsetValue = 0;
-
-    // Select fields
     let attributes = undefined;
+    let handymanAttributes = undefined;
+    let order = [['createdAt', 'ASC']];
+    let offsetValue = 0;
+    let topValue = 1;
 
-    // Status
-    let reviewed_status;
-
-    // Enum value for status
-    const validStatus = ['Pending', 'Approved', 'Rejected'];
-
-    // Valid sort elements
-    const validSortElement = [
-      'handyman_id', 'created_at', 'updated_at'
-    ];
-
-    //  only approved handyman status can be fetched
-    whereClause['status'] = 'Approved';
-
-    /**
-     * Valid status
-     * Check if the given status include in validStatus array
-     * Else throw error
-     */
-    if (status){
-      if (validStatus.includes(status)){
-        reviewed_status = status;
-      } else {
-        const invalidValueError = new Error('Invalid status.');
-        invalidValueError.status = 400;
-        invalidValueError.name = 'GetHandymanInfoServiceError';
-        throw invalidValueError;
-      }
-    }
-
-    // Valid selectable elements
+    // Initializing constants for validation
+    const validStatus = ['Pending', 'Reviewed', 'Approved', 'Rejected'];
+    const validSortElement = ['license_id', 'createdAt', 'updatedAt'];
     const validSelectableElement = ['email_id', 'first_name', 'last_name', 'business_name'];
 
-    // Handyman ID filter
-    if (handyman_id) whereClause.handyman_id = handyman_id;
+    /**
+     * Status filter
+     * Valid status: Pending, Reviewed, Approved, Rejected
+     */
+    if (status) {
+      if (!validStatus.includes(status)) {
+        const err = new Error('Invalid status.');
+        err.status = 400;
+        err.name = 'GetAllLicensesDetailsError';
+        throw err;
+      } 
+      whereClause.reviewed_status = status;
+    }
 
     /**
-     * Parse filterquery (expects a JSON string of fields to filter by)
-     * Check if the given filterquery is numeric or not
-     * If numeric then filter by handyman_id
-     * Else filter by email_id, first_name, last_name, business_name
+     * Search the handyman
+     * Valid search: email_id, first_name, last_name, business_name
+     * Append search to whereClause
      */
     if (filterquery) {
-      
       const isNumeric = !isNaN(filterquery);
-    
       whereClause[Op.or] = [];
-    
+
       if (isNumeric) {
-        whereClause[Op.or].push({
-          'handyman_id':filterquery
-        });
+        whereClause[Op.or].push({'handyman_id':filterquery});
       } else {
         whereClause[Op.or].push(
-          {'email_id':{[Op.like]:`%${filterquery}%`}},
-          {'first_name':{[Op.like]:`%${filterquery}%`}},
-          {'last_name':{[Op.like]:`%${filterquery}%`}},
-          {'business_name':{[Op.like]:`%${filterquery}%`}}
+          {'$handyman.email_id$':{[Op.like]:`%${filterquery}%`}},
+          {'$handyman.first_name$':{[Op.like]:`%${filterquery}%`}},
+          {'$handyman.last_name$':{[Op.like]:`%${filterquery}%`}},
+          {'$handyman.business_name$':{[Op.like]:`%${filterquery}%`}}
         );
       }
     }
-    
+
     /**
-     * Parse selectquery (expects a JSON string of fields to select)
-     * Check if the given selectquery is valid or not
-     * Else throw error
+     * Select the handyman
+     * Valid select: email_id, first_name, last_name, business_name
+     * Throw error if invalid input is provided
      */
     if (selectquery) {
       const parsedSelect = JSON.parse(selectquery);
-      parsedSelect.map((element) => {
-        if (!validSelectableElement.includes(element)) {
-          const invalidValueError = new Error('Invalid element (search).');
-          invalidValueError.status = 400;
-          invalidValueError.name = 'GetHandymanInfoServiceError';
-          throw invalidValueError;
+      parsedSelect.forEach((field) => {
+        if (!validSelectableElement.includes(field)) {
+          const err = new Error('Invalid select field.');
+          err.status = 400;
+          err.name = 'GetAllLicensesDetailsError';
+          throw err;
         }
       });
-      attributes = parsedSelect;
+      handymanAttributes = parsedSelect;
     }
 
     /**
-     * Parse limit (expects a JSON string of offset and top values)
-     * Check if the given limit is valid or not
-     * Else throw error
-     */
-    if (limit) {
-      const parsedLimit = JSON.parse(limit);
-      const parsedOffSetValue = Number(parsedLimit[0]);
-      const parsedLimitValue = Number(parsedLimit[1]);
-      if (isNaN(parsedOffSetValue) || isNaN(parsedLimitValue)) {
-        const invalidValueError = new Error('limit[0] || limit[1] must be number.');
-        invalidValueError.status = 400;
-        invalidValueError.name = 'GetHandymanInfoServiceError';
-        throw invalidValueError;
-      }
-      offsetValue = parsedOffSetValue;
-      topValue = parsedLimitValue;
-    }
-
-    /**
-     * Parse top (expects a number)
-     * Check if the given top is valid or not
-     * Else throw error
-     */
-    if (top) {
-      const parsedTop = Number(top);
-      if (isNaN(parsedTop)){
-        const invalidValueError = new Error('Top values must be in number.');
-        invalidValueError.status = 400;
-        invalidValueError.name = 'GetHandymanInfoServiceError';
-        throw invalidValueError;
-      }
-      topValue = parsedTop;
-    }
-
-    /**
-     * Parse sort (expects a JSON string of fields to sort by)
-     * Check if the given sort is valid or not
-     * Else throw error
+     * Sort the handyman
+     * Valid sort: license_id, createdAt, updatedAt
+     * Default sort: createdAt in ASC
+     * Throw error if invalid input is provided
      */
     if (sort) {
       const parsedSort = JSON.parse(sort);
-      parsedSort.map((value) => {
-        if (
-          !value[0]
-          || !validSortElement.includes(value[0])
-          || !value[1]
-        ) {
-          const invalidValueError = new Error('Invalid element (sort).');
-          invalidValueError.status = 400;
-          invalidValueError.name = 'GetHandymanInfoServiceError';
-          throw invalidValueError;
+      parsedSort.forEach((field) => {
+        if (!field[0] || !validSortElement.includes(field[0]) || !field[1]) {
+          const err = new Error('Invalid sort field.');
+          err.status = 400;
+          err.name = 'GetAllLicensesDetailsError';
+          throw err;
         }
       });
-      order = parsedSort.map((value) => {
-        return [
-          value[0],
-          value[1]
-        ];
-      });
+      order = parsedSort.map(([key, direction]) => [key, direction]);
     }
 
     /**
-     * Includes licenses and review comments
-     * If status is true then include only reviewed licenses
-     * Else include all licenses  
-     * Select query is not empty the exclude all other attributes
+     * Pagination of the handyman
+     * Throw error if invalid input is provided
      */
-    let include = [
+    if (limit) {
+      const [offset, limitValue] = JSON.parse(limit).map(Number);
+      if (isNaN(offset) || isNaN(limitValue)) {
+        const err = new Error('Limit values must be numbers.');
+        err.status = 400;
+        err.name = 'GetAllLicensesDetailsError';
+        throw err;
+      }
+      offsetValue = offset;
+      topValue = limitValue;
+    }
+
+    /**
+     * Include the handyman and review comments
+     * If selectquery is not provided, include review comments
+     * If selectquery is provided, do not include review comments
+     */
+    const include = [
       {
-        'model':db.handymanLicense,
-        'as':'licenses',
-        'required':false,
-        'where':status
-          ? {'reviewed_status':reviewed_status}
-          : null,
-        'attributes':selectquery ? [] : {'exclude':['handyman_id']}
-      },
-      {
-        'model':db.reviewComments,
-        'as':'reviewComments',
-        'required':false,
-        'attributes':selectquery ? [] : {'exclude':['handyman_id']}
+        'model':db.handymanInfo,
+        'as':'handyman',
+        'required':true,
+        'where':{'status':'Approved', ...(handyman_id && {handyman_id})},
+        'attributes':handymanAttributes,
+        'include':selectquery
+          ? []
+          : [
+            {
+              'model':db.reviewComments,
+              'as':'reviewComments',
+              'required':false,
+              'attributes':['review_id', 'comment', 'type', 'resubmitted_at', 'createdAt', 'updatedAt']
+            }
+          ]
       }
     ];
 
-    // Fetch license details
-    const licenses = await db.handymanInfo.findAll({
+    /**
+     * Retrieves all license details from the database.
+     * Returns license details with various query options like filter, select, sort, top, limit, and status.
+     */
+    const licenses = await db.handymanLicense.findAll({
       'where':whereClause,
-      ...(attributes && {attributes}),      
-      'order':order,
-      'limit':topValue,
+      ...(attributes && {attributes}),
+      order,
       'offset':offsetValue,
-      'include':include
+      'limit':topValue,
+      include
     });
 
-    return {'License details':licenses && licenses.length > 0 ? licenses : null};
+    /**
+     * If selectquery is provided, return only the handyman details provided in selectquery
+     * Else, return all license details
+     */
+    if (selectquery) {
+      const handymanDetails = licenses
+        .map((license) => license.handyman)
+        .filter((handyman) => handyman !== null && handyman !== undefined);
+    
+      return {
+        'Handyman details':handymanDetails.length > 0 ? handymanDetails : null
+      };
+    }
+    
+    return {'License details':licenses.length > 0 ? licenses : null};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error retrieving license details', error);

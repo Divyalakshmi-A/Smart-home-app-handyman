@@ -54,15 +54,6 @@ const getAllLicensesDetailsAPIDocs = {
         }
       },
       {
-        'name':'top',
-        'in':'query',
-        'description':'Maximum number of records to return',
-        'schema':{
-          'type':'string',
-          'example':'50'
-        }
-      },
-      {
         'name':'sort',
         'in':'query',
         'description':'Sort the results by field and direction',
@@ -77,7 +68,7 @@ const getAllLicensesDetailsAPIDocs = {
         'description':'Filter licenses by reviewed status (Pending, Approved, Rejected)',
         'schema':{
           'type':'string',
-          'enum':['Pending', 'Approved', 'Rejected'],
+          'enum':['Pending', 'Approved', 'Reviewed', 'Rejected'],
           'example':'Approved'
         }
       }
@@ -137,7 +128,7 @@ const getAllLicensesDetailsAPIDocs = {
               'properties':{
                 'error':{
                   'type':'string',
-                  'example':'This filtering is not supported. || Invalid status. || Invalid element (search). || limit[0] || limit[1] must be number. || Top values must be in number. || Invalid element (sort).'
+                  'example':'Invalid status. || Invalid select field. || Limit values must be numbers. || Invalid sort field.'
                 }
               }
             }

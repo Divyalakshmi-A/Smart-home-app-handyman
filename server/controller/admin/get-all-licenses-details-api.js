@@ -18,14 +18,7 @@ const properties = {
     'title':'Select Query',
     'type':'string',
     'examples':[['email_id', 'first_name', 'last_name', 'business_name'].toString()],
-    'pattern':'^\\["[a-zA-Z0-9_]+"(,"[a-zA-Z0-9_]+")*\\]$'
-  },
-  'top':{
-    '$id':'#root/top',
-    'title':'top',
-    'type':'string',
-    'examples':[100],
-    'pattern':'^[0-9]+$'
+    'pattern':'^\\["[a-zA-Z_]+"(,"[a-zA-Z_]+")*\\]$'
   },
   'limit':{
     '$id':'#root/limit',
@@ -39,14 +32,14 @@ const properties = {
     'title':'sort',
     'type':'string',
     'examples':[['email_id', 'ASC'].toString()],
-    'pattern':'^\\[\\["[a-zA-Z0-9_]+","(ASC|DESC)"\\](,\\["[a-zA-Z0-9_]+","(ASC|DESC)"\\])*\\]$'
+    'pattern':'^\\[\\["[a-zA-Z_]+","(ASC|DESC)"\\](,\\["[a-zA-Z_]+","(ASC|DESC)"\\])*\\]$'
   },
   'status':{
     '$id':'#root/status',
     'title':'status',
     'type':'string',
-    'examples':['Pending', 'Approved', 'Rejected'],
-    'pattern':'^[a-zA-Z0-9_]+$'
+    'examples':['Pending', 'Approved', 'Rejected', 'Reviewed'],
+    'pattern':'^[a-zA-Z_]+$'
   }
 };
 
@@ -67,13 +60,13 @@ const getAllLicensesDetailsAPI = async(req, res) => {
   try {
 
     // Get the handyman id, filterquery, selectquery, limit and sort from the query
-    const {handyman_id, filterquery, selectquery, limit, top, sort, status} = req.query;
+    const {handyman_id, filterquery, selectquery, limit, sort, status} = req.query;
 
     // Validate the input body against the defined schema
     ajvMethod.ajvValidation(req.query, queryDataJSONSchema);
 
     // Pass the handyman id, filterquery, selectquery, limit and sort to the getAllLicenseDetails function
-    const response = await admin.getAllLicensesDetails(handyman_id, filterquery, selectquery, limit, top, sort, status);
+    const response = await admin.getAllLicensesDetails(handyman_id, filterquery, selectquery, limit, sort, status);
 
     return res.status(200).json({...response});
   } catch (err) {
