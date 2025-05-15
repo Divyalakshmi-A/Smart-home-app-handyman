@@ -68,7 +68,7 @@ const updateApproveStatusAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Approval is only allowed when the status is Pending || Handyman not found.'
+              'example':'Profile not found || Certificate not found || License not found || Approval is only allowed when the status is Pending.' 
             }
           }
         }

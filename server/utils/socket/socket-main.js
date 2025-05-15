@@ -72,8 +72,8 @@ const socket = async (io) => {
         if (statusCount > 0) io.to(roomName).emit('isLastMessageStatus', true);
 
         // Pass socket, io and number of unique participant count instead of raw socket count
-        chatWithUser(socket, io, type, roomTypesMap);
-        chatWithHandyman(socket, io, type, roomTypesMap);
+        chatWithUser(socket, io, type, roomTypesMap, chat_id);
+        chatWithHandyman(socket, io, type, roomTypesMap, chat_id);
 
       } catch (error) {
         // eslint-disable-next-line no-console

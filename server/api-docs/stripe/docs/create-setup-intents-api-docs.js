@@ -5,7 +5,7 @@ const {internalServerResponse} = require('../../common-responses');
  */
 const createSetupIntentsAPIDocs  = {
   'post':{
-    'tags':['Handyman'],
+    'tags':['Stripe'],
     'summary':'Create Setup Intents',
     'description':'API to create a stripe setup intent to securely save a payment method for future use.',
     'produces':['application/json'],

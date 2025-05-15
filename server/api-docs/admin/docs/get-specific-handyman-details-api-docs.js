@@ -74,9 +74,20 @@ const getSpecificHandymanDetailsAPIDocs = {
                   }
                 },
                 'identity_Details':{
-                  'type':'object',
-                  'properties':HandymanIdentityProps
-                },
+                  'type':'array',
+                  'items':{
+                    'type':'object',
+                    'properties':{
+                      ...HandymanIdentityProps,
+                      'identity_type':{
+                        'type':'object',
+                        'properties':{
+                          'identity_type':{'type':'string', 'example':'passport'}
+                        }
+                      }
+                    }
+                  }
+                },                
                 'service_Details':{
                   'type':'array',
                   'items':{
