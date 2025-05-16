@@ -7,6 +7,10 @@ const {createMessage} = require('./create-message');
  * Initializes WebSocket events for user-handyman chat communication
  * @param {Object} io - Socket.io instance 
  * @param {Object} socket - Socket instance
+ * @param {String} type - Type of the participant (handyman or user)
+ * @param {Map} roomTypesMap - Map to track participants across sockets per chat
+ * @param {String} chat_id - Unique ID for the chat 
+ * @param {String} handyman_id - Unique ID for the handyman
  */
 const chatWithUser = async(socket, io, type, roomTypesMap, chat_id, handyman_id) => {
   // Initialize number of clients
