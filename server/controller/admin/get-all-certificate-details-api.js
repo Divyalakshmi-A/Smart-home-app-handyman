@@ -2,13 +2,6 @@ const ajvMethod = require('../../services/common/ajv-validation');
 const admin = require('../../services/admin/get-all-certificate-details');
 
 const properties = {
-  'top':{
-    '$id':'#root/top',
-    'title':'top',
-    'type':'string',
-    'examples':[100],
-    'pattern':'^[0-9]+$'
-  },
   'limit':{
     '$id':'#root/limit',
     'title':'limit',
@@ -44,8 +37,8 @@ const properties = {
     '$id':'#root/status',
     'title':'status',
     'type':'string',
-    'examples':[['Pending', 'Approved', 'Rejected', 'Reviewed'].toString()],
-    'pattern':'^\\["[a-zA-Z0-9_]+"(,"[a-zA-Z0-9_]+")*\\]$'
+    'examples':['Pending', 'Approved', 'Rejected', 'Reviewed'],
+    'pattern':'^[a-zA-Z_]+$'
   }
 };
 

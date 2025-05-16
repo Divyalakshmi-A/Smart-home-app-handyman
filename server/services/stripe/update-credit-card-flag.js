@@ -18,8 +18,8 @@ const updateCreditCardFlag = async (handyman_id) => {
     // Throw error if credit card details already available
     if (handyman.is_available === true) throw {'message':'Credit card details already available', 'status':400};
 
-    // Update the credit card availability
-    const updateCreditCard = await db.creditCardDetails.update({'is_available':true}, {'where':{handyman_id}});
+    // Update the credit card availability 
+    const updateCreditCard = await db.creditCardDetails.update({'is_available':true}, {'where':{handyman_id}, 'validate':false});
 
     // Throw error if credit card details not updated
     if (!updateCreditCard) throw {'message':'Failed to update credit card details', 'status':400};
