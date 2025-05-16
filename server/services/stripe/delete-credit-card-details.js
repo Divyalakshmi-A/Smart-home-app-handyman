@@ -9,12 +9,16 @@ const utils = require('../../utils/handyman/get-credit-card-details-by-handyman-
  * @returns {Object} returns a success message indicating the deletion was successful.
  */
 const deleteCreditCardDetails = async (handymanId) => {
+  let transaction;
   try {
     // Initialize Stripe
     const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 
     // Initialize database models
     const db = await dbmodel.initializeModels();
+
+    // Initialize transaction
+    transaction = await db.sequelize.transaction();
 
     // Fetch fetch credit card details from the database
     const creditCardDetails = await utils.getCreditCardDetailsByHandymanId(db, handymanId);
@@ -27,6 +31,14 @@ const deleteCreditCardDetails = async (handymanId) => {
 
     // Convert customer ID to string
     const customerId = String(creditCardDetails.customer_id);
+
+    // Update is_available to false
+    const updatedCreditCardDetails = await creditCardDetails.update({
+      'is_available':false
+    }, {'transaction':transaction});
+    
+    // Throw error if credit card details not updated in db
+    if (!updatedCreditCardDetails) throw {'message':'Failed to update credit card details in database', 'status':400};
 
     // Fetch payment method ID from Stripe by customer ID
     const paymentMethods = await stripe.paymentMethods.list({
@@ -52,16 +64,12 @@ const deleteCreditCardDetails = async (handymanId) => {
     // Throw error if credit card details not deleted in stripe
     if (!stripeDeletion) throw {'message':'Failed to delete credit card details from Stripe', 'status':400};
 
-    // Update is_available to false
-    const updatedCreditCardDetails = await creditCardDetails.update({
-      'is_available':false
-    });
-
-    // Throw error if credit card details not updated in db
-    if (!updatedCreditCardDetails) throw {'message':'Failed to update credit card details in database', 'status':400};
+    // Commit transaction
+    await transaction.commit();
 
     return {'message':'Credit card details deleted successfully'};
   } catch (error) {
+    if (transaction) await transaction.rollback();
     // eslint-disable-next-line no-console
     console.log('Error deleting credit card details: ', error);
     throw error;
