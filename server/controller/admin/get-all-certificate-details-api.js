@@ -37,6 +37,7 @@ const properties = {
     '$id':'#root/status',
     'title':'status',
     'type':'string',
+    'enum':['Pending', 'Approved', 'Rejected', 'Reviewed'],
     'examples':['Pending', 'Approved', 'Rejected', 'Reviewed'],
     'pattern':'^[a-zA-Z_]+$'
   }

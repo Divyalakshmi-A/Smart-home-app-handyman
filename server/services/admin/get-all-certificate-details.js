@@ -48,20 +48,11 @@ const getAllCertificateDetails = async (query) => {
       'updatedAt'
     ];
 
-    const validStatus = ['Pending', 'Approved', 'Rejected', 'Reviewed'];
     const validSortElement = ['certificate_id', 'createdAt', 'updatedAt', 'handyman_id'];
     const validSelectableElement = ['email_id', 'first_name', 'last_name', 'business_name', 'handyman_id', 'type'];
 
     // Filter: Reviewed status (e.g., Approved)
-    if (query?.status) {
-      if (!validStatus.includes(query?.status)) {
-        const err = new Error('Invalid status.');
-        err.status = 400;
-        err.name = 'GetAllCertificateDetailsError';
-        throw err;
-      }
-      whereClause.reviewed_status = query?.status;
-    }
+    if (query?.status) whereClause.reviewed_status = query?.status;
 
     // Search filter for handyman fields or handyman_id
     if (query?.search) {
