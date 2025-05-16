@@ -15,10 +15,9 @@ const deleteCreditCardDetails = async (handymanId) => {
     // Initialize database models
     const db = await dbmodel.initializeModels();
 
-    // Fetch customer ID, and is_available from DB
+    // Fetch fetch credit card details from the database
     const creditCardDetails = await db.creditCardDetails.findOne({
-      'where':{'handyman_id':handymanId},
-      'attributes':['customer_id', 'is_available']
+      'where':{'handyman_id':handymanId}
     });
 
     // Throw error if credit card details not found
@@ -33,7 +32,8 @@ const deleteCreditCardDetails = async (handymanId) => {
     // Fetch payment method ID from Stripe by customer ID
     const paymentMethods = await stripe.paymentMethods.list({
       'customer':customerId,
-      'type':'card'
+      'type':'card',
+      'limit':1
     });
 
     // Throw error if payment method with type card not found
@@ -55,10 +55,8 @@ const deleteCreditCardDetails = async (handymanId) => {
     if (!stripeDeletion) throw {'message':'Failed to delete credit card details from Stripe', 'status':400};
 
     // Update is_available to false
-    const updatedCreditCardDetails = await db.creditCardDetails.update({
+    const updatedCreditCardDetails = await creditCardDetails.update({
       'is_available':false
-    }, {
-      'where':{'handyman_id':handymanId, 'customer_id':creditCardDetails.customer_id}
     });
 
     // Throw error if credit card details not updated in db
