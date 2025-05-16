@@ -7,7 +7,10 @@ const {updateOnboardingStatusWebhookAPI} = require('../controller/stripe/update-
  * @param {import('body-parser').BodyParser} bodyParser - The bodyParser, used to apply raw parsing middleware.
  */
 const stripeWebhookRoutes = (app, bodyParser) => {
+
+  // Webhook to update the stripe onboarding status 
   app.post('/api/handyman/stripe/connected-account/webhook', bodyParser.raw({'type':'application/json'}), updateOnboardingStatusWebhookAPI);
+
 };
 
 module.exports = {stripeWebhookRoutes};
