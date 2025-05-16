@@ -8,7 +8,7 @@ const {createMessage} = require('./create-message');
  * @param {Object} io - Socket.io instance 
  * @param {Object} socket - Socket instance
  */
-const chatWithUser = async(socket, io, type, roomTypesMap, chat_id) => {
+const chatWithUser = async(socket, io, type, roomTypesMap, chat_id, handyman_id) => {
   // Initialize number of clients
   let numberOfClients = 0;
 
@@ -26,7 +26,7 @@ const chatWithUser = async(socket, io, type, roomTypesMap, chat_id) => {
     try {
       // Check if chatDetails is a string or not if it is a string, parse it
       if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
-      const {chat_id, handyman_id, message} = chatDetails;
+      const {message} = chatDetails;
 
       // Throw error if roomId is not equal to chat_id
       if (chat_id !== roomId) throw {'message':'Invalid chat id', 'status':400};
