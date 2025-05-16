@@ -8,15 +8,15 @@ const dbModel = require('../../models/db-connection');
  * @param {boolean} payouts_enabled - Indicates if the account is enabled for payouts.
  * @param {Object} requirements - Account requirements including disabled reasons.
  * @param {string} requirements.disabled_reason - Reason why the account is disabled (if any).
- * @returns {string} Onboarding status ('Pending' | 'Rejected' | 'Enabled' | 'Restricted').
+ * @returns {string} Onboarding status ('Pending', 'Rejected', 'Enabled' or 'Restricted').
  */
 const getOnboardingStatus = (details_submitted, charges_enabled, payouts_enabled, requirements) => {
   /**
-   * Onboarding Status Logic:
-   *  - **Pending**: If `details_submitted` is false
-   *  - **Rejected**: If any requirement is rejected (`requirements.disabled_reason` includes 'rejected')
-   *  - **Enabled**: If both `charges_enabled` and `payouts_enabled` are true
-   *  - **Restricted**: If none of the above but `details_submitted` is true
+   * Onboarding Status is set based on the following:
+   *  - Pending: If `details_submitted` is false
+   *  - Rejected: If any requirement is rejected (`requirements.disabled_reason` includes 'rejected')
+   *  - Enabled: If both `charges_enabled` and `payouts_enabled` are true
+   *  - Restricted: If none of the above but `details_submitted` is true
    */
   if (!details_submitted) return 'Pending';
   if (requirements?.disabled_reason?.includes('rejected')) return 'Rejected';
@@ -28,7 +28,7 @@ const getOnboardingStatus = (details_submitted, charges_enabled, payouts_enabled
  * Updates the onboarding status for a Stripe account in the database.
  *
  * @param {string} stripeAccountId - Stripe Connected Account ID
- * @param {string} onboardingStatus - One of ['Pending', 'Enabled', 'Rejected', 'Restricted']
+ * @param {string} onboardingStatus - ('Pending', 'Rejected', 'Enabled' or 'Restricted')
  * @returns {Promise<boolean>} True if update is successful
  * @throws {Error} If the update fails or account is not found
  */
