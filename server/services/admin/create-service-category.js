@@ -1,32 +1,72 @@
 const dbmodel = require('../../models/db-connection');
 const utils = require('../../utils/admin/create-service-category');
+const space = require('../../services/space/space-put-object');
 
+/**
+ * Creates a new service category with field of category name and file upload.
+ *
+ * @param {string} category - Name of the service category.
+ * @param {object} file_path - Uploaded SVG file.
+ * @returns {Promise<object>} Response message after successful creation.
+ * @throws {Error} Throws error if category exists or if upload/DB operation fails.
+ */
 const createServiceCategory = async (category, file_path) => {
-  try {
-    const db = await dbmodel.initializeModels();
+  // Initialize database models
+  const db = await dbmodel.initializeModels();
 
-    // Check if the category_id and category_name are already in use
+  // Start a transaction
+  const transaction = await db.sequelize.transaction(); 
+
+  // Initialize file path variable
+  let filePath;
+
+  try {
+    // Check if the category already exists
     const existingServiceCategory = await db.serviceCategory.findOne({
       'where':{category},
-      'attributes':['category_id']
+      'attributes':['category_id'],
+      'transaction':transaction
     });
+
+    // If category exists, throw an error
     if (existingServiceCategory) throw {'status':400, 'message':'Service category already exists'};
 
-    /**
-      * Upload new file in Digital Ocean
-      * The results are stored in the filePath variable
-      */
-    const filePath  = await utils.storeFileInSpace(file_path, category);
+    // Upload file to DigitalOcean Space
+    const file = await utils.storeFileInSpace(file_path);
+    filePath = file.filePath;
 
-    // Create new service category
-    await utils.createServiceCategory(category, filePath);
+    // Create service category in the database
+    await db.serviceCategory.create(
+      {
+        category,
+        'file_path':filePath,
+        'is_active':true
+      },
+      {transaction}
+    );
 
+    // Commit the transaction
+    await transaction.commit(); 
     return {'message':'Service category created successfully'};
-  } catch (error){
+  } catch (error) {
+    // Rollback the transaction in case of error
+    await transaction.rollback();
+
+    // Attempt to delete uploaded file from Space if it exists
+    if (filePath) {
+      try {
+        await space.deleteObjectInSpace(filePath);
+        // eslint-disable-next-line no-console
+        console.log('Rolled back file upload:', filePath);
+      } catch (deleteErr) {
+        // eslint-disable-next-line no-console
+        console.error('Failed to delete uploaded file during rollback:', deleteErr);
+      }
+    }
     // eslint-disable-next-line no-console
     console.error('Failed in createServiceCategory service:', error);
     throw error;
-        
   }
 };
+
 module.exports = {createServiceCategory};

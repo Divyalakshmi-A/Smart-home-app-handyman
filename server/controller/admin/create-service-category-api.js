@@ -8,11 +8,11 @@ const properties = {
     'pattern':'^[A-Za-z0-9 ]{2,40}$',
     'minLength':2,
     'maxLength':40,
-    'examples':['Plumbing']
+    'examples':['Smart Home Installation Setup']
   },
   'file_path':{
     '$id':'#root/file_path',
-    'type':['object', 'null'],
+    'type':['object'],
     'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
     'additionalProperties':false,
     'properties':{
@@ -31,7 +31,7 @@ const properties = {
       'mimetype':{
         '$id':'#root/file_path/mimetype',
         'type':'string',
-        'enum':['image/svg']
+        'enum':['image/svg+xml']
       },
       'size':{
         '$id':'#root/file_path/size',
@@ -71,18 +71,15 @@ const bodyJsonSchema = {
  * @returns {JSON} - Response JSON with success message or error
  */
 const createServiceCategoryAPI = async (req, res) => {
-  console.log('Function called');
   try {
     const {category} = req.body;
     const file_path = req.files?.[0] || null;
-    console.log('Uploaded file mimetype:', file_path.mimetype);
-
-
+   
     // Validate only one file is uploaded
     if (req.files?.length > 1) throw {'status':422, 'message':'Please upload only one file.'};
 
     // Validate request data using AJV and JSON schema
-    ajv.ajvValidation(validationData, bodyJsonSchema);
+    ajv.ajvValidation({category, file_path}, bodyJsonSchema);
 
     // Call service layer to create category
     const response = await categoryService.createServiceCategory(category, file_path);

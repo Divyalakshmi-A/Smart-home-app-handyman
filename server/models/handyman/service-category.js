@@ -20,10 +20,10 @@ const serviceCategoryModel = (sequelize, DataTypes) => {
       'type':DataTypes.STRING, 
       'allowNull':true
     },
-    'status':{
-      'type':DataTypes.ENUM('Active', 'Inactive'),
-      'defaultValue':'Inactive',
-      'allowNull':false
+    'is_active':{
+      'type':DataTypes.BOOLEAN,
+      'allowNull':false,
+      'default':true
     }
   }, {
     'tableName':'service_category', 'timestamps':true
