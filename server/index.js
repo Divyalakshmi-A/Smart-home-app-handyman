@@ -14,6 +14,7 @@ const {dbConnection} = require('./models/db-connection');
 const {fileValidation} =require('./controller/common/file-validation');
 const {socket} = require('./utils/socket/socket-main');
 const cronJob = require('./utils/cron/job-scheduler');
+const {updateOnboardingStatusWebhookAPI} = require('./controller/stripe/update-onboarding-status-api');
 
 // Create an instance of Express.js
 const app = express();
@@ -26,6 +27,8 @@ app.use('/api-docs', SwaggerUI.serve, SwaggerUI.setup(apiDocs, {'explorer':true}
 
 // Enable Cross-Origin Resource Sharing (CORS)
 app.use(cors({}));
+
+app.post('/api/handyman/stripe/connected-account/webhook', bodyParser.raw({'type':'application/json'}), updateOnboardingStatusWebhookAPI);
 
 // Multer middleware for converting formData to array of object.
 app.use(upload.any());
