@@ -7,7 +7,6 @@ const crypto = require('crypto');
  * Validates the file type, renames it uniquely, and returns the uploaded file path.
  *
  * @param {object} file - The file object received from the user 
- * @param {string} category - The category name used to rename and organize the file.
  * @returns {Promise<{filePath: string}>} The uploaded file's path in DigitalOcean Space.
  * @throws {object} Throws an error if the file is not SVG or the upload fails.
  */
