@@ -50,7 +50,7 @@ const getAllCertificateDetails = async (query) => {
 
     const validStatus = ['Pending', 'Approved', 'Rejected', 'Reviewed'];
     const validSortElement = ['certificate_id', 'createdAt', 'updatedAt', 'handyman_id'];
-    const validSelectableElement = ['email_id', 'first_name', 'last_name', 'business_name', 'handyman_id'];
+    const validSelectableElement = ['email_id', 'first_name', 'last_name', 'business_name', 'handyman_id', 'type'];
 
     // Filter: Reviewed status (e.g., Approved)
     if (query?.status) {
