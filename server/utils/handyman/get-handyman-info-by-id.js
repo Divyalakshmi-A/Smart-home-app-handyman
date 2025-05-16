@@ -252,8 +252,8 @@ const getApprovedHandymanDetails = async (handyman_id) => {
           'comment', rc.comment,
           'type', rc.type,
           'resubmitted_at', rc.resubmitted_at,
-          'createdAt', rc."createdAt",
-          'updatedAt', rc."updatedAt"
+          'created_at', rc."createdAt",
+          'updated_at', rc."updatedAt"
         )
       )
       FROM review_comments rc
@@ -417,23 +417,7 @@ const getHandymanDetails = async (handyman_id) => {
       WHERE hlp.handyman_id = hi.handyman_id
     ), '[]'::jsonb) AS language_proficiencies,
 
-     -- Work Hours
-    COALESCE((
-      SELECT jsonb_agg(
-        jsonb_build_object(
-          'work_id', hwh.work_id,
-          'handyman_id', hwh.handyman_id,
-          'day_of_week', hwh.day_of_week,
-          'start_time', hwh.start_time,
-          'end_time', hwh.end_time,
-          'is_available', hwh.is_available
-        )
-      )
-      FROM handyman_work_hours hwh
-      WHERE hwh.handyman_id = hi.handyman_id
-    ), '[]'::jsonb) AS work_hours,
-
-      -- Review Comments
+    -- Review Comments
     COALESCE((
       SELECT jsonb_agg(
         jsonb_build_object(
@@ -441,8 +425,8 @@ const getHandymanDetails = async (handyman_id) => {
           'comment', rc.comment,
           'type', rc.type,
           'resubmitted_at', rc.resubmitted_at,
-          'createdAt', rc."createdAt",
-          'updatedAt', rc."updatedAt"
+          'created_at', rc."createdAt",
+          'updated_at', rc."updatedAt"
         )
       )
       FROM review_comments rc
