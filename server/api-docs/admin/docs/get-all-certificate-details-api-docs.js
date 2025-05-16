@@ -52,15 +52,6 @@ const getAllCertificateDetailsAPIDocs = {
       },
       {
         'in':'query',
-        'name':'top',
-        'description':'Limits the number of returned results',
-        'schema':{
-          'type':'number',
-          'example':100
-        }
-      },
-      {
-        'in':'query',
         'name':'limit',
         'description':'Pagination offset and limit values',
         'schema':{
