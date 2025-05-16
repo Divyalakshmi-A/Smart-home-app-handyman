@@ -36,9 +36,8 @@ const deleteCreditCardDetails = async (handymanId) => {
     });
 
     // Throw error if payment method details not found
-    if (!paymentMethods.data || paymentMethods.data.length === 0) {
-      throw {'message':'Credit card details not found in Stripe', 'status':400};
-    }
+    if (!paymentMethods.data || paymentMethods.data.length === 0) throw {'message':'Credit card details not found in Stripe', 'status':400};
+    
     /**
      * Convert payment method ID to string
      * Sometimes payment method ID is returned as an object or any other data type
