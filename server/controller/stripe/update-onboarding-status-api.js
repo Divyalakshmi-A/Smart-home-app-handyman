@@ -1,7 +1,6 @@
 const Stripe = require('stripe');
 
 const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
-const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
 const stripeService = require('../../services/stripe/update-onboarding-status');
 
@@ -21,12 +20,12 @@ const updateOnboardingStatusWebhookAPI = async (req, res) => {
     
     /**
      * Verify webhook signature and extract the event.
-     * Stripe requires you to verify the event signature using the webhook secret
+     * Stripe requires verifying the event signature using the webhook secret
      * to prevent spoofing or man-in-the-middle attacks.
      * See https://stripe.com/docs/webhooks#verify-events for more information.
      */ 
     try {
-      event = stripe.webhooks.constructEvent(req.body, signature, endpointSecret);
+      event = stripe.webhooks.constructEvent(req.body, signature, process.env.STRIPE_WEBHOOK_SECRET);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('Webhook Error:', err.message);

@@ -16,25 +16,12 @@ const updateOnboardingStatusWebhook = async (event) => {
     if (event.type === 'account.updated') {
       const account = event.data.object;
 
-      const {'id':stripeAccountId, charges_enabled, payouts_enabled, details_submitted} = account;
+      const {'id':stripeAccountId, charges_enabled, payouts_enabled, details_submitted, requirements} = account;
 
       let onboardingStatus = 'Pending';
 
-      /**
-       * Onboarding Status Logic:
-       *  - **Pending**: If `details_submitted` is false
-       *  - **Rejected**: If any requirement is rejected (`requirements.disabled_reason` includes 'rejected')
-       *  - **Enabled**: If both `charges_enabled` and `payouts_enabled` are true
-       *  - **Restricted**: If none of the above but `details_submitted` is true
-       */
-      if (!details_submitted)
-        onboardingStatus = 'Pending';
-      else if (account.requirements?.disabled_reason?.includes('rejected'))
-        onboardingStatus = 'Rejected';
-      else if (charges_enabled && payouts_enabled)
-        onboardingStatus = 'Enabled';
-      else
-        onboardingStatus = 'Restricted';
+      // Determine the onboarding status
+      onboardingStatus = utils.getOnboardingStatus(details_submitted, charges_enabled, payouts_enabled, requirements);
 
       // Update onboarding status in the DB based on stripeAccountId
       await utils.updateStripeOnboardingStatus(stripeAccountId, onboardingStatus);
@@ -42,7 +29,7 @@ const updateOnboardingStatusWebhook = async (event) => {
       return {'message':`Onboarding status updated for Stripe account ID: ${stripeAccountId}`};
     }
 
-    return {'message':'Event ignored (not account.updated)'};
+    return {'message':`Event ignored (${event.type})`};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error in updateOnboardingStatusWebhook:', error);
