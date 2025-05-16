@@ -8,13 +8,13 @@ const http = require('http');
 const {Server} = require('socket.io');  
 
 // import required objects and functions
+const {stripeWebhookRoutes} = require('./routes/stripe-webhook-routes');
 const {routes} = require('./routes/app-routes');
 const {apiDocs} = require('./api-docs/api-docs');
 const {dbConnection} = require('./models/db-connection');
 const {fileValidation} =require('./controller/common/file-validation');
 const {socket} = require('./utils/socket/socket-main');
 const cronJob = require('./utils/cron/job-scheduler');
-const {updateOnboardingStatusWebhookAPI} = require('./controller/stripe/update-onboarding-status-api');
 
 // Create an instance of Express.js
 const app = express();
@@ -25,10 +25,16 @@ const PORT = process.env.PORT || 3002;
 // Serve Swagger API documentation at the /api-docs endpoint
 app.use('/api-docs', SwaggerUI.serve, SwaggerUI.setup(apiDocs, {'explorer':true}));
 
+/**
+ * Register Stripe Webhook routes
+ * 
+ * Note: This must be placed before body parsers like 'bodyParser.json',
+ * because stripe expects the raw body for the signature verification
+ */
+stripeWebhookRoutes(app, bodyParser);
+
 // Enable Cross-Origin Resource Sharing (CORS)
 app.use(cors({}));
-
-app.post('/api/handyman/stripe/connected-account/webhook', bodyParser.raw({'type':'application/json'}), updateOnboardingStatusWebhookAPI);
 
 // Multer middleware for converting formData to array of object.
 app.use(upload.any());

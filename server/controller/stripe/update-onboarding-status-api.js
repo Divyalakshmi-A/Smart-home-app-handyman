@@ -1,7 +1,5 @@
 const Stripe = require('stripe');
 
-const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
-
 const stripeService = require('../../services/stripe/update-onboarding-status');
 
 /**
@@ -13,7 +11,9 @@ const stripeService = require('../../services/stripe/update-onboarding-status');
  */
 const updateOnboardingStatusWebhookAPI = async (req, res) => {
   try {
-    // Retrieve Stripe's signature header for verification
+    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+
+    // Retrieve Stripe's signature from the request header for verification
     const signature = req.headers['stripe-signature'];
 
     let event;
@@ -25,13 +25,13 @@ const updateOnboardingStatusWebhookAPI = async (req, res) => {
      * See https://stripe.com/docs/webhooks#verify-events for more information.
      */ 
     try {
-      event = stripe.webhooks.constructEvent(req.body, signature, process.env.STRIPE_WEBHOOK_SECRET);
+      event = stripe.webhooks.constructEvent(req.body, signature, process.env.STRIPE_WEBHOOK_SECRET_ACCOUNT_UPDATED);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('Webhook Error:', err.message);
 
       // Invalid signature or payload - notify Stripe with 400 response
-      return res.status(400).send(`Webhook Error: ${err.message}`);
+      return res.status(400).json({'error':`Webhook Error: ${err.message}`});
     }
 
     // Delegate to service to process the event and update onboarding status

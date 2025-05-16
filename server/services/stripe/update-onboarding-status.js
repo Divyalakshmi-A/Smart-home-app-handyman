@@ -9,7 +9,7 @@ const utils = require('../../utils/stripe/update-onboarding-status');
  * 
  * @param {object} event - Stripe event object from webhook
  * @returns {{message: string}} Success or ignored message
- * @throws Will throw if the webhook signature is invalid or processing fails
+ * @throws Throws error in case of any failure
  */
 const updateOnboardingStatusWebhook = async (event) => {
   try {

@@ -1,7 +1,5 @@
 const Stripe = require('stripe');
 
-const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
-
 /**
  * Creates a new Stripe Connect account for onboarding a handyman.
  * This account allows the handyman to receive payments and manage their Stripe identity.
@@ -16,6 +14,8 @@ const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 const createStripeAccount = async (emailId, businessType) => {
   try {
 
+    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+    
     /**
      * - `type`:  Defaults to 'express' — simplifies onboarding with Stripe-hosted UI and dashboard access for the handyman
      * - `country`: Defaults to 'US' if not provided via environment variables
