@@ -49,7 +49,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
                 {
                   'model':db.paymentDetails,
                   'as':'paymentDetails',
-                  'attributes':['payment_id', 'amount', 'payment_method', 'transaction_date', 'transaction_number', 'createdAt', 'updatedAt']
+                  'attributes':['payment_method', 'createdAt', 'updatedAt']
                 },
                 {
                   'model':db.invoiceItem,
@@ -129,11 +129,7 @@ const getSpecificBookingDetails = async (booking_id, handyman_id) => {
 
           'payment_details':bookingInfo?.invoices?.paymentDetails && Object.keys(bookingInfo.invoices.paymentDetails).length > 0
             ? {
-              'payment_id':bookingInfo?.invoices?.paymentDetails?.payment_id || null,
-              'amount':parseInt(bookingInfo?.invoices?.paymentDetails?.amount) || 0,
               'payment_method':bookingInfo?.invoices?.paymentDetails?.payment_method || null,
-              'transaction_date':bookingInfo?.invoices?.paymentDetails?.transaction_date || null,
-              'transaction_number':bookingInfo?.invoices?.paymentDetails?.transaction_number || null,
               'created_at':bookingInfo?.invoices?.paymentDetails?.createdAt || null,
               'updated_at':bookingInfo?.invoices?.paymentDetails?.updatedAt || null
             }

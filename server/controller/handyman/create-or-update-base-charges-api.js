@@ -18,8 +18,7 @@ const properties = {
     '$id':'#root/base_charge',
     'title':'Base_charge',
     'type':'number',
-    'examples':[25.99],
-    'multipleOf':0.01
+    'examples':[25.99]
   },
   'base_charge_type':{
     '$id':'#root/base_charge_type',

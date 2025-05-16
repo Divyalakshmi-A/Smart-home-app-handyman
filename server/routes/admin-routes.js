@@ -6,6 +6,7 @@ const {updateApproveStatus} = require('../controller/admin/update-approve-status
 const {getSpecificHandymanDetailsAPI} = require('../controller/admin/get-specific-handyman-details-api'); 
 const {createReviewComment} = require('../controller/admin/create-review-comment-api');
 const {createServiceCategoryAPI} = require('../controller/admin/create-service-category-api');
+const {getAllCertificateDetailsAPI} = require('../controller/admin/get-all-certificate-details-api');
 
 const adminRoutes = (app) => {
   app.get('/admin', (req, res) => res.json({'message':'Hello admin !'}));
@@ -24,7 +25,10 @@ const adminRoutes = (app) => {
   
   // Update Rejection status API
   app.patch('/api/admin/handyman/reject/:handyman_id', verifyAdminToken, updateRejectionStatusAPI);
-  
+
+  // Get All Certificate Details API
+  app.get('/api/admin/handyman/certificates', verifyAdminToken, getAllCertificateDetailsAPI);
+
   // Get Specific Handyman Details API
   app.get('/api/admin/handyman/:handyman_id', verifyAdminToken, getSpecificHandymanDetailsAPI);
 

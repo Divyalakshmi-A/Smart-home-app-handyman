@@ -74,12 +74,20 @@ const verifyOtpForPaymentConfirmation = async (invoice_id, enteredOtp, handyman_
     if (!isValid) throw {'status':401, 'message':'Invalid OTP'};
     
     // Update the invoice status to Paid.
-    await db.invoiceDetails.update(
+    const [updateInvoiceDetails] = await db.invoiceDetails.update(
       {
         'payment_status':'Paid'
       },
-      {'where':{invoice_id}}
+      {'where':{invoice_id}}, {transaction}
     );
+
+    if (updateInvoiceDetails === 0) throw {'status':400, 'message':'Please try again...something went wrong.'};
+
+    // Store the payment details.
+    await db.paymentDetails.create({
+      'invoice_id':invoice_id,
+      'payment_method':'IN_HAND'
+    }, {transaction});
 
     // Send push notification
     notification.notificationEmitter(invoiceDetails?.booking?.user_id, 'Payment confirmed', 'Your cash payment has been confirmed. Thank you for choosing our service.');      
@@ -101,13 +109,16 @@ const verifyOtpForPaymentConfirmation = async (invoice_id, enteredOtp, handyman_
     // Commit the transaction to save changes to the database
     await transaction.commit();
 
-    return {'status':200, 'message':'OTP verified successfully. Payment confirmed.'};
+    return {'status':200, 'message':'OTP verified successfully and payment has been confirmed.'};
   } catch (error) {
     // Rollback the transaction in case of error
     await transaction.rollback();
     // eslint-disable-next-line no-console
     console.error('Error while verifying OTP:', error);
-    throw error;
+
+    if (error?.status && error?.message) throw error;
+
+    throw new Error('Please try again...something went wrong.');
   }
 };
 
