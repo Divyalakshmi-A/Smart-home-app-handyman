@@ -15,7 +15,7 @@ const createStripeAccount = async (emailId, businessType) => {
   try {
 
     const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
-    
+
     /**
      * - `type`:  Defaults to 'express' — simplifies onboarding with Stripe-hosted UI and dashboard access for the handyman
      * - `country`: Defaults to 'US' if not provided via environment variables
@@ -85,6 +85,7 @@ const storeStripeAccountId = async (db, handymanId, accountId, existingCreditCar
  */
 const createStripeAccountLink = async (accountId) => {
   try {
+    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 
     /**
      * The following parameters are used when creating the account link:
