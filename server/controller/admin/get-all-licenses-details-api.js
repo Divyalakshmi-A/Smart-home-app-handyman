@@ -8,13 +8,13 @@ const properties = {
     'examples':['1', 48],
     'pattern':'^[0-9]+$'
   },
-  'filterquery':{
+  'filter':{
     'title':'Filter Query',
     'type':'string',
     'examples':['john'],
     'pattern':'^[a-zA-Z0-9_\\s@.]*$' 
   },
-  'selectquery':{
+  'selectQuery':{
     'title':'Select Query',
     'type':'string',
     'examples':[['email_id', 'first_name', 'last_name', 'business_name'].toString()],
@@ -38,6 +38,7 @@ const properties = {
     '$id':'#root/status',
     'title':'status',
     'type':'string',
+    'enum':['Pending', 'Approved', 'Rejected', 'Reviewed'],
     'examples':['Pending', 'Approved', 'Rejected', 'Reviewed'],
     'pattern':'^[a-zA-Z_]+$'
   }
@@ -59,14 +60,14 @@ const queryDataJSONSchema = {
 const getAllLicensesDetailsAPI = async(req, res) => {  
   try {
 
-    // Get the handyman id, filterquery, selectquery, limit and sort from the query
-    const {handyman_id, filterquery, selectquery, limit, sort, status} = req.query;
+    // Get the handyman id, filter, selectQuery, limit and sort from the query
+    const {handyman_id, filter, selectQuery, limit, sort, status} = req.query;
 
     // Validate the input body against the defined schema
     ajvMethod.ajvValidation(req.query, queryDataJSONSchema);
 
-    // Pass the handyman id, filterquery, selectquery, limit and sort to the getAllLicenseDetails function
-    const response = await admin.getAllLicensesDetails(handyman_id, filterquery, selectquery, limit, sort, status);
+    // Pass the handyman id, filter, selectQuery, limit and sort to the getAllLicenseDetails function
+    const response = await admin.getAllLicensesDetails(handyman_id, filter, selectQuery, limit, sort, status);
 
     return res.status(200).json({...response});
   } catch (err) {

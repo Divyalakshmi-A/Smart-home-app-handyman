@@ -27,7 +27,7 @@ const getAllLicensesDetailsAPIDocs = {
         }
       },
       {
-        'name':'filterquery',
+        'name':'filter',
         'in':'query',
         'description':'Filter by handyman fields (email_id, first_name, last_name, business_name)',
         'schema':{
@@ -36,7 +36,7 @@ const getAllLicensesDetailsAPIDocs = {
         }
       },
       {
-        'name':'selectquery',
+        'name':'selectQuery',
         'in':'query',
         'description':'Select specific handyman fields',
         'schema':{
@@ -59,7 +59,7 @@ const getAllLicensesDetailsAPIDocs = {
         'description':'Sort the results by field and direction',
         'schema':{
           'type':'string',
-          'example':'[["handyman_id","ASC"]]'
+          'example':'[["license_id","ASC"]]'
         }
       },
       {
@@ -97,7 +97,8 @@ const getAllLicensesDetailsAPIDocs = {
                         'license_number':{'type':'string', 'example':'LIC123456'},
                         'reviewed_status':{
                           'type':'string',
-                          'enum':['Pending', 'Approved', 'Rejected']
+                          'enum':['Pending', 'Approved', 'Rejected', 'Reviewed'],
+                          'example':'Pending'
                         },
                         'issued_date':{'type':'string', 'example':'2024-10-01'}
                       }

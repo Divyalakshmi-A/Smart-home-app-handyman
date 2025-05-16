@@ -2,7 +2,18 @@ const {Op} = require('sequelize');
 
 const dbModel = require('../../models/db-connection');
 
-const getAllLicensesDetails = async (handyman_id, filterquery, selectquery, limit, sort, status) => {
+/**
+ * Get all license details according to the admin input
+ * @param {number} handyman_id - The unique ID of the handyman.
+ * @param {string} filter - A search keyword to filter licenses by email_id, first_name, last_name, or business_name.
+ * @param {string[]} selectQuery - Array of fields to include in the response (e.g., email_id, first_name, last_name, business_name).
+ * @param {{ limit: number, offset: number }} limit - Pagination info with limit and offset.
+ * @param {{ field: string, order: 'ASC' | 'DESC' }}[] sort - Array of sorting instructions (e.g., by license_id, createdAt, updatedAt).
+ * @param {string} status - Status of the license (e.g., "Pending", "Reviewed", "Approved", "Rejected").
+ * @throws {Error} - If the input is invalid.
+ * @returns {Promise<object>} - Returns the license details.
+ */
+const getAllLicensesDetails = async (handyman_id, filter, selectQuery, limit, sort, status) => {
   try {
     // Initializing model
     const db = await dbModel.initializeModels();
@@ -39,18 +50,18 @@ const getAllLicensesDetails = async (handyman_id, filterquery, selectquery, limi
      * Valid search: email_id, first_name, last_name, business_name
      * Append search to whereClause
      */
-    if (filterquery) {
-      const isNumeric = !isNaN(filterquery);
+    if (filter) {
+      const isNumeric = !isNaN(filter);
       whereClause[Op.or] = [];
 
       if (isNumeric) {
-        whereClause[Op.or].push({'handyman_id':filterquery});
+        whereClause[Op.or].push({'handyman_id':filter});
       } else {
         whereClause[Op.or].push(
-          {'$handyman.email_id$':{[Op.like]:`%${filterquery}%`}},
-          {'$handyman.first_name$':{[Op.like]:`%${filterquery}%`}},
-          {'$handyman.last_name$':{[Op.like]:`%${filterquery}%`}},
-          {'$handyman.business_name$':{[Op.like]:`%${filterquery}%`}}
+          {'$handyman.email_id$':{[Op.like]:`%${filter}%`}},
+          {'$handyman.first_name$':{[Op.like]:`%${filter}%`}},
+          {'$handyman.last_name$':{[Op.like]:`%${filter}%`}},
+          {'$handyman.business_name$':{[Op.like]:`%${filter}%`}}
         );
       }
     }
@@ -60,8 +71,8 @@ const getAllLicensesDetails = async (handyman_id, filterquery, selectquery, limi
      * Valid select: email_id, first_name, last_name, business_name
      * Throw error if invalid input is provided
      */
-    if (selectquery) {
-      const parsedSelect = JSON.parse(selectquery);
+    if (selectQuery) {
+      const parsedSelect = JSON.parse(selectQuery);
       parsedSelect.forEach((field) => {
         if (!validSelectableElement.includes(field)) {
           const err = new Error('Invalid select field.');
@@ -110,8 +121,8 @@ const getAllLicensesDetails = async (handyman_id, filterquery, selectquery, limi
 
     /**
      * Include the handyman and review comments
-     * If selectquery is not provided, include review comments
-     * If selectquery is provided, do not include review comments
+     * If selectQuery is not provided, include review comments
+     * If selectQuery is provided, do not include review comments
      */
     const include = [
       {
@@ -120,7 +131,7 @@ const getAllLicensesDetails = async (handyman_id, filterquery, selectquery, limi
         'required':true,
         'where':{'status':'Approved', ...(handyman_id && {handyman_id})},
         'attributes':handymanAttributes,
-        'include':selectquery
+        'include':selectQuery
           ? []
           : [
             {
@@ -147,10 +158,10 @@ const getAllLicensesDetails = async (handyman_id, filterquery, selectquery, limi
     });
 
     /**
-     * If selectquery is provided, return only the handyman details provided in selectquery
+     * If selectQuery is provided, return only the handyman details provided in selectQuery
      * Else, return all license details
      */
-    if (selectquery) {
+    if (selectQuery) {
       const handymanDetails = licenses
         .map((license) => license.handyman)
         .filter((handyman) => handyman !== null && handyman !== undefined);
