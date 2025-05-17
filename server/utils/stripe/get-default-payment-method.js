@@ -14,7 +14,7 @@ const getDefaultPaymentMethod = async (customerId, stripe) => {
 
     const paymentMethod = customer?.invoice_settings?.default_payment_method;
 
-    if (!paymentMethod) {
+    if (!customer || !paymentMethod) {
       throw {
         'status':400,
         'message':'You don\'t have a default payment method set. Please add or re-add your credit card to proceed.'
