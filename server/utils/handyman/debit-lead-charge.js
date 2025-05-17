@@ -1,4 +1,7 @@
-const utils = require('../../services/stripe/create-payment-intents');
+const Stripe = require('stripe');
+
+const utils = require('../stripe/create-payment-intents');
+const {getDefaultPaymentMethod} = require('../stripe/get-default-payment-method');
 
 /**
  * Stores the Stripe payment ID against a booking record.
@@ -43,13 +46,22 @@ const storeLeadChargePaymentId = async (paymentId, booking_id, db, transaction) 
  */
 const debitLeadCharge = async (handyman_id, booking_id, db, transaction) => {
   try {
+    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+
     // Get the card details for a handyman
     const creditCardDetails = await db.creditCardDetails.findOne({
       'where':{'handyman_id':handyman_id}
     });
     
     // If no card is found, throw an error. Only handyman who added their credit card details can able to accept a booking
-    if (!creditCardDetails || !creditCardDetails?.is_available) throw {'status':400, 'message':'To accept a booking, your credit card must be added to your profile'};
+    if (!creditCardDetails || !creditCardDetails?.is_available || !creditCardDetails?.customer_id) 
+      throw {'status':400, 'message':'To accept a booking, your credit card must be added to your profile'};
+
+    /**
+     * Retrieve customer details from Stripe to access their default payment method.
+     * If no default payment method is found, the booking acceptence cannot proceed.
+     */
+    const {paymentMethod} = await getDefaultPaymentMethod(creditCardDetails.customer_id, stripe);
 
     // Retrieve the lead charge value from admin settings
     const leadChargeSetting = await db.adminSettings.findOne({
@@ -60,7 +72,7 @@ const debitLeadCharge = async (handyman_id, booking_id, db, transaction) => {
     const leadCharge = (!leadChargeSetting || isNaN(+leadChargeSetting?.value)) ? 10 : +leadChargeSetting.value;
 
     // Charge the handyman's saved card with the lead charge
-    const paymentIntentResponse = await utils.createPaymentIntents(creditCardDetails.customer_id, leadCharge);
+    const paymentIntentResponse = await utils.createPaymentIntents(creditCardDetails.customer_id, leadCharge, paymentMethod, stripe);
   
     // Store the payment intent ID in the booking
     await storeLeadChargePaymentId(paymentIntentResponse.id, booking_id, db, transaction);

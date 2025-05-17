@@ -14,9 +14,8 @@ const utils = require('../../utils/stripe/update-onboarding-status');
 const updateOnboardingStatusWebhook = async (event) => {
   try {
     if (event.type === 'account.updated') {
-      const account = event.data.object;
 
-      const {'id':stripeAccountId, charges_enabled, payouts_enabled, details_submitted, requirements} = account;
+      const {'id':stripeAccountId, charges_enabled, payouts_enabled, details_submitted, requirements} = event.data.object;
 
       let onboardingStatus = 'Pending';
 

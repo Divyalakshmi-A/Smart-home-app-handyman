@@ -36,7 +36,7 @@ const updateStripeOnboardingStatus = async (stripeAccountId, onboardingStatus) =
   // Initialize the DB models
   const db = await dbModel.initializeModels();
 
-  const [updatedRows] = await db.creditCardDetails.update(
+  const [creditCardDetailsUpdatedRows] = await db.creditCardDetails.update(
     {'stripe_onboarding_status':onboardingStatus},
     {
       'where':{'stripe_account_id':stripeAccountId},
@@ -44,7 +44,7 @@ const updateStripeOnboardingStatus = async (stripeAccountId, onboardingStatus) =
     }
   );
 
-  if (updatedRows === 0) throw new Error(`Stripe account ID ${stripeAccountId} not found or update failed.`);
+  if (creditCardDetailsUpdatedRows === 0) throw new Error(`Stripe account ID ${stripeAccountId} not found or update failed.`);
 
   return true;
 };
