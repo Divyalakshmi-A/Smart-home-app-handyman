@@ -61,7 +61,7 @@ const debitLeadCharge = async (handyman_id, booking_id, db, transaction) => {
      * Retrieve customer details from Stripe to access their default payment method.
      * If no default payment method is found, the booking acceptence cannot proceed.
      */
-    const {paymentMethod} = await getDefaultPaymentMethod(creditCardDetails.customer_id, stripe);
+    const paymentMethod = await getDefaultPaymentMethod(creditCardDetails.customer_id, stripe);
 
     // Retrieve the lead charge value from admin settings
     const leadChargeSetting = await db.adminSettings.findOne({
