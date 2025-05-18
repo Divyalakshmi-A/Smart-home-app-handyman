@@ -19,7 +19,7 @@ const createCustomerAndSetupIntent = async (handyman_id) => {
     // Initializing the database models
     const db = await model.initializeModels();
 
-    // Check if customer already exists in DB
+    // Retrieve the existing card/customer details from the database
     const existingCard = await db.creditCardDetails.findOne({'where':{handyman_id}});
 
     // Customer already exists, return SetupIntent directly
