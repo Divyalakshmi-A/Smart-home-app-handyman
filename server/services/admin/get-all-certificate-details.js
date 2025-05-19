@@ -144,9 +144,7 @@ const getAllCertificateDetails = async (query) => {
     if (select) {
       const handymanDetails = certificates
         .map((certificate) => certificate.handyman)
-        .filter((handyman) => handyman !== null);
-        // eslint-disable-next-line no-console
-      console.log(handymanDetails);
+        .filter((handyman) => handyman !== null);      
       return {'Handyman details':handymanDetails};
     }
 
