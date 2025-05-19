@@ -9,7 +9,7 @@ const utils = require('../../utils/handyman/get-credit-card-details-by-handyman-
  * @returns {Object} returns a success message indicating the deletion was successful.
  */
 const deleteCreditCardDetails = async (handymanId) => {
-  let transaction;
+  let transaction = null;
   try {
     // Initialize Stripe
     const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
@@ -32,13 +32,21 @@ const deleteCreditCardDetails = async (handymanId) => {
     // Convert customer ID to string
     const customerId = String(creditCardDetails.customer_id);
 
-    // Update is_available to false
-    const updatedCreditCardDetails = await creditCardDetails.update({
-      'is_available':false
-    }, {'transaction':transaction});
-    
-    // Throw error if credit card details not updated in db
-    if (!updatedCreditCardDetails) throw {'message':'Failed to update credit card details in database', 'status':400};
+    /**
+     * Update is_available to false
+     * The updation is not stored in the database until the transaction is committed
+     * Stored in memory only
+     */
+    creditCardDetails.set({'is_available':false});
+     
+    // Throw error if no changes were made
+    if (!creditCardDetails.changed()) throw {'message':'Failed to delete credit card details', 'status':400};
+
+    /**
+     * Save changes to the database
+     * When the no error is thrown
+     */
+    await creditCardDetails.save({transaction});
 
     // Fetch payment method ID from Stripe by customer ID
     const paymentMethods = await stripe.paymentMethods.list({
@@ -62,7 +70,7 @@ const deleteCreditCardDetails = async (handymanId) => {
     const stripeDeletion = await stripe.paymentMethods.detach(paymentMethodId);
 
     // Throw error if credit card details not deleted in stripe
-    if (!stripeDeletion) throw {'message':'Failed to delete credit card details from Stripe', 'status':400};
+    if (!stripeDeletion.id) throw {'message':'Failed to delete credit card details from Stripe', 'status':400};
 
     // Commit transaction
     await transaction.commit();
