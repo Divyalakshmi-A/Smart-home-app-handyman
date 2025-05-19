@@ -26,7 +26,7 @@ const getAllCertificateDetails = async (query) => {
 
     // Initialize variables
     let whereClause = {};
-    let order = [['createdAt', 'DESC']];
+    let order = [['createdAt', 'ASC']];
     let topValue = null;
     let offsetValue = 0;
 
