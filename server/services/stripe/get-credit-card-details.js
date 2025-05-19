@@ -24,13 +24,13 @@ const getCreditCardDetails = async (handymanId) => {
 
     /**
      * Fetch credit card details from Stripe
-     * ListSources method returns the credit card details
+     * Retrieve method returns the credit card details
      * By using customer id
      */
-    const cards = await stripe.customers.listSources(creditCardDetails.customer_id, {'object':'card'});
+    const cards = await stripe.customers.retrieve(creditCardDetails.customer_id);
 
     // Return the credit card details
-    return {'creditCardDetails':cards.data.length > 0 ? cards.data : null};
+    return {'creditCardDetails':cards? cards : null};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.log('Error getting credit card details: ', error);
