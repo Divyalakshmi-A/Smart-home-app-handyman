@@ -17,7 +17,7 @@ const getCreditCardDetails = async (handymanId) => {
     const db = await dbmodel.initializeModels();
 
     // Fetch credit card details from the database
-    const creditCardDetails = utils.getCreditCardDetailsByHandymanId(db, handymanId);
+    const creditCardDetails = await utils.getCreditCardDetailsByHandymanId(db, handymanId);
 
     // Return null if credit card details or is_available is false not found
     if (!creditCardDetails || creditCardDetails.is_available === false) return {'creditCardDetails':null};
