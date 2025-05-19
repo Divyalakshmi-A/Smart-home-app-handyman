@@ -33,7 +33,7 @@ const deleteCreditCardDetails = async (handymanId) => {
     const customerId = String(creditCardDetails.customer_id);
 
     /**
-     * Update is_available to false
+     * Set is_available to false
      * The updation is not stored in the database until the transaction is committed
      * Stored in in-memory only
      */
