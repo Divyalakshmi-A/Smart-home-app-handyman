@@ -39,7 +39,6 @@ const properties = {
     'type':'string',
     'enum':['Pending', 'Approved', 'Rejected', 'Reviewed'],
     'examples':['Pending', 'Approved', 'Rejected', 'Reviewed'],
-    'pattern':'^[a-zA-Z_]+$'
   }
 };
 
