@@ -26,7 +26,7 @@ const getAllCertificateDetails = async (query) => {
 
     // Initialize variables
     let whereClause = {};
-    let order = [['createdAt', 'ASC']];
+    let order = [['certificate_id', 'ASC']];
     let topValue = null;
     let offsetValue = 0;
 
@@ -144,7 +144,7 @@ const getAllCertificateDetails = async (query) => {
     if (select) {
       const handymanDetails = certificates
         .map((certificate) => certificate.handyman)
-        .filter((handyman) => handyman !== null);
+        .filter((handyman) => handyman !== null);      
       return {'Handyman details':handymanDetails};
     }
 
