@@ -3,176 +3,152 @@ const {Op} = require('sequelize');
 const model = require('../../models/db-connection');
 
 /**
- * Get certificate details along with associated handyman information and review comments.
- * If no query is added, get all certificate data.
- * If query is added, then get data based on:
- * - Top: (/?top=100 - gets the first 100 certificates)
- * - Sort: (/?sort=["certificate_id", "ASC"] - sort according to the given element)
- * - Search(filter): (/?search="cert_001" - search similar value from multiple elements)
- * - Status: (?/status=["Approved"] - filter option to get data based on the provided status)
- * - Limit: (/?limit=["0", "20"] - gets data between given values from 0 to 20)
- * - Select: (/?select=["certificate_id", "handyman_id", "reviewed_status", "issue_date"])
- * Multiple options can be stacked on each other to get desired data:
- * Example: (/?status=["Approved"]&select=["certificate_id", "handyman_id", "reviewed_status", "issue_date"])
- * 
- * @param {Object} query - Query parameters
- * @returns {Promise<Object>} handyman data with certificates and review comments
- * @throws {Error} Handyman not found or wrong query syntax error
+ * Get all certificate details with filtering, sorting, and field selection options.
+ *
+ * @param {Object} query - Query parameters for filtering and pagination.
+ * @param {string} [query.status] - Filter by reviewed_status ('Pending', 'Approved', etc.).
+ * @param {string} [query.search] - Search term to filter by handyman details or handyman_id.
+ * @param {string} [query.select] - JSON stringified array of handyman fields to select.
+ * @param {string} [query.sort] - JSON stringified array of sort instructions: [[field, 'ASC'|'DESC']].
+ * @param {string} [query.limit] - JSON stringified array [offset, limit] for pagination.
+ * @param {string|number} [query.handyman_id] - Optional handyman ID to filter by.
+ *
+ * @returns {Promise<Object>} - Handyman or certificate details based on query.
+ *
+ * @throws {Error} - Throws error on invalid query params or DB failure.
  */
 const getAllCertificateDetails = async (query) => {
   try {
-    // Initializing model
+  // Initializing the database models
     const db = await model.initializeModels();
 
-    // Object to hold where conditions (where)
+    const {limit, sort, select, handyman_id} = query;
+
+    // Initialize variables
     let whereClause = {};
-
-    // Array that holds sorting elements (order)
-    let sort = [['handyman_id', 'ASC']];
-
-    // Top value
+    let order = [['createdAt', 'DESC']];
     let topValue = null;
-    let offSetValue = null;
+    let offsetValue = 0;
 
-    // Enum value for status
-    const validStatus = ['Pending', 'Approved', 'Rejected', 'Reviewed'];
+    // Default handyman attributes
+    let handymanAttributes = ['email_id', 'first_name', 'last_name', 'business_name', 'contact_number', 'profile_picture_path'];
 
-    // Array that holds attributes of element names (attribute)
-    let attributes = ['handyman_id', 'first_name', 'last_name', 'status', 'profile_picture_path', 'type', 'contact_number', 'email_id', 'createdAt', 'updatedAt'];
-    
-    // Acceptable value for select & sort
-    const invalidSelectedFields = ['password', 'profile_picture_path'];
+    // Certificate table attributes
+    let attributes = [
+      'handyman_id',
+      'certificate_id',
+      'certification_type_id',
+      'certification_number',
+      'certificate_issued_date',
+      'certificate_expiry_date',
+      'certificate_file_path',
+      'reviewed_status',
+      'rejection_comment',
+      'createdAt',
+      'updatedAt'
+    ];
 
-    // Acceptable value for select & sort (you can add more handyman-related fields if needed)
-    const validSortElement = ['handyman_id', 'createdAt', 'updatedAt'];
-     
-    // Always enforce status === "Approved"
-    whereClause.status = 'Approved';
+    const validSortElement = ['certificate_id', 'createdAt', 'updatedAt', 'handyman_id'];
+    const validSelectableElement = ['email_id', 'first_name', 'last_name', 'business_name', 'handyman_id', 'type'];
 
-    if (query?.handyman_id) whereClause.handyman_id = query.handyman_id.toString();
+    // Filter: Reviewed status (e.g., Approved)
+    if (query?.status) whereClause.reviewed_status = query?.status;
 
-    /**
-     * Dynamic where query condition for search
-     * - If the value is number full number needs to be provided
-     * - If the value is string the using like method get similar value from elements
-     */
+    // Search filter for handyman fields or handyman_id
     if (query?.search) {
-      const isNumeric = !isNaN(query?.search);
-    
+      const isNumeric = !isNaN(query.search);
       whereClause[Op.or] = [];
-    
-      // If the search query is numeric, include it as a filter for the handyman_id field in the whereClause.
+
       if (isNumeric) whereClause[Op.or].push({'handyman_id':query.search});
-    
-      // Always search by name/email using LIKE
-      whereClause[Op.or].push(
-        {'first_name':{[Op.like]:`%${query?.search}%`}},
-        {'last_name':{[Op.like]:`%${query?.search}%`}},
-        {'email_id':{[Op.like]:`%${query?.search}%`}}
-      );
+      else {
+        whereClause[Op.or].push(
+          {'$handyman.email_id$':{[Op.like]:`%${query.search}%`}},
+          {'$handyman.first_name$':{[Op.like]:`%${query.search}%`}},
+          {'$handyman.last_name$':{[Op.like]:`%${query.search}%`}},
+          {'$handyman.business_name$':{[Op.like]:`%${query.search}%`}}
+        );
+      }
     }
 
-    // Prevent using both top and limit at the same time
-    if (query?.top && query?.limit) {
-      const conflictError = new Error('Top and limit cannot be used at the same time.');
-      conflictError.status = 400;
-      conflictError.name = 'GetAllCertificateError';
-      throw conflictError;
-    }
-    
-    // Handle top value query parameter
-    if (query?.top) {
-      const parsedTop = Number(query?.top);
-      if (isNaN(parsedTop)) throw new Error('Top value must be a number.');
-      topValue = parsedTop;
-    }
-
-    // Handle limit and offset values
-    if (query?.limit) {
-      const parsedLimit = JSON.parse(query?.limit);
-      const parsedOffSetValue = Number(parsedLimit[0]);
-      const parsedLimitValue = Number(parsedLimit[1]);
-
-      // Validate that limit and offset values are numeric
-      if (isNaN(parsedOffSetValue) || isNaN(parsedLimitValue)) throw new Error('Limit values must be numbers.');
-      offSetValue = parsedOffSetValue;
-      topValue = parsedLimitValue;
-    }
-
-    // Handle select fields filter
-    const parsedSelect = query?.select ? JSON.parse(query.select) : [];
-    if (query?.select) {
-      parsedSelect.map((element) => {
-        if (invalidSelectedFields.includes(element)) {
-          const invalidValueError = new Error('Invalid field selected');
-          invalidValueError.status = 400;
-          invalidValueError.name = 'GetAllCertificateError';
-          throw invalidValueError;
+    // Select specific handyman fields
+    if (select) {
+      const parsedSelect = JSON.parse(select);
+      parsedSelect.forEach((field) => {
+        if (!validSelectableElement.includes(field)) {
+          const err = new Error('Invalid select field.');
+          err.status = 400;
+          err.name = 'GetAllCertificateDetailsError';
+          throw err;
         }
       });
-      attributes = parsedSelect;
+      handymanAttributes = parsedSelect;
     }
 
-    // Handle sort query parameter
-    if (query?.sort) {
-      const parsedSort = JSON.parse(query?.sort);
-      parsedSort.forEach((value) => {
-        if (!value[0] || !validSortElement.includes(value[0]) || !value[1]) throw new Error('Invalid sort element.');
-      });
-
-      sort = parsedSort.map((value) => [value[0], value[1]]);
-    }
-
-    // Validate and parse status once
-    let parsedStatus = null;
-    if (query?.status) {
-      parsedStatus = JSON.parse(query.status);
-
-      // Validate status values
-      parsedStatus.forEach((element) => {
-        if (!validStatus.includes(element)) {
-          const invalidValueError = new Error('Only valid status like Pending, Approved, Rejected, and Reviewed are allowed.');
-          invalidValueError.status = 400;
-          invalidValueError.name = 'GetAllCertificateError';
-          throw invalidValueError;
+    // Sort query (e.g., [['createdAt', 'DESC']])
+    if (sort) {
+      const parsedSort = JSON.parse(sort);
+      parsedSort.forEach((field) => {
+        if (!field[0] || !validSortElement.includes(field[0]) || !field[1]) {
+          const err = new Error('Invalid sort field.');
+          err.status = 400;
+          err.name = 'GetAllCertificateDetailsError';
+          throw err;
         }
       });
+      order = parsedSort.map(([key, direction]) => [key, direction]);
     }
-    
-    const include = [
-      {
-        'model':db.handymanCertificate,
-        'as':'certificates',
-        'required':!!parsedStatus, 
-        'where':parsedStatus ? {'reviewed_status':{[Op.in]:parsedStatus}} : undefined,
 
-        // Exclude handyman_id from the response when not needed
-        'attributes':parsedSelect.length > 0 ? [] : {'exclude':['handyman_id']}
-      },
+    // Limit query with offset 
+    if (limit) {
+      const [offset, limitValue] = JSON.parse(limit).map(Number);
+      if (isNaN(offset) || isNaN(limitValue)) {
+        const err = new Error('Limit values must be numbers.');
+        err.status = 400;
+        err.name = 'GetAllCertificateDetailsError';
+        throw err;
+      }
+      offsetValue = offset;
+      topValue = limitValue;
+    }
+
+    // Include relationships with handyman and optionally review comments
+    const include= [
       {
-        'model':db.reviewComments,
-        'as':'reviewComments',
-        'required':false,
-        
-        // Exclude handyman_id from the response when not needed
-        'attributes':parsedSelect.length > 0 ? [] : {'exclude':['handyman_id']}
+        'model':db.handymanInfo,
+        'as':'handyman',
+        'required':true,
+        'where':{'status':'Approved', ...(handyman_id && {handyman_id})},
+        'attributes':handymanAttributes,
+        'include':select ? [] : [
+          {
+            'model':db.reviewComments,
+            'as':'reviewComments',
+            'required':false,
+            'attributes':['review_id', 'comment', 'type', 'resubmitted_at', 'createdAt', 'updatedAt']
+          }
+        ]
       }
     ];
 
-    // Query the database for handyman information along with associated certificates and review comments
-    const handymanDetail = await db.handymanInfo.findAll({
+    // Fetch certificate records with filters
+    const certificates = await db.handymanCertificate.findAll({
       'where':whereClause,
       ...(attributes && {attributes}),
-      'order':sort,
-      'offset':offSetValue,
+      order,
+      'offset':offsetValue,
       'limit':topValue,
       include
     });
-    
-    // If no handyman data is found after applying filters throw an error 
-    if (!handymanDetail || handymanDetail.length === 0) throw {'status':400, 'message':'No handyman found with the given filters.'};
 
-    return {'handyman_info':handymanDetail};
+    // Return handyman info if select is used, else full certificate details
+    if (select) {
+      const handymanDetails = certificates
+        .map((certificate) => certificate.handyman)
+        .filter((handyman) => handyman !== null);
+      return {'Handyman details':handymanDetails};
+    }
+
+    return {'Certificate details':certificates};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(error);
