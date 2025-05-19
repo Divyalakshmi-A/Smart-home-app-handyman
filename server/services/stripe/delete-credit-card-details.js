@@ -24,7 +24,7 @@ const deleteCreditCardDetails = async (handymanId) => {
     const creditCardDetails = await utils.getCreditCardDetailsByHandymanId(db, handymanId);
 
     // Throw error if credit card details not found
-    if (!creditCardDetails || !creditCardDetails?.is_available) throw {'message':'Credit card details not found in database', 'status':400};
+    if (!creditCardDetails) throw {'message':'Credit card details not found in database', 'status':400};
 
     // Throw error if credit card details not available
     if (creditCardDetails.is_available === false) throw {'message':'Credit card details not available', 'status':400};
