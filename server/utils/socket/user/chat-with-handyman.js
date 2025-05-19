@@ -12,7 +12,7 @@ const {createMessage} = require('./create-message');
  * @param {String} chat_id - Unique ID for the chat 
  * @param {String} user_id - Unique ID for the user
  */
-const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id, user_id) => {
+const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id, user_id, recipient_id, booking_id) => {
   // Initialize number of clients
   let numberOfClients = 0;
 
@@ -24,7 +24,7 @@ const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id, user_id)
 
   /**
    * Event to handle send message from the user
-   * @param {Object} chatDetails - Object containing chat_id, user_id and message
+   * @param {Object} chatDetails - Object containing message
    */
   socket.on('userSendMessage', async (chatDetails) => {
     try {
@@ -43,15 +43,6 @@ const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id, user_id)
 
       // Initialize models
       const db = await dbModel.initializeModels();
-
-      // Check if chat belongs to the user or not
-      const chatInfo = await db.chat.findOne({
-        'where':{chat_id, user_id},
-        'attributes':['handyman_id', 'booking_id']
-      });
-
-      // Throw error if chat is not enabled
-      if (!chatInfo) throw {'message':'Chat details not found', 'status':400};
 
       // Check payment status while sending message
       const {paymentStatus} = await getPaymentStatus(chat_id, db);
@@ -96,7 +87,7 @@ const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id, user_id)
       io.to(`chat_${chat_id}`).emit('forwardMessageToHandyman', messageEntry);
 
       // If only one client gets connected, create notification
-      if (numberOfClients <= 1) await createNotification(db, chat_id, chatInfo.handyman_id, chatInfo.booking_id);
+      if (numberOfClients <= 1) await createNotification(db, chat_id, recipient_id, booking_id);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('Error sending message:', err);

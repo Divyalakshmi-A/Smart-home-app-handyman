@@ -36,17 +36,23 @@ const socket = async (io) => {
         // Initialize participant type from the decoded token
         const type = decoded.role?.toLowerCase();
 
+        // Throw error if type is not 'handyman' or 'user'
+        if (type !== 'handyman' && type !== 'user') throw {'message':'Invalid participant type', 'status':400};
+
         // Initialize sender_id
         const sender_id = type === 'handyman' ? decoded.handyman_id : decoded.user_id;
 
         // Initialize where clause
         const whereClause = type === 'handyman' ? {'handyman_id':decoded.handyman_id, 'chat_id':chat_id} : {'user_id':decoded.user_id, 'chat_id':chat_id};
 
-        // Throw error if type is not 'handyman' or 'user'
-        if (type !== 'handyman' && type !== 'user') throw {'message':'Invalid participant type', 'status':400};
-
         // Find chat details 
         const chat = await db.chat.findOne({'where':whereClause});
+
+        // Initialize recipient_id
+        const recipient_id = type === 'handyman' ? chat.user_id : chat.handyman_id;
+
+        // Initialize booking_id
+        const booking_id = chat.booking_id;
 
         // Throw error if chat is not found
         if (!chat) throw {'message':'Chat not found', 'status':400};
@@ -94,16 +100,16 @@ const socket = async (io) => {
         // Emit isLastMessageStatus if there are any unread messages
         if (statusCount > 0) io.to(roomName).emit('isLastMessageStatus', true);
 
-        // Pass socket, io and number of unique participant count instead of raw socket count
-        chatWithUser(socket, io, type, roomTypesMap, chat_id, sender_id);
-        chatWithHandyman(socket, io, type, roomTypesMap, chat_id, sender_id);
+        // Pass socket, io, type, roomTypesMap, chat_id, sender_id, recipient_id and number of unique participant count instead of raw socket count
+        chatWithUser(socket, io, type, roomTypesMap, chat_id, sender_id, recipient_id, booking_id);
+        chatWithHandyman(socket, io, type, roomTypesMap, chat_id, sender_id, recipient_id, booking_id);
 
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Error joining chat room:', error);
         socket.emit('errorMessage', {
-          'message':error.message,
-          'status':error.status
+          'message':error?.message || error,
+          'status':error?.status || 500
         });
       }
     });
