@@ -1,4 +1,4 @@
-const admin = require('../../services/admin/get-all-licenses-details');
+const admin = require('../../services/admin/get-all-license-details');
 const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
@@ -12,12 +12,15 @@ const properties = {
     'title':'Filter Query',
     'type':'string',
     'examples':['john'],
+    'minLength':1,
+    'maxLength':50,
     'pattern':'^[a-zA-Z0-9_\\s@.]*$' 
   },
-  'selectQuery':{
+  'select':{
     'title':'Select Query',
     'type':'string',
     'examples':[['email_id', 'first_name', 'last_name', 'business_name'].toString()],
+    'enum':['email_id', 'first_name', 'last_name', 'business_name'],
     'pattern':'^\\["[a-zA-Z_]+"(,"[a-zA-Z_]+")*\\]$'
   },
   'limit':{
@@ -57,17 +60,17 @@ const queryDataJSONSchema = {
  * @param {Response} res 
  * @returns {Response<JSON>} Returns the license details
  */
-const getAllLicensesDetailsAPI = async(req, res) => {  
+const getAllLicenseDetailsAPI = async(req, res) => {  
   try {
 
-    // Get the handyman id, filter, selectQuery, limit and sort from the query
-    const {handyman_id, filter, selectQuery, limit, sort, status} = req.query;
+    // Get the handyman id, filter, select, limit and sort from the query
+    const {handyman_id, filter, select, limit, sort, status} = req.query;
 
     // Validate the input body against the defined schema
     ajvMethod.ajvValidation(req.query, queryDataJSONSchema);
 
-    // Pass the handyman id, filter, selectQuery, limit and sort to the getAllLicenseDetails function
-    const response = await admin.getAllLicensesDetails(handyman_id, filter, selectQuery, limit, sort, status);
+    // Pass the handyman id, filter, select, limit and sort to the getAllLicenseDetails function
+    const response = await admin.getAllLicenseDetails(handyman_id, filter, select, limit, sort, status);
 
     return res.status(200).json({...response});
   } catch (err) {
@@ -78,4 +81,4 @@ const getAllLicensesDetailsAPI = async(req, res) => {
 };
 
 
-module.exports = {getAllLicensesDetailsAPI};
+module.exports = {getAllLicenseDetailsAPI};

@@ -6,44 +6,32 @@ const dbModel = require('../../models/db-connection');
  * Get all license details according to the admin input
  * @param {number} handyman_id - The unique ID of the handyman.
  * @param {string} filter - A search keyword to filter licenses by email_id, first_name, last_name, or business_name.
- * @param {string[]} selectQuery - Array of fields to include in the response (e.g., email_id, first_name, last_name, business_name).
+ * @param {string[]} select - Array of fields to include in the response (e.g., email_id, first_name, last_name, business_name).
  * @param {{ limit: number, offset: number }} limit - Pagination info with limit and offset.
  * @param {{ field: string, order: 'ASC' | 'DESC' }}[] sort - Array of sorting instructions (e.g., by license_id, createdAt, updatedAt).
  * @param {string} status - Status of the license (e.g., "Pending", "Reviewed", "Approved", "Rejected").
  * @throws {Error} - If the input is invalid.
  * @returns {Promise<object>} - Returns the license details.
  */
-const getAllLicensesDetails = async (handyman_id, filter, selectQuery, limit, sort, status) => {
+const getAllLicenseDetails = async (handyman_id, filter, select, limit, sort, status) => {
   try {
     // Initializing model
     const db = await dbModel.initializeModels();
 
     // Initializing variables
-    let whereClause = {};
-    let attributes = undefined;
+    let whereClause = {},
+      attributes,
+      order = [['createdAt', 'ASC']],
+      offsetValue = 0,
+      topValue = 20;
+
     let handymanAttributes = undefined;
-    let order = [['createdAt', 'ASC']];
-    let offsetValue = 0;
-    let topValue = 1;
 
     // Initializing constants for validation
-    const validStatus = ['Pending', 'Reviewed', 'Approved', 'Rejected'];
     const validSortElement = ['license_id', 'createdAt', 'updatedAt'];
-    const validSelectableElement = ['email_id', 'first_name', 'last_name', 'business_name'];
 
-    /**
-     * Status filter
-     * Valid status: Pending, Reviewed, Approved, Rejected
-     */
-    if (status) {
-      if (!validStatus.includes(status)) {
-        const err = new Error('Invalid status.');
-        err.status = 400;
-        err.name = 'GetAllLicensesDetailsError';
-        throw err;
-      } 
-      whereClause.reviewed_status = status;
-    }
+    // Setting where clause for status
+    if (status) whereClause.reviewed_status = status;
 
     /**
      * Search the handyman
@@ -71,18 +59,7 @@ const getAllLicensesDetails = async (handyman_id, filter, selectQuery, limit, so
      * Valid select: email_id, first_name, last_name, business_name
      * Throw error if invalid input is provided
      */
-    if (selectQuery) {
-      const parsedSelect = JSON.parse(selectQuery);
-      parsedSelect.forEach((field) => {
-        if (!validSelectableElement.includes(field)) {
-          const err = new Error('Invalid select field.');
-          err.status = 400;
-          err.name = 'GetAllLicensesDetailsError';
-          throw err;
-        }
-      });
-      handymanAttributes = parsedSelect;
-    }
+    if (select) handymanAttributes = JSON.parse(select);
 
     /**
      * Sort the handyman
@@ -121,8 +98,8 @@ const getAllLicensesDetails = async (handyman_id, filter, selectQuery, limit, so
 
     /**
      * Include the handyman and review comments
-     * If selectQuery is not provided, include review comments
-     * If selectQuery is provided, do not include review comments
+     * If select is not provided, include review comments
+     * If select is provided, do not include review comments
      */
     const include = [
       {
@@ -131,7 +108,7 @@ const getAllLicensesDetails = async (handyman_id, filter, selectQuery, limit, so
         'required':true,
         'where':{'status':'Approved', ...(handyman_id && {handyman_id})},
         'attributes':handymanAttributes,
-        'include':selectQuery
+        'include':select
           ? []
           : [
             {
@@ -148,7 +125,7 @@ const getAllLicensesDetails = async (handyman_id, filter, selectQuery, limit, so
      * Retrieves all license details from the database.
      * Returns license details with various query options like filter, select, sort, top, limit, and status.
      */
-    const licenses = await db.handymanLicense.findAll({
+    const licenseDetails = await db.handymanLicense.findAll({
       'where':whereClause,
       ...(attributes && {attributes}),
       order,
@@ -158,12 +135,12 @@ const getAllLicensesDetails = async (handyman_id, filter, selectQuery, limit, so
     });
 
     /**
-     * If selectQuery is provided, return only the handyman details provided in selectQuery
+     * If select is provided, return only the handyman details provided in select
      * Else, return all license details
      */
-    if (selectQuery) {
-      const handymanDetails = licenses
-        .map((license) => license.handyman)
+    if (select) {
+      const handymanDetails = licenseDetails
+        .map((licenseDetails) => licenseDetails.handyman)
         .filter((handyman) => handyman !== null && handyman !== undefined);
     
       return {
@@ -171,7 +148,7 @@ const getAllLicensesDetails = async (handyman_id, filter, selectQuery, limit, so
       };
     }
     
-    return {'License details':licenses.length > 0 ? licenses : null};
+    return {'License details':licenseDetails.length > 0 ? licenseDetails : null};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Error retrieving license details', error);
@@ -179,4 +156,4 @@ const getAllLicensesDetails = async (handyman_id, filter, selectQuery, limit, so
   }
 };
 
-module.exports = {getAllLicensesDetails};
+module.exports = {getAllLicenseDetails};

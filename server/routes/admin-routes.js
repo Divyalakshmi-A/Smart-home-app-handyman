@@ -5,7 +5,7 @@ const {updateRejectionStatusAPI} = require('../controller/admin/update-rejection
 const {updateApproveStatus} = require('../controller/admin/update-approve-status-api');
 const {getSpecificHandymanDetailsAPI} = require('../controller/admin/get-specific-handyman-details-api'); 
 const {createReviewComment} = require('../controller/admin/create-review-comment-api');
-const {getAllLicensesDetailsAPI} = require('../controller/admin/get-all-licenses-details-api');
+const {getAllLicenseDetailsAPI} = require('../controller/admin/get-all-license-details-api');
 const {getAllCertificateDetailsAPI} = require('../controller/admin/get-all-certificate-details-api');
 
 const adminRoutes = (app) => {
@@ -18,8 +18,8 @@ const adminRoutes = (app) => {
   // Get Handyman Info API
   app.get('/api/admin/handyman', verifyAdminToken, getHandymanInfoAPI);
 
-  // Get All Licenses Details API
-  app.get('/api/admin/handyman/licenses', verifyAdminToken, getAllLicensesDetailsAPI);
+  // Get All License Details API
+  app.get('/api/admin/handyman/licenses', verifyAdminToken, getAllLicenseDetailsAPI);
 
   // API to create a review comment
   app.post('/api/admin/handyman/review/:handyman_id', verifyAdminToken, createReviewComment);
