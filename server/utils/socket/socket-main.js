@@ -48,14 +48,14 @@ const socket = async (io) => {
         // Find chat details 
         const chat = await db.chat.findOne({'where':whereClause});
 
+        // Throw error if chat is not found
+        if (!chat) throw {'message':'Chat not found', 'status':400};
+
         // Initialize recipient_id
         const recipient_id = type === 'handyman' ? chat.user_id : chat.handyman_id;
 
         // Initialize booking_id
         const booking_id = chat.booking_id;
-
-        // Throw error if chat is not found
-        if (!chat) throw {'message':'Chat not found', 'status':400};
 
         // Join chat room based on chat_id
         const roomName = `chat_${chat_id}`;
