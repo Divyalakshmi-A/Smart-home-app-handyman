@@ -12,10 +12,21 @@ const CreditCardDetailsProps = {
     'required':true,
     'example':'cus_S4FCYogRDA3V6M'
   },
-  'card_id':{
-    'type':'string',
+  'is_available':{
+    'type':'boolean',
     'required':true,
-    'example':'card_1RA6hhC87z2txC5eE0rnvM4i'
+    'example':false
+  },
+  'stripe_account_id':{
+    'type':'string',
+    'required':false,
+    'example':'acct_1Pkd0QC87z2txC5e'
+  },
+  'stripe_onboarding_status':{
+    'type':'string',
+    'enum':['Enabled', 'Complete', 'Pending', 'Restricted', 'Restricted soon', 'Rejected'],
+    'required':false,
+    'example':'Pending'
   }
 };
 
@@ -25,7 +36,7 @@ const CreditCardDetailsSchema = {
     'properties':{
       ...CreditCardDetailsProps
     },
-    'required':['credit_card_id', 'handyman_id', 'customer_id', 'card_id']
+    'required':['credit_card_id', 'handyman_id']
   }
 };
 

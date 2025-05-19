@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const model = require('../models/db-connection');
+const handyman = require('../utils/handyman/get-handyman-detail-by-id');
 
 /**
  * Middleware to validate JWT token and check handyman existence in the database
@@ -22,13 +22,15 @@ const verifyToken = async (req, res, next) => {
   if (!token) return res.status(401).json({'error':'Token missing'});
 
   try {
-    const db = await model.initializeModels();
-
+    
     // Verify token
     const decodedData = jwt.verify(token, SECRET_KEY);
 
+    // Deny access if the user role is not 'Handyman'
+    if (decodedData?.role !== 'Handyman') return res.status(403).json({'error':'Unauthorized access'});
+
     // Check if the handyman exists in the database
-    const handymanDetail = await db.handymanInfo.findOne({'where':{'handyman_id':decodedData.handyman_id, 'email_id':decodedData.email_id, 'is_verified':true}});
+    const handymanDetail = await handyman.getHandymanInfoById(decodedData?.handyman_id, decodedData?.email_id);
 
     if (!handymanDetail) return res.status(404).json({'error':'Handyman not found'});
 

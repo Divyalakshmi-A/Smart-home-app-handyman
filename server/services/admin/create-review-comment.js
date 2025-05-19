@@ -2,146 +2,118 @@ const dbmodel = require('../../models/db-connection');
 const emailNotification = require('../../utils/events/send-email-notification');
 
 /**
- * Create a review comment and update the status according to the review type
- * @param {number} handyman_id - The unique ID of the Handyman
- * @param {String} comment - The review comment
- * @param {String} type - The type of the review
- * @returns {Object} - Returns an success message
+ * Creates a review comment and updates the status of the handyman's document (Certificate, License, or Profile).
+ *
+ * @param {number} handymanId - The ID of the handyman.
+ * @param {string} comment - The review comment text.
+ * @param {string} type - The type of the document being reviewed ('Certificate', 'License', 'Profile').
+ * @returns {Promise<Object>} - Returns a success message on completion.
+ * @throws {Object} - Throws error with status and message if operation fails.
  */
-const createReviewComment = async (handyman_id, comment, type) => {
+const createReviewComment = async (handymanId, comment, type) => {
   let transaction;
   try {
-    // Initializing the database models
+    // Initialize Sequelize models
     const db = await dbmodel.initializeModels();
 
-    // Start a transaction
+    // Start a database transaction
     transaction = await db.sequelize.transaction();
 
-    // Initialize variables
-    let statusCheck;
-
-    // Initialize variables
-    let handymanCheck;
+    let entity;
+    let statusField;
 
     /**
-     * Switch case to check the status of the review and the existence of the handyman profile, certificate, or license
-     * @type {string} - The type of the review
-     * To check the status of the review is pending or not
-     * To check the existence of the handyman profile, certificate, or license
-     * If the status is not pending then throw an error
-     * If the handyman profile, certificate, or license does not exist then throw an error
+     * Determine the target entity and the corresponding status field based on the type.
      */
     switch (type) {
-    case 'Profile':
-      statusCheck = await db.handymanInfo.findOne({
-        'where':{handyman_id, 'status':'Pending'}
-      });
-      handymanCheck = await db.handymanInfo.findOne({
-        'where':{handyman_id}
-      });
-      if (!handymanCheck) throw {'status':400, 'message':'Handyman profile is not found'};
-      if (!statusCheck) throw {'status':400, 'message':'Handyman profile is not in pending status'};
-      break;
-
     case 'Certificate':
-      statusCheck = await db.handymanCertificate.findOne({
-        'where':{handyman_id, 'reviewed_status':'Pending'}
-      });
-      handymanCheck = await db.handymanCertificate.findOne({
-        'where':{handyman_id}
-      });
-      if (!handymanCheck) throw {'status':400, 'message':'Handyman certificate is not found'};
-      if (!statusCheck) throw {'status':400, 'message':'Handyman certificate is not in pending status'};
+      entity = db.handymanCertificate;
+      statusField = 'reviewed_status';
       break;
-
     case 'License':
-      statusCheck = await db.handymanLicense.findOne({
-        'where':{handyman_id, 'reviewed_status':'Pending'}
-      });
-      handymanCheck = await db.handymanLicense.findOne({
-        'where':{handyman_id}
-      });
-      if (!handymanCheck) throw {'status':400, 'message':'Handyman license is not found'};
-      if (!statusCheck) throw {'status':400, 'message':'Handyman license is not in pending status'};
+      entity = db.handymanLicense;
+      statusField = 'reviewed_status';
       break;
-
+    case 'Profile':
+      entity = db.handymanInfo;
+      statusField = 'status';
+      break;
     default:
       throw {'status':400, 'message':'Invalid type'};
     }
 
-    // Create the review comment
-    const response = await db.reviewComments.create({
-      handyman_id,
+    /**
+     * Fetch the handyman record to verify existence and status.
+     * Ensure the status is "Pending" before proceeding.
+     */
+    const handymanRecord = await entity.findOne({
+      'where':{'handyman_id':handymanId}
+    });
+
+    if (!handymanRecord) throw {'status':404, 'message':`Handyman ${type.toLowerCase()} not found.`};
+
+    if (handymanRecord[statusField] !== 'Pending') {
+      throw {
+        'status':400,
+        'message':`Review is only allowed when the ${type.toLowerCase()} status is Pending.`
+      };
+    }
+
+    /**
+     * Create a review comment record in the database.
+     */
+    const reviewResponse = await db.reviewComments.create({
+      'handyman_id':handymanId,
       comment,
       type
     }, {transaction});
 
-    // Throw an error if the review comment is not created
-    if (!response) throw {'status':400, 'message':'Failed to add review comment'};
+    if (!reviewResponse) throw {'status':400, 'message':'Failed to add review comment.'};
 
     /**
-     * Switch case to update the status of the review
-     * @type {string} - The type of the review  
-     * To update the status of the review
+     * Update the status field of the target entity to 'Reviewed'.
      */
-    switch (type) {
-    case 'Profile':
-      await db.handymanInfo.update(
-        {'status':'Reviewed'},
-        {'where':{handyman_id}, transaction}
-      );
-      break;
+    await entity.update(
+      {[statusField]:'Reviewed'},
+      {'where':{'handyman_id':handymanId}, transaction}
+    );
 
-    case 'Certificate':
-      await db.handymanCertificate.update(
-        {'reviewed_status':'Reviewed'},
-        {'where':{handyman_id}, transaction}
-      );
-      break;
-
-    case 'License':
-      await db.handymanLicense.update(
-        {'reviewed_status':'Reviewed'},
-        {'where':{handyman_id}, transaction}
-      );
-      break;
-
-    default:
-      throw {'status':400, 'message':'Invalid type'};
-    }
-
-    // Fetch handyman's emailId,name,type and business_name from handymanInfo for email notification
+    /**
+     * Fetch handyman details from handymanInfo for email notification.
+     */
     const handymanInfo = await db.handymanInfo.findOne({
-      'where':{'handyman_id':handyman_id},
+      'where':{'handyman_id':handymanId},
       'attributes':['first_name', 'last_name', 'email_id', 'type', 'business_name']
     });
-  
+
     /**
-   * If handyman information and email ID are available,
-   * this block triggers an email notification using the EmailAppNotificationEmitter.
-   * It dynamically sets the handyman's name based on whether the type is 'Individual' or a business.
-   * Uses the environment variables for sender email and email template ID.
-   * Passes the type and rejection comment to the email payload.
-   */
+     * Send email notification if email is available.
+     * If email is not available, no notification will be sent.
+     * Notification will be sent to the handyman's email.
+     * 'Certificate', 'License', or 'Profile'
+     */
     if (handymanInfo && handymanInfo.email_id) {
-    // Trigger email notification
       emailNotification.EmailAppNotificationEmitter.emit('start', {
-        'handyman_name':handymanInfo.type === 'Individual' ? `${handymanInfo.first_name} ${handymanInfo.last_name}` : handymanInfo.business_name,
-        'type':type,
+        'handyman_name':handymanInfo.type === 'Individual'
+          ? `${handymanInfo.first_name} ${handymanInfo.last_name}`
+          : handymanInfo.business_name,
         'from':process.env.SENDER_EMAILID,
         'to':handymanInfo.email_id,
         'templateId':process.env.PROFILE_REVIEWED_TEMPLATEID,
+        type,
         'review_comment':comment
       });
-    } 
-    
-    // Commit the transaction
+    }
+
+    // Commit transaction and return success
     await transaction.commit();
-    return {'status':200, 'message':'Review comment has been  added successfully and notified the handyman'};
-  } catch (err){
-    // Rollback only if transaction was started
+    return {'message':`${type} has been successfully reviewed and notified the handyman.`};
+  } catch (error) {
+    // Rollback transaction if started
     if (transaction) await transaction.rollback();
-    throw err;
+    // eslint-disable-next-line no-console
+    console.error('Error while creating review comment:', error);
+    throw error;
   }
 };
 

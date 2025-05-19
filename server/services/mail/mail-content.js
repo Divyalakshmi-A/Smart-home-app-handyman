@@ -69,6 +69,8 @@ const emailContent = async (notificationDetails) => {
     
     return mailContent;
   } catch (err) {
+    // eslint-disable-next-line no-console
+    console.log('Error while creating email content', err);
     throw err;
   }
 };

@@ -3,7 +3,7 @@ const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
   'handyman_id':{
-    'title':'Booking ID',
+    'title':'Handyman ID',
     'type':'string',
     'examples':['1'],
     'pattern':'^[0-9]+$'
@@ -19,23 +19,24 @@ const paramsJSONSchema = {
 };
 
 /**
- * Get Specific Handyman Details Based on Booking .
+ * Get Specific Handyman Details Based on Handyman ID.
  * 
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response.
- * @returns {response<JSON>} Specific Booking Details
+ * @returns {response<JSON>} Specific Handyman Details
  */
 const getSpecificHandymanDetailsAPI = async (req, res) => {
   try {
-    // Get the booking ID from the params
+    // Get the handyman ID from the params
     const {handyman_id} = req.params;
 
     // Ajv validation to prevent XSS attack and spam
     ajvMethod.ajvValidation(req.params, paramsJSONSchema);
 
-    // passing the handyman ID and booking ID to the query
+    // Passing the handyman ID and options to the service function
     const response = await handyman.getSpecificHandymanDetails(handyman_id);
     
+    // Return the response as JSON
     return res.status(200).json({...response});
   } catch (err) {
     if (err?.status) return res.status(err.status).json({'error':err.message});
