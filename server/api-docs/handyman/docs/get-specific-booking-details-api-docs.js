@@ -84,11 +84,7 @@ const getSpecificBookingDetailsAPIDocs = {
               'payment_details':{
                 'type':'object',
                 'properties':{
-                  'payment_id':PaymentDetailsProps.payment_id,
-                  'amount':PaymentDetailsProps.amount,
                   'payment_method':PaymentDetailsProps.payment_method,
-                  'transaction_date':PaymentDetailsProps.transaction_date,
-                  'transaction_number':PaymentDetailsProps.transaction_number,
                   'updated_at':PaymentDetailsProps.updatedAt,
                   'created_at':PaymentDetailsProps.createdAt
                 }

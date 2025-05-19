@@ -6,7 +6,7 @@
  */
 const handymanBankDetailsModel = (sequelize, DataTypes) => {
   const HandymanBankDetails = sequelize.define('HandymanBankDetails', {
-    'bankDetail_id':{
+    'bank_detail_id':{
       'type':DataTypes.INTEGER,
       'primaryKey':true,
       'allowNull':false,

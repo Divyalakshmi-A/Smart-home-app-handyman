@@ -271,6 +271,7 @@ const dbModel = async (sequelize) => {
   //   .catch((error) => {
   //     process.stdout.write('Error syncing models:', error);
   //   });
+  
   return db;
 };
 

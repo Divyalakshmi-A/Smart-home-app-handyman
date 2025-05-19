@@ -1,6 +1,7 @@
 const Stripe = require('stripe');
 
 const dbmodel = require('../../models/db-connection');
+const utils = require('../../utils/handyman/get-credit-card-details-by-handyman-id');
 
 /**
  * Get the credit card details of a specific handyman
@@ -16,10 +17,7 @@ const getCreditCardDetails = async (handymanId) => {
     const db = await dbmodel.initializeModels();
 
     // Fetch credit card details from the database
-    const creditCardDetails = await db.creditCardDetails.findOne({
-      'where':{'handyman_id':handymanId},
-      'attributes':['customer_id', 'is_available']
-    });
+    const creditCardDetails = await utils.getCreditCardDetailsByHandymanId(db, handymanId);
 
     // Return null if credit card details or is_available is false not found
     if (!creditCardDetails || creditCardDetails.is_available === false) return {'creditCardDetails':null};
