@@ -100,7 +100,7 @@ const socket = async (io) => {
         // Emit isLastMessageStatus if there are any unread messages
         if (statusCount > 0) io.to(roomName).emit('isLastMessageStatus', true);
 
-        // Pass socket, io, type, roomTypesMap, chat_id, sender_id, recipient_id and number of unique participant count instead of raw socket count
+        // Pass socket, io, type, roomTypesMap, chat_id, sender_id, recipient_id and booking_id to chatWithUser and chatWithHandyman
         chatWithUser(socket, io, type, roomTypesMap, chat_id, sender_id, recipient_id, booking_id);
         chatWithHandyman(socket, io, type, roomTypesMap, chat_id, sender_id, recipient_id, booking_id);
 

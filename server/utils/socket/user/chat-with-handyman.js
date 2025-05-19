@@ -11,7 +11,7 @@ const {createMessage} = require('./create-message');
  * @param {Map} roomTypesMap - Map to track participants across sockets per chat
  * @param {String} chat_id - Unique ID for the chat 
  * @param {String} user_id - Unique ID for the user
- * @param {String} recipient_id - Unique ID for the recipient
+ * @param {String} recipient_id - Unique ID for the recipient (handyman)
  * @param {String} booking_id - Unique ID for the booking
  */
 const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id, user_id, recipient_id, booking_id) => {
