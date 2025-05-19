@@ -24,7 +24,7 @@ const deleteCreditCardDetails = async (handymanId) => {
     const creditCardDetails = await utils.getCreditCardDetailsByHandymanId(db, handymanId);
 
     // Throw error if credit card details not found
-    if (!creditCardDetails) throw {'message':'Credit card details not found in database', 'status':400};
+    if (!creditCardDetails || !creditCardDetails?.is_available) throw {'message':'Credit card details not found in database', 'status':400};
 
     // Throw error if credit card details not available
     if (creditCardDetails.is_available === false) throw {'message':'Credit card details not available', 'status':400};
@@ -35,7 +35,7 @@ const deleteCreditCardDetails = async (handymanId) => {
     /**
      * Update is_available to false
      * The updation is not stored in the database until the transaction is committed
-     * Stored in memory only
+     * Stored in in-memory only
      */
     creditCardDetails.set({'is_available':false});
      
@@ -44,7 +44,7 @@ const deleteCreditCardDetails = async (handymanId) => {
 
     /**
      * Save changes to the database
-     * When the no error is thrown
+     * When changes have been made
      */
     await creditCardDetails.save({transaction});
 
@@ -70,7 +70,7 @@ const deleteCreditCardDetails = async (handymanId) => {
     const stripeDeletion = await stripe.paymentMethods.detach(paymentMethodId);
 
     // Throw error if credit card details not deleted in stripe
-    if (!stripeDeletion.id) throw {'message':'Failed to delete credit card details from Stripe', 'status':400};
+    if (!stripeDeletion?.id) throw {'message':'Failed to delete credit card details from Stripe', 'status':400};
 
     // Commit transaction
     await transaction.commit();
