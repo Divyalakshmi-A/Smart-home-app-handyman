@@ -27,7 +27,7 @@ const createCustomerAndSetupIntent = async (handymanDetails) => {
      * Check if a credit card is already available.
      * If so, no need to create a setup intent — throw an error.
      */
-    if (existingCard && existingCard?.customer_id && existingCard?.is_available) throw {'status':400, 'message':'Credit card is already added and currently available.'};
+    if (existingCard && existingCard?.customer_id && existingCard?.is_available) throw {'status':400, 'message':'Credit card is already added for your account.'};
 
     // Customer already exists, return to create and return the SetupIntent directly
     if (existingCard && existingCard?.customer_id) return await SetupIntents.createSetupIntents(stripe, existingCard.customer_id);

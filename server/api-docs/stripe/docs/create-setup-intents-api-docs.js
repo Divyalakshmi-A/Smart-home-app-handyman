@@ -83,7 +83,7 @@ const createSetupIntentsAPIDocs  = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Credit card is already added and currently available'
+              'example':'Credit card is already added for your account.'
             }
           }
         }
