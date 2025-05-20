@@ -1,7 +1,7 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
 /**
- * API documentation for Create Service Category API
+ * Create Service Category API Swagger Documentation
  */
 const createServiceCategoryAPIDocs = {
   'post':{

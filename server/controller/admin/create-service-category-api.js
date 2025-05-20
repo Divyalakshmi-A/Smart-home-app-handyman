@@ -54,7 +54,6 @@ const properties = {
 };
 
 const bodyJsonSchema = {
-  '$id':'#root',
   'type':'object',
   'required':['category', 'files'],
   'additionalProperties':false,
@@ -70,7 +69,7 @@ const bodyJsonSchema = {
 const createServiceCategoryAPI = async (req, res) => {
   try {
     const {category} = req.body;
-    const file = req.files?.[0] || null;
+    const file = req.files?.[0];
 
     // Validate request data using AJV and JSON schema
     ajv.ajvValidation({...req.body, 'files':req.files}, bodyJsonSchema);
