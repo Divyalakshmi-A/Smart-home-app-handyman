@@ -25,7 +25,7 @@ const storeFileInSpace = async (file) => {
     // Throw error if file upload fails
     if (!filePath) throw {'status':400, 'message':'Failed to upload file'};
 
-    return filePath;
+    return {filePath};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(`Error uploading file to DigitalOcean: ${error}`);
