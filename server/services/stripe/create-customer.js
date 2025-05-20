@@ -44,7 +44,7 @@ const createCustomerAndSetupIntent = async (handymanDetails) => {
     });
 
     // Save customer ID in CreditCardDetails table
-    await utils.storeCustomerId(stripe, customer.id, handymanDetails?.handyman_id, db);
+    await utils.storeCustomerId(stripe, customer.id, handymanDetails?.handyman_id, existingCard, db);
 
     // Create and return the SetupIntent for the new customer
     return await SetupIntents.createSetupIntents(stripe, customer.id);
