@@ -1,4 +1,4 @@
-const {Op} = require('sequelize');
+const {Op, fn, col, where} = require('sequelize');
 
 const model = require('../../models/db-connection');
 
@@ -26,12 +26,12 @@ const getAllCertificateDetails = async (query) => {
 
     // Initialize variables
     let whereClause = {};
-    let order = [['certificate_id', 'ASC']];
+    let Order = [['certificate_id', 'ASC']];
     let topValue = null;
     let offsetValue = 0;
 
     // Default handyman attributes
-    let handymanAttributes = ['email_id', 'first_name', 'last_name', 'business_name', 'contact_number', 'profile_picture_path'];
+    let handymanAttributes = ['email_id', 'first_name', 'last_name', 'business_name', 'contact_number', 'profile_picture_path', 'type', 'alternate_contact_number', 'year_of_experience', 'referral_code'];
 
     // Certificate table attributes
     let attributes = [
@@ -56,18 +56,20 @@ const getAllCertificateDetails = async (query) => {
 
     // Search filter for handyman fields or handyman_id
     if (query?.search) {
-      const isNumeric = !isNaN(query.search);
-      whereClause[Op.or] = [];
+      const searchTerm = query.search.toString().toLowerCase();
+      const isNumeric  = !isNaN(query.search);
 
-      if (isNumeric) whereClause[Op.or].push({'handyman_id':query.search});
-      else {
-        whereClause[Op.or].push(
-          {'$handyman.email_id$':{[Op.like]:`%${query.search}%`}},
-          {'$handyman.first_name$':{[Op.like]:`%${query.search}%`}},
-          {'$handyman.last_name$':{[Op.like]:`%${query.search}%`}},
-          {'$handyman.business_name$':{[Op.like]:`%${query.search}%`}}
-        );
-      }
+      // Build the OR conditions
+      whereClause[Op.or] = [
+        // Exact match on numeric handyman_id
+        isNumeric && {'handyman_id':query.search},
+
+        // Case‑insensitive matches on handyman string fields
+        where(fn('LOWER', col('handyman.email_id')),      'LIKE', `%${searchTerm}%`),
+        where(fn('LOWER', col('handyman.first_name')),    'LIKE', `%${searchTerm}%`),
+        where(fn('LOWER', col('handyman.last_name')),     'LIKE', `%${searchTerm}%`),
+        where(fn('LOWER', col('handyman.business_name')), 'LIKE', `%${searchTerm}%`)
+      ].filter(Boolean);
     }
 
     // Select specific handyman fields
@@ -124,9 +126,23 @@ const getAllCertificateDetails = async (query) => {
             'model':db.reviewComments,
             'as':'reviewComments',
             'required':false,
-            'attributes':['review_id', 'comment', 'type', 'resubmitted_at', 'createdAt', 'updatedAt']
+            'where':{'type':'Certificate'},
+            'attributes':[
+              'review_id',
+              'comment',
+              'type',
+              'resubmitted_at',
+              'createdAt',
+              'updatedAt'
+            ]
           }
         ]
+      },
+      {
+        'model':db.certificationType,          
+        'as':'certificationType',             
+        'required':false,
+        'attributes':['certification_type']              
       }
     ];
 
@@ -134,7 +150,7 @@ const getAllCertificateDetails = async (query) => {
     const certificates = await db.handymanCertificate.findAll({
       'where':whereClause,
       ...(attributes && {attributes}),
-      order,
+      Order,
       'offset':offsetValue,
       'limit':topValue,
       include
@@ -146,6 +162,17 @@ const getAllCertificateDetails = async (query) => {
         .map((certificate) => certificate.handyman)
         .filter((handyman) => handyman !== null);      
       return {'Handyman details':handymanDetails};
+    }
+
+    // Loop through each certificate in the result set
+    for (const cert of certificates) {
+      const handyman = cert.handyman;
+
+      // Check if the handyman has more than one review comment
+      if (handyman?.reviewComments?.length > 1) {
+        // Sort the reviewComments array in ascending order of review_id
+        handyman.reviewComments.sort((a, b) => a.review_id - b.review_id);
+      }
     }
 
     return {'Certificate details':certificates};
