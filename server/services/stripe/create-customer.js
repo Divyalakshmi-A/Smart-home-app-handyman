@@ -1,4 +1,4 @@
-const stripe = require('stripe');
+const Stripe = require('stripe');
 
 const model = require('../../models/db-connection');
 const SetupIntents = require('./create-setup-intents');
@@ -6,47 +6,42 @@ const utils = require('../../utils/stripe/create-customer');
 
 /**
  * Creates a Stripe customer for the handyman if not exists, stores the customer in DB,
- * and then creates a SetupIntent for saving card info.
- * @param {number} handyman_id - create a customer in stripe.
+ * and then creates a SetupIntent for a customer.
+ * 
+ * @param {object} handymanDetails - Details of handyman
  * @returns {Promise<Object>} - SetupIntent object
  * @throws {Error} - If Stripe or DB operations fail
  */
-const createCustomerAndSetupIntent = async (handyman_id) => {  
+const createCustomerAndSetupIntent = async (handymanDetails) => {  
   try {
     // Initialize Stripe with the secret key
-    const Stripe = stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 
     // Initializing the database models
     const db = await model.initializeModels();
 
     // Retrieve the existing card/customer details from the database
-    const existingCard = await db.creditCardDetails.findOne({'where':{handyman_id}});
+    const existingCard = await db.creditCardDetails.findOne({'where':{'handyman_id':handymanDetails?.handyman_id}});
 
-    // Customer already exists, return SetupIntent directly
-    if (existingCard && existingCard?.customer_id) return await SetupIntents.createSetupIntents(existingCard.customer_id);
-    
-    // Fetch handyman's email_id, first_name, last_name, type and business_name from handymanInfo for storing an name in Stripe customer
-    const handymanInfo = await db.handymanInfo.findOne({
-      'where':{'handyman_id':handyman_id},
-      'attributes':['handyman_id', 'email_id', 'first_name', 'last_name', 'business_name', 'type']
-    });
+    // Customer already exists, return to create SetupIntent directly
+    if (existingCard && existingCard?.customer_id) return await SetupIntents.createSetupIntents(stripe, existingCard.customer_id);
 
     // Set the customer's name using first and last name for individuals, or business name for businesses
-    const fullName = handymanInfo.type === 'individual'
-      ? `${handymanInfo.first_name} ${handymanInfo.last_name}`
-      : handymanInfo.business_name;
+    const fullName = handymanDetails?.type === 'individual'
+      ? `${handymanDetails?.first_name} ${handymanDetails?.last_name}`
+      : handymanDetails?.business_name;
 
     // Create customer in Stripe
-    const customer = await Stripe.customers.create({
+    const customer = await stripe.customers.create({
       'name':fullName,
-      'email':handymanInfo.email_id
+      'email':handymanDetails?.email_id
     });
 
     // Save customer ID in CreditCardDetails table
-    await utils.storeCustomerId(customer.id, handyman_id, db);
+    await utils.storeCustomerId(stripe, customer.id, handymanDetails?.handyman_id, db);
 
     // Create SetupIntent for the new customer
-    return await SetupIntents.createSetupIntents(customer.id);
+    return await SetupIntents.createSetupIntents(stripe, customer.id);
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Failed in createCustomerAndSetupIntent service:', error);

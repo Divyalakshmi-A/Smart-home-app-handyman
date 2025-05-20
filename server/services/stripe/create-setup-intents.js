@@ -1,16 +1,13 @@
-const Stripe = require('stripe');
-
 /**
  * Creates a SetupIntents to save a payment method for future use.
  * 
+ * @param {object} stripe Initialized stripe instance
  * @param {string} customer_id - The ID of the customer for whom the SetupIntents is created.
  * @returns {Promise<Object>} A SetupIntents object containing client_secret and other details.
  * @throws {Error} Throws an error if the SetupIntents creation fails.
  */
-const createSetupIntents = async (customer_id) => {
-  try {
-    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
-    
+const createSetupIntents = async (stripe, customer_id) => {
+  try {    
     /**
      * Create a SetupIntents with a customer
      * 
