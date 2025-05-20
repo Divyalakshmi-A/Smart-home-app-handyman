@@ -6,11 +6,11 @@ const space = require('../../services/space/space-put-object');
  * Creates a new service category with field of category name and file upload.
  *
  * @param {string} category - Name of the service category.
- * @param {object} file_path - Uploaded SVG file.
+ * @param {object} file - Uploaded SVG file.
  * @returns {Promise<object>} Response message after successful creation.
  * @throws {Error} Throws error if category exists or if upload/DB operation fails.
  */
-const createServiceCategory = async (category, file_path) => {
+const createServiceCategory = async (category, file) => {
   // Initialize database models
   const db = await dbmodel.initializeModels();
 
@@ -31,7 +31,7 @@ const createServiceCategory = async (category, file_path) => {
     if (existingServiceCategory) throw {'status':400, 'message':'Service category already exists'};
 
     // Upload file to DigitalOcean Space
-    const filePath = await utils.storeFileInSpace(file_path);
+    const filePath = await utils.storeFileInSpace(file);
   
     // Create service category in the database
     await db.serviceCategory.create(

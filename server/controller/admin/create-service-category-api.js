@@ -9,38 +9,43 @@ const properties = {
     'maxLength':40,
     'examples':['Smart Home Installation Setup']
   },
-  'file_path':{
-    'type':['object'],
-    'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
-    'additionalProperties':false,
-    'properties':{
-      'fieldname':{
-        'type':'string'
-      },
-      'originalname':{
-        'type':'string'
-      },
-      'encoding':{
-        'type':'string'
-      },
-      'mimetype':{
-        'type':'string',
-        'enum':['image/svg+xml']
-      },
-      'size':{
-        'type':'integer',
-        'minimum':1
-      },
-      'buffer':{
-        'type':'object',
-        'properties':{
-          'type':{
-            'type':'string',
-            'const':'Buffer'
-          },
-          'data':{
-            'type':'array',
-            'items':{'type':'integer'}
+  'files':{
+    'type':'array',
+    'minItems':1,
+    'maxItems':1,
+    'items':{
+      'type':['object'],
+      'required':['fieldname', 'originalname', 'encoding', 'mimetype', 'buffer', 'size'],
+      'additionalProperties':false,
+      'properties':{
+        'fieldname':{
+          'type':'string'
+        },
+        'originalname':{
+          'type':'string'
+        },
+        'encoding':{
+          'type':'string'
+        },
+        'mimetype':{
+          'type':'string',
+          'enum':['image/svg+xml']
+        },
+        'size':{
+          'type':'integer',
+          'minimum':1
+        },
+        'buffer':{
+          'type':'object',
+          'properties':{
+            'type':{
+              'type':'string',
+              'const':'Buffer'
+            },
+            'data':{
+              'type':'array',
+              'items':{'type':'integer'}
+            }
           }
         }
       }
@@ -51,7 +56,7 @@ const properties = {
 const bodyJsonSchema = {
   '$id':'#root',
   'type':'object',
-  'required':['category', 'file_path'],
+  'required':['category', 'files'],
   'additionalProperties':false,
   'properties':properties
 };
@@ -65,18 +70,13 @@ const bodyJsonSchema = {
 const createServiceCategoryAPI = async (req, res) => {
   try {
     const {category} = req.body;
-    const file_path = req.files?.[0] || null;
-   
-    // Validate only one file is uploaded
-    if (req.files?.length > 1) throw {'status':422, 'message':'Please upload only one file.'};
-
-    if (!file_path) throw {'status':422, 'message':'SVG file upload is mandatory for adding a new category.'};
+    const file = req.files?.[0] || null;
 
     // Validate request data using AJV and JSON schema
-    ajv.ajvValidation({...req.body, file_path}, bodyJsonSchema);
+    ajv.ajvValidation({...req.body, 'files':req.files}, bodyJsonSchema);
 
     // Call service layer to create category
-    const response = await categoryService.createServiceCategory(category, file_path);
+    const response = await categoryService.createServiceCategory(category, file);
 
     return res.status(200).json({...response});
   } catch (error) {
