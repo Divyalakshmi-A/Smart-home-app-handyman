@@ -23,7 +23,13 @@ const createCustomerAndSetupIntent = async (handymanDetails) => {
     // Retrieve the existing card/customer details from the database
     const existingCard = await db.creditCardDetails.findOne({'where':{'handyman_id':handymanDetails?.handyman_id}});
 
-    // Customer already exists, return to create SetupIntent directly
+    /**
+     * Check if a credit card is already available.
+     * If so, no need to create a setup intent — throw an error.
+     */
+    if (existingCard && existingCard?.customer_id && existingCard?.is_available) throw {'status':400, 'message':'Credit card is already added and currently available.'};
+
+    // Customer already exists, return to create and return the SetupIntent directly
     if (existingCard && existingCard?.customer_id) return await SetupIntents.createSetupIntents(stripe, existingCard.customer_id);
 
     // Set the customer's name using first and last name for individuals, or business name for businesses
@@ -40,7 +46,7 @@ const createCustomerAndSetupIntent = async (handymanDetails) => {
     // Save customer ID in CreditCardDetails table
     await utils.storeCustomerId(stripe, customer.id, handymanDetails?.handyman_id, db);
 
-    // Create SetupIntent for the new customer
+    // Create and return the SetupIntent for the new customer
     return await SetupIntents.createSetupIntents(stripe, customer.id);
   } catch (error) {
     // eslint-disable-next-line no-console

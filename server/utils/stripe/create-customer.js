@@ -2,7 +2,7 @@
  * Store the Stripe customer ID for a handyman in the database.
  * If storage fails, delete the Stripe customer to prevent orphaned data.
  *
- * @param {object} stripe Initialized stripe instance
+ * @param {object} stripe - Initialized stripe instance
  * @param {string} customer_id - The Stripe customer ID to be stored.
  * @param {number} handyman_id - The handyman ID associated with the customer.
  * @param {Object} db - Database instance for storing credit card details.

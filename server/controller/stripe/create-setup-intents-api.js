@@ -14,7 +14,7 @@ const createCustomerAndSetupIntentAPI  = async (req, res) => {
 
     res.json({setupIntents});
   } catch (error) {
-    res.status(500).json({'error':error});
+    res.status(error?.status || 500).json({'error':error.message});
   }
 };
 
