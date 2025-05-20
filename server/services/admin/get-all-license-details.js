@@ -25,6 +25,7 @@ const getAllLicenseDetails = async (handyman_id, filter, select, limit, sort, st
       offsetValue = 0,
       topValue = 20;
 
+    // Initializing default handyman attributes
     let handymanAttributes = undefined;
 
     // Initializing constants for validation
@@ -34,9 +35,11 @@ const getAllLicenseDetails = async (handyman_id, filter, select, limit, sort, st
     if (status) whereClause.reviewed_status = status;
 
     /**
-     * Search the handyman
-     * Valid search: email_id, first_name, last_name, business_name
-     * Append search to whereClause
+     * If filter is provided, check if it's a number or a string
+     * If it's a number, filter by handyman_id
+     * If it's a string, filter by email_id, first_name, last_name, or business_name
+     * Op.or is used to match records that satisfy at least one of multiple conditions
+     * Op.like is used to match a pattern
      */
     if (filter) {
       const isNumeric = !isNaN(filter);
@@ -54,52 +57,43 @@ const getAllLicenseDetails = async (handyman_id, filter, select, limit, sort, st
       }
     }
 
-    /**
-     * Select the handyman
-     * Valid select: email_id, first_name, last_name, business_name
-     * Throw error if invalid input is provided
-     */
+    // If select is provided, parse it
     if (select) handymanAttributes = JSON.parse(select);
 
     /**
-     * Sort the handyman
-     * Valid sort: license_id, createdAt, updatedAt
-     * Default sort: createdAt in ASC
-     * Throw error if invalid input is provided
+     * If sort is provided, parse it
+     * Check if the sort field is valid
+     * First element must be a string and second element must be 'ASC' or 'DESC'
+     * If not valid, throw error
+     * If valid, set the order by mapping the field and direction
      */
     if (sort) {
       const parsedSort = JSON.parse(sort);
       parsedSort.forEach((field) => {
-        if (!field[0] || !validSortElement.includes(field[0]) || !field[1]) {
-          const err = new Error('Invalid sort field.');
-          err.status = 400;
-          err.name = 'GetAllLicensesDetailsError';
-          throw err;
-        }
+        if (!field[0] || !validSortElement.includes(field[0]) || !field[1]) throw {'status':400, 'message':'Invalid sort field.'};
       });
       order = parsedSort.map(([key, direction]) => [key, direction]);
     }
 
     /**
-     * Pagination of the handyman
-     * Throw error if invalid input is provided
+     * If limit is provided, parse it
+     * Check if the limit values are numbers
+     * If not, throw error
+     * If valid, set the offset and limit
      */
     if (limit) {
       const [offset, limitValue] = JSON.parse(limit).map(Number);
-      if (isNaN(offset) || isNaN(limitValue)) {
-        const err = new Error('Limit values must be numbers.');
-        err.status = 400;
-        err.name = 'GetAllLicensesDetailsError';
-        throw err;
-      }
+      if (isNaN(offset) || isNaN(limitValue)) throw {'status':400, 'message':'Limit values must be numbers.'};
       offsetValue = offset;
       topValue = limitValue;
     }
 
     /**
-     * Include the handyman and review comments
-     * If select is not provided, include review comments
-     * If select is provided, do not include review comments
+     * Always include handymanInfo where the handyman's status is 'Approved'.
+     * If a specific handyman_id is provided, filter the results to only that handyman.
+     * If the select parameter is provided (e.g., the caller only wants specific handyman fields),
+     * then do not include reviewComments to optimize the query and reduce unnecessary joins.
+     * If select is not provided, include associated `reviewComments` for each handyman.
      */
     const include = [
       {
@@ -122,8 +116,12 @@ const getAllLicenseDetails = async (handyman_id, filter, select, limit, sort, st
     ];
 
     /**
-     * Retrieves all license details from the database.
-     * Returns license details with various query options like filter, select, sort, top, limit, and status.
+     * Filtering by handyman fields and license status using `whereClause`
+     * Conditional field selection using attributes
+     * Sorting based on one or more fields using order
+     * Including related handyman and optionally their review comments using include
+     * offset defines how many records to skip before starting to return results.
+     * limit defines the maximum number of records to return.
      */
     const licenseDetails = await db.handymanLicense.findAll({
       'where':whereClause,

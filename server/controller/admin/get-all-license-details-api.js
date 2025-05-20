@@ -18,10 +18,12 @@ const properties = {
   },
   'select':{
     'title':'Select Query',
-    'type':'string',
-    'examples':[['email_id', 'first_name', 'last_name', 'business_name'].toString()],
-    'enum':['email_id', 'first_name', 'last_name', 'business_name'],
-    'pattern':'^\\["[a-zA-Z_]+"(,"[a-zA-Z_]+")*\\]$'
+    'items':{
+      'type':'string',
+      'enum':['email_id', 'first_name', 'last_name', 'business_name']
+    },
+    'uniqueItems':true,
+    'examples':['email_id', 'first_name', 'last_name', 'business_name']
   },
   'limit':{
     '$id':'#root/limit',
@@ -42,8 +44,7 @@ const properties = {
     'title':'status',
     'type':'string',
     'enum':['Pending', 'Approved', 'Rejected', 'Reviewed'],
-    'examples':['Pending', 'Approved', 'Rejected', 'Reviewed'],
-    'pattern':'^[a-zA-Z_]+$'
+    'examples':['Pending', 'Approved', 'Rejected', 'Reviewed']
   }
 };
 
