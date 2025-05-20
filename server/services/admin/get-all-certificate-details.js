@@ -97,7 +97,7 @@ const getAllCertificateDetails = async (query) => {
           throw err;
         }
       });
-      order = parsedSort.map(([key, direction]) => [key, direction]);
+      Order = parsedSort.map(([key, direction]) => [key, direction]);
     }
 
     // Limit query with offset 
@@ -150,7 +150,7 @@ const getAllCertificateDetails = async (query) => {
     const certificates = await db.handymanCertificate.findAll({
       'where':whereClause,
       ...(attributes && {attributes}),
-      Order,
+      'order':Order,
       'offset':offsetValue,
       'limit':topValue,
       include
