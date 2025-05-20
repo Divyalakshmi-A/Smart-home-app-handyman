@@ -9,7 +9,6 @@ const {getAllLicenseDetailsAPI} = require('../controller/admin/get-all-license-d
 const {getAllCertificateDetailsAPI} = require('../controller/admin/get-all-certificate-details-api');
 
 const adminRoutes = (app) => {
-
   app.get('/admin', (req, res) => res.json({'message':'Hello admin !'}));
   
   // Login API
