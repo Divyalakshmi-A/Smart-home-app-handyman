@@ -30,6 +30,9 @@ const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id, user_id,
    */
   socket.on('userSendMessage', async (chatDetails) => {
     try {
+      // eslint-disable-next-line no-console
+      console.log('userSendMessage', chatDetails);
+      
       // Check if chatDetails is a string or not if it is a string, parse it
       if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
       const {message} = chatDetails;
