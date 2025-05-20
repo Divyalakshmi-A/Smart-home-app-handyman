@@ -5,7 +5,7 @@ const {internalServerResponse} = require('../../common-responses');
  */
 const updateCreditCardFlagAPIDocs = {
   'patch':{
-    'tags':['Handyman'],
+    'tags':['Stripe'],
     'summary':'Update credit card availability status',
     'description':'Marks the handyman’s credit card as available once it’s added and not already available.',
     'produces':['application/json'],
@@ -30,7 +30,7 @@ const updateCreditCardFlagAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Credit card details updated successfully'
+              'example':'Credit card details added successfully'
             }
           }
         }

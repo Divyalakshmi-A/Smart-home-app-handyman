@@ -34,7 +34,6 @@ const {logoutAPIDocs} = require('./docs/logout-api-docs');
 const {changePasswordAPIDocs}= require('./docs/change-password-api-docs');
 const {verifyOtpForPaymentConfirmationAPIDocs} = require('./docs/verify-otp-for-payment-confirmation-api-docs');
 const {resubmitReviewForVerificationAPIDocs} = require('./docs/resubmit-review-for-verification-api-docs');
-const {updateCreditCardFlagAPIDocs} = require('./docs/update-credit-card-flag-api-docs');
 
 /**
  * Handyman API documents lists
@@ -74,8 +73,7 @@ const handymanAPIPaths = {
   '/logout':logoutAPIDocs,
   '/handyman/change-password':changePasswordAPIDocs,
   '/handyman/verify-otp/{invoice_id}':verifyOtpForPaymentConfirmationAPIDocs,
-  '/handyman/resubmit-review':resubmitReviewForVerificationAPIDocs,
-  '/handyman/stripe/credit-card-flag':updateCreditCardFlagAPIDocs
+  '/handyman/resubmit-review':resubmitReviewForVerificationAPIDocs
 };
 
 module.exports = {
