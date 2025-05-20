@@ -31,9 +31,8 @@ const createServiceCategory = async (category, file_path) => {
     if (existingServiceCategory) throw {'status':400, 'message':'Service category already exists'};
 
     // Upload file to DigitalOcean Space
-    const file = await utils.storeFileInSpace(file_path);
-    filePath = file.filePath;
-
+    const filePath = await utils.storeFileInSpace(file_path);
+  
     // Create service category in the database
     await db.serviceCategory.create(
       {
