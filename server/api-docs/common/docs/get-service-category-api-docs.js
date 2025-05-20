@@ -31,6 +31,10 @@ const getServiceCategoryDetailsAPIDocs = {
                   'file_path':{
                     'type':'string',
                     'example':'smart-home-app/handyman/services/smart-home-device-installation-setup.svg'
+                  },
+                  'is_active':{
+                    'type':'boolean',
+                    'example':true
                   }
                 }
               }

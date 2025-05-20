@@ -24,8 +24,7 @@ const createServiceCategory = async (category, file_path) => {
     // Check if the category already exists
     const existingServiceCategory = await db.serviceCategory.findOne({
       'where':{category},
-      'attributes':['category_id'],
-      'transaction':transaction
+      'attributes':['category_id']
     });
 
     // If category exists, throw an error
@@ -47,7 +46,8 @@ const createServiceCategory = async (category, file_path) => {
 
     // Commit the transaction
     await transaction.commit(); 
-    return {'message':'Service category created successfully'};
+    
+    return {'message':'Service category added successfully'};
   } catch (error) {
     // Rollback the transaction in case of error
     await transaction.rollback();

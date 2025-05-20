@@ -14,11 +14,6 @@ const storeFileInSpace = async (file) => {
   try {
     // Generate a unique identifier for the filename
     const uniqueId = crypto.randomUUID();
-
-    // Only allow SVG files
-    const validFileFormats = ['image/svg+xml'];
-
-    if (!validFileFormats.includes(file.mimetype)) throw {'status':400, 'message':'Only SVG files are allowed.'};
     
     // Define the file extension and rename file with unique ID and file extension
     const fileExtension = 'svg';
@@ -30,7 +25,7 @@ const storeFileInSpace = async (file) => {
     // Throw error if file upload fails
     if (!filePath) throw {'status':400, 'message':'Failed to upload file'};
 
-    return {filePath};
+    return filePath;
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(`Error uploading file to DigitalOcean: ${error}`);

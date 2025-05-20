@@ -12,6 +12,11 @@ const ServiceCategoryProps = {
     'type':'string',
     'required':false,
     'example':'/uploads/category/electrical.png'
+  },
+  'is_active':{
+    'type':'boolean',
+    'required':false,
+    'example':true
   }
 };
 
@@ -21,7 +26,7 @@ const ServiceCategorySchema = {
     'properties':{
       ...ServiceCategoryProps
     },
-    'required':['category']
+    'required':['category', 'file_path', 'is_active']
   }
 };
 

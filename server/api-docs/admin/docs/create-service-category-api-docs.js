@@ -1,5 +1,8 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 
+/**
+ * API documentation for Create Service Category API
+ */
 const createServiceCategoryAPIDocs = {
   'post':{
     'tags':['Admin'],
@@ -36,13 +39,13 @@ const createServiceCategoryAPIDocs = {
     ],
     'responses':{
       '200':{
-        'description':'Service category created successfully.',
+        'description':'Service category added successfully.',
         'schema':{
           'type':'object',
           'properties':{
             'message':{
               'type':'string',
-              'example':'Service category created successfully'
+              'example':'Service category added successfully'
             }
           }
         }
