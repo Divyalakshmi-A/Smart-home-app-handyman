@@ -36,7 +36,7 @@ const getAllCertificateDetailsAPIDocs = {
       {
         'in':'query',
         'name':'sort',
-        'description':'Sort handyman by fields like handyman_id, createdAt, updatedAt',
+        'description':'Sort handyman by fields like handyman_id, createdAt, updatedAt, certificate_id',
         'style':'deepObject',
         'explode':true,
         'schema':{
@@ -72,7 +72,7 @@ const getAllCertificateDetailsAPIDocs = {
             'type':'string'
           }
         },
-        'example':['email_id', 'first_name', 'last_name']
+        'example':['email_id', 'first_name', 'last_name', 'business_name', 'handyman_id', 'type']
       },
       {
         'in':'query',
