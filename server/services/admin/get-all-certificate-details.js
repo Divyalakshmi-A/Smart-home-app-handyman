@@ -56,7 +56,7 @@ const getAllCertificateDetails = async (query) => {
 
     // Search filter for handyman fields or handyman_id
     if (query?.search) {
-      const searchTerm = query.search.toString().toLowerCase();
+      const searchValue = query.search.toString().toLowerCase();
       const isNumeric  = !isNaN(query.search);
 
       // Build the OR conditions
@@ -65,10 +65,10 @@ const getAllCertificateDetails = async (query) => {
         isNumeric && {'handyman_id':query.search},
 
         // Case‑insensitive matches on handyman string fields
-        where(fn('LOWER', col('handyman.email_id')),      'LIKE', `%${searchTerm}%`),
-        where(fn('LOWER', col('handyman.first_name')),    'LIKE', `%${searchTerm}%`),
-        where(fn('LOWER', col('handyman.last_name')),     'LIKE', `%${searchTerm}%`),
-        where(fn('LOWER', col('handyman.business_name')), 'LIKE', `%${searchTerm}%`)
+        where(fn('LOWER', col('handyman.email_id')),      'LIKE', `%${searchValue}%`),
+        where(fn('LOWER', col('handyman.first_name')),    'LIKE', `%${searchValue}%`),
+        where(fn('LOWER', col('handyman.last_name')),     'LIKE', `%${searchValue}%`),
+        where(fn('LOWER', col('handyman.business_name')), 'LIKE', `%${searchValue}%`)
       ].filter(Boolean);
     }
 
@@ -169,10 +169,9 @@ const getAllCertificateDetails = async (query) => {
       const handyman = certificate.handyman;
 
       // Check if the handyman has more than one review comment
-      if (handyman?.reviewComments?.length > 1) {
+      if (handyman?.reviewComments?.length > 1) 
         // Sort the reviewComments array in ascending order of review_id
-        handyman.reviewComments.sort((a, b) => a.review_id - b.review_id);
-      }
+        handyman.reviewComments.sort((firstReview, secondReview) => firstReview.review_id - secondReview.review_id);    
     }
 
     return {'Certificate details':certificates};
