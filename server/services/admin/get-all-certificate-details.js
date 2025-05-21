@@ -26,7 +26,7 @@ const getAllCertificateDetails = async (query) => {
 
     // Initialize variables
     let whereClause = {};
-    let Order = [['certificate_id', 'ASC']];
+    let order = [['certificate_id', 'ASC']];
     let topValue = null;
     let offsetValue = 0;
 
@@ -97,7 +97,7 @@ const getAllCertificateDetails = async (query) => {
           throw err;
         }
       });
-      Order = parsedSort.map(([key, direction]) => [key, direction]);
+      order = parsedSort.map(([key, direction]) => [key, direction]);
     }
 
     // Limit query with offset 
@@ -150,7 +150,7 @@ const getAllCertificateDetails = async (query) => {
     const certificates = await db.handymanCertificate.findAll({
       'where':whereClause,
       ...(attributes && {attributes}),
-      'order':Order,
+      'order':order,
       'offset':offsetValue,
       'limit':topValue,
       include
@@ -165,8 +165,8 @@ const getAllCertificateDetails = async (query) => {
     }
 
     // Loop through each certificate in the result set
-    for (const cert of certificates) {
-      const handyman = cert.handyman;
+    for (const certificate of certificates) {
+      const handyman = certificate.handyman;
 
       // Check if the handyman has more than one review comment
       if (handyman?.reviewComments?.length > 1) {
