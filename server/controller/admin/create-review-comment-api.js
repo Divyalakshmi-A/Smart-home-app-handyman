@@ -17,8 +17,7 @@ const properties = {
     'examples':[
       'I\'m not available'
     ],
-    'pattern':'^(?!\\s)[\\S\\s]*(?<!\\s)$',
-    'minLength':3
+    'minLength':10
   },
   'type':{
     '$id':'#root/type',
