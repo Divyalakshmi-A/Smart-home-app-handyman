@@ -24,7 +24,7 @@ const updateCreditCardFlag = async (handyman_id) => {
     // Throw error if credit card details not updated
     if (!updateCreditCard) throw {'message':'Failed to update credit card details', 'status':400};
 
-    return {'message':'Credit card details updated successfully'};
+    return {'message':'Credit card details added successfully'};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.log('Error updating credit card details: ', error);

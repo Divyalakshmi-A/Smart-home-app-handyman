@@ -6,6 +6,7 @@ const {updateApproveStatus} = require('../controller/admin/update-approve-status
 const {getSpecificHandymanDetailsAPI} = require('../controller/admin/get-specific-handyman-details-api'); 
 const {createReviewComment} = require('../controller/admin/create-review-comment-api');
 const {getAllLicenseDetailsAPI} = require('../controller/admin/get-all-license-details-api');
+const {createServiceCategoryAPI} = require('../controller/admin/create-service-category-api');
 const {getAllCertificateDetailsAPI} = require('../controller/admin/get-all-certificate-details-api');
 
 const adminRoutes = (app) => {
@@ -34,6 +35,9 @@ const adminRoutes = (app) => {
 
   // Get Specific Handyman Details API <----> NOTE : Make sure this route should be last <---->
   app.get('/api/admin/handyman/:handyman_id', verifyAdminToken, getSpecificHandymanDetailsAPI);
+
+  // Create Service Category API
+  app.post('/api/admin/service-category', verifyAdminToken, createServiceCategoryAPI);
 
 };
 
