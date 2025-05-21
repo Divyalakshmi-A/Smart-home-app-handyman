@@ -40,7 +40,7 @@ const updateServiceCategoryAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Category is now active'
+              'example':'Smart Home Device Installation & setup service is now active'
             }
           }
         }
