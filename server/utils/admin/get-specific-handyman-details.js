@@ -109,28 +109,40 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
   ), '[]'::json) AS serviceAreas,
 
   -- Review Comments
-  COALESCE((
-    SELECT json_agg(jsonb_build_object(
-      'review_id', rc.review_id,
-      'comment', rc.comment,
-      'type', rc.type
-    ))
-    FROM review_comments rc
-    WHERE rc.handyman_id = hi.handyman_id
-  ), '[]'::json) AS reviewComments,
+COALESCE((
+  SELECT json_agg(jsonb_build_object(
+    'review_id', rc.review_id,
+    'comment', rc.comment,
+    'type', rc.type
+  ) ORDER BY rc.review_id ASC)
+  FROM review_comments rc
+  WHERE rc.handyman_id = hi.handyman_id
+    AND rc.type = 'Profile'
+), '[]'::json) AS reviewComments,
 
   -- Work Hours
-  COALESCE((
-    SELECT json_agg(jsonb_build_object(
-      'work_id', wh.work_id,
-      'day_of_week', wh.day_of_week,
-      'start_time', wh.start_time,
-      'end_time', wh.end_time,
-      'is_available', wh.is_available
-    ))
-    FROM handyman_work_hours wh
-    WHERE wh.handyman_id = hi.handyman_id
-  ), '[]'::json) AS workHours,
+COALESCE((
+  SELECT json_agg(jsonb_build_object(
+    'work_id', wh.work_id,
+    'day_of_week', wh.day_of_week,
+    'start_time', wh.start_time,
+    'end_time', wh.end_time,
+    'is_available', wh.is_available
+  ) ORDER BY 
+    CASE wh.day_of_week
+      WHEN 'Sunday' THEN 1
+      WHEN 'Monday' THEN 2
+      WHEN 'Tuesday' THEN 3
+      WHEN 'Wednesday' THEN 4
+      WHEN 'Thursday' THEN 5
+      WHEN 'Friday' THEN 6
+      WHEN 'Saturday' THEN 7
+      ELSE 8
+    END
+  )
+  FROM handyman_work_hours wh
+  WHERE wh.handyman_id = hi.handyman_id
+), '[]'::json) AS workHours,
 
   -- Certificates
   COALESCE((

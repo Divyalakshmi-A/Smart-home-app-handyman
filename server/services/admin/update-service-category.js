@@ -18,13 +18,13 @@ const updateServiceCategory = async (categoryId) => {
     // If category does not exist, throw an error
     if (!category) throw {'status':400, 'message':'Service category not found'};
 
-    // Check if the category is already active, if so set it to inactive
+    // Check if the category is already active, if so set it to inactive and vice versa
     const updatedIsActive = !category.is_active;
 
     // Update the category status to active/inactive
     await category.update({'is_active':updatedIsActive});
 
-    return {'message':`Category is now ${updatedIsActive ? 'active' : 'inactive'}`};
+    return {'message':`{${category.service_name}} service is now ${updatedIsActive ? 'active' : 'inactive'}`};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Failed in updateCategoryStatus service:', error);

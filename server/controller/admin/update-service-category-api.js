@@ -29,7 +29,8 @@ const updateServiceCategoryAPI = async (req, res) => {
   try {
     // Extracting category_id from the request parameters
     const {category_id} = req.params;
-
+    
+    // Validate request parameters against JSON schema
     ajvMethod.ajvValidation(req.params, paramasJsonSchema);
 
     // Call the function to update the category status
