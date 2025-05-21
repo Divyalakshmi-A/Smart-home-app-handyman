@@ -18,13 +18,22 @@ const paramasJsonSchema = {
   'additionalProperties':false   
 };
 
+/**
+ * Updates the status of a service category to either active or inactive.
+ * @param {Request} req - request object
+ * @param {Response} res - response object
+ * @returns {Response<JSON>} - JSON response with status
+ */
+
 const updateServiceCategoryAPI = async (req, res) => {
   try {
+    // Extracting category_id from the request parameters
     const {category_id} = req.params;
 
     ajvMethod.ajvValidation(req.params, paramasJsonSchema);
 
-    const response = await service.updateServiceCategoryAPI(category_id);
+    // Call the function to update the category status
+    const response = await service.updateServiceCategory(category_id);
 
     return res.status(200).json({...response});
   } catch (err) {
