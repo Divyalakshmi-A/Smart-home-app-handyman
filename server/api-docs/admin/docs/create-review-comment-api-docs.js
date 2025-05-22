@@ -40,8 +40,7 @@ const createReviewCommentAPIDocs = {
             'comment':{
               'type':'string',
               'example':'Proper name is not given',
-              'minLength':3,
-              'maxLength':255
+              'minLength':10
             },
             'type':{
               'type':'string',
