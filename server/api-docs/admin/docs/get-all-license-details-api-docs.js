@@ -1,6 +1,7 @@
 const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
 const {HandymanInfoProps} = require('../../schema/handyman-info');
 const {HandymanLicenseProps} = require('../../schema/handyman-license');
+const {LicenseTypeProps} = require('../../schema/handyman-license-type');
 const {ReviewCommentsProps} = require('../../schema/review-comments'); 
 /**
  * API documentation for Get All License Details API
@@ -20,15 +21,6 @@ const getAllLicenseDetailsAPIDocs = {
         'schema':{
           'type':'string',
           'example':'Bearer <token>'
-        }
-      },
-      {
-        'name':'handyman_id',
-        'in':'query',
-        'description':'Filter by handyman ID',
-        'schema':{
-          'type':'string',
-          'example':'15'
         }
       },
       {
@@ -76,7 +68,7 @@ const getAllLicenseDetailsAPIDocs = {
             },
             'licenseType':{
               'type':'array',
-              'properties':HandymanLicenseProps
+              'properties':LicenseTypeProps.license_type
             },
             'reviewComments':{
               'type':'array',

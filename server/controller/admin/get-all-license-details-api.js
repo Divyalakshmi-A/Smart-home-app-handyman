@@ -2,13 +2,7 @@ const admin = require('../../services/admin/get-all-license-details');
 const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
-  'handyman_id':{
-    'title':'Handyman ID',
-    'type':['string', 'number'],
-    'examples':['1', 48],
-    'pattern':'^[0-9]+$'
-  },
-  'filter':{
+  'search':{
     'title':'Filter Query',
     'type':'string',
     'examples':['john'],
@@ -48,14 +42,11 @@ const queryDataJSONSchema = {
 const getAllLicenseDetailsAPI = async(req, res) => {  
   try {
 
-    // Get the handyman id, filter, and sort from the query
-    const {handyman_id, filter, sort, status} = req.query;
-
     // Validate the input body against the defined schema
     ajvMethod.ajvValidation(req.query, queryDataJSONSchema);
 
     // Pass the handyman id, filter, and sort to the getAllLicenseDetails function
-    const response = await admin.getAllLicenseDetails(filter, sort, status);
+    const response = await admin.getAllLicenseDetails(req.query);
 
     return res.status(200).json({...response});
   } catch (err) {

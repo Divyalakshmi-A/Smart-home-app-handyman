@@ -1,151 +1,172 @@
-const {Op} = require('sequelize');
 const QueryStream = require('pg-query-stream');
+
 const dbModel = require('../../models/db-connection');
 
 /**
- * Get all license details with streaming support.
- *
- * @param {number} handyman_id - The unique ID of the handyman.
- * @param {string} filter - A search keyword to filter licenses by email_id, first_name, last_name, or business_name.
- * @param {string} sort - Sorting instructions in JSON format.
- * @param {string} status - Status of the license (e.g., "Pending", "Reviewed", "Approved", "Rejected").
- * @returns {Promise<Object>} - Streamed license details.
+ * Get all license details with filtering, sorting, and field selection options using streaming.
+ * @param {Object} query - Query parameters 
+ * @returns {Promise<Object>} - Streamed license details with associations.
  */
-const getAllLicenseDetails = async (filter, sort, status) => {
+const getAllLicenseDetails = async (query) => {
   try {
-    // Initialize models and get the raw database connection
+    // Initialize models and get raw DB connection
     const db = await dbModel.initializeModels();
     const sequelize = db.sequelize;
     const client = await sequelize.connectionManager.getConnection();
 
-    let searchClause = '';
-
-    if (!client) {
-      throw new Error('Database connection error');
-    }
+    // Throw error if database connection fails
+    if (!client) throw {'status':500, 'message':'Database connection error'};
 
     // Default sorting
-    const validSortFields = ['license_id', 'createdAt', 'updatedAt'];
-    const order = sort ? JSON.parse(sort) : [['createdAt', 'ASC']];
+    const sort = query.sort ? JSON.parse(query.sort) : [['license_id', 'ASC']];
 
-    // Validate and build the ORDER BY clause
-    const orderClause = order
+    // Valid sort fields
+    const validSortFields = ['license_id', 'createdAt', 'updatedAt', 'handyman_id'];
+
+    // Validate and build ORDER BY clause
+    const orderClause = sort
       .filter(([key]) => validSortFields.includes(key))
       .map(([key, direction]) => `${key} ${direction}`)
       .join(', ');
 
-    // Build WHERE clause and replacements
-    searchClause = 'WHERE hi.status = $1';
-    const replacements = ['Approved'];
+    // Initialize WHERE clause and parameters
+    let searchClause = '';
+    const replacements = [];
 
-    
-    if (status) {
-      searchClause += `AND hc.reviewed_status =  $${replacements.length + 1}`;
-      replacements.push(status);
-    }
-
-    if (filter) {
-      const searchValue = filter.toString().toLowerCase();
+    /**
+     * If filter is provided, check if it's a number or a string
+     * If it's a number, filter by handyman_id
+     * If it's a string, filter by email_id, first_name, last_name, or business_name
+     * Lower case the search value and use LIKE operator for case-insensitive search
+     * Then add the search conditions to the search clause and replace parameters
+     */
+    if (query.search) {
+      const searchValue = query.search.toString().toLowerCase();
       const isNumeric = !isNaN(searchValue);
       let searchConditions = [];
 
-      // Add handyman_id match if numeric
       if (isNumeric) {
         searchConditions.push(`hc.handyman_id = $${replacements.length + 1}`);
         replacements.push(Number(searchValue));
       }
 
-      // Add LIKE searches on multiple fields
       searchConditions.push(
         `LOWER(hi.email_id) LIKE $${replacements.length + 1}`,
         `LOWER(hi.first_name) LIKE $${replacements.length + 2}`,
         `LOWER(hi.last_name) LIKE $${replacements.length + 3}`,
         `LOWER(hi.business_name) LIKE $${replacements.length + 4}`
       );
-      replacements.push(`%${searchValue}%`, `%${searchValue}%`, `%${searchValue}%`, `%${searchValue}%`);
+      replacements.push(
+        `%${searchValue}%`,
+        `%${searchValue}%`,
+        `%${searchValue}%`,
+        `%${searchValue}%`
+      );
 
-      searchClause = `AND (${searchConditions.join(' OR ')})`;
+      searchClause += ` AND (${searchConditions.join(' OR ')})`;
     }
 
+    /**
+     * If status is provided, filter by reviewed_status
+     * Then add the status condition to the search clause and replace parameters
+     */
+    if (query.status) {
+      searchClause += ` AND hc.reviewed_status = $${replacements.length + 1}`;
+      replacements.push(query.status);
+    }
+
+    /**
+     * If handyman_id is provided, filter by handyman_id
+     * Then add the handyman_id condition to the search clause and replace parameters
+     */
+    if (query.handyman_id) {
+      searchClause += ` AND hi.handyman_id = $${replacements.length + 1}`;
+      replacements.push(query.handyman_id);
+    }
+
+    /**
+     * Executes a SQL query to retrieve license details for approved handymen.
+     * The query joins handyman license, handyman info, license type, and review comments tables.
+     * It supports dynamic WHERE and ORDER BY clauses based on input parameters.
+     * Review comments are aggregated as a JSON array per license.
+     * The results are streamed using QueryStream for efficient memory usage.
+     * On each data event, review comments are sorted by review_id (if more than one).
+     * Once the stream ends, the database connection is released and results are resolved.
+     * In case of an error during streaming, the connection is released and an error is returned.
+     * @returns {Promise<Object>} A promise that resolves with the license details or rejects with an error.
+     */
     return new Promise((resolve, reject) => {
-    // Define the SQL query with streaming
-      const query = new QueryStream(
-        `SELECT
-  hc.handyman_id, hc.license_id, hc.license_type_id,
-  hc.license_number, hc.license_issued_date,
-  hc.license_expiry_date, hc.license_file_path,
-  hc.reviewed_status, hc.rejection_comment,
-  hc."createdAt", hc."updatedAt",
+      const queryStream = new QueryStream(
+        `
+        SELECT
+          hc.handyman_id, hc.license_id, hc.license_type_id,
+          hc.license_number, hc.license_issued_date,
+          hc.license_expiry_date, hc.license_file_path,
+          hc.reviewed_status, hc.rejection_comment,
+          hc."createdAt", hc."updatedAt",
 
-  hi.email_id, hi.first_name, hi.last_name, hi.business_name,
-  hi.contact_number, hi.profile_picture_path, hi.type,
-  hi.alternate_contact_number, hi.year_of_experience, hi.referral_code,
+          -- Handyman info
+          hi.email_id, hi.first_name, hi.last_name, hi.business_name,
+          hi.contact_number, hi.profile_picture_path, hi.type,
+          hi.alternate_contact_number, hi.year_of_experience, hi.referral_code,
 
-  lt.license_type,
+          -- License type
+          lt.license_type,
 
-  COALESCE(
-    json_agg(
-      DISTINCT jsonb_build_object(
-        'review_id', rc.review_id,
-        'comment', rc.comment,
-        'type', rc.type,
-        'resubmitted_at', rc.resubmitted_at,
-        'createdAt', rc."createdAt",
-        'updatedAt', rc."updatedAt"
-      )
-    ) FILTER (WHERE rc.review_id IS NOT NULL),
-    '[]'
-  ) AS review_comments
+          -- Aggregate review comments
+          COALESCE(
+            json_agg(
+              DISTINCT jsonb_build_object(
+                'review_id', rc.review_id,
+                'comment', rc.comment,
+                'type', rc.type,
+                'resubmitted_at', rc.resubmitted_at,
+                'createdAt', rc."createdAt",
+                'updatedAt', rc."updatedAt"
+              )
+            ) FILTER (WHERE rc.review_id IS NOT NULL),
+            '[]'
+          ) AS review_comments
 
-FROM handyman_license hc
-INNER JOIN handyman_info hi ON hc.handyman_id = hi.handyman_id AND hi.status = 'Approved'
-INNER JOIN license_type lt ON hc.license_type_id = lt.license_type_id
-LEFT JOIN review_comments rc ON hi.handyman_id = rc.handyman_id AND rc.type = 'License'
+        FROM handyman_license hc
+        INNER JOIN handyman_info hi ON hc.handyman_id = hi.handyman_id
+        LEFT JOIN license_type lt ON hc.license_type_id = lt.license_type_id
+        LEFT JOIN review_comments rc ON hc.handyman_id = rc.handyman_id AND rc.type = 'License'
 
-WHERE hi.status = 'Approved' ${searchClause}
-GROUP BY 
-  hc.handyman_id, hc.license_id, hc.license_type_id,
-  hc.license_number, hc.license_issued_date,
-  hc.license_expiry_date, hc.license_file_path,
-  hc.reviewed_status, hc.rejection_comment,
-  hc."createdAt", hc."updatedAt",
-  hi.email_id, hi.first_name, hi.last_name, hi.business_name,
-  hi.contact_number, hi.profile_picture_path, hi.type,
-  hi.alternate_contact_number, hi.year_of_experience, hi.referral_code,
-  lt.license_type
+        WHERE hi.status = 'Approved' ${searchClause}
 
-ORDER BY ${orderClause}
-      `,
+        GROUP BY hc.handyman_id, hc.license_id, lt.license_type,
+                 hi.email_id, hi.first_name, hi.last_name, hi.business_name,
+                 hi.contact_number, hi.profile_picture_path, hi.type,
+                 hi.alternate_contact_number, hi.year_of_experience, hi.referral_code
+
+        ORDER BY ${orderClause}
+        `,
         replacements
       );
 
-      // Execute the streaming query
-      const stream = client.query(query);
+      const stream = client.query(queryStream);
       const licenseDetails = [];
 
-      // Collect data as it streams
       stream.on('data', (row) => {
-      // Sort review_comments by review_id if needed
         if (row.review_comments?.length > 1) {
           row.review_comments.sort((a, b) => a.review_id - b.review_id);
         }
         licenseDetails.push(row);
       });
 
-      // When streaming ends, release the database connection and resolve the promise
       stream.on('end', async () => {
         await sequelize.connectionManager.releaseConnection(client);
-        resolve({'License details':licenseDetails.length > 0 ? licenseDetails : null});
+        resolve({'License details':licenseDetails});
       });
 
-      // Handle errors during streaming
       stream.on('error', async (err) => {
         await sequelize.connectionManager.releaseConnection(client);
         reject({'status':400, 'error':`Error streaming data: ${err.message}`});
       });
     });
-   
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error('Error fetching license details:', error);
     throw error;
   }
