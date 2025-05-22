@@ -2,28 +2,12 @@ const ajvMethod = require('../../services/common/ajv-validation');
 const admin = require('../../services/admin/get-all-certificate-details');
 
 const properties = {
-  'limit':{
-    '$id':'#root/limit',
-    'title':'limit',
-    'type':'string',
-    'examples':[['1', '20'].toString()],
-    'pattern':'^\\["[0-9]+"(,"[0-9]+")*\\]$'
-  },
   'sort':{
     '$id':'#root/sort',
     'title':'sort',
     'type':'string',
     'examples':[['email_id', 'ASC'].toString()],
     'pattern':'^\\[\\["[a-zA-Z0-9_]+","(ASC|DESC)"\\](,\\["[a-zA-Z0-9_]+","(ASC|DESC)"\\])*\\]$'
-  },
-  'select':{
-    '$id':'#root/select',
-    'title':'select',
-    'type':'string',
-    'examples':[[
-      'email_id', 'handyman_id', 'first_name', 'last_name', 'business_name', 'status'
-    ].toString()],
-    'pattern':'^\\["[a-zA-Z0-9_]+"(,"[a-zA-Z0-9_]+")*\\]$'
   },
   'search':{
     '$id':'#root/search',
