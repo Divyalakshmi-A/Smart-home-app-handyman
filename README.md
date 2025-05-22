@@ -1,2 +1,2 @@
 # smart-home-app-server
-Smart home handyman and admin Node JS server.
+Smart home Handyman and Admin Node JS server.
