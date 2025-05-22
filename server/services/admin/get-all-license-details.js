@@ -1,155 +1,152 @@
 const {Op} = require('sequelize');
-
+const QueryStream = require('pg-query-stream');
 const dbModel = require('../../models/db-connection');
 
 /**
- * Get all license details according to the admin input
+ * Get all license details with streaming support.
+ *
  * @param {number} handyman_id - The unique ID of the handyman.
  * @param {string} filter - A search keyword to filter licenses by email_id, first_name, last_name, or business_name.
- * @param {string[]} select - Array of fields to include in the response (e.g., email_id, first_name, last_name, business_name).
- * @param {{ limit: number, offset: number }} limit - Pagination info with limit and offset.
- * @param {{ field: string, order: 'ASC' | 'DESC' }}[] sort - Array of sorting instructions (e.g., by license_id, createdAt, updatedAt).
+ * @param {string} sort - Sorting instructions in JSON format.
  * @param {string} status - Status of the license (e.g., "Pending", "Reviewed", "Approved", "Rejected").
- * @throws {Error} - If the input is invalid.
- * @returns {Promise<object>} - Returns the license details.
+ * @returns {Promise<Object>} - Streamed license details.
  */
-const getAllLicenseDetails = async (handyman_id, filter, select, limit, sort, status) => {
+const getAllLicenseDetails = async (filter, sort, status) => {
   try {
-    // Initializing model
+    // Initialize models and get the raw database connection
     const db = await dbModel.initializeModels();
+    const sequelize = db.sequelize;
+    const client = await sequelize.connectionManager.getConnection();
 
-    // Initializing variables
-    let whereClause = {},
-      attributes,
-      order = [['createdAt', 'ASC']],
-      offsetValue = 0,
-      topValue = 20;
+    let searchClause = '';
 
-    // Initializing default handyman attributes
-    let handymanAttributes = undefined;
+    if (!client) {
+      throw new Error('Database connection error');
+    }
 
-    // Initializing constants for validation
-    const validSortElement = ['license_id', 'createdAt', 'updatedAt'];
+    // Default sorting
+    const validSortFields = ['license_id', 'createdAt', 'updatedAt'];
+    const order = sort ? JSON.parse(sort) : [['createdAt', 'ASC']];
 
-    // Setting where clause for status
-    if (status) whereClause.reviewed_status = status;
+    // Validate and build the ORDER BY clause
+    const orderClause = order
+      .filter(([key]) => validSortFields.includes(key))
+      .map(([key, direction]) => `${key} ${direction}`)
+      .join(', ');
 
-    /**
-     * If filter is provided, check if it's a number or a string
-     * If it's a number, filter by handyman_id
-     * If it's a string, filter by email_id, first_name, last_name, or business_name
-     * Op.or is used to match records that satisfy at least one of multiple conditions
-     * Op.like is used to match a pattern
-     */
+    // Build WHERE clause and replacements
+    searchClause = 'WHERE hi.status = $1';
+    const replacements = ['Approved'];
+
+    
+    if (status) {
+      searchClause += `AND hc.reviewed_status =  $${replacements.length + 1}`;
+      replacements.push(status);
+    }
+
     if (filter) {
-      const isNumeric = !isNaN(filter);
-      whereClause[Op.or] = [];
+      const searchValue = filter.toString().toLowerCase();
+      const isNumeric = !isNaN(searchValue);
+      let searchConditions = [];
 
+      // Add handyman_id match if numeric
       if (isNumeric) {
-        whereClause[Op.or].push({'handyman_id':filter});
-      } else {
-        whereClause[Op.or].push(
-          {'$handyman.email_id$':{[Op.like]:`%${filter}%`}},
-          {'$handyman.first_name$':{[Op.like]:`%${filter}%`}},
-          {'$handyman.last_name$':{[Op.like]:`%${filter}%`}},
-          {'$handyman.business_name$':{[Op.like]:`%${filter}%`}}
-        );
+        searchConditions.push(`hc.handyman_id = $${replacements.length + 1}`);
+        replacements.push(Number(searchValue));
       }
+
+      // Add LIKE searches on multiple fields
+      searchConditions.push(
+        `LOWER(hi.email_id) LIKE $${replacements.length + 1}`,
+        `LOWER(hi.first_name) LIKE $${replacements.length + 2}`,
+        `LOWER(hi.last_name) LIKE $${replacements.length + 3}`,
+        `LOWER(hi.business_name) LIKE $${replacements.length + 4}`
+      );
+      replacements.push(`%${searchValue}%`, `%${searchValue}%`, `%${searchValue}%`, `%${searchValue}%`);
+
+      searchClause = `AND (${searchConditions.join(' OR ')})`;
     }
 
-    // If select is provided, parse it
-    if (select) handymanAttributes = JSON.parse(select);
+    return new Promise((resolve, reject) => {
+    // Define the SQL query with streaming
+      const query = new QueryStream(
+        `SELECT
+  hc.handyman_id, hc.license_id, hc.license_type_id,
+  hc.license_number, hc.license_issued_date,
+  hc.license_expiry_date, hc.license_file_path,
+  hc.reviewed_status, hc.rejection_comment,
+  hc."createdAt", hc."updatedAt",
 
-    /**
-     * If sort is provided, parse it
-     * Check if the sort field is valid
-     * First element must be a string and second element must be 'ASC' or 'DESC'
-     * If not valid, throw error
-     * If valid, set the order by mapping the field and direction
-     */
-    if (sort) {
-      const parsedSort = JSON.parse(sort);
-      parsedSort.forEach((field) => {
-        if (!field[0] || !validSortElement.includes(field[0]) || !field[1]) throw {'status':400, 'message':'Invalid sort field.'};
+  hi.email_id, hi.first_name, hi.last_name, hi.business_name,
+  hi.contact_number, hi.profile_picture_path, hi.type,
+  hi.alternate_contact_number, hi.year_of_experience, hi.referral_code,
+
+  lt.license_type,
+
+  COALESCE(
+    json_agg(
+      DISTINCT jsonb_build_object(
+        'review_id', rc.review_id,
+        'comment', rc.comment,
+        'type', rc.type,
+        'resubmitted_at', rc.resubmitted_at,
+        'createdAt', rc."createdAt",
+        'updatedAt', rc."updatedAt"
+      )
+    ) FILTER (WHERE rc.review_id IS NOT NULL),
+    '[]'
+  ) AS review_comments
+
+FROM handyman_license hc
+INNER JOIN handyman_info hi ON hc.handyman_id = hi.handyman_id AND hi.status = 'Approved'
+INNER JOIN license_type lt ON hc.license_type_id = lt.license_type_id
+LEFT JOIN review_comments rc ON hi.handyman_id = rc.handyman_id AND rc.type = 'License'
+
+WHERE hi.status = 'Approved' ${searchClause}
+GROUP BY 
+  hc.handyman_id, hc.license_id, hc.license_type_id,
+  hc.license_number, hc.license_issued_date,
+  hc.license_expiry_date, hc.license_file_path,
+  hc.reviewed_status, hc.rejection_comment,
+  hc."createdAt", hc."updatedAt",
+  hi.email_id, hi.first_name, hi.last_name, hi.business_name,
+  hi.contact_number, hi.profile_picture_path, hi.type,
+  hi.alternate_contact_number, hi.year_of_experience, hi.referral_code,
+  lt.license_type
+
+ORDER BY ${orderClause}
+      `,
+        replacements
+      );
+
+      // Execute the streaming query
+      const stream = client.query(query);
+      const licenseDetails = [];
+
+      // Collect data as it streams
+      stream.on('data', (row) => {
+      // Sort review_comments by review_id if needed
+        if (row.review_comments?.length > 1) {
+          row.review_comments.sort((a, b) => a.review_id - b.review_id);
+        }
+        licenseDetails.push(row);
       });
-      order = parsedSort.map(([key, direction]) => [key, direction]);
-    }
 
-    /**
-     * If limit is provided, parse it
-     * Check if the limit values are numbers
-     * If not, throw error
-     * If valid, set the offset and limit
-     */
-    if (limit) {
-      const [offset, limitValue] = JSON.parse(limit).map(Number);
-      if (isNaN(offset) || isNaN(limitValue)) throw {'status':400, 'message':'Limit values must be numbers.'};
-      offsetValue = offset;
-      topValue = limitValue;
-    }
+      // When streaming ends, release the database connection and resolve the promise
+      stream.on('end', async () => {
+        await sequelize.connectionManager.releaseConnection(client);
+        resolve({'License details':licenseDetails.length > 0 ? licenseDetails : null});
+      });
 
-    /**
-     * Always include handymanInfo where the handyman's status is 'Approved'.
-     * If a specific handyman_id is provided, filter the results to only that handyman.
-     * If the select parameter is provided (e.g., the caller only wants specific handyman fields),
-     * then do not include reviewComments to optimize the query and reduce unnecessary joins.
-     * If select is not provided, include associated `reviewComments` for each handyman.
-     */
-    const include = [
-      {
-        'model':db.handymanInfo,
-        'as':'handyman',
-        'required':true,
-        'where':{'status':'Approved', ...(handyman_id && {handyman_id})},
-        'attributes':handymanAttributes,
-        'include':select
-          ? []
-          : [
-            {
-              'model':db.reviewComments,
-              'as':'reviewComments',
-              'required':false,
-              'attributes':['review_id', 'comment', 'type', 'resubmitted_at', 'createdAt', 'updatedAt']
-            }
-          ]
-      }
-    ];
-
-    /**
-     * Filtering by handyman fields and license status using `whereClause`
-     * Conditional field selection using attributes
-     * Sorting based on one or more fields using order
-     * Including related handyman and optionally their review comments using include
-     * offset defines how many records to skip before starting to return results.
-     * limit defines the maximum number of records to return.
-     */
-    const licenseDetails = await db.handymanLicense.findAll({
-      'where':whereClause,
-      ...(attributes && {attributes}),
-      order,
-      'offset':offsetValue,
-      'limit':topValue,
-      include
+      // Handle errors during streaming
+      stream.on('error', async (err) => {
+        await sequelize.connectionManager.releaseConnection(client);
+        reject({'status':400, 'error':`Error streaming data: ${err.message}`});
+      });
     });
-
-    /**
-     * If select is provided, return only the handyman details provided in select
-     * Else, return all license details
-     */
-    if (select) {
-      const handymanDetails = licenseDetails
-        .map((licenseDetails) => licenseDetails.handyman)
-        .filter((handyman) => handyman !== null && handyman !== undefined);
-    
-      return {
-        'Handyman details':handymanDetails.length > 0 ? handymanDetails : null
-      };
-    }
-    
-    return {'License details':licenseDetails.length > 0 ? licenseDetails : null};
+   
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error('Error retrieving license details', error);
+    console.error('Error fetching license details:', error);
     throw error;
   }
 };

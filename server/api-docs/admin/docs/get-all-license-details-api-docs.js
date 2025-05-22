@@ -41,24 +41,6 @@ const getAllLicenseDetailsAPIDocs = {
         }
       },
       {
-        'name':'select',
-        'in':'query',
-        'description':'Select specific handyman fields',
-        'schema':{
-          'type':'string',
-          'example':'["email_id","first_name","last_name","business_name"]'
-        }
-      },
-      {
-        'name':'limit',
-        'in':'query',
-        'description':'Pagination limit and offset in array format',
-        'schema':{
-          'type':'string',
-          'example':'["0","20"]'
-        }
-      },
-      {
         'name':'sort',
         'in':'query',
         'description':'Sort the results by field and direction',
@@ -91,6 +73,10 @@ const getAllLicenseDetailsAPIDocs = {
                 'type':'object',
                 'properties':HandymanLicenseProps
               }
+            },
+            'licenseType':{
+              'type':'array',
+              'properties':HandymanLicenseProps
             },
             'reviewComments':{
               'type':'array',
