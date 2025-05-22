@@ -63,12 +63,6 @@ const getAllCertificateDetails = async (query) => {
       replacements.push(query.status);
     }
 
-    // Additional filtering by handyman_id
-    if (query.handyman_id) {
-      searchClause += ` AND hi.handyman_id = $${replacements.length + 1}`;
-      replacements.push(query.handyman_id);
-    }
-
     return new Promise((resolve, reject) => {
       // Define the SQL query with streaming
       // Stream large query results instead of loading them all at once into memory
