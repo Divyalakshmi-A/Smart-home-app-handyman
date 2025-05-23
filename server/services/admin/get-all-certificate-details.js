@@ -33,20 +33,27 @@ const getAllCertificateDetails = async (query) => {
 
     // Holds parameter values for safe SQL substitution
     const replacements = [];
-
+  
+    /**
+     * Handles the search functionality for the certificate query:
+     * - Converts the search input to lowercase for case-insensitive matching.
+     * - Checks if the input is numeric; if so, includes an exact match filter for handyman_id.
+     * - All filters are combined with OR logic to allow broad matching.
+     * - The resulting filter clause is appended to the WHERE condition of the main query.
+     */
     if (query.search) {
       const searchValue = query.search.toString().toLowerCase();
       const isNumeric = !isNaN(searchValue);
-      let searchConditions = [];
+      let filterParams = [];
 
       // Add handyman_id match if numeric
       if (isNumeric) {
-        searchConditions.push(`hc.handyman_id = $${replacements.length + 1}`);
+        filterParams.push(`hc.handyman_id = $${replacements.length + 1}`);
         replacements.push(Number(searchValue));
       }
 
       // Add LIKE searches on multiple fields
-      searchConditions.push(
+      filterParams.push(
         `LOWER(hi.email_id) LIKE $${replacements.length + 1}`,
         `LOWER(hi.first_name) LIKE $${replacements.length + 2}`,
         `LOWER(hi.last_name) LIKE $${replacements.length + 3}`,
@@ -54,7 +61,7 @@ const getAllCertificateDetails = async (query) => {
       );
       replacements.push(`%${searchValue}%`, `%${searchValue}%`, `%${searchValue}%`, `%${searchValue}%`);
 
-      searchClause = `AND (${searchConditions.join(' OR ')})`;
+      searchClause = `AND (${filterParams.join(' OR ')})`;
     }
 
     // Additional filtering by status
@@ -64,8 +71,17 @@ const getAllCertificateDetails = async (query) => {
     }
 
     return new Promise((resolve, reject) => {
-      // Define the SQL query with streaming
-      // Stream large query results instead of loading them all at once into memory
+
+      /** 
+       * This query retrieves detailed certificate information for approved handymen. It performs the following operations:
+       * - Joins handyman_certificate (hc), handyman_info (hi), certification_type (ct),and review_comments (rc) tables.
+       * - Selects both certificate metadata and handyman personal/contact details.
+       * - Includes certification type name and aggregates review comments into a JSON array.
+       * - Filters results to only include handymen with 'Approved' status.
+       * - Groups results to support aggregation of review comments per certificate.
+       * - Orders results based on the dynamic clause provided in `orderClause`.
+       * This query is designed to support certificate listing pages with extended info and filtering.
+       */
       const queryStream = new QueryStream(
         `
         SELECT
@@ -123,7 +139,7 @@ const getAllCertificateDetails = async (query) => {
       stream.on('data', (row) => {
         // Sort review_comments by review_id if needed
         if (row.review_comments?.length > 1) {
-          row.review_comments.sort((a, b) => a.review_id - b.review_id);
+          row.review_comments.sort((firstReview, secondReview) => firstReview.review_id - secondReview.review_id);
         }
         certificateDetails.push(row);
       });
