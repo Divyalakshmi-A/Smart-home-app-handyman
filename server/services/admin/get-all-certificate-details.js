@@ -23,7 +23,7 @@ const getAllCertificateDetails = async (query) => {
     const sort = query.sort ? JSON.parse(query.sort) : [['certificate_id', 'ASC']];
 
     // Validate and build SQL ORDER BY clause
-    const orderClause = sort
+    const orderByClause = sort
       .filter(([key]) => ['certificate_id', 'createdAt', 'updatedAt', 'handyman_id'].includes(key))
       .map(([key, direction]) => `${key} ${direction}`)
       .join(', ');
@@ -49,6 +49,7 @@ const getAllCertificateDetails = async (query) => {
       // Add handyman_id match if numeric
       if (isNumeric) {
         filterParams.push(`hc.handyman_id = $${replacements.length + 1}`);
+        filterParams.push(`LOWER(hi.email_id) LIKE $${replacements.length + 1}`);
         replacements.push(Number(searchValue));
       }
 
@@ -79,7 +80,7 @@ const getAllCertificateDetails = async (query) => {
        * - Includes certification type name and aggregates review comments into a JSON array.
        * - Filters results to only include handymen with 'Approved' status.
        * - Groups results to support aggregation of review comments per certificate.
-       * - Orders results based on the dynamic clause provided in `orderClause`.
+       * - Orders results based on the dynamic clause provided in `orderByClause`.
        * This query is designed to support certificate listing pages with extended info and filtering.
        */
       const queryStream = new QueryStream(
@@ -126,7 +127,7 @@ const getAllCertificateDetails = async (query) => {
                  hi.contact_number, hi.profile_picture_path, hi.type,
                  hi.alternate_contact_number, hi.year_of_experience, hi.referral_code
 
-        ORDER BY ${orderClause}
+        ORDER BY ${orderByClause}
         `,
         replacements
       );
