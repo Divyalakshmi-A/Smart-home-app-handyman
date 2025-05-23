@@ -1,157 +1,165 @@
-const {Op} = require('sequelize');
-
 const model = require('../../models/db-connection');
+const QueryStream = require('pg-query-stream');
 
 /**
- * Get all certificate details with filtering, sorting, and field selection options.
+ * Get all certificate details with filtering, sorting, and field selection options using streaming.
  *
- * @param {Object} query - Query parameters for filtering and pagination.
- * @param {string} [query.status] - Filter by reviewed_status ('Pending', 'Approved', etc.).
- * @param {string} [query.search] - Search term to filter by handyman details or handyman_id.
- * @param {string} [query.select] - JSON stringified array of handyman fields to select.
- * @param {string} [query.sort] - JSON stringified array of sort instructions: [[field, 'ASC'|'DESC']].
- * @param {string} [query.limit] - JSON stringified array [offset, limit] for pagination.
- * @param {string|number} [query.handyman_id] - Optional handyman ID to filter by.
- *
- * @returns {Promise<Object>} - Handyman or certificate details based on query.
- *
- * @throws {Error} - Throws error on invalid query params or DB failure.
+ * @param {Object} query - Query parameters 
+ * @returns {Promise<Object>} - Streamed certificate details with associations.
  */
 const getAllCertificateDetails = async (query) => {
   try {
-  // Initializing the database models
+    // Initializing the database models
     const db = await model.initializeModels();
 
-    const {limit, sort, select, handyman_id} = query;
+    // Get raw database connection from Sequelize
+    const sequelize = db.sequelize;
+    const client = await sequelize.connectionManager.getConnection();
 
-    // Initialize variables
-    let whereClause = {};
-    let order = [['certificate_id', 'ASC']];
-    let topValue = null;
-    let offsetValue = 0;
+    // Check if the connection is valid
+    if (!client) throw {'status':500, 'message':'Database connection error'};
 
-    // Default handyman attributes
-    let handymanAttributes = ['email_id', 'first_name', 'last_name', 'business_name', 'contact_number', 'profile_picture_path'];
+    // Default sorting (fallback to certificate_id ascending)
+    const sort = query.sort ? JSON.parse(query.sort) : [['certificate_id', 'ASC']];
 
-    // Certificate table attributes
-    let attributes = [
-      'handyman_id',
-      'certificate_id',
-      'certification_type_id',
-      'certification_number',
-      'certificate_issued_date',
-      'certificate_expiry_date',
-      'certificate_file_path',
-      'reviewed_status',
-      'rejection_comment',
-      'createdAt',
-      'updatedAt'
-    ];
+    // Validate and build SQL ORDER BY clause
+    const orderByClause = sort
+      .filter(([key]) => ['certificate_id', 'createdAt', 'updatedAt', 'handyman_id'].includes(key))
+      .map(([key, direction]) => `${key} ${direction}`)
+      .join(', ');
 
-    const validSortElement = ['certificate_id', 'createdAt', 'updatedAt', 'handyman_id'];
-    const validSelectableElement = ['email_id', 'first_name', 'last_name', 'business_name', 'handyman_id', 'type'];
+    // Dynamic WHERE conditions
+    let searchClause = '';
 
-    // Filter: Reviewed status (e.g., Approved)
-    if (query?.status) whereClause.reviewed_status = query?.status;
+    // Holds parameter values for safe SQL substitution
+    const replacements = [];
+  
+    /**
+     * Handles the search functionality for the certificate query:
+     * - Converts the search input to lowercase for case-insensitive matching.
+     * - Checks if the input is numeric; if so, includes an exact match filter for handyman_id.
+     * - All filters are combined with OR logic to allow broad matching.
+     * - The resulting filter clause is appended to the WHERE condition of the main query.
+     */
+    if (query.search) {
+      const searchValue = query.search.toString().toLowerCase();
+      const isNumeric = !isNaN(searchValue);
+      let filterParams = [];
 
-    // Search filter for handyman fields or handyman_id
-    if (query?.search) {
-      const isNumeric = !isNaN(query.search);
-      whereClause[Op.or] = [];
-
-      if (isNumeric) whereClause[Op.or].push({'handyman_id':query.search});
-      else {
-        whereClause[Op.or].push(
-          {'$handyman.email_id$':{[Op.like]:`%${query.search}%`}},
-          {'$handyman.first_name$':{[Op.like]:`%${query.search}%`}},
-          {'$handyman.last_name$':{[Op.like]:`%${query.search}%`}},
-          {'$handyman.business_name$':{[Op.like]:`%${query.search}%`}}
-        );
+      // Add handyman_id and email_id  match if numeric
+      if (isNumeric) {
+        filterParams.push(`hc.handyman_id = $${replacements.length + 1}`);
+        filterParams.push(`LOWER(hi.email_id) LIKE $${replacements.length + 1}`);
+        replacements.push(Number(searchValue));
       }
+
+      // Add LIKE searches on multiple fields
+      filterParams.push(
+        `LOWER(hi.email_id) LIKE $${replacements.length + 1}`,
+        `LOWER(hi.first_name) LIKE $${replacements.length + 2}`,
+        `LOWER(hi.last_name) LIKE $${replacements.length + 3}`,
+        `LOWER(hi.business_name) LIKE $${replacements.length + 4}`
+      );
+      replacements.push(`%${searchValue}%`, `%${searchValue}%`, `%${searchValue}%`, `%${searchValue}%`);
+
+      searchClause = `AND (${filterParams.join(' OR ')})`;
     }
 
-    // Select specific handyman fields
-    if (select) {
-      const parsedSelect = JSON.parse(select);
-      parsedSelect.forEach((field) => {
-        if (!validSelectableElement.includes(field)) {
-          const err = new Error('Invalid select field.');
-          err.status = 400;
-          err.name = 'GetAllCertificateDetailsError';
-          throw err;
+    // Additional filtering by status
+    if (query.status) {
+      searchClause += ` AND hc.reviewed_status = $${replacements.length + 1}`;
+      replacements.push(query.status);
+    }
+
+    return new Promise((resolve, reject) => {
+
+      /** 
+       * This query retrieves detailed certificate information for approved handymen. It performs the following operations:
+       * - Joins handyman_certificate (hc), handyman_info (hi), certification_type (ct),and review_comments (rc) tables.
+       * - Selects both certificate metadata and handyman personal/contact details.
+       * - Includes certification type name and aggregates review comments into a JSON array.
+       * - Filters results to only include handymen with 'Approved' status.
+       * - Groups results to support aggregation of review comments per certificate.
+       * - Orders results based on the dynamic clause provided in `orderByClause`.
+       * This query is designed to support certificate listing pages with extended info and filtering.
+       */
+      const queryStream = new QueryStream(
+        `
+        SELECT
+          hc.handyman_id, hc.certificate_id, hc.certification_type_id,
+          hc.certification_number, hc.certificate_issued_date,
+          hc.certificate_expiry_date, hc.certificate_file_path,
+          hc.reviewed_status, hc.rejection_comment,
+          hc."createdAt", hc."updatedAt",
+
+          -- Handyman info
+          hi.email_id, hi.first_name, hi.last_name, hi.business_name,
+          hi.contact_number, hi.profile_picture_path, hi.type,
+          hi.alternate_contact_number, hi.year_of_experience, hi.referral_code,
+
+          -- Certification type
+          ct.certification_type,
+
+          -- Aggregate review comments
+          COALESCE(
+            json_agg(
+              DISTINCT jsonb_build_object(
+                'review_id', rc.review_id,
+                'comment', rc.comment,
+                'type', rc.type,
+                'resubmitted_at', rc.resubmitted_at,
+                'createdAt', rc."createdAt",
+                'updatedAt', rc."updatedAt"
+              )
+            ) FILTER (WHERE rc.review_id IS NOT NULL),
+            '[]'
+          ) AS review_comments
+
+        FROM handyman_certificate hc
+        INNER JOIN handyman_info hi ON hc.handyman_id = hi.handyman_id
+        LEFT JOIN certification_type ct ON hc.certification_type_id = ct.certification_type_id
+        LEFT JOIN review_comments rc ON hi.handyman_id = rc.handyman_id AND rc.type = 'Certificate'
+
+        WHERE hi.status = 'Approved' ${searchClause}
+
+        GROUP BY hc.handyman_id, hc.certificate_id, ct.certification_type,
+                 hi.email_id, hi.first_name, hi.last_name, hi.business_name,
+                 hi.contact_number, hi.profile_picture_path, hi.type,
+                 hi.alternate_contact_number, hi.year_of_experience, hi.referral_code
+
+        ORDER BY ${orderByClause}
+        `,
+        replacements
+      );
+
+      // Execute the streaming query
+      const stream = client.query(queryStream);
+      const certificateDetails = [];
+
+      // Collect data as it streams
+      stream.on('data', (row) => {
+        // Sort review_comments by review_id if needed
+        if (row.review_comments?.length > 1) {
+          row.review_comments.sort((firstReview, secondReview) => firstReview.review_id - secondReview.review_id);
         }
+        certificateDetails.push(row);
       });
-      handymanAttributes = parsedSelect;
-    }
 
-    // Sort query (e.g., [['createdAt', 'DESC']])
-    if (sort) {
-      const parsedSort = JSON.parse(sort);
-      parsedSort.forEach((field) => {
-        if (!field[0] || !validSortElement.includes(field[0]) || !field[1]) {
-          const err = new Error('Invalid sort field.');
-          err.status = 400;
-          err.name = 'GetAllCertificateDetailsError';
-          throw err;
-        }
+      // When streaming ends, release the database connection and resolve the promise
+      stream.on('end', async () => {
+        await sequelize.connectionManager.releaseConnection(client);
+        resolve({'Certificate details':certificateDetails});
       });
-      order = parsedSort.map(([key, direction]) => [key, direction]);
-    }
 
-    // Limit query with offset 
-    if (limit) {
-      const [offset, limitValue] = JSON.parse(limit).map(Number);
-      if (isNaN(offset) || isNaN(limitValue)) {
-        const err = new Error('Limit values must be numbers.');
-        err.status = 400;
-        err.name = 'GetAllCertificateDetailsError';
-        throw err;
-      }
-      offsetValue = offset;
-      topValue = limitValue;
-    }
-
-    // Include relationships with handyman and optionally review comments
-    const include= [
-      {
-        'model':db.handymanInfo,
-        'as':'handyman',
-        'required':true,
-        'where':{'status':'Approved', ...(handyman_id && {handyman_id})},
-        'attributes':handymanAttributes,
-        'include':select ? [] : [
-          {
-            'model':db.reviewComments,
-            'as':'reviewComments',
-            'required':false,
-            'attributes':['review_id', 'comment', 'type', 'resubmitted_at', 'createdAt', 'updatedAt']
-          }
-        ]
-      }
-    ];
-
-    // Fetch certificate records with filters
-    const certificates = await db.handymanCertificate.findAll({
-      'where':whereClause,
-      ...(attributes && {attributes}),
-      order,
-      'offset':offsetValue,
-      'limit':topValue,
-      include
+      // Handle errors during streaming
+      stream.on('error', async (err) => {
+        await sequelize.connectionManager.releaseConnection(client);
+        reject({'status':400, 'error':`Error streaming data: ${err.message}`});
+      });
     });
-
-    // Return handyman info if select is used, else full certificate details
-    if (select) {
-      const handymanDetails = certificates
-        .map((certificate) => certificate.handyman)
-        .filter((handyman) => handyman !== null);      
-      return {'Handyman details':handymanDetails};
-    }
-
-    return {'Certificate details':certificates};
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error(error);
+    console.error('Error fetching certificate details:', error);
     throw error;
   }
 };

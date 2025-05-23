@@ -36,7 +36,7 @@ const getAllCertificateDetailsAPIDocs = {
       {
         'in':'query',
         'name':'sort',
-        'description':'Sort handyman by fields like handyman_id, createdAt, updatedAt',
+        'description':'Sort handyman by fields like handyman_id, createdAt, updatedAt, certificate_id',
         'style':'deepObject',
         'explode':true,
         'schema':{
@@ -49,30 +49,6 @@ const getAllCertificateDetailsAPIDocs = {
           }
         },
         'example':[['handyman_id', 'ASC']]
-      },
-      {
-        'in':'query',
-        'name':'limit',
-        'description':'Pagination offset and limit values',
-        'schema':{
-          'type':'array',
-          'items':{
-            'type':'number'
-          }
-        },
-        'example':['0', '20']
-      },
-      {
-        'in':'query',
-        'name':'select',
-        'description':'Fields to include in response. Excludes password and profile_picture_path.',
-        'schema':{
-          'type':'array',
-          'items':{
-            'type':'string'
-          }
-        },
-        'example':['email_id', 'first_name', 'last_name']
       },
       {
         'in':'query',
@@ -120,7 +96,7 @@ const getAllCertificateDetailsAPIDocs = {
         'properties':{
           'error':{
             'type':'string',
-            'example':'Top value must be a number.|| No handyman found with the given filters. || Limit values must be numbers.|| Invalid field selected || Invalid sort element. || top and limit cannot be used at the same time || Only valid status like Pending, Approved, Rejected, and Reviewed are allowed. '
+            'example':'No handyman found with the given filters. || Limit values must be numbers.|| Invalid sort element. ||  Only valid status like Pending, Approved, Rejected, and Reviewed are allowed. '
           }
         }
       }
