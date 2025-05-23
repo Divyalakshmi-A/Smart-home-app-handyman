@@ -24,7 +24,7 @@ const updateServiceCategory = async (categoryId) => {
     // Update the category status to active/inactive
     await category.update({'is_active':updatedIsActive});
 
-    return {'message':`${category.service_name} service is now ${updatedIsActive ? 'active' : 'inactive'}`};
+    return {'message':`${category.category} service is now ${updatedIsActive ? 'active' : 'inactive'}`};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Failed in updateCategoryStatus service:', error);
