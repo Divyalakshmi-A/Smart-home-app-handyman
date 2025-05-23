@@ -3,6 +3,7 @@ const {HandymanInfoProps} = require('../../schema/handyman-info');
 const {HandymanLicenseProps} = require('../../schema/handyman-license');
 const {LicenseTypeProps} = require('../../schema/handyman-license-type');
 const {ReviewCommentsProps} = require('../../schema/review-comments'); 
+
 /**
  * API documentation for Get All License Details API
  */
@@ -10,7 +11,7 @@ const getAllLicenseDetailsAPIDocs = {
   'get':{
     'tags':['Admin'],
     'summary':'Get handyman info with license and reviews.',
-    'description':'Fetches handyman license details with various query options like filter, select, sort, top, limit, and status.',
+    'description':'Fetches handyman license details with various query options like search, sort, and status.',
     'produces':['application/json'],
     'parameters':[
       {
@@ -24,9 +25,9 @@ const getAllLicenseDetailsAPIDocs = {
         }
       },
       {
-        'name':'filter',
+        'name':'search',
         'in':'query',
-        'description':'Filter by handyman fields (email_id, first_name, last_name, business_name)',
+        'description':'search by handyman fields (email_id, first_name, last_name, business_name)',
         'schema':{
           'type':'string',
           'example':'divya'
@@ -44,7 +45,7 @@ const getAllLicenseDetailsAPIDocs = {
       {
         'name':'status',
         'in':'query',
-        'description':'Filter licenses by reviewed status (Pending, Approved, Rejected)',
+        'description':'filter licenses by reviewed status (Pending, Approved, Rejected)',
         'schema':{
           'type':'string',
           'enum':['Pending', 'Approved', 'Reviewed', 'Rejected'],
@@ -66,10 +67,7 @@ const getAllLicenseDetailsAPIDocs = {
                 'properties':HandymanLicenseProps
               }
             },
-            'licenseType':{
-              'type':'array',
-              'properties':LicenseTypeProps.license_type
-            },
+            'licenseType':LicenseTypeProps.license_type,
             'reviewComments':{
               'type':'array',
               'items':{
@@ -88,7 +86,7 @@ const getAllLicenseDetailsAPIDocs = {
         'properties':{
           'error':{
             'type':'string',
-            'example':'Invalid status. || Limit values must be numbers. || Invalid sort field.'
+            'example':'Failed to retrieve license details: Invalid query parameters || Invalid sort field.'
           }
         }
       }

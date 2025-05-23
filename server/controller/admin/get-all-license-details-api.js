@@ -3,12 +3,9 @@ const ajvMethod = require('../../services/common/ajv-validation');
 
 const properties = {
   'search':{
-    'title':'Filter Query',
+    'title':'Search Query',
     'type':'string',
-    'examples':['john'],
-    'minLength':1,
-    'maxLength':50,
-    'pattern':'^[a-zA-Z0-9_\\s@.]*$' 
+    'examples':['john']
   },
   'sort':{
     '$id':'#root/sort',
@@ -55,6 +52,5 @@ const getAllLicenseDetailsAPI = async(req, res) => {
     else return res.status(422).json({'error':err});
   }
 };
-
 
 module.exports = {getAllLicenseDetailsAPI};

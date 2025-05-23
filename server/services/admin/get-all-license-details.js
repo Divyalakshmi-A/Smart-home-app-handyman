@@ -3,9 +3,12 @@ const QueryStream = require('pg-query-stream');
 const dbModel = require('../../models/db-connection');
 
 /**
- * Get all license details with filtering, sorting, and field selection options using streaming.
+ * Get all license details with associated handyman, license type, and review comments
  * @param {Object} query - Query parameters 
- * @returns {Promise<Object>} - Streamed license details with associations.
+ * @param {string} query.search - Search query 
+ * @param {Array} query.sort - Sort query
+ * @param {string} query.status - Status query
+ * @returns {Promise<Object>} - License details with associated handyman, license type, and review comments
  */
 const getAllLicenseDetails = async (query) => {
   try {
@@ -24,8 +27,13 @@ const getAllLicenseDetails = async (query) => {
     const validSortFields = ['license_id', 'createdAt', 'updatedAt', 'handyman_id'];
 
     // Validate and build ORDER BY clause
+    const invalidFields = sort.filter(([key]) => !validSortFields.includes(key));
+
+    // Throw error if any fields are invalid
+    if (invalidFields.length > 0) throw {'status':400, 'message':'Invalid sort fields.'};
+
+    // Build ORDER BY clause if all fields are valid
     const orderClause = sort
-      .filter(([key]) => validSortFields.includes(key))
       .map(([key, direction]) => `${key} ${direction}`)
       .join(', ');
 
@@ -148,21 +156,26 @@ const getAllLicenseDetails = async (query) => {
       const stream = client.query(queryStream);
       const licenseDetails = [];
 
-      stream.on('data', (row) => {
-        if (row.review_comments?.length > 1) {
-          row.review_comments.sort((a, b) => a.review_id - b.review_id);
+      /**
+       * On each data event, review comments are sorted by review_id (if more than one).
+       * Once the stream ends, the database connection is released and results are resolved.
+       * In case of an error during streaming, the connection is released and an error is returned.
+       */
+      stream.on('data', (license) => {
+        if (license.review_comments?.length > 1) {
+          license.review_comments.sort((first_review, second_review) => first_review.review_id - second_review.review_id);
         }
-        licenseDetails.push(row);
+        licenseDetails.push(license);
       });
 
       stream.on('end', async () => {
         await sequelize.connectionManager.releaseConnection(client);
-        resolve({'License details':licenseDetails});
+        resolve({'licenseDetails':licenseDetails});
       });
 
       stream.on('error', async (err) => {
         await sequelize.connectionManager.releaseConnection(client);
-        reject({'status':400, 'error':`Error streaming data: ${err.message}`});
+        reject({'status':400, 'error':`Failed to retrieve license details: ${err.message}`});
       });
     });
   } catch (error) {
