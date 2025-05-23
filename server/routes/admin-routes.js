@@ -8,6 +8,7 @@ const {createReviewComment} = require('../controller/admin/create-review-comment
 const {getAllLicenseDetailsAPI} = require('../controller/admin/get-all-license-details-api');
 const {createServiceCategoryAPI} = require('../controller/admin/create-service-category-api');
 const {getAllCertificateDetailsAPI} = require('../controller/admin/get-all-certificate-details-api');
+const {updateServiceCategoryAPI} = require('../controller/admin/update-service-category-api');
 
 const adminRoutes = (app) => {
   app.get('/admin', (req, res) => res.json({'message':'Hello admin !'}));
@@ -38,6 +39,9 @@ const adminRoutes = (app) => {
 
   // Create Service Category API
   app.post('/api/admin/service-category', verifyAdminToken, createServiceCategoryAPI);
+
+  // Update Service Category API
+  app.patch('/api/admin/service-category/:category_id', verifyAdminToken, updateServiceCategoryAPI);
 
 };
 
