@@ -4,7 +4,7 @@ const categoryService = require('../../services/admin/create-service-category');
 const properties = {
   'category':{
     'type':'string',
-    'pattern':'^[A-Za-z0-9 ]{2,40}$',
+    'pattern':'^[A-Za-z][A-Za-z& ]*$',
     'minLength':2,
     'maxLength':40,
     'examples':['Smart Home Installation Setup']
