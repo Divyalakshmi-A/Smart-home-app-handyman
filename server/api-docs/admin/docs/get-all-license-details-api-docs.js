@@ -36,7 +36,7 @@ const getAllLicenseDetailsAPIDocs = {
       {
         'name':'sort',
         'in':'query',
-        'description':'Sort the results by field and direction',
+        'description':'Sort the results by given field and direction',
         'schema':{
           'type':'string',
           'example':'[["license_id","ASC"]]'

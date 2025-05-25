@@ -27,24 +27,32 @@ const getAllLicenseDetails = async (query) => {
     const validSortFields = ['license_id', 'createdAt', 'updatedAt', 'handyman_id'];
 
     // Validate and build ORDER BY clause
-    const invalidFields = sort.filter(([key]) => !validSortFields.includes(key));
+    const invalidFields = sort.filter(([fieldName]) => !validSortFields.includes(fieldName));
 
     // Throw error if any fields are invalid
     if (invalidFields.length > 0) throw {'status':400, 'message':'Invalid sort fields.'};
 
     // Build ORDER BY clause if all fields are valid
-    const orderClause = sort
-      .map(([key, direction]) => `${key} ${direction}`)
+    const orderByClause = sort
+      .map(([fieldName, direction]) => `${fieldName} ${direction}`)
       .join(', ');
 
     // Initialize WHERE clause and parameters
     let searchClause = '';
-    const replacements = [];
 
     /**
-     * If filter is provided, check if it's a number or a string
-     * If it's a number, filter by handyman_id
-     * If it's a string, filter by email_id, first_name, last_name, or business_name
+     * Initialize filter parameters
+     * If search value is provided, add search conditions
+     * If status is provided, add status condition
+     * If handyman_id is provided, add handyman_id condition
+     * Dynamic parameters are added to the filterParams array
+     */
+    const filterParams = [];
+
+    /**
+     * If search value is provided, check if it's a number or a string
+     * If it's a number, search by handyman_id and email_id
+     * If it's a string, search by email_id, first_name, last_name, or business_name
      * Lower case the search value and use LIKE operator for case-insensitive search
      * Then add the search conditions to the search clause and replace parameters
      */
@@ -54,23 +62,23 @@ const getAllLicenseDetails = async (query) => {
       let searchConditions = [];
 
       if (isNumeric) {
-        searchConditions.push(`hc.handyman_id = $${replacements.length + 1}`);
-        replacements.push(Number(searchValue));
+        searchConditions.push(`hc.handyman_id = $${filterParams.length + 1}`);
+        searchConditions.push(`hi.email_id = $${filterParams.length + 2}`);
+        filterParams.push(Number(searchValue));
       }
 
       searchConditions.push(
-        `LOWER(hi.email_id) LIKE $${replacements.length + 1}`,
-        `LOWER(hi.first_name) LIKE $${replacements.length + 2}`,
-        `LOWER(hi.last_name) LIKE $${replacements.length + 3}`,
-        `LOWER(hi.business_name) LIKE $${replacements.length + 4}`
+        `LOWER(hi.email_id) LIKE $${filterParams.length + 1}`,
+        `LOWER(hi.first_name) LIKE $${filterParams.length + 2}`,
+        `LOWER(hi.last_name) LIKE $${filterParams.length + 3}`,
+        `LOWER(hi.business_name) LIKE $${filterParams.length + 4}`
       );
-      replacements.push(
+      filterParams.push(
         `%${searchValue}%`,
         `%${searchValue}%`,
         `%${searchValue}%`,
         `%${searchValue}%`
       );
-
       searchClause += ` AND (${searchConditions.join(' OR ')})`;
     }
 
@@ -79,8 +87,8 @@ const getAllLicenseDetails = async (query) => {
      * Then add the status condition to the search clause and replace parameters
      */
     if (query.status) {
-      searchClause += ` AND hc.reviewed_status = $${replacements.length + 1}`;
-      replacements.push(query.status);
+      searchClause += ` AND hc.reviewed_status = $${filterParams.length + 1}`;
+      filterParams.push(query.status);
     }
 
     /**
@@ -88,8 +96,8 @@ const getAllLicenseDetails = async (query) => {
      * Then add the handyman_id condition to the search clause and replace parameters
      */
     if (query.handyman_id) {
-      searchClause += ` AND hi.handyman_id = $${replacements.length + 1}`;
-      replacements.push(query.handyman_id);
+      searchClause += ` AND hi.handyman_id = $${filterParams.length + 1}`;
+      filterParams.push(query.handyman_id);
     }
 
     /**
@@ -148,14 +156,14 @@ const getAllLicenseDetails = async (query) => {
                  hi.contact_number, hi.profile_picture_path, hi.type,
                  hi.alternate_contact_number, hi.year_of_experience, hi.referral_code
 
-        ORDER BY ${orderClause}
+        ORDER BY ${orderByClause}
         `,
-        replacements
+        filterParams
       );
 
       const stream = client.query(queryStream);
       const licenseDetails = [];
-
+      
       /**
        * On each data event, review comments are sorted by review_id (if more than one).
        * Once the stream ends, the database connection is released and results are resolved.
