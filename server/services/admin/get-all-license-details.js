@@ -60,27 +60,32 @@ const getAllLicenseDetails = async (query) => {
       const searchValue = query.search.toString().toLowerCase();
       const isNumeric = !isNaN(searchValue);
       let searchConditions = [];
-
+    
       if (isNumeric) {
         searchConditions.push(`hc.handyman_id = $${filterParams.length + 1}`);
-        searchConditions.push(`hi.email_id = $${filterParams.length + 2}`);
         filterParams.push(Number(searchValue));
+        
+        // Match part before @ in email_id
+        searchConditions.push(`SPLIT_PART(LOWER(hi.email_id), '@', 1) = $${filterParams.length + 1}`);
+        filterParams.push(searchValue);
+      } else {
+        searchConditions.push(
+          `LOWER(hi.email_id) LIKE $${filterParams.length + 1}`,
+          `LOWER(hi.first_name) LIKE $${filterParams.length + 2}`,
+          `LOWER(hi.last_name) LIKE $${filterParams.length + 3}`,
+          `LOWER(hi.business_name) LIKE $${filterParams.length + 4}`
+        );
+        filterParams.push(
+          `%${searchValue}%`,
+          `%${searchValue}%`,
+          `%${searchValue}%`,
+          `%${searchValue}%`
+        );
       }
-
-      searchConditions.push(
-        `LOWER(hi.email_id) LIKE $${filterParams.length + 1}`,
-        `LOWER(hi.first_name) LIKE $${filterParams.length + 2}`,
-        `LOWER(hi.last_name) LIKE $${filterParams.length + 3}`,
-        `LOWER(hi.business_name) LIKE $${filterParams.length + 4}`
-      );
-      filterParams.push(
-        `%${searchValue}%`,
-        `%${searchValue}%`,
-        `%${searchValue}%`,
-        `%${searchValue}%`
-      );
+    
       searchClause += ` AND (${searchConditions.join(' OR ')})`;
     }
+    
 
     /**
      * If status is provided, filter by reviewed_status
