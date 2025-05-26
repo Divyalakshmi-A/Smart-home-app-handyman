@@ -4,9 +4,11 @@ const {updateRejectionStatusAPIDocs} = require('./docs/update-rejection-status-a
 const {updateApproveStatusAPIDocs} = require('./docs/update-approve-status-api-docs');
 const {getSpecificHandymanDetailsAPIDocs} = require('./docs/get-specific-handyman-details-api-docs');
 const {createReviewCommentAPIDocs} = require('./docs/create-review-comment-api-docs');
+const {getAllLicenseDetailsAPIDocs} = require('./docs/get-all-license-details-api-docs');
 const {createServiceCategoryAPIDocs} = require('./docs/create-service-category-api-docs');
 const {getAllCertificateDetailsAPIDocs} = require('./docs/get-all-certificate-details-api-docs');
 const {updateServiceCategoryAPIDocs} = require('./docs/update-service-category-api-docs');
+
 /**
  * Admin API document lists
  */
@@ -17,6 +19,7 @@ const adminAPIPaths = {
   '/admin/handyman/review/{handyman_id}':createReviewCommentAPIDocs,
   '/admin/handyman/approve/{handyman_id}':updateApproveStatusAPIDocs,
   '/admin/handyman/{handyman_id}':getSpecificHandymanDetailsAPIDocs,
+  '/admin/handyman/licenses':getAllLicenseDetailsAPIDocs,
   '/admin/service-category':createServiceCategoryAPIDocs,
   '/admin/handyman/certificates':getAllCertificateDetailsAPIDocs,
   '/admin/service-category/{category_id}':updateServiceCategoryAPIDocs
