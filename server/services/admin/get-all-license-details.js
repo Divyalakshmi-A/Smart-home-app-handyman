@@ -86,7 +86,6 @@ const getAllLicenseDetails = async (query) => {
       searchClause += ` AND (${searchConditions.join(' OR ')})`;
     }
     
-
     /**
      * If status is provided, filter by reviewed_status
      * Then add the status condition to the search clause and replace parameters
