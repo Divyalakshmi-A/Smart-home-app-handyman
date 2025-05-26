@@ -49,8 +49,9 @@ const getAllCertificateDetails = async (query) => {
       // Add handyman_id and email_id  match if numeric
       if (isNumeric) {
         filterParams.push(`hc.handyman_id = $${replacements.length + 1}`);
-        filterParams.push(`LOWER(hi.email_id) LIKE $${replacements.length + 1}`);
         replacements.push(Number(searchValue));
+        filterParams.push(`LOWER(hi.email_id) LIKE $${replacements.length + 1}`);
+        replacements.push(`%${searchValue}%`);
       }
 
       // Add LIKE searches on multiple fields
