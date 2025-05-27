@@ -25,8 +25,9 @@ const getAllCertificateDetails = async (query) => {
     // Validate and build SQL ORDER BY clause
     const orderByClause = sort
       .filter(([key]) => ['certificate_id', 'createdAt', 'updatedAt', 'handyman_id'].includes(key))
-      .map(([key, direction]) => `${key} ${direction}`)
+      .map(([key, direction]) => `hc."${key}" ${direction}`)
       .join(', ');
+
 
     // Dynamic WHERE conditions
     let searchClause = '';
@@ -139,6 +140,10 @@ const getAllCertificateDetails = async (query) => {
 
       // Collect data as it streams
       stream.on('data', (row) => {
+        // Convert createdAt and updatedAt to ISO strings
+        if (row.createdAt instanceof Date) row.createdAt = row.createdAt.toISOString();
+        if (row.updatedAt instanceof Date) row.updatedAt = row.updatedAt.toISOString();
+
         // Sort review_comments by review_id if needed
         if (row.review_comments?.length > 1) {
           row.review_comments.sort((firstReview, secondReview) => firstReview.review_id - secondReview.review_id);
