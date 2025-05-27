@@ -28,7 +28,6 @@ const getAllCertificateDetails = async (query) => {
       .map(([key, direction]) => `hc."${key}" ${direction}`)
       .join(', ');
 
-
     // Dynamic WHERE conditions
     let searchClause = '';
 
