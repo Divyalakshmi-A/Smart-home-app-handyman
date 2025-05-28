@@ -45,6 +45,7 @@ const createReviewComment = async (handymanId, comment, type) => {
     /**
      * Fetch the handyman record to verify existence and status.
      * Ensure the status is "Pending" before proceeding.
+     * Ensure the handyman is verified.
      */
     const handymanRecord = await entity.findOne({
       'where':{'handyman_id':handymanId}
