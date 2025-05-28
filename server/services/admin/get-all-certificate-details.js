@@ -25,7 +25,7 @@ const getAllCertificateDetails = async (query) => {
     // Validate and build SQL ORDER BY clause
     const orderByClause = sort
       .filter(([key]) => ['certificate_id', 'createdAt', 'updatedAt', 'handyman_id'].includes(key))
-      .map(([key, direction]) => `${key} ${direction}`)
+      .map(([key, direction]) => `hc."${key}" ${direction}`)
       .join(', ');
 
     // Dynamic WHERE conditions
