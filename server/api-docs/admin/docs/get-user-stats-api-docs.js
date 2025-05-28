@@ -30,46 +30,42 @@ const getUserHandymanStatsAPIDocs = {
             'totalNumberOfUsers':{
               'type':'object',
               'properties':{
-                'monthlyUserRegistrations':{
+                'monthlyUserDetails':{
                   'type':'array',
                   'items':{
                     'type':'object',
                     'properties':{
-                      'count':{'type':'integer'},
-                      'month':{'type':'string'}
+                      'month':{'type':'string', 'example':'May 2025'},
+                      'customers':{'type':'integer', 'example':4},
+                      'verifiedUsers':{'type':'integer', 'example':3},
+                      'notVerifiedUsers':{'type':'integer', 'example':2}
                     }
                   }
-                },
-                'totalUsers':{'type':'integer'},
-                'verifiedUsers':{'type':'integer'},
-                'notVerifiedUsers':{'type':'integer'},
-                'customers':{'type':'integer'}
+                }
               }
             },
             'totalNumberOfHandyman':{
               'type':'object',
               'properties':{
-                'monthlyHandymanRegistrations':{
+                'monthlyHandymanDetails':{
                   'type':'array',
                   'items':{
                     'type':'object',
                     'properties':{
-                      'count':{'type':'integer'},
-                      'month':{'type':'string'}
+                      'month':{'type':'string', 'example':'May 2025'},
+                      'pendingHandyman':{'type':'integer', 'example':6},
+                      'approvedHandyman':{'type':'integer', 'example':5},
+                      'notVerifiedHandyman':{'type':'integer', 'example':2}
                     }
                   }
-                },
-                'totalHandyman':{'type':'integer'},
-                'pendingHandyman':{'type':'integer'},
-                'approvedHandyman':{'type':'integer'},
-                'notVerifiedHandyman':{'type':'integer'}
+                }
               }
             },
             'approvedHandymanByType':{
               'type':'object',
               'properties':{
-                'individual':{'type':'integer'},
-                'business':{'type':'integer'}
+                'individual':{'type':'integer', 'example':5},
+                'business':{'type':'integer', 'example':6}
               }
             }
           }

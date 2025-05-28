@@ -1,8 +1,8 @@
 const model = require('../../models/db-connection');
 
 /**
- * Fetches statistics related to users including total count, verified/unverified users,
- * number of customers based on paid invoices, and monthly registration trends.
+ * Fetches user statistics:
+ * - Monthly user details over the last 3 months with total - verified, not verified, and customer counts.
  * 
  * @returns {Promise<Object>} An object containing user statistics.
  */
@@ -12,83 +12,62 @@ const getTotalUserStats = async () => {
     const db = await model.initializeModels();
 
     /**
-     * Query to get the totalNoOfUsers, verifiedUsers, notVerifiedUser, and also get the last three months registered user count and month for label.
-     * DATE_TRUNC('month', CURRENT_DATE): Truncates the current date to the first day of the current month.
-     * INTERVAL '3 months': Subtracts 3 calendar months from the current month start date.
-     * This combination gives the start of the month exactly 3 months ago, used to filter records created in the last 3 full months.
-     */
+     * Get user stats grouped by month for the last 3 months:
+     * - TO_CHAR(DATE_TRUNC('month', "createdAt"), 'Mon YYYY'): Formats createdAt as 'Mon YYYY' for display (e.g., "May 2025").
+     * - DATE_TRUNC('month', "createdAt"): Gets the first day of the month for sorting purposes.
+     * - This combination gives the start of the month exactly 3 months ago, used to filter records created in the last 3 full months.
+      - Format createdAt as 'Mon YYYY' for display (e.g., "May 2025")
+      - Get first day of the month for sorting
+      - Count how many are verified
+      - Count how many are not verified
+      - Group results by month
+      */
     const userStatsDetails = await db.sequelize.query(
-      `
-      -- Count total, verified, and not verified users
-      WITH user_counts AS (
+      `WITH monthly_users AS (
         SELECT
+          TO_CHAR(DATE_TRUNC('month', u."createdAt"), 'Mon YYYY') AS month,
+          DATE_TRUNC('month', u."createdAt") AS month_start,
           COUNT(*) AS total_users,
-          COUNT(*) FILTER (WHERE is_verified = true) AS verified_users,
-          COUNT(*) FILTER (WHERE is_verified = false) AS not_verified_users
-        FROM user_info
-      ),
-
-      -- Get number of user registrations over the past 3 months grouped by month
-      monthly_registrations AS (
-        SELECT
-          TO_CHAR(DATE_TRUNC('month', "createdAt"), 'Month') AS month,
-          DATE_TRUNC('month', "createdAt") AS month_start,
-          COUNT(*) AS count
-        FROM user_info  
-        WHERE "createdAt" >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
+          COUNT(*) FILTER (WHERE u.is_verified = true) AS verified_users,
+          COUNT(*) FILTER (WHERE u.is_verified = false) AS not_verified_users
+        FROM user_info u
+        WHERE u."createdAt" >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
         GROUP BY month, month_start
-        ORDER BY month_start
       ),
-
-       -- Count distinct users who have at least one paid invoice
-      customers AS (
-        SELECT COUNT(DISTINCT b.user_id) AS customer_count
+      monthly_customers AS (
+        SELECT
+          TO_CHAR(DATE_TRUNC('month', i."createdAt"), 'Mon YYYY') AS month,
+          COUNT(DISTINCT b.user_id) AS customers
         FROM invoice_details i
-        JOIN booking b ON b.booking_id = i.booking_id
+        INNER JOIN booking b ON b.booking_id = i.booking_id
         WHERE i.payment_status = 'Paid'
+          AND i."createdAt" >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
+        GROUP BY month
       )
-
-       -- Combine results into a single JSON response
       SELECT
-        COALESCE((
-          SELECT jsonb_agg(
-            jsonb_build_object(
-              'month', TRIM(month),
-              'count', count
-            )
+        jsonb_agg(
+          jsonb_build_object(
+            'month', mu.month,
+            'verifiedUsers', mu.verified_users,
+            'notVerifiedUsers', mu.not_verified_users,
+            'customers', COALESCE(mc.customers, 0)
           )
-          FROM monthly_registrations
-        ), '[]'::jsonb) AS monthly_registrations,
-
-        COALESCE((
-          SELECT jsonb_build_object(
-            'total_users', total_users,
-            'verified_users', verified_users,
-            'not_verified_users', not_verified_users
-          )
-          FROM user_counts
-        ), '{}'::jsonb) AS user_verification_stats,
-
-        COALESCE((
-          SELECT customer_count FROM customers
-        ), 0) AS customers;
+          ORDER BY mu.month_start
+        ) AS monthly_user_details
+      FROM monthly_users mu
+      LEFT JOIN monthly_customers mc ON mu.month = mc.month;
       `,
       {
         'type':db.Sequelize.QueryTypes.SELECT,
         'raw':true
       }
     );
-    
+
     const userStats = userStatsDetails[0];
 
-    // Wrap the userDetails into the object
-    const userDetails = {
+    const userDetails =  {
       'totalNumberOfUsers':{
-        'monthlyUserRegistrations':userStats.monthly_registrations || [],
-        'totalUsers':userStats.user_verification_stats?.total_users || 0,
-        'verifiedUsers':userStats.user_verification_stats?.verified_users || 0,
-        'notVerifiedUsers':userStats.user_verification_stats?.not_verified_users || 0,
-        'customers':parseInt(userStats.customers) || 0
+        'monthlyUserDetails':userStats.monthly_user_details || []
       }
     };
 
@@ -100,10 +79,9 @@ const getTotalUserStats = async () => {
   }
 };
 
-
 /**
- * Fetches statistics related to handyman including status counts approved, pending
- * and monthly registration for the last 3 months.
+ * Fetches handyman statistics:
+ * - Monthly handyman details over the last 3 months with counts of total - pending, approved, and not verified handyman.
  * 
  * @returns {Promise<Object>} An object containing handyman statistics.
  */
@@ -113,55 +91,38 @@ const getTotalHandymanStats = async () => {
     const db = await model.initializeModels();
 
     /**
-     * Query to get totalNoOfHandyman,pendingHandymanCount, approvedHandymanCount, notVerifiedHandymanCount and also get the last three months registered handyman count and month for label.
-     * DATE_TRUNC('month', CURRENT_DATE): Truncates the current date to the first day of the current month.
-     * INTERVAL '3 months': Subtracts 3 calendar months from the current month start date.
-     * This combination gives the start of the month exactly 3 months ago, used to filter records created in the last 3 full months.
+     * Get handyman stats grouped by month for the last 3 months:
+     * - TO_CHAR(DATE_TRUNC('month', "createdAt"), 'Mon YYYY'): Formats createdAt as 'Mon YYYY' for display (e.g., "May 2025").
+     * - DATE_TRUNC('month', "createdAt"): Gets the first day of the month for sorting purposes.
+     * - COUNT(*) FILTER (WHERE status IN ('Pending', 'Reviewed')): Counts pending handyman.
+     * - COUNT(*) FILTER (WHERE status = 'Approved'): Counts approved handyman.
+     * - COUNT(*) FILTER (WHERE is_verified = false): Counts handyman not verified.
+     * - Groups results by month and orders by month_start.
      */
     const handymanStatsDetails = await db.sequelize.query(
-      `
-      -- Count total, pending, approved, and verified handyman
-      WITH handyman_counts AS (
+      `WITH monthly_stats AS (
         SELECT
+          TO_CHAR(DATE_TRUNC('month', "createdAt"), 'Mon YYYY') AS month,
+          DATE_TRUNC('month', "createdAt") AS month_start,
           COUNT(*) AS total_handyman,
           COUNT(*) FILTER (WHERE status IN ('Pending', 'Reviewed')) AS pending_handyman,
           COUNT(*) FILTER (WHERE status = 'Approved') AS approved_handyman,
           COUNT(*) FILTER (WHERE is_verified = false) AS not_verified_handyman
         FROM handyman_info
-      ),
-
-    -- Get number of handyman registrations over the past 3 months grouped by month
-      monthly_registrations AS (
-        SELECT
-          TO_CHAR(DATE_TRUNC('month', "createdAt"), 'Month') AS month,
-          DATE_TRUNC('month', "createdAt") AS month_start,
-          COUNT(*) AS count
-        FROM handyman_info
         WHERE "createdAt" >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
         GROUP BY month, month_start
         ORDER BY month_start
       )
-
-      -- Combine results into a single JSON response
       SELECT
-        COALESCE((
-          SELECT jsonb_agg(
-            jsonb_build_object(
-              'month', TRIM(month),
-              'count', count
-            )
+        jsonb_agg(
+          jsonb_build_object(
+            'month', month,
+            'pendingHandyman', pending_handyman,
+            'approvedHandyman', approved_handyman,
+            'notVerifiedHandyman', not_verified_handyman
           )
-          FROM monthly_registrations
-        ), '[]'::jsonb) AS monthly_registrations,
-        COALESCE((
-          SELECT jsonb_build_object(
-            'total_handyman', total_handyman,
-            'pending_handyman', pending_handyman,
-            'approved_handyman', approved_handyman,
-            'not_verified_handyman', not_verified_handyman
-          )
-          FROM handyman_counts
-        ), '{}'::jsonb) AS handyman_stats;
+        ) AS monthly_handyman_details
+      FROM monthly_stats;
       `,
       {
         'type':db.Sequelize.QueryTypes.SELECT,
@@ -173,11 +134,7 @@ const getTotalHandymanStats = async () => {
 
     const handymanDetails = {
       'totalNumberOfHandyman':{
-        'monthlyHandymanRegistrations':handymanStats.monthly_registrations || [],
-        'totalHandyman':handymanStats.handyman_stats?.total_handyman || 0,
-        'pendingHandyman':handymanStats.handyman_stats?.pending_handyman || 0,
-        'approvedHandyman':handymanStats.handyman_stats?.approved_handyman || 0,
-        'notVerifiedHandyman':handymanStats.handyman_stats?.not_verified_handyman || 0
+        'monthlyHandymanDetails':handymanStats.monthly_handyman_details || []
       }
     };
 
@@ -190,10 +147,10 @@ const getTotalHandymanStats = async () => {
 };
 
 /**
- * Fetches the number of approved handymen based on their type (`Individual` or `Business`).
- * Only active and approved handymen are counted.
+ * Fetches the number of approved handyman based on their type (`Individual` or `Business`).
+ * Only active and approved handyman are counted.
  * 
- * @returns {Promise<Object>} An object with count of approved handymen grouped by type.
+ * @returns {Promise<Object>} An object with count of approved handyman grouped by type.
  */
 const getApprovedHandymanTypeStats = async () => {
   try {
