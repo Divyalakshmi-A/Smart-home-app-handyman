@@ -9,6 +9,7 @@ const {getAllLicenseDetailsAPI} = require('../controller/admin/get-all-license-d
 const {createServiceCategoryAPI} = require('../controller/admin/create-service-category-api');
 const {getAllCertificateDetailsAPI} = require('../controller/admin/get-all-certificate-details-api');
 const {updateServiceCategoryAPI} = require('../controller/admin/update-service-category-api');
+const {getUserStatsAPI} = require('../controller/admin/get-user-stats-api');
 
 const adminRoutes = (app) => {
   app.get('/admin', (req, res) => res.json({'message':'Hello admin !'}));
@@ -42,6 +43,9 @@ const adminRoutes = (app) => {
 
   // Update Service Category API
   app.patch('/api/admin/service-category/:category_id', verifyAdminToken, updateServiceCategoryAPI);
+
+  // Get User Stats API
+  app.get('/api/admin/dashboard/user-stats', verifyAdminToken, getUserStatsAPI);
 
 };
 
