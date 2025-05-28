@@ -50,12 +50,18 @@ const createReviewComment = async (handymanId, comment, type) => {
       'where':{'handyman_id':handymanId}
     });
 
+    const handymanVerify = await db.handymanInfo.findOne({
+      'where':{'handyman_id':handymanId}
+    });
+
     if (!handymanRecord) throw {'status':404, 'message':`Handyman ${type.toLowerCase()} not found.`};
+
+    if (handymanVerify.is_verified !== true) throw {'status':400, 'message':'Handyman is not verified.'};
 
     if (handymanRecord[statusField] !== 'Pending') {
       throw {
         'status':400,
-        'message':`Review is only allowed when the ${type.toLowerCase()} status is Pending.`
+        'message':`${type} status is already in ${handymanRecord[statusField].toLowerCase()} status so cannot add review comment.`
       };
     }
 

@@ -71,7 +71,7 @@ const createReviewCommentAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Review is only allowed when the profile status is Pending || Review is only allowed when the certificate status is Pending || Review is only allowed when the license status is Pending || Invalid type || Failed to add review comment || Handyman certificate not found|| Handyman license not found|| Handyman profile not found'
+              'example':'Handyman is not verified. || License status is already in {reviewed || rejected || approved} status so cannot add review comment.|| Certificate status is already in {reviewed || rejected || approved} status so cannot add review comment. ||Profile status is already in {reviewed || rejected || approved} status so cannot add review comment. || Invalid type || Failed to add review comment || Handyman certificate not found|| Handyman license not found|| Handyman profile not found'
             }
           }
         }
