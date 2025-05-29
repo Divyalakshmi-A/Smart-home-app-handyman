@@ -9,6 +9,7 @@ const remove = require('../../services/space/space-delete-object');
  * @param {String} handymanId - Unique ID of the handyman.
  * @param {Object} db - Database instance.
  * @param {Object} transaction - Transaction instance for atomic operations.
+ * @param {Object} existingLicenseDetails - Existing license details for the handyman, if any.
  * @returns {Promise<Object>} - The created handyman record and file path of the uploaded license proof document.
  * @throws {Error} - Throws error if the handyman already exists or if there is a database error.
  */
@@ -25,9 +26,14 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
       filePath = await space.putObjectInSpace(licenseDocument, 'handyman/documents/licenses');
     }
 
+    // Determine if this is a new license record (i.e., no existing license details)
     const updatedStatus = !existingLicenseDetails;
 
-    // Create handyman license detail in the database
+    /**
+     * Create or update handyman license details in the database.
+     * Keep the current reviewed_status unchanged during edits to maintain admin review continuity.
+     * Set reviewed_status to "Pending" only for new submissions or resubmissions.
+     */
     const handymanLicenseDetail = await db.handymanLicense.upsert(
       {
         'license_id':handymanLicenseInfo?.licenseId || null,
