@@ -32,7 +32,7 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
     /**
      * Create or update handyman license details in the database.
      * Keep the current reviewed_status unchanged during edits to maintain admin review continuity.
-     * Set reviewed_status to "Pending" only for new submissions or resubmissions.
+     * Set reviewed_status to "Pending" only for new license submissions.
      */
     const handymanLicenseDetail = await db.handymanLicense.upsert(
       {
