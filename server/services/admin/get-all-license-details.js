@@ -34,7 +34,7 @@ const getAllLicenseDetails = async (query) => {
 
     // Build ORDER BY clause if all fields are valid
     const orderByClause = sort
-      .map(([fieldName, direction]) => `${fieldName} ${direction}`)
+      .map(([fieldName, direction]) => `hc."${fieldName}" ${direction}`)
       .join(', ');
 
     // Initialize WHERE clause and parameters
