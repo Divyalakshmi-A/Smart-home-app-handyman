@@ -12,7 +12,7 @@ const remove = require('../../services/space/space-delete-object');
  * @returns {Promise<Object>} - The created handyman record and file path of the uploaded license proof document.
  * @throws {Error} - Throws error if the handyman already exists or if there is a database error.
  */
-const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo, handymanId, db, transaction) => {
+const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo, handymanId, db, transaction, existingLicenseDetails) => {
   let filePath = null;
   try {
 
@@ -25,6 +25,8 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
       filePath = await space.putObjectInSpace(licenseDocument, 'handyman/documents/licenses');
     }
 
+    const updatedStatus = !existingLicenseDetails;
+
     // Create handyman license detail in the database
     const handymanLicenseDetail = await db.handymanLicense.upsert(
       {
@@ -35,7 +37,7 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
         'license_issued_date':handymanLicenseInfo?.licenseIssuedDate,
         'license_expiry_date':handymanLicenseInfo?.licenseExpiryDate,
         'license_file_path':filePath ? filePath : handymanLicenseInfo?.license_file_path,
-        'reviewed_status':'Pending'
+        'reviewed_status':updatedStatus ? 'Pending': existingLicenseDetails?.reviewed_status
       },
       {transaction}
     );

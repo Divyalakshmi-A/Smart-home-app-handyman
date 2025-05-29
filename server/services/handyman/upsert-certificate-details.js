@@ -55,6 +55,8 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
       filePath = fileValidate.filePath;
     }
 
+    const updatedStatus = !existingCertificate;
+
     // Update or insert certificate details in the database
     const result = await db.handymanCertificate.upsert({
       'certificate_id':certificateDetails?.certificate_id || null,
@@ -64,7 +66,7 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
       'certificate_issued_date':certificateDetails?.certificate_issued_date || existingEntry?.certificate_issued_date,
       'certificate_expiry_date':certificateDetails?.certificate_expiry_date || existingEntry?.certificate_expiry_date,
       'certificate_file_path':filePath,
-      'reviewed_status':'Pending'
+      'reviewed_status':updatedStatus ? 'Pending': existingCertificate?.reviewed_status
     });
 
     // Throw error if database operation fails
