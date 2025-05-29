@@ -8,7 +8,7 @@ const {getAllLicenseDetailsAPIDocs} = require('./docs/get-all-license-details-ap
 const {createServiceCategoryAPIDocs} = require('./docs/create-service-category-api-docs');
 const {getAllCertificateDetailsAPIDocs} = require('./docs/get-all-certificate-details-api-docs');
 const {updateServiceCategoryAPIDocs} = require('./docs/update-service-category-api-docs');
-const {getUserHandymanStatsAPIDocs} = require('./docs/get-user-stats-api-docs');
+const {getUserAndHandymanStatsAPIDocs} = require('./docs/get-user-and-handyman-stats-api-docs');
 
 /**
  * Admin API document lists
@@ -24,7 +24,7 @@ const adminAPIPaths = {
   '/admin/service-category':createServiceCategoryAPIDocs,
   '/admin/handyman/certificates':getAllCertificateDetailsAPIDocs,
   '/admin/service-category/{category_id}':updateServiceCategoryAPIDocs,
-  '/admin/dashboard/user-stats':getUserHandymanStatsAPIDocs
+  '/admin/dashboard/user-handyman-stats':getUserAndHandymanStatsAPIDocs
 };
 
 module.exports = {adminAPIPaths};

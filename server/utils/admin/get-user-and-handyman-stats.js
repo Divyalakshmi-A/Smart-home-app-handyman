@@ -1,26 +1,35 @@
-const model = require('../../models/db-connection');
-
 /**
- * Fetches user statistics:
- * - Monthly user details over the last 3 months with total - verified, not verified, and customer counts.
+ * Fetches user statistics for the past 3 months.
+ *
+ * This function retrieves aggregated monthly user data including:
+ * - Verified user count per month
+ * - Not verified user count per month
+ * - Number of users who became customers (based on paid invoices)
  * 
- * @returns {Promise<Object>} An object containing user statistics.
+ * @param {Object} db - The initialized database instance containing Sequelize models.
+ * @returns {Promise<Object>} A Promise that resolves to an object containing:
+ * @property {Array<Object>} monthlyUserDetails - Array of monthly statistics:
+ *    @property {string} month - The month in "Mon YYYY" format (e.g., "May 2025")
+ *    @property {number} verifiedUsers - Number of verified users in that month
+ *    @property {number} notVerifiedUsers - Number of not verified users in that month
+ *    @property {number} customers - Number of users who made paid bookings in that month
  */
-const getTotalUserStats = async () => {
+const getTotalUserStats = async (db) => {
   try {
-    // Initialize db models.
-    const db = await model.initializeModels();
-
     /**
      * Get user stats grouped by month for the last 3 months:
      * - TO_CHAR(DATE_TRUNC('month', "createdAt"), 'Mon YYYY'): Formats createdAt as 'Mon YYYY' for display (e.g., "May 2025").
      * - DATE_TRUNC('month', "createdAt"): Gets the first day of the month for sorting purposes.
      * - This combination gives the start of the month exactly 3 months ago, used to filter records created in the last 3 full months.
-      - Format createdAt as 'Mon YYYY' for display (e.g., "May 2025")
-      - Get first day of the month for sorting
-      - Count how many are verified
-      - Count how many are not verified
-      - Group results by month
+     * - Format createdAt as 'Mon YYYY' for display (e.g., "May 2025")
+     * - Get first day of the month for sorting
+     * - Count how many are verified
+     * - Count how many are not verified
+     * - Group results by month
+     * The purpose of jsonb_agg and jsonb_build_object 
+     * - Build each month's data as a JSON object with specific fields (e.g., month, counts)
+     * - Aggregate all these monthly JSON objects into a single JSON array
+     * - This array makes it easy to return structured monthly stats as a single field in the result
       */
     const userStatsDetails = await db.sequelize.query(
       `WITH monthly_users AS (
@@ -63,12 +72,15 @@ const getTotalUserStats = async () => {
       }
     );
 
+    /**
+     * userStatsDetails is an array returned from a raw SQL query.
+     * It contains a single object with the key 'monthlyUserDetails', which holds an array of monthly user stats
+     * that contains user details like verified, notVerified and customer.
+     */ 
     const userStats = userStatsDetails[0];
 
     const userDetails =  {
-      'totalNumberOfUsers':{
-        'monthlyUserDetails':userStats.monthly_user_details || []
-      }
+      'monthlyUserDetails':userStats.monthly_user_details || []
     };
 
     return userDetails;
@@ -80,16 +92,23 @@ const getTotalUserStats = async () => {
 };
 
 /**
- * Fetches handyman statistics:
- * - Monthly handyman details over the last 3 months with counts of total - pending, approved, and not verified handyman.
+ * Fetches handyman statistics for the past 3 months.
+ *
+ * This function retrieves aggregated monthly handyman data, including:
+ * - Number of handyman with status "Pending" or "Reviewed"
+ * - Number of handyman with status "Approved"
+ * - Number of handyman who are not verified
  * 
- * @returns {Promise<Object>} An object containing handyman statistics.
+ * @param {Object} db - The initialized database instance containing Sequelize models.
+ * @returns {Promise<Object>} A Promise that resolves to an object containing:
+ * @property {Array<Object>} monthlyHandymanRegistrations - Array of monthly handyman statistics:
+ *    @property {string} month - The month in "Mon YYYY" format (e.g., "May 2025")
+ *    @property {number} pendingHandyman - Number of handyman with pending or reviewed status
+ *    @property {number} approvedHandyman - Number of approved handyman
+ *    @property {number} notVerifiedHandyman - Number of handyman not yet verified
  */
-const getTotalHandymanStats = async () => {
+const getTotalHandymanStats = async (db) => {
   try {
-    // Initialize db models.
-    const db = await model.initializeModels();
-
     /**
      * Get handyman stats grouped by month for the last 3 months:
      * - TO_CHAR(DATE_TRUNC('month', "createdAt"), 'Mon YYYY'): Formats createdAt as 'Mon YYYY' for display (e.g., "May 2025").
@@ -98,6 +117,10 @@ const getTotalHandymanStats = async () => {
      * - COUNT(*) FILTER (WHERE status = 'Approved'): Counts approved handyman.
      * - COUNT(*) FILTER (WHERE is_verified = false): Counts handyman not verified.
      * - Groups results by month and orders by month_start.
+     * The purpose of jsonb_agg and jsonb_build_object 
+     * - Build each month's data as a JSON object with specific fields (e.g., month, counts)
+     * - Aggregate all these monthly JSON objects into a single JSON array
+     * - This array makes it easy to return structured monthly stats as a single field in the result
      */
     const handymanStatsDetails = await db.sequelize.query(
       `WITH monthly_stats AS (
@@ -130,12 +153,15 @@ const getTotalHandymanStats = async () => {
       }
     );
 
+    /**
+     * handymanStatsDetails is an array returned from a raw SQL query.
+     * It contains a single object with the key 'monthlyHandymanDetails', which holds an array of monthly handyman stats
+     * that contains pending, approved and notVerified handyman count.
+     */ 
     const handymanStats = handymanStatsDetails[0];
 
     const handymanDetails = {
-      'totalNumberOfHandyman':{
-        'monthlyHandymanDetails':handymanStats.monthly_handyman_details || []
-      }
+      'monthlyHandymanDetails':handymanStats.monthly_handyman_details || []
     };
 
     return handymanDetails;
@@ -147,16 +173,27 @@ const getTotalHandymanStats = async () => {
 };
 
 /**
- * Fetches the number of approved handyman based on their type (`Individual` or `Business`).
- * Only active and approved handyman are counted.
- * 
- * @returns {Promise<Object>} An object with count of approved handyman grouped by type.
+ * Fetches the number of approved handyman grouped by their type (`Individual` or `Business`).
+ *
+ * Only includes handyman who are both approved (`status = 'Approved'`) and active (`is_active = true`).
+ * Grouping is done based on the `handyman_type` field.
+ *
+ * @param {Object} db - The initialized database instance containing Sequelize models.
+ * @returns {Promise<Object>} A Promise that resolves to an object containing:
+ * @property {number} individualHandyman - Count of approved individual handyman
+ * @property {number} businessHandyman - Count of approved business handyman
  */
-const getApprovedHandymanTypeStats = async () => {
+const getApprovedHandymanTypeStats = async (db) => {
   try {
-  // Initialize db models.
-    const db = await model.initializeModels();
-
+    /**
+     * Count the number of approved and active handyman grouped by their type (Individual or Business).
+     *
+     * - Filters only handyman where:
+     *   - status is 'Approved'
+     *   - is_active is true
+     * - Groups the result by the `type` field.
+     * - Returns each type with its corresponding count.
+     */
     const approvedHandymanDetails = await db.sequelize.query(
       `-- Count approved and active handyman grouped by type
       SELECT
@@ -175,12 +212,17 @@ const getApprovedHandymanTypeStats = async () => {
       'business':0
     };
 
+    /**
+     * Loop through each handyman type from the query result.
+     * - If type is 'Individual', assign the count to `typeStats.individual`.
+     * - If type is 'Business', assign the count to `typeStats.business`.
+     * - Converts count from string to integer using `parseInt`.
+     */
     for (const handymanType of approvedHandymanDetails) {
-      if (handymanType.type === 'Individual') {
+      if (handymanType.type === 'Individual') 
         typeStats.individual = parseInt(handymanType.count);
-      } else if (handymanType.type === 'Business') {
+      else if (handymanType.type === 'Business') 
         typeStats.business = parseInt(handymanType.count);
-      }
     }
 
     return {'approvedHandymanByType':typeStats};

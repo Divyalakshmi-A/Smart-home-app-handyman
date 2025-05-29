@@ -1,4 +1,4 @@
-const admin = require('../../services/admin/get-user-stats');
+const admin = require('../../services/admin/get-user-and-handyman-stats');
 
 /**
  * Get user stats API
@@ -6,11 +6,10 @@ const admin = require('../../services/admin/get-user-stats');
  * @param {response} res => HTTP response.
  * @returns {response<JSON>} user stats details.
  */
-const getUserStatsAPI = async (req, res) => {
+const getUserAndHandymanStatsAPI = async (req, res) => {
   try {
-
     // Get user status details
-    const response = await admin.getUserStats();
+    const response = await admin.getUserAndHandymanStats();
 
     // Send response with HTTP 200 status
     return res.status(200).json({...response});
@@ -21,4 +20,4 @@ const getUserStatsAPI = async (req, res) => {
   }
 };
 
-module.exports = {getUserStatsAPI};
+module.exports = {getUserAndHandymanStatsAPI};
