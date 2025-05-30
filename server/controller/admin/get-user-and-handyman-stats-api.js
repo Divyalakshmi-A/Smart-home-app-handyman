@@ -1,10 +1,10 @@
 const admin = require('../../services/admin/get-user-and-handyman-stats');
 
 /**
- * Get user stats API
+ * Get user and handyman stats API
  * @param {request} req => HTTP request
  * @param {response} res => HTTP response.
- * @returns {response<JSON>} user stats details.
+ * @returns {response<JSON>} user and handyman stats details.
  */
 const getUserAndHandymanStatsAPI = async (req, res) => {
   try {
@@ -15,8 +15,7 @@ const getUserAndHandymanStatsAPI = async (req, res) => {
     return res.status(200).json({...response});
   } catch (err) {
     if (err?.status) return res.status(err.status).json({'error':err.message});
-    else if (err?.message) return res.status(500).json({'error':err.message});
-    else return res.status(422).json({'error':err});
+    else return res.status(500).json({'error':err?.message || err});
   }
 };
 

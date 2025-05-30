@@ -8,7 +8,7 @@
  * 
  * @param {Object} db - The initialized database instance containing Sequelize models.
  * @returns {Promise<Object>} A Promise that resolves to an object containing:
- * @property {Array<Object>} monthlyUserDetails - Array of monthly statistics:
+ * @property {Array<Object>} userStatsForLastThreeMonth - Array of last three month user statistics:
  *    @property {string} month - The month in "Mon YYYY" format (e.g., "May 2025")
  *    @property {number} verifiedUsers - Number of verified users in that month
  *    @property {number} notVerifiedUsers - Number of not verified users in that month
@@ -30,20 +30,20 @@ const getTotalUserStats = async (db) => {
      * - Build each month's data as a JSON object with specific fields (e.g., month, counts)
      * - Aggregate all these monthly JSON objects into a single JSON array
      * - This array makes it easy to return structured monthly stats as a single field in the result
-      */
+     */
     const userStatsDetails = await db.sequelize.query(
-      `WITH monthly_users AS (
-        SELECT
-          TO_CHAR(DATE_TRUNC('month', u."createdAt"), 'Mon YYYY') AS month,
-          DATE_TRUNC('month', u."createdAt") AS month_start,
-          COUNT(*) AS total_users,
-          COUNT(*) FILTER (WHERE u.is_verified = true) AS verified_users,
-          COUNT(*) FILTER (WHERE u.is_verified = false) AS not_verified_users
-        FROM user_info u
-        WHERE u."createdAt" >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
-        GROUP BY month, month_start
-      ),
-      monthly_customers AS (
+      `WITH user_verification_stats_for_last_three_months AS (
+      SELECT
+        TO_CHAR(DATE_TRUNC('month', u."createdAt"), 'Mon YYYY') AS month,
+        DATE_TRUNC('month', u."createdAt") AS month_start,
+        COUNT(*) AS total_users,
+        COUNT(*) FILTER (WHERE u.is_verified = true) AS verified_users,
+        COUNT(*) FILTER (WHERE u.is_verified = false) AS not_verified_users
+      FROM user_info u
+      WHERE u."createdAt" >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
+      GROUP BY month, month_start
+        ),
+      customer_stats_for_last_three_months AS (
         SELECT
           TO_CHAR(DATE_TRUNC('month', i."createdAt"), 'Mon YYYY') AS month,
           COUNT(DISTINCT b.user_id) AS customers
@@ -56,15 +56,15 @@ const getTotalUserStats = async (db) => {
       SELECT
         jsonb_agg(
           jsonb_build_object(
-            'month', mu.month,
-            'verifiedUsers', mu.verified_users,
-            'notVerifiedUsers', mu.not_verified_users,
-            'customers', COALESCE(mc.customers, 0)
+            'month', v.month,
+            'verifiedUsers', v.verified_users,
+            'notVerifiedUsers', v.not_verified_users,
+            'customers', COALESCE(c.customers, 0)
           )
-          ORDER BY mu.month_start
-        ) AS monthly_user_details
-      FROM monthly_users mu
-      LEFT JOIN monthly_customers mc ON mu.month = mc.month;
+          ORDER BY v.month_start
+        ) AS user_details_for_last_three_months
+      FROM user_verification_stats_for_last_three_months v
+      LEFT JOIN customer_stats_for_last_three_months c ON v.month = c.month;
       `,
       {
         'type':db.Sequelize.QueryTypes.SELECT,
@@ -74,13 +74,13 @@ const getTotalUserStats = async (db) => {
 
     /**
      * userStatsDetails is an array returned from a raw SQL query.
-     * It contains a single object with the key 'monthlyUserDetails', which holds an array of monthly user stats
+     * It contains a single object with the key 'userStatsForLastThreeMonth', which holds an array of monthly user stats
      * that contains user details like verified, notVerified and customer.
      */ 
     const userStats = userStatsDetails[0];
 
     const userDetails =  {
-      'monthlyUserDetails':userStats.monthly_user_details || []
+      'userStatsForLastThreeMonth':userStats.user_details_for_last_three_months || []
     };
 
     return userDetails;
@@ -101,7 +101,7 @@ const getTotalUserStats = async (db) => {
  * 
  * @param {Object} db - The initialized database instance containing Sequelize models.
  * @returns {Promise<Object>} A Promise that resolves to an object containing:
- * @property {Array<Object>} monthlyHandymanRegistrations - Array of monthly handyman statistics:
+ * @property {Array<Object>} handymanStatsForLastThreeMonth - Array of last three month handyman statistics:
  *    @property {string} month - The month in "Mon YYYY" format (e.g., "May 2025")
  *    @property {number} pendingHandyman - Number of handyman with pending or reviewed status
  *    @property {number} approvedHandyman - Number of approved handyman
@@ -123,7 +123,7 @@ const getTotalHandymanStats = async (db) => {
      * - This array makes it easy to return structured monthly stats as a single field in the result
      */
     const handymanStatsDetails = await db.sequelize.query(
-      `WITH monthly_stats AS (
+      `WITH handyman_status_stats_for_last_three_months AS (
         SELECT
           TO_CHAR(DATE_TRUNC('month', "createdAt"), 'Mon YYYY') AS month,
           DATE_TRUNC('month', "createdAt") AS month_start,
@@ -139,13 +139,14 @@ const getTotalHandymanStats = async (db) => {
       SELECT
         jsonb_agg(
           jsonb_build_object(
-            'month', month,
-            'pendingHandyman', pending_handyman,
-            'approvedHandyman', approved_handyman,
-            'notVerifiedHandyman', not_verified_handyman
+            'month', stats.month,
+            'pendingHandyman', stats.pending_handyman,
+            'approvedHandyman', stats.approved_handyman,
+            'notVerifiedHandyman', stats.not_verified_handyman
           )
-        ) AS monthly_handyman_details
-      FROM monthly_stats;
+          ORDER BY stats.month_start
+        ) AS handyman_details_for_last_three_months
+      FROM handyman_status_stats_for_last_three_months stats;
       `,
       {
         'type':db.Sequelize.QueryTypes.SELECT,
@@ -155,13 +156,13 @@ const getTotalHandymanStats = async (db) => {
 
     /**
      * handymanStatsDetails is an array returned from a raw SQL query.
-     * It contains a single object with the key 'monthlyHandymanDetails', which holds an array of monthly handyman stats
+     * It contains a single object with the key 'handymanStatsForLastThreeMonth', which holds an array of monthly handyman stats
      * that contains pending, approved and notVerified handyman count.
      */ 
     const handymanStats = handymanStatsDetails[0];
 
     const handymanDetails = {
-      'monthlyHandymanDetails':handymanStats.monthly_handyman_details || []
+      'handymanStatsForLastThreeMonth':handymanStats.handyman_details_for_last_three_months || []
     };
 
     return handymanDetails;
@@ -176,7 +177,7 @@ const getTotalHandymanStats = async (db) => {
  * Fetches the number of approved handyman grouped by their type (`Individual` or `Business`).
  *
  * Only includes handyman who are both approved (`status = 'Approved'`) and active (`is_active = true`).
- * Grouping is done based on the `handyman_type` field.
+ * Grouping is done based on the `type` field in handyman_info.
  *
  * @param {Object} db - The initialized database instance containing Sequelize models.
  * @returns {Promise<Object>} A Promise that resolves to an object containing:

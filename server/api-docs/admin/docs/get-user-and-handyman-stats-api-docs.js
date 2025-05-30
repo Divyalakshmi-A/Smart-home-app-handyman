@@ -61,7 +61,6 @@ const getUserAndHandymanStatsAPIDocs = {
           }
         }
       },
-      '422':validationErrorResponse,
       '500':internalServerResponse
     }
   }

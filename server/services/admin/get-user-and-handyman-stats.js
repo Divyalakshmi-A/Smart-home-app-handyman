@@ -2,7 +2,7 @@ const admin = require('../../utils/admin/get-user-and-handyman-stats');
 const model = require('../../models/db-connection');
 
 /**
- * Fetches and combines all user-related statistics:
+ * Fetches and combines all user and handyman related statistics:
  * Uses Promise.all to execute all three functions in parallel for performance.
  *
  * @returns {Promise<object>} An object containing all combined statistics:
