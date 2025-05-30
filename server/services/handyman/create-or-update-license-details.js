@@ -26,7 +26,7 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
 
     const existingLicenseDetails =  await db.handymanLicense.findOne({
       'where':whereClause,
-      'attributes':['license_number', 'license_type_id', 'license_issued_date', 'license_expiry_date', 'license_file_path']
+      'attributes':['license_number', 'license_type_id', 'license_issued_date', 'license_expiry_date', 'license_file_path', 'reviewed_status']
     });
 
     if (!handymanLicenseInfo.licenseId){
@@ -58,7 +58,7 @@ const createOrUpdateLicenseDetails = async (licenseFileDocument, handymanLicense
     handymanLicenseInfo['licenseExpiryDate'] = licenseExpiryDate;
 
     // Calls the function to create or update the license details
-    const response = await utils.storeHandymanLicenseDetails(licenseFileDocument, handymanLicenseInfo, handymanId, db, transaction);
+    const response = await utils.storeHandymanLicenseDetails(licenseFileDocument, handymanLicenseInfo, handymanId, db, transaction, existingLicenseDetails);
 
     // Commit the transaction
     await transaction.commit();

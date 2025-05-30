@@ -9,10 +9,11 @@ const remove = require('../../services/space/space-delete-object');
  * @param {String} handymanId - Unique ID of the handyman.
  * @param {Object} db - Database instance.
  * @param {Object} transaction - Transaction instance for atomic operations.
+ * @param {Object} existingLicenseDetails - Existing license details for the handyman, if any.
  * @returns {Promise<Object>} - The created handyman record and file path of the uploaded license proof document.
  * @throws {Error} - Throws error if the handyman already exists or if there is a database error.
  */
-const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo, handymanId, db, transaction) => {
+const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo, handymanId, db, transaction, existingLicenseDetails) => {
   let filePath = null;
   try {
 
@@ -25,7 +26,14 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
       filePath = await space.putObjectInSpace(licenseDocument, 'handyman/documents/licenses');
     }
 
-    // Create handyman license detail in the database
+    // Determine if this is a new license record (i.e., no existing license details)
+    const updatedStatus = !existingLicenseDetails;
+
+    /**
+     * Create or update handyman license details in the database.
+     * Keep the current reviewed_status unchanged during edits to maintain admin review continuity.
+     * Set reviewed_status to "Pending" only for new license submissions.
+     */
     const handymanLicenseDetail = await db.handymanLicense.upsert(
       {
         'license_id':handymanLicenseInfo?.licenseId || null,
@@ -35,7 +43,7 @@ const storeHandymanLicenseDetails = async (licenseDocument, handymanLicenseInfo,
         'license_issued_date':handymanLicenseInfo?.licenseIssuedDate,
         'license_expiry_date':handymanLicenseInfo?.licenseExpiryDate,
         'license_file_path':filePath ? filePath : handymanLicenseInfo?.license_file_path,
-        'reviewed_status':'Pending'
+        'reviewed_status':updatedStatus ? 'Pending': existingLicenseDetails?.reviewed_status
       },
       {transaction}
     );

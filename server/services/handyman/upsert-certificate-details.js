@@ -55,7 +55,14 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
       filePath = fileValidate.filePath;
     }
 
-    // Update or insert certificate details in the database
+    // Determine if this is a new certificate record (i.e., no existing certificate details)
+    const updatedStatus = !existingCertificate;
+
+    /**
+     * Update or insert certificate details in the database
+     * Keep the current reviewed_status unchanged during edits to maintain admin review continuity.
+     * Set reviewed_status to "Pending" only for new certificate submissions.
+     */
     const result = await db.handymanCertificate.upsert({
       'certificate_id':certificateDetails?.certificate_id || null,
       'handyman_id':handyman_id,
@@ -64,7 +71,7 @@ const upsertCertificateDetails = async (handyman_id, certificateDetails, file) =
       'certificate_issued_date':certificateDetails?.certificate_issued_date || existingEntry?.certificate_issued_date,
       'certificate_expiry_date':certificateDetails?.certificate_expiry_date || existingEntry?.certificate_expiry_date,
       'certificate_file_path':filePath,
-      'reviewed_status':'Pending'
+      'reviewed_status':updatedStatus ? 'Pending': existingCertificate?.reviewed_status
     });
 
     // Throw error if database operation fails
