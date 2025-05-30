@@ -1,4 +1,4 @@
-const {internalServerResponse, validationErrorResponse} = require('../../common-responses');
+const {internalServerResponse} = require('../../common-responses');
 
 /**
  * API documentation for Get User and Handyman Statistics API
