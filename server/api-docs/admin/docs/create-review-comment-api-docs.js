@@ -40,8 +40,7 @@ const createReviewCommentAPIDocs = {
             'comment':{
               'type':'string',
               'example':'Proper name is not given',
-              'minLength':3,
-              'maxLength':255
+              'minLength':10
             },
             'type':{
               'type':'string',
@@ -60,7 +59,7 @@ const createReviewCommentAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Review comment has been  added successfully and notified the handyman'
+              'example':'Profile has been successfully reviewed and notified the handyman || License has been successfully reviewed and notified the handyman || Certificate has been successfully reviewed and notified the handyman'
             }
           }
         }
@@ -72,7 +71,7 @@ const createReviewCommentAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Handyman profile not in pending status || Handyman certificate not in pending status || Handyman license not in pending status || Invalid type || Failed to add review comment || Handyman certificate not found|| Handyman license not found|| Handyman profile not found'
+              'example':'Review is only allowed when the profile status is Pending || Review is only allowed when the certificate status is Pending || Review is only allowed when the license status is Pending || Invalid type || Failed to add review comment || Handyman certificate not found|| Handyman license not found|| Handyman profile not found'
             }
           }
         }

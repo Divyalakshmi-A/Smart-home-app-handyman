@@ -7,8 +7,14 @@ const {createMessage} = require('./create-message');
  * Initializes WebSocket events for user-handyman chat communication
  * @param {Object} io - Socket.io instance 
  * @param {Object} socket - Socket instance
+ * @param {String} type - Type of the participant (handyman or user)
+ * @param {Map} roomTypesMap - Map to track participants across sockets per chat
+ * @param {String} chat_id - Unique ID for the chat 
+ * @param {String} handyman_id - Unique ID for the handyman
+ * @param {String} recipient_id - Unique ID for the recipient (user)
+ * @param {String} booking_id - Unique ID for the booking
  */
-const chatWithUser = async(socket, io, type, roomTypesMap, chat_id) => {
+const chatWithUser = async(socket, io, type, roomTypesMap, chat_id, handyman_id, recipient_id, booking_id) => {
   // Initialize number of clients
   let numberOfClients = 0;
 
@@ -20,13 +26,15 @@ const chatWithUser = async(socket, io, type, roomTypesMap, chat_id) => {
 
   /**
    * Event to handle send message from the handyman
-   * @param {Object} chatDetails - Object containing chat_id, handyman_id and message
+   * @param {Object} chatDetails - Object containing message
    */
   socket.on('handymanSendMessage', async (chatDetails) => {
     try {
+      // eslint-disable-next-line no-console
+      console.log('handymanSendMessage', chatDetails);
       // Check if chatDetails is a string or not if it is a string, parse it
       if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
-      const {chat_id, handyman_id, message} = chatDetails;
+      const {message} = chatDetails;
 
       // Throw error if roomId is not equal to chat_id
       if (chat_id !== roomId) throw {'message':'Invalid chat id', 'status':400};
@@ -38,16 +46,7 @@ const chatWithUser = async(socket, io, type, roomTypesMap, chat_id) => {
       if (!message) throw {'message':'Message cannot be empty', 'status':400};
 
       // Initialize models
-      const db = await dbModel.initializeModels();
-
-      // Check if chat belongs to the handyman or not
-      const chatExist = await db.chat.findOne({
-        'where':{chat_id, handyman_id},
-        'attributes':['user_id', 'booking_id']
-      });
-
-      // Throw error if chat is not enabled
-      if (!chatExist) throw {'message':'Chat details not found', 'status':400};
+      const db = await dbModel.initializeModels();  
 
       // Check payment status while sending message
       const {paymentStatus} = await getPaymentStatus(chat_id, db);
@@ -92,7 +91,7 @@ const chatWithUser = async(socket, io, type, roomTypesMap, chat_id) => {
       io.to(`chat_${chat_id}`).emit('forwardMessageToUser', messageEntry);
 
       // If only one client gets connected, create notification
-      if (numberOfClients <= 1) await createNotification(db, chat_id, chatExist.user_id, chatExist.booking_id);
+      if (numberOfClients <= 1) await createNotification(db, chat_id, recipient_id, booking_id);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('Error sending message:', err);

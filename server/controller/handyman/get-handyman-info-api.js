@@ -9,9 +9,9 @@ const handyman = require('../../services/handyman/get-handyman-info');
 const getHandymanInfoAPI = async (req, res) => {
   try {
     // Extracting handyman_id from the request object
-    const handyman_id = req?.handyman?.handyman_id;  
+    const handyman_info = req.handyman;  
     
-    const response = await handyman.getHandymanInfo(handyman_id);
+    const response = await handyman.getHandymanInfo(handyman_info);
     
     return res.status(200).json({...response}); 
   } catch (err) {

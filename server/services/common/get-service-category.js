@@ -11,7 +11,7 @@ const getServiceCategories = async () => {
     
     // Query to get all service category and their IDs
     const serviceCategoryDetails = await db.serviceCategory.findAll({
-      'attributes':['category_id', 'category', 'file_path']
+      'attributes':['category_id', 'category', 'file_path', 'is_active']
     });
     
     return {serviceCategoryDetails};

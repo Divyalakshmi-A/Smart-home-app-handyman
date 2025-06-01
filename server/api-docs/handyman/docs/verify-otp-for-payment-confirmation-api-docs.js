@@ -4,7 +4,7 @@ const {internalServerResponse, validationErrorResponse} = require('../../common-
  * Verify otp for payment confirmation API Swagger Documentation
  */
 const verifyOtpForPaymentConfirmationAPIDocs = {
-  'put':{
+  'patch':{
     'tags':['Handyman'],
     'summary':'Verify otp for payment confirmation',
     'description':'Verify otp for payment confirmation based on invoice id',
@@ -56,7 +56,7 @@ const verifyOtpForPaymentConfirmationAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'OTP verified successfully.Payment confirmed.'
+              'example':'OTP verified successfully and payment has been confirmed.'
             }
           }
         }

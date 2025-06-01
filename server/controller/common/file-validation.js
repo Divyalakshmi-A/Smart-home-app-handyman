@@ -7,7 +7,7 @@
 const fileValidation = async(req, res, next) => {
   try {
     const files = req.files;
-    const imageFileTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+    const imageFileTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
     const documentFileTypes = [
       'application/pdf',
       'application/mspowerpoint',
