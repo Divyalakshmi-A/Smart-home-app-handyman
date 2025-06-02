@@ -64,7 +64,7 @@ const handymanRoutes = (app) => {
 
   // Change handyman password API
   app.patch('/api/handyman/change-password', verifyToken, changePasswordAPI);
-
+  
   // Update service booking status API
   app.put('/api/service-booking-status', verifyApprovedHandyman, updateServiceBookingStatusAPI);
 
@@ -152,6 +152,11 @@ const handymanRoutes = (app) => {
   // Resubmit updated documents and change status to "Pending" API
   app.put('/api/handyman/resubmit-review', verifyToken, resubmitReviewForVerificationAPI);
 
+  // ---------------------> Payment API's <-------------------- 
+
+  // Verify OTP for payment confirmation API
+  app.patch('/api/handyman/verify-otp/:invoice_id', verifyToken, verifyOtpForPaymentConfirmationAPI);
+
   // ---------------------> Stripe API's <--------------------
 
   // Create setup intent for creating a credit card details
@@ -176,11 +181,6 @@ const handymanRoutes = (app) => {
   app.get('/handyman/stripe/onboard/success', (req, res) => {
     return res.send(`<html><script>window.location.href = '${process.env.STRIPE_ONBOARDING_SUCCESS_MOBILE_URL}';</script></html>`);
   });
-
-  // ----> Payment API
-
-  // Verify OTP for payment confirmation API
-  app.patch('/api/handyman/verify-otp/:invoice_id', verifyToken, verifyOtpForPaymentConfirmationAPI);
 
   // Redirect handyman to mobile app after failed onboarding
   app.get('/handyman/stripe/onboard/failed', (req, res) => {
