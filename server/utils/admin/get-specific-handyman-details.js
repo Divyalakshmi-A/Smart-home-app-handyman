@@ -1,7 +1,23 @@
 const {sequelize} = require('../../models/db-connection');
 
+/**
+ * The query uses JSON aggregation for nested data and returns a single structured object
+ * representing the handyman’s complete profile.
+ *
+ * @async
+ * @function getSpecificHandymanDetailsQuery
+ * @param {number} handyman_id - Unique identifier of the handyman to retrieve.
+ * @returns {Promise<Object|null>} A promise that resolves to an object containing detailed handyman info, or `null` if no handyman is found.
+ * @throws {Error} If the database query fails or an unexpected error occurs.
+ */
 const getSpecificHandymanDetailsQuery = async (handyman_id) => {
   try {
+
+    /** 
+     * This query retrieves detailed information about a specific handyman based on the provided `handyman_id`. 
+     * It includes personal info, addresses, language proficiencies, identity documents, and services along with related pricing data. 
+     * Additionally, it fetches nested JSON data for certificates, portfolios, reviews, licenses, and other attributes.
+     */
     const query = `SELECT 
   hi.handyman_id,
   hi.first_name,
@@ -217,6 +233,13 @@ FROM handyman_info hi
 WHERE hi.handyman_id = :handyman_id;
 `;
 
+    /**
+     * Execute a raw SQL query using Sequelize to fetch detailed handyman information
+     * The `query` variable contains the full SQL statement with placeholders (e.g., :handyman_id)
+     * `replacements` provides the actual values to bind to the query's placeholders
+     * `sequelize.QueryTypes.SELECT` specifies that this is a SELECT query and expects a result set
+     * The result will be an array of rows; for a single handyman, we typically access the first item with handymanInfo[0]
+     */
     const handymanInfo = await sequelize.query(query, {
       'replacements':{handyman_id},
       'type':sequelize.QueryTypes.SELECT
