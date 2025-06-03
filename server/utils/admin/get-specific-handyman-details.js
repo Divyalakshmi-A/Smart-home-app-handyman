@@ -76,26 +76,30 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
     WHERE hid.handyman_id = hi.handyman_id
   ), '[]'::json) AS identityDetails,
 
-  -- Services with Pricing
-  COALESCE((
-    SELECT json_agg(jsonb_build_object(
-      'service_id', hs.service_id,
-      'category_id', hs.category_id,
-      'is_active', hs.is_active,
-      'handymanPricing', (
-        SELECT jsonb_build_object(
-          'price_id', hp.price_id,
-          'base_charge', hp.base_charge,
-          'base_charge_type', hp.base_charge_type
-        )
-        FROM handyman_pricing hp
-        WHERE hp.service_id = hs.service_id
-        LIMIT 1
+-- Services with Pricing and Category Info
+COALESCE((
+  SELECT json_agg(jsonb_build_object(
+    'service_id', hs.service_id,
+    'category_id', hs.category_id,
+    'is_active', hs.is_active,
+    'category', sc.category,
+    'file_path', sc.file_path,
+    'handymanPricing', (
+      SELECT jsonb_build_object(
+        'price_id', hp.price_id,
+        'base_charge', hp.base_charge,
+        'base_charge_type', hp.base_charge_type
       )
-    ))
-    FROM handyman_services hs
-    WHERE hs.handyman_id = hi.handyman_id AND hs.is_active = true
-  ), '[]'::json) AS services,
+      FROM handyman_pricing hp
+      WHERE hp.service_id = hs.service_id
+      LIMIT 1
+    )
+  ))
+  FROM handyman_services hs
+  LEFT JOIN service_category sc ON sc.category_id = hs.category_id
+  WHERE hs.handyman_id = hi.handyman_id AND hs.is_active = true
+), '[]'::json) AS services,
+
 
   -- Service Areas
   COALESCE((
@@ -108,12 +112,15 @@ const getSpecificHandymanDetailsQuery = async (handyman_id) => {
     WHERE hsa.handyman_id = hi.handyman_id
   ), '[]'::json) AS serviceAreas,
 
-  -- Review Comments
+-- Review Comments
 COALESCE((
   SELECT json_agg(jsonb_build_object(
     'review_id', rc.review_id,
     'comment', rc.comment,
-    'type', rc.type
+    'type', rc.type,
+    'createdAt', rc."createdAt",
+    'updatedAt', rc."updatedAt",
+    'resubmitted_at', rc.resubmitted_at
   ) ORDER BY rc.review_id ASC)
   FROM review_comments rc
   WHERE rc.handyman_id = hi.handyman_id
@@ -121,24 +128,24 @@ COALESCE((
 ), '[]'::json) AS reviewComments,
 
   -- Work Hours
-COALESCE((
-  SELECT json_agg(jsonb_build_object(
-    'work_id', wh.work_id,
-    'day_of_week', wh.day_of_week,
-    'start_time', wh.start_time,
-    'end_time', wh.end_time,
-    'is_available', wh.is_available
-  ) ORDER BY 
-    CASE wh.day_of_week
-      WHEN 'Sunday' THEN 1
-      WHEN 'Monday' THEN 2
-      WHEN 'Tuesday' THEN 3
-      WHEN 'Wednesday' THEN 4
-      WHEN 'Thursday' THEN 5
-      WHEN 'Friday' THEN 6
-      WHEN 'Saturday' THEN 7
-      ELSE 8
-    END
+  COALESCE((
+    SELECT json_agg(jsonb_build_object(
+      'work_id', wh.work_id,
+      'day_of_week', wh.day_of_week,
+      'start_time', wh.start_time,
+      'end_time', wh.end_time,
+      'is_available', wh.is_available
+    ) ORDER BY 
+      CASE wh.day_of_week
+        WHEN 'Sunday' THEN 1
+        WHEN 'Monday' THEN 2
+        WHEN 'Tuesday' THEN 3
+        WHEN 'Wednesday' THEN 4
+        WHEN 'Thursday' THEN 5
+        WHEN 'Friday' THEN 6
+        WHEN 'Saturday' THEN 7
+        ELSE 8
+      END
   )
   FROM handyman_work_hours wh
   WHERE wh.handyman_id = hi.handyman_id
@@ -236,7 +243,7 @@ WHERE hi.handyman_id = :handyman_id;
     const handymanInfo = await sequelize.query(query, {
       'replacements':{handyman_id},
       'type':sequelize.QueryTypes.SELECT
-    });   
+    });
 
     return handymanInfo[0];
   } catch (error) {
