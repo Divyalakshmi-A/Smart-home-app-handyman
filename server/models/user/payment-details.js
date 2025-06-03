@@ -16,20 +16,12 @@ const paymentDetailsModel = (sequelize, DataTypes) => {
       'type':DataTypes.INTEGER,
       'allowNull':false
     },
-    'transaction_number':{
+    'payment_intent_id':{
       'type':DataTypes.STRING,
-      'allowNull':false
-    },
-    'amount':{
-      'type':DataTypes.DECIMAL,
-      'allowNull':false
+      'allowNull':true
     },
     'payment_method':{
-      'type':DataTypes.ENUM('credit_card', 'debit_card', 'paypal', 'bank_transfer', 'cash'),
-      'allowNull':false
-    },
-    'transaction_date':{
-      'type':DataTypes.DATEONLY,
+      'type':DataTypes.ENUM('IN_HAND', 'IN_APP'),
       'allowNull':false
     }
   }, {

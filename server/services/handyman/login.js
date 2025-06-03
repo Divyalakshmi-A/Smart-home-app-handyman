@@ -84,7 +84,8 @@ const login = async (email_id, password, fcm_id=null) => {
     const tokenData = {
       'handyman_id':handymanDetails.handyman_id,
       'email_id':email_id,
-      'is_verified':handymanDetails.is_verified
+      'is_verified':handymanDetails.is_verified,
+      'role':'Handyman'
     };
 
     // Generate JWT token

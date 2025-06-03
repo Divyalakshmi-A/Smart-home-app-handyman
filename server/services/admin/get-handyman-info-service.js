@@ -42,14 +42,14 @@ const getHandymanInfoService = async (query) => {
     let attributes = undefined;
 
     // Enum value for status
-    const validStatus = ['Pending', 'Approved', 'Rejected'];
+    const validStatus = ['Pending', 'Approved', 'Rejected', 'Reviewed'];
 
     // Acceptable value for select & sort
     const inValidSelectableElement = [
       'password', 'profile_picture_path'
     ];
     const validSortElement = [
-      'email_id', 'handyman_id', 'first_name', 'last_name', 'year_of_experience', 'business_name'
+      'email_id', 'handyman_id', 'first_name', 'last_name', 'year_of_experience', 'business_name', 'createdAt', 'updatedAt'
     ];
 
     /**
@@ -148,7 +148,7 @@ const getHandymanInfoService = async (query) => {
       const parsedStatus = JSON.parse(query?.status); 
       parsedStatus.map((element) => {
         if (!validStatus.includes(element)) {
-          const invalidValueError = new Error('Only valid status like Pending, Approved and Rejected are allowed.');
+          const invalidValueError = new Error('Only valid status like Pending, Approved, Rejected and Reviewed are allowed.');
           invalidValueError.status = 400;
           invalidValueError.name = 'GetHandymanInfoServiceError';
           throw invalidValueError;

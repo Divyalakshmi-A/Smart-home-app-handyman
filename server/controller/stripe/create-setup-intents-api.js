@@ -1,22 +1,21 @@
-const stripe = require('../../services/stripe/create-setup-intents');
+const stripe = require('../../services/stripe/create-customer');
 
 /**
- * API to create a SetupIntent for saving a payment method.
- * 
- * @param {Request} req - HTTP request object.
+ * API to create a SetupIntent and create an Stripe customer (handyman).
+ *
+ * @param {Request} req - HTTP request object (expects handyman_id in body/query/token).
  * @param {Response} res - HTTP response object.
- * @returns {Response<JSON>} Returns a JSON response containing the SetupIntent or an error message.
+ * @returns {Response<JSON>} - Returns a JSON response containing the SetupIntent or an error message.
  */
-const createSetupIntentsAPI = async (req, res) => {
+const createCustomerAndSetupIntentAPI  = async (req, res) => {
   try {
-
-    // Create a SetupIntent for saving a payment method (card details)
-    const setupIntents = await stripe.createSetupIntents();
+    //  Call the function to create a customer and setup intent
+    const setupIntents = await stripe.createCustomerAndSetupIntent(req.handyman);
 
     res.json({setupIntents});
   } catch (error) {
-    res.status(500).json({'error':error});
+    res.status(error?.status || 500).json({'error':error.message || error});
   }
 };
 
-module.exports = {createSetupIntentsAPI};
+module.exports = {createCustomerAndSetupIntentAPI};

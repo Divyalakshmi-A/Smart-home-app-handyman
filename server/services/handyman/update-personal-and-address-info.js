@@ -30,7 +30,7 @@ const updatePersonalAndAddressInfo = async (handyman_id, updatePersonalDetails, 
     // Call the function to Validates whether the given postal code, state, and city belong to each other in the USA.
     await handyman.validateZipcode(updatePersonalDetails);
 
-    let profilePicturePath = existingProfilePicturePath || `${ROOT}/handyman/profile_pictures/default_pfp.jpg`;
+    let profilePicturePath = existingProfilePicturePath || `${ROOT}/handyman/profile-pictures/default_pfp.jpg`;
     
     let isFileChanged = false;
 

@@ -192,9 +192,8 @@ const getHandymanInfoAPIDocs = {
             'credit_card_details':{
               'type':'object',
               'properties':{
-                'credit_card_id':{'type':'integer', 'example':1},
-                'customer_id':{'type':'string', 'example':'cus_RvlPgkfEWcZ51x'},
-                'card_id':{'type':'string', 'example':'card_1R248PC87z2txC5e7KcQ2riI'}
+                'is_available':{'type':'boolean', 'example':'true'},
+                'stripe_onboarding_status':{'type':'string', 'example':'Pending', 'enum':['Enabled', 'Complete', 'Pending', 'Restricted', 'Restricted soon', 'Rejected']}
               }
             },
             'bankDetails':{
