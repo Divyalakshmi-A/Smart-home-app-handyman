@@ -94,7 +94,7 @@ const getHandymanInfoAPIDocs = {
       {
         'in':'query',
         'name':'status',
-        'description':'You can add status which uses enum value Pending, Approved and Rejected',
+        'description':'You can add status which uses enum value Pending, Approved, Rejected, Reviewed',
         'schema':{
           'type':'array',
           'items':{
@@ -102,7 +102,7 @@ const getHandymanInfoAPIDocs = {
             'example':'Pending'
           }
         },
-        'example':['Pending', 'Approved']
+        'example':['Pending', 'Approved', 'Rejected', 'Reviewed']
       }
     ],
     'responses':{
