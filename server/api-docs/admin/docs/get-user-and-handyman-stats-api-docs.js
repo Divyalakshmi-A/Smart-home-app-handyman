@@ -35,7 +35,7 @@ const getUserAndHandymanStatsAPIDocs = {
                   'month':{'type':'string', 'example':'May 2025'},
                   'customers':{'type':'integer', 'example':5},
                   'verifiedUsers':{'type':'integer', 'example':2},
-                  'notVerifiedUsers':{'type':'integer', 'example':0}
+                  'unverifiedUsers':{'type':'integer', 'example':0}
                 }
               }
             },
@@ -47,7 +47,7 @@ const getUserAndHandymanStatsAPIDocs = {
                   'month':{'type':'string', 'example':'May 2025'},
                   'pendingHandyman':{'type':'integer', 'example':9},
                   'approvedHandyman':{'type':'integer', 'example':9},
-                  'notVerifiedHandyman':{'type':'integer', 'example':7}
+                  'unverifiedHandyman':{'type':'integer', 'example':7}
                 }
               }
             },

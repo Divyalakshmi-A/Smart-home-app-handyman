@@ -3,7 +3,7 @@
  *
  * This function retrieves aggregated monthly user data including:
  * - Verified user count per month
- * - Not verified user count per month
+ * - Unverified user count per month
  * - Number of users who became customers (based on paid invoices)
  * 
  * @param {Object} db - The initialized database instance containing Sequelize models.
@@ -11,7 +11,7 @@
  * @property {Array<Object>} userStatsForLastThreeMonth - Array of last three month user statistics:
  *    @property {string} month - The month in "Mon YYYY" format (e.g., "May 2025")
  *    @property {number} verifiedUsers - Number of verified users in that month
- *    @property {number} notVerifiedUsers - Number of not verified users in that month
+ *    @property {number} unverifiedUsers - Number of unverified users in that month
  *    @property {number} customers - Number of users who made paid bookings in that month
  */
 const getTotalUserStats = async (db) => {
@@ -24,7 +24,7 @@ const getTotalUserStats = async (db) => {
      * - Format createdAt as 'Mon YYYY' for display (e.g., "May 2025")
      * - Get first day of the month for sorting
      * - Count how many are verified
-     * - Count how many are not verified
+     * - Count how many are unverified
      * - Group results by month
      * The purpose of jsonb_agg and jsonb_build_object 
      * - Build each month's data as a JSON object with specific fields (e.g., month, counts)
@@ -38,7 +38,7 @@ const getTotalUserStats = async (db) => {
         DATE_TRUNC('month', u."createdAt") AS month_start,
         COUNT(*) AS total_users,
         COUNT(*) FILTER (WHERE u.is_verified = true) AS verified_users,
-        COUNT(*) FILTER (WHERE u.is_verified = false) AS not_verified_users
+        COUNT(*) FILTER (WHERE u.is_verified = false) AS un_verified_users
       FROM user_info u
       WHERE u."createdAt" >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
       GROUP BY month, month_start
@@ -58,7 +58,7 @@ const getTotalUserStats = async (db) => {
           jsonb_build_object(
             'month', v.month,
             'verifiedUsers', v.verified_users,
-            'notVerifiedUsers', v.not_verified_users,
+            'unverifiedUsers', v.un_verified_users,
             'customers', COALESCE(c.customers, 0)
           )
           ORDER BY v.month_start
@@ -75,7 +75,7 @@ const getTotalUserStats = async (db) => {
     /**
      * userStatsDetails is an array returned from a raw SQL query.
      * It contains a single object with the key 'userStatsForLastThreeMonth', which holds an array of monthly user stats
-     * that contains user details like verified, notVerified and customer.
+     * that contains user details like verified, unverified and customer.
      */ 
     const userStats = userStatsDetails[0];
 
@@ -97,7 +97,7 @@ const getTotalUserStats = async (db) => {
  * This function retrieves aggregated monthly handyman data, including:
  * - Number of handyman with status "Pending" or "Reviewed"
  * - Number of handyman with status "Approved"
- * - Number of handyman who are not verified
+ * - Number of handyman who are unverified
  * 
  * @param {Object} db - The initialized database instance containing Sequelize models.
  * @returns {Promise<Object>} A Promise that resolves to an object containing:
@@ -105,7 +105,7 @@ const getTotalUserStats = async (db) => {
  *    @property {string} month - The month in "Mon YYYY" format (e.g., "May 2025")
  *    @property {number} pendingHandyman - Number of handyman with pending or reviewed status
  *    @property {number} approvedHandyman - Number of approved handyman
- *    @property {number} notVerifiedHandyman - Number of handyman not yet verified
+ *    @property {number} unverifiedHandyman - Number of handyman yet unverified
  */
 const getTotalHandymanStats = async (db) => {
   try {
@@ -115,7 +115,7 @@ const getTotalHandymanStats = async (db) => {
      * - DATE_TRUNC('month', "createdAt"): Gets the first day of the month for sorting purposes.
      * - COUNT(*) FILTER (WHERE status IN ('Pending', 'Reviewed')): Counts pending handyman.
      * - COUNT(*) FILTER (WHERE status = 'Approved'): Counts approved handyman.
-     * - COUNT(*) FILTER (WHERE is_verified = false): Counts handyman not verified.
+     * - COUNT(*) FILTER (WHERE is_verified = false): Counts handyman unverified.
      * - Groups results by month and orders by month_start.
      * The purpose of jsonb_agg and jsonb_build_object 
      * - Build each month's data as a JSON object with specific fields (e.g., month, counts)
@@ -130,7 +130,7 @@ const getTotalHandymanStats = async (db) => {
           COUNT(*) AS total_handyman,
           COUNT(*) FILTER (WHERE status IN ('Pending', 'Reviewed')) AS pending_handyman,
           COUNT(*) FILTER (WHERE status = 'Approved') AS approved_handyman,
-          COUNT(*) FILTER (WHERE is_verified = false) AS not_verified_handyman
+          COUNT(*) FILTER (WHERE is_verified = false) AS un_verified_handyman
         FROM handyman_info
         WHERE "createdAt" >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
         GROUP BY month, month_start
@@ -142,7 +142,7 @@ const getTotalHandymanStats = async (db) => {
             'month', stats.month,
             'pendingHandyman', stats.pending_handyman,
             'approvedHandyman', stats.approved_handyman,
-            'notVerifiedHandyman', stats.not_verified_handyman
+            'unverifiedHandyman', stats.un_verified_handyman
           )
           ORDER BY stats.month_start
         ) AS handyman_details_for_last_three_months
@@ -157,7 +157,7 @@ const getTotalHandymanStats = async (db) => {
     /**
      * handymanStatsDetails is an array returned from a raw SQL query.
      * It contains a single object with the key 'handymanStatsForLastThreeMonth', which holds an array of monthly handyman stats
-     * that contains pending, approved and notVerified handyman count.
+     * that contains pending, approved and unverified handyman count.
      */ 
     const handymanStats = handymanStatsDetails[0];
 
