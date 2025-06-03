@@ -27,7 +27,7 @@ const getAllCertificateDetailsAPIDocs = {
       {
         'in':'query',
         'name':'search',
-        'description':'Search handyman by handyman_id, first_name, last_name, or email_id and business_name',
+        'description':'Search handyman by handyman_id, first_name, last_name, email_id or business_name',
         'schema':{
           'type':'string',
           'example':'joe'

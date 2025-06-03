@@ -1,4 +1,4 @@
-const {Op, fn, col, where} = require('sequelize');
+const {Op} = require('sequelize');
 
 const model = require('../../models/db-connection');
 
@@ -77,29 +77,17 @@ const getHandymanInfoService = async (query) => {
       } else {
 
         /**
-         * Using "like" method to check if the give value is available even if the value is partially give
+         * Using "iLike" method to perform a case-insensitive partial match.
          */
-        const search = query?.search.toLowerCase();
+        const search = `%${query?.search}%`;
 
         whereClause[Op.or].push(
-          where(fn('LOWER', col('email_id')), {
-            [Op.like]:`%${search}%`
-          }),
-          where(fn('LOWER', col('first_name')), {
-            [Op.like]:`%${search}%`
-          }),
-          where(fn('LOWER', col('last_name')), {
-            [Op.like]:`%${search}%`
-          }),
-          where(fn('LOWER', col('contact_number')), {
-            [Op.like]:`%${search}%`
-          }),
-          where(fn('LOWER', col('alternate_contact_number')), {
-            [Op.like]:`%${search}%`
-          }),
-          where(fn('LOWER', col('business_name')), {
-            [Op.like]:`%${search}%`
-          })
+          {'email_id':{[Op.iLike]:search}},
+          {'first_name':{[Op.iLike]:search}},
+          {'last_name':{[Op.iLike]:search}},
+          {'contact_number':{[Op.iLike]:search}},
+          {'alternate_contact_number':{[Op.iLike]:search}},
+          {'business_name':{[Op.iLike]:search}}
         );
       }
     }
