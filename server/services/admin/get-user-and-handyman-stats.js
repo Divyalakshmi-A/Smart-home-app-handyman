@@ -6,20 +6,20 @@ const model = require('../../models/db-connection');
  * Uses Promise.all to execute all three functions in parallel for performance.
  *
  * @returns {Promise<object>} An object containing all combined statistics:
- * @property {Array<object>} monthly_user_details- It contains user verified, notVerified and customer stats for the last 3 months.
+ * @property {Array<object>} userStatsForLastThreeMonth- It contains user verified, notVerified and customer stats for the last 3 months.
  * Each object contains:
  * @property {number} verifiedUsers - Number of verified users.
  * @property {number} notVerifiedUsers - Number of unverified users.
  * @property {number} customers - Number of users with paid bookings (customers).
  *
- * @property {Array<object>} monthly_handyman_details - It contains handyman is in pending, approved and notVerified stats for the last 3 months.
+ * @property {Array<object>} handymanStatsForLastThreeMonth - It contains handyman is in pending, approved and notVerified stats for the last 3 months.
  * Each object contains:
  *   @property {string} month - Month in "Mon YYYY" format.
  *   @property {number} pendingHandyman - Number of pending/reviewed handyman.
  *   @property {number} approvedHandyman - Number of approved handyman.
  *   @property {number} notVerifiedHandyman - Number of not verified handyman.
  *
- * @property {object} approvedHandymanType - Count of approved handyman by type.
+ * @property {object} approvedHandymanByType - Count of approved handyman by type.
  *   @property {number} individual - Count of Individual type handyman.
  *   @property {number} business - Count of Business type handyman.
  */

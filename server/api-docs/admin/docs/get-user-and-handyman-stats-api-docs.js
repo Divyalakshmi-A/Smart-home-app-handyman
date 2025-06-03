@@ -27,7 +27,7 @@ const getUserAndHandymanStatsAPIDocs = {
         'schema':{
           'type':'object',
           'properties':{
-            'monthlyUserDetails':{
+            'userStatsForLastThreeMonth':{
               'type':'array',
               'items':{
                 'type':'object',
@@ -39,7 +39,7 @@ const getUserAndHandymanStatsAPIDocs = {
                 }
               }
             },
-            'monthlyHandymanDetails':{
+            'handymanStatsForLastThreeMonth':{
               'type':'array',
               'items':{
                 'type':'object',
