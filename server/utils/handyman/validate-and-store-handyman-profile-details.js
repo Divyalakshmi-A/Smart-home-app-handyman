@@ -48,7 +48,7 @@ const storeHandymanProfileDetails = async (handymanInfo, profilePicture, db, tra
         'alternate_contact_number':handymanInfo?.alternateMobileNumber || null,
         'year_of_experience':handymanInfo?.yearsOfExperience,
         'is_background_check':handymanInfo?.isBackgroundCheck,
-        'profile_picture_path':filePath ? filePath : `${ROOT}/handyman/profile_pictures/default_pfp.jpg`,
+        'profile_picture_path':filePath ? filePath : `${ROOT}/handyman/profile-pictures/default_pfp.jpg`,
         'is_verified':false,
         'is_active':true
       },
