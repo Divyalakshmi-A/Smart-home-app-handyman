@@ -18,16 +18,31 @@ const creditCardDetailsModel = (sequelize, DataTypes) => {
     },
     'customer_id':{
       'type':DataTypes.STRING,
-      'allowNull':false
+      'allowNull':true
     },
     'is_available':{
       'type':DataTypes.BOOLEAN,
       'allowNull':false,
-      'defaultValue':true
+      'defaultValue':false
+    },
+    'stripe_account_id':{
+      'type':DataTypes.STRING,
+      'allowNull':true
+    },
+    'stripe_onboarding_status':{
+      'type':DataTypes.ENUM('Enabled', 'Complete', 'Pending', 'Restricted', 'Restricted soon', 'Rejected'),
+      'allowNull':true
     }
   }, {
     'tableName':'credit_card_details',
-    'timestamps':true
+    'timestamps':true,
+    'validate':{
+      eitherCustomerIdOrAccountIdRequired() {
+        if (!this.customer_id && !this.stripe_account_id) {
+          throw new Error('Either customer_id or stripe_account_id must be provided.');
+        }
+      }
+    }
   });
 
   return CreditCardDetails;

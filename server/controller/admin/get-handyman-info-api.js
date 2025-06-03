@@ -53,7 +53,7 @@ const properties = {
     '$id':'#root/status',
     'title':'status',
     'type':'string',
-    'examples':[['Pending', 'Approved', 'Rejected'].toString()],
+    'examples':[['Pending', 'Approved', 'Rejected', 'Reviewed'].toString()],
     'pattern':'^\\["[a-zA-Z0-9_]+"(,"[a-zA-Z0-9_]+")*\\]$'
   }
 };

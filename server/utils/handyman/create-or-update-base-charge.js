@@ -21,7 +21,7 @@ const createOrUpdateBaseCharges = async (baseChargesDetails, db) => {
     const upsertResult = await db.handymanPricing.upsert({
       'price_id':baseChargesDetails?.price_id || null,
       'service_id':baseChargesDetails?.service_id || null,
-      'base_charge':baseChargesDetails?.base_charge || null,
+      'base_charge':baseChargesDetails?.base_charge.toFixed(2) || null,
       'base_charge_type':baseChargesDetails?.base_charge_type || null
     });
 
@@ -33,7 +33,6 @@ const createOrUpdateBaseCharges = async (baseChargesDetails, db) => {
     console.error(`Failed to update base charges: ${error}`);
     throw error;
   }
-
 };
 
 /**

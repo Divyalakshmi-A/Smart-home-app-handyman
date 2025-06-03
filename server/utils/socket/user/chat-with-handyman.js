@@ -7,35 +7,47 @@ const {createMessage} = require('./create-message');
  * Initializes WebSocket events for user-handyman chat communication
  * @param {Object} io - Socket.io instance 
  * @param {Object} socket - Socket instance
+ * @param {String} type - Type of the participant (handyman or user)
+ * @param {Map} roomTypesMap - Map to track participants across sockets per chat
+ * @param {String} chat_id - Unique ID for the chat 
+ * @param {String} user_id - Unique ID for the user
+ * @param {String} recipient_id - Unique ID for the recipient (handyman)
+ * @param {String} booking_id - Unique ID for the booking
  */
-const chatWithHandyman = async(socket, io, type, roomTypesMap) => {
+const chatWithHandyman = async(socket, io, type, roomTypesMap, chat_id, user_id, recipient_id, booking_id) => {
   // Initialize number of clients
   let numberOfClients = 0;
 
+  // Initialize room id
+  let roomId = chat_id;
+
+  // Initialize message pattern
+  const pattern = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+
   /**
    * Event to handle send message from the user
-   * @param {Object} chatDetails - Object containing chat_id, user_id and message
+   * @param {Object} chatDetails - Object containing message
    */
   socket.on('userSendMessage', async (chatDetails) => {
     try {
+      // eslint-disable-next-line no-console
+      console.log('userSendMessage', chatDetails);
+      
       // Check if chatDetails is a string or not if it is a string, parse it
       if (typeof chatDetails === 'string') chatDetails = JSON.parse(chatDetails);
-      const {chat_id, user_id, message} = chatDetails;
+      const {message} = chatDetails;
+
+      // Throw error if roomId is not equal to chat_id
+      if (chat_id !== roomId) throw {'message':'Invalid chat id', 'status':400};
+
+      // Throw error if message is not encoded      
+      if (!pattern.test(message)) throw {'message':'Invalid message', 'status':400};
 
       // Throw error if message is empty
       if (!message) throw {'message':'Message cannot be empty', 'status':400};
 
       // Initialize models
       const db = await dbModel.initializeModels();
-
-      // Check if chat belongs to the user or not
-      const chatInfo = await db.chat.findOne({
-        'where':{chat_id, user_id},
-        'attributes':['handyman_id', 'booking_id']
-      });
-
-      // Throw error if chat is not enabled
-      if (!chatInfo) throw {'message':'Chat details not found', 'status':400};
 
       // Check payment status while sending message
       const {paymentStatus} = await getPaymentStatus(chat_id, db);
@@ -80,7 +92,7 @@ const chatWithHandyman = async(socket, io, type, roomTypesMap) => {
       io.to(`chat_${chat_id}`).emit('forwardMessageToHandyman', messageEntry);
 
       // If only one client gets connected, create notification
-      if (numberOfClients <= 1) await createNotification(db, chat_id, chatInfo.handyman_id, chatInfo.booking_id);
+      if (numberOfClients <= 1) await createNotification(db, chat_id, recipient_id, booking_id);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('Error sending message:', err);

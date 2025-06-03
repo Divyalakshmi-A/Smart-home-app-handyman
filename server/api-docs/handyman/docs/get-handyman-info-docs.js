@@ -9,6 +9,7 @@ const {HandymanPortfolioProps} = require('../../schema/handyman-portfolio');
 const {HandymanInsuranceProps} = require('../../schema/handyman-insurance');
 const {InsuranceTypeProps} = require('../../schema/insurance-type');
 const {HandymanPortfolioMediaProps} = require('../../schema/handyman-portfolio-media');
+const {ReviewCommentsProps} = require('../../schema/review-comments');
 
 /**
  * Get Handyman Info API swagger document
@@ -44,7 +45,7 @@ const getHandymanInfoAPIDocs = {
                 'first_name':HandymanInfoProps.first_name,
                 'last_name':HandymanInfoProps.last_name,
                 'email_id':HandymanInfoProps.email_id,
-                'comment':HandymanInfoProps.comment,
+                'rejection_comment':HandymanInfoProps.rejection_comment,
                 'contact_number':HandymanInfoProps.contact_number,
                 'alternate_contact_number':HandymanInfoProps.alternate_contact_number,
                 'profile_picture_path':HandymanInfoProps.profile_picture_path,
@@ -94,6 +95,7 @@ const getHandymanInfoAPIDocs = {
                   'license_expiry_date':{'type':'string', 'example':'2026-10-08'},
                   'license_file_path':{'type':'string', 'example':'smart-home-app/handyman/documents/licenses/23-handyman1.jpg'},
                   'reviewed_status':{'type':'string', 'example':'Pending', 'enum':['Pending', 'Approved', 'Rejected', 'Reviewed']},
+                  'rejection_comment':{'type':'string', 'example':'Please provide a valid documents'},
                   'license_type_id':{'type':'integer', 'example':2},
                   'license_type':{'type':'string', 'example':'C-10'}
                 }
@@ -138,6 +140,20 @@ const getHandymanInfoAPIDocs = {
                 }
               }
             },
+            'review_comments':{
+              'type':'array',
+              'items':{
+                'type':'object',
+                'properties':{
+                  'review_id':ReviewCommentsProps.review_id,
+                  'comment':ReviewCommentsProps.comment,
+                  'type':ReviewCommentsProps.type,
+                  'resubmitted_at':ReviewCommentsProps.resubmitted_at,
+                  'created_at':ReviewCommentsProps.created_at,
+                  'updated_at':ReviewCommentsProps.updated_at
+                }
+              }
+            },
             'portfolio':{
               'type':'array',
               'items':{
@@ -176,9 +192,8 @@ const getHandymanInfoAPIDocs = {
             'credit_card_details':{
               'type':'object',
               'properties':{
-                'credit_card_id':{'type':'integer', 'example':1},
-                'customer_id':{'type':'string', 'example':'cus_RvlPgkfEWcZ51x'},
-                'card_id':{'type':'string', 'example':'card_1R248PC87z2txC5e7KcQ2riI'}
+                'is_available':{'type':'boolean', 'example':'true'},
+                'stripe_onboarding_status':{'type':'string', 'example':'Pending', 'enum':['Enabled', 'Complete', 'Pending', 'Restricted', 'Restricted soon', 'Rejected']}
               }
             },
             'bankDetails':{
@@ -203,6 +218,7 @@ const getHandymanInfoAPIDocs = {
                   'certificate_expiry_date':{'type':'string', 'example':'2025-06-15'},
                   'certificate_file_path':{'type':'string', 'example':'uploads/certificates/23-cert.jpg'},
                   'reviewed_status':{'type':'string', 'example':'Pending', 'enum':['Pending', 'Approved', 'Rejected', 'Reviewed']},
+                  'rejection_comment':{'type':'string', 'example':'Please provide a valid documents'},
                   'certification_type_id':{'type':'integer', 'example':2},
                   'certification_type':{'type':'string', 'example':'Refrigerant Handling Certification'}
                 }

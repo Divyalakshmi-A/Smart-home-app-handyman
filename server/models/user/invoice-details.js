@@ -40,6 +40,14 @@ const invoiceDetailsModel = (sequelize, DataTypes) => {
     'invoice_document':{
       'type':DataTypes.STRING,
       'allowNull':true
+    },
+    'otp':{
+      'type':DataTypes.STRING,
+      'allowNull':true
+    },
+    'send_at':{
+      'type':DataTypes.DATE,
+      'allowNull':true
     }
   }, {
     'tableName':'invoice_details',

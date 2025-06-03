@@ -1,3 +1,5 @@
+const jwt = require('jsonwebtoken');
+
 const dbModel = require('../../models/db-connection');
 const {chatWithUser} = require('./handyman/chat-with-user');
 const {chatWithHandyman} = require('./user/chat-with-handyman');
@@ -18,7 +20,7 @@ const socket = async (io) => {
     /**
      * Event to join a specific chat room
      * Each chat room is uniquely identified by chat_id
-     * @param {string} chat_id - Unique ID for the chat
+     * @param {Object} data - Object containing chat_id and token
      */
     socket.on('joinChatRoom', async (data) => {
       try {
@@ -26,7 +28,34 @@ const socket = async (io) => {
         const db = await dbModel.initializeModels();
 
         // Destructure chat_id and type
-        const {chat_id, type} = data;
+        const {chat_id, token} = data;
+
+        // Decode the token 
+        const decoded = jwt.verify(token, process.env.JWT_SECRET); 
+
+        // Initialize participant type from the decoded token
+        const type = decoded.role?.toLowerCase();
+
+        // Throw error if type is not 'handyman' or 'user'
+        if (type !== 'handyman' && type !== 'user') throw {'message':'Invalid participant type', 'status':400};
+
+        // Initialize sender_id
+        const sender_id = type === 'handyman' ? decoded.handyman_id : decoded.user_id;
+
+        // Initialize where clause
+        const whereClause = type === 'handyman' ? {'handyman_id':decoded.handyman_id, 'chat_id':chat_id} : {'user_id':decoded.user_id, 'chat_id':chat_id};
+
+        // Find chat details 
+        const chat = await db.chat.findOne({'where':whereClause});
+
+        // Throw error if chat is not found
+        if (!chat) throw {'message':'Chat not found', 'status':400};
+
+        // Initialize recipient_id
+        const recipient_id = type === 'handyman' ? chat.user_id : chat.handyman_id;
+
+        // Initialize booking_id
+        const booking_id = chat.booking_id;
 
         // Join chat room based on chat_id
         const roomName = `chat_${chat_id}`;
@@ -71,16 +100,16 @@ const socket = async (io) => {
         // Emit isLastMessageStatus if there are any unread messages
         if (statusCount > 0) io.to(roomName).emit('isLastMessageStatus', true);
 
-        // Pass socket, io and number of unique participant count instead of raw socket count
-        chatWithUser(socket, io, type, roomTypesMap);
-        chatWithHandyman(socket, io, type, roomTypesMap);
+        // Pass socket, io, type, roomTypesMap, chat_id, sender_id, recipient_id and booking_id to chatWithUser and chatWithHandyman
+        chatWithUser(socket, io, type, roomTypesMap, chat_id, sender_id, recipient_id, booking_id);
+        chatWithHandyman(socket, io, type, roomTypesMap, chat_id, sender_id, recipient_id, booking_id);
 
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Error joining chat room:', error);
         socket.emit('errorMessage', {
-          'message':'Failed to join chat room',
-          'status':500
+          'message':error?.message || error,
+          'status':error?.status || 500
         });
       }
     });

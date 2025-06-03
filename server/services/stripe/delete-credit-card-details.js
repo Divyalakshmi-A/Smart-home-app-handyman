@@ -1,49 +1,85 @@
 const Stripe = require('stripe');
 
-const dbModel = require('../../models/db-connection');
+const dbmodel = require('../../models/db-connection');
+const utils = require('../../utils/handyman/get-credit-card-details-by-handyman-id');
 
 /**
- * Deletes credit card details for a specific handyman.
- * @param {number} credit_card_id - The unique ID of the credit card.
- * @param {number} handyman_id - The unique ID of the handyman.
+ * Deletes credit card details for a specific handyman
+ * @param {number} handymanId - The unique ID of the handyman
  * @returns {Object} returns a success message indicating the deletion was successful.
- * @throws {Object} throws an error if the deletion fails.
  */
-const deleteCreditCardDetails = async(credit_card_id, handyman_id) => {
+const deleteCreditCardDetails = async (handymanId) => {
+  let transaction = null;
   try {
     // Initialize Stripe
     const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
-    
+
     // Initialize database models
-    const db = await dbModel.initializeModels();
+    const db = await dbmodel.initializeModels();
 
-    // Fetch credit card details from the database
-    const creditCardDetails = await db.creditCardDetails.findOne({
-      'where':{'handyman_id':handyman_id, 'credit_card_id':credit_card_id},
-      'attributes':['card_id', 'customer_id']
+    // Initialize transaction
+    transaction = await db.sequelize.transaction();
+
+    // Fetch fetch credit card details from the database
+    const creditCardDetails = await utils.getCreditCardDetailsByHandymanId(db, handymanId);
+
+    // Throw error if credit card details not found
+    if (!creditCardDetails) throw {'message':'Credit card details not found in database', 'status':400};
+
+    // Throw error if credit card details not available
+    if (creditCardDetails.is_available === false) throw {'message':'Credit card details not available', 'status':400};
+
+    // Convert customer ID to string
+    const customerId = String(creditCardDetails.customer_id);
+
+    /**
+     * Set is_available to false
+     * The updation is not stored in the database until the transaction is committed
+     * Stored in in-memory only
+     */
+    creditCardDetails.set({'is_available':false});
+     
+    // Throw error if no changes were made
+    if (!creditCardDetails.changed()) throw {'message':'Failed to delete credit card details', 'status':400};
+
+    /**
+     * Save changes to the database
+     * When changes have been made
+     */
+    await creditCardDetails.save({transaction});
+
+    // Fetch payment method ID from Stripe by customer ID
+    const paymentMethods = await stripe.paymentMethods.list({
+      'customer':customerId,
+      'type':'card',
+      'limit':1
     });
+
+    // Throw error if payment method details not found
+    if (!paymentMethods.data || paymentMethods.data.length === 0) throw {'message':'Credit card details not found in Stripe', 'status':400};
     
-    // Throw error if credit card details not found
-    if (!creditCardDetails) throw {'message':'Credit card details not found', 'status':400};
+    /**
+     * Convert payment method ID to string
+     * Sometimes payment method ID is returned as an object or any other data type
+     * Hence converting it to string to avoid errors
+     * For deletion the payment method ID should be a string
+     */
+    const paymentMethodId = String(paymentMethods.data[0]?.id);
 
-    // Delete credit card details from Stripe
-    const stripeDeletion = await stripe.customers.del(creditCardDetails?.customer_id);
+    // Delete payment method from Stripe
+    const stripeDeletion = await stripe.paymentMethods.detach(paymentMethodId);
 
-    // Throw error if credit card details not found
-    if (!stripeDeletion) throw {'message':'Failed to remove credit card details from Stripe', 'status':500};
+    // Throw error if credit card details not deleted in stripe
+    if (!stripeDeletion?.id) throw {'message':'Failed to delete credit card details from Stripe', 'status':400};
 
-    // Delete credit card details from the database
-    const dbDeletion = await db.creditCardDetails.destroy({
-      'where':{'credit_card_id':credit_card_id, 'handyman_id':handyman_id}
-    });
-
-    // Throw error if credit card details not found
-    if (!dbDeletion) throw {'message':'Failed to remove credit card details from database', 'status':500};
+    // Commit transaction
+    await transaction.commit();
 
     return {'message':'Credit card details deleted successfully'};
   } catch (error) {
+    if (transaction) await transaction.rollback();
     // eslint-disable-next-line no-console
-    console.error(`Error deleting credit card details: ${error}`);
+    console.log('Error deleting credit card details: ', error);
     throw error;
   }
 };

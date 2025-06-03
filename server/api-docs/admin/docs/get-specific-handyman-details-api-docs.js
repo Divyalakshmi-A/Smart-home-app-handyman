@@ -10,10 +10,11 @@ const {HandymanPortfolioProps} = require('../../schema/handyman-portfolio');
 const {HandymanPortfolioMediaProps} = require('../../schema/handyman-portfolio-media');
 const {CreditCardDetailsProps} = require('../../schema/credit-card');
 const {HandymanServiceAreaProps} = require('../../schema/handyman-service-area');
-const {HandymanWorkHoursPropss} = require('../../schema/handyman-work-hours');
+const {HandymanWorkHoursProps} = require('../../schema/handyman-work-hours');
 const {HandymanWorkPreferenceProps} = require('../../schema/handyman-work-preference');
 const {HandymanPricingProps} = require('../../schema/handyman-pricing');
 const {HandymanLicenseProps} = require('../../schema/handyman-license');
+const {ReviewCommentsProps} = require('../../schema/review-comments');
 
 /**
  * API documentation for get specific handyman Details
@@ -74,14 +75,40 @@ const getSpecificHandymanDetailsAPIDocs = {
                   }
                 },
                 'identity_Details':{
-                  'type':'object',
-                  'properties':HandymanIdentityProps
-                },
-                'service_Details':{
                   'type':'array',
                   'items':{
                     'type':'object',
-                    'properties':HandymanServicesProps
+                    'properties':{
+                      ...HandymanIdentityProps,
+                      'identity_type':{
+                        'type':'object',
+                        'properties':{
+                          'identity_type':{'type':'string', 'example':'passport'}
+                        }
+                      }
+                    }
+                  }
+                },  
+                'service_Details':{
+                  'type':'object',
+                  'properties':{
+                    'category_name':{
+                      'type':'string',
+                      'example':'Network & Connectivity'
+                    },
+                    'file_path':{
+                      'type':'string',
+                      'example':'smart-home-app/handyman/services/network-connectivity.svg'
+                    },
+                    'service_Details':{
+                      'type':'array',
+                      'items':{
+                        'type':'object',
+                        'properties':{
+                          ...HandymanServicesProps
+                        }
+                      }
+                    }
                   }
                 },
                 'service_Area':{
@@ -95,18 +122,14 @@ const getSpecificHandymanDetailsAPIDocs = {
                   'type':'array',
                   'items':{
                     'type':'object',
-                    'properties':{
-                      'review_id':{'type':'integer', 'example':1},
-                      'comment':{'type':'string', 'example':'Name mismatched'},
-                      'type':{'type':'string', 'example':'Profile'}
-                    }
+                    'properties':ReviewCommentsProps
                   }
                 },
                 'work_Hours':{
                   'type':'array',
                   'items':{
                     'type':'object',
-                    'properties':HandymanWorkHoursPropss
+                    'properties':HandymanWorkHoursProps
                   }
                 },
                 'certificate_Details':{

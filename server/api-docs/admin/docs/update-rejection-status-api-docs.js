@@ -63,7 +63,7 @@ const updateRejectionStatusAPIDocs = {
           'properties':{
             'message':{
               'type':'string',
-              'example':'Certificate has been rejected and notify the handyman.`};'
+              'example':'Certificate has been rejected and notify the handyman.'
             }
           }
         }
@@ -87,7 +87,7 @@ const updateRejectionStatusAPIDocs = {
           'properties':{
             'error':{
               'type':'string',
-              'example':'Handyman not found.'
+              'example':'Profile not found. || Certificate not found. || License not Found.'
             }
           }
         }
