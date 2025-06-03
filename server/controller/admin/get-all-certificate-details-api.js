@@ -13,8 +13,7 @@ const properties = {
     '$id':'#root/search',
     'title':'search',
     'type':'string',
-    'examples':['first_name', 'last_name', 'status', 'email_id', 'handyman_id'
-    ],
+    'examples':['first_name', 'last_name', 'status', 'email_id', 'handyman_id', 'business_name'],
     'pattern':'^.{1,100}$'
   },
   'status':{
