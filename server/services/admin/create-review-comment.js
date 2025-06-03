@@ -22,7 +22,7 @@ const createReviewComment = async (handymanId, comment, type) => {
     // Initialize variables
     let entity;
     let statusField;
-    let include;
+    let include = [];
 
     // Include handyman profile
     const includesProfile = {
@@ -66,7 +66,7 @@ const createReviewComment = async (handymanId, comment, type) => {
     if (!handymanRecord) throw {'status':404, 'message':`Handyman ${type.toLowerCase()} not found.`};
 
     // Check is_verified properly depending on the type
-    const isVerified= type === 'Profile'
+    const isVerified = type === 'Profile'
       ? handymanRecord.is_verified
       : handymanRecord.handyman?.is_verified;
 
@@ -74,7 +74,7 @@ const createReviewComment = async (handymanId, comment, type) => {
     if (!isVerified) throw {'status':400, 'message':'Handyman is not verified.'};
 
     // If the status is not "Pending", throw an error
-    if (handymanRecord[statusField] !== 'Pending') throw {'status':400, 'message':`${type} status is already in ${handymanRecord[statusField].toLowerCase()} status so cannot add review comment.`};
+    if (handymanRecord[statusField] !== 'Pending') throw {'status':400, 'message':`Review comment cannot be added as the ${type} is currently in ${handymanRecord[statusField].toLowerCase()} status.`};
 
     /**
      * Create a review comment record in the database.
