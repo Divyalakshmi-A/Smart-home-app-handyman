@@ -60,7 +60,7 @@ describe('Get handyman data service', () => {
     try {
       await handymanInfoService.getHandymanInfoService(value);
     } catch (error) {
-      sinon.assert.match(error.message, 'Only valid status like Pending, Approved and Rejected are allowed.');
+      sinon.assert.match(error.message, 'Only valid status like Pending, Approved, Rejected and Reviewed are allowed.');
     }
   });
 
