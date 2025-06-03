@@ -40,7 +40,9 @@ const getSpecificHandymanDetails = async (handyman_id) => {
         ? handymanInfo.services.map(service => ({
           'service_id':service.service_id,
           'category_id':service.category_id,
-          'is_active':service.is_active
+          'is_active':service.is_active,
+          'category_name':service.category,
+          'file_path':service.file_path
         }))
         : [],
       'service_areas':handymanInfo.serviceareas || [],
