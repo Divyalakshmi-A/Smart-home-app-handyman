@@ -41,7 +41,7 @@ const getHandymanInfoService = async (query) => {
     let attributes = undefined;
 
     // Enum value for status
-    const validStatus = ['Pending', 'Approved', 'Rejected'];
+    const validStatus = ['Pending', 'Approved', 'Rejected', 'Reviewed'];
 
     // Acceptable value for select & sort
     const inValidSelectableElement = [
