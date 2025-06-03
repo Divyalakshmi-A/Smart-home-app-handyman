@@ -33,7 +33,7 @@ const createServiceCategory = async (category, file) => {
     });
 
     // If category exists, throw an error
-    if (existingServiceCategory) throw new Error('Service category already exists');
+    if (existingServiceCategory) throw {'status':400, 'message':'Service category already exists'};
 
     // Upload file to DigitalOcean Space
     const filePath = await utils.storeFileInSpace(file);
