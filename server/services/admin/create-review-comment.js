@@ -19,17 +19,16 @@ const createReviewComment = async (handymanId, comment, type) => {
     // Start a database transaction
     transaction = await db.sequelize.transaction();
 
+    // Initialize variables
     let entity;
     let statusField;
-    
-    // Include certificate and license tables
-    let includesCertificate = {
-      'model':db.handymanCertificate,
-      'as':'certificates'
-    };
-    let includesLicense = {
-      'model':db.handymanLicense,
-      'as':'licenses'
+    let include;
+
+    // Include handyman profile
+    const includesProfile = {
+      'model':db.handymanInfo,
+      'as':'handyman',
+      'attributes':['is_verified']
     };
 
     /**
@@ -39,17 +38,16 @@ const createReviewComment = async (handymanId, comment, type) => {
     case 'Certificate':
       entity = db.handymanCertificate;
       statusField = 'reviewed_status';
-      include = [includesCertificate]; 
+      include = [includesProfile]; 
       break;
     case 'License':
       entity = db.handymanLicense;
       statusField = 'reviewed_status';
-      include = [includesLicense]; 
+      include = [includesProfile]; 
       break;
     case 'Profile':
       entity = db.handymanInfo;
       statusField = 'status';
-      include = []; 
       break;
     default:
       throw {'status':400, 'message':'Invalid type'};
@@ -62,19 +60,21 @@ const createReviewComment = async (handymanId, comment, type) => {
      */
     const handymanRecord = await entity.findOne({
       'where':{'handyman_id':handymanId},
-      include 
+      include
     });
 
     if (!handymanRecord) throw {'status':404, 'message':`Handyman ${type.toLowerCase()} not found.`};
 
-    if (handymanRecord.is_verified !== true) throw {'status':400, 'message':'Handyman is not verified.'};
+    // Check is_verified properly depending on the type
+    const isVerified= type === 'Profile'
+      ? handymanRecord.is_verified
+      : handymanRecord.handyman?.is_verified;
 
-    if (handymanRecord[statusField] !== 'Pending') {
-      throw {
-        'status':400,
-        'message':`${type} status is already in ${handymanRecord[statusField].toLowerCase()} status so cannot add review comment.`
-      };
-    }
+    // If the handyman is not verified, throw an error
+    if (!isVerified) throw {'status':400, 'message':'Handyman is not verified.'};
+
+    // If the status is not "Pending", throw an error
+    if (handymanRecord[statusField] !== 'Pending') throw {'status':400, 'message':`${type} status is already in ${handymanRecord[statusField].toLowerCase()} status so cannot add review comment.`};
 
     /**
      * Create a review comment record in the database.
