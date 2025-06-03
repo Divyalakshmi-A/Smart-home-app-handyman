@@ -5,8 +5,8 @@ const properties = {
   'category':{
     'type':'string',
     'pattern':'^[A-Za-z][A-Za-z& ]*$',
-    'minLength':2,
-    'maxLength':40,
+    'minLength':3,
+    'maxLength':50,
     'examples':['Smart Home Installation Setup']
   },
   'files':{
