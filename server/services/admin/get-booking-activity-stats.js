@@ -15,8 +15,8 @@ const getBookingActivityStats = async () => {
     ]);
 
     return {
-      paymentMethodStatsForLastThreeMonth,
-      bookingStatusForCurrentMonth
+      ...paymentMethodStatsForLastThreeMonth,
+      ...bookingStatusForCurrentMonth
     };
   } catch (error) {
     console.error('Error fetching booking chart stats:', error);
