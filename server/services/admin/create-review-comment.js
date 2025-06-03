@@ -21,6 +21,16 @@ const createReviewComment = async (handymanId, comment, type) => {
 
     let entity;
     let statusField;
+    
+    // Include certificate and license tables
+    let includesCertificate = {
+      'model':db.handymanCertificate,
+      'as':'certificates'
+    };
+    let includesLicense = {
+      'model':db.handymanLicense,
+      'as':'licenses'
+    };
 
     /**
      * Determine the target entity and the corresponding status field based on the type.
@@ -29,14 +39,17 @@ const createReviewComment = async (handymanId, comment, type) => {
     case 'Certificate':
       entity = db.handymanCertificate;
       statusField = 'reviewed_status';
+      include = [includesCertificate]; 
       break;
     case 'License':
       entity = db.handymanLicense;
       statusField = 'reviewed_status';
+      include = [includesLicense]; 
       break;
     case 'Profile':
       entity = db.handymanInfo;
       statusField = 'status';
+      include = []; 
       break;
     default:
       throw {'status':400, 'message':'Invalid type'};
@@ -48,16 +61,13 @@ const createReviewComment = async (handymanId, comment, type) => {
      * Ensure the handyman is verified.
      */
     const handymanRecord = await entity.findOne({
-      'where':{'handyman_id':handymanId}
-    });
-
-    const handymanVerify = await db.handymanInfo.findOne({
-      'where':{'handyman_id':handymanId}
+      'where':{'handyman_id':handymanId},
+      include 
     });
 
     if (!handymanRecord) throw {'status':404, 'message':`Handyman ${type.toLowerCase()} not found.`};
 
-    if (handymanVerify.is_verified !== true) throw {'status':400, 'message':'Handyman is not verified.'};
+    if (handymanRecord.is_verified !== true) throw {'status':400, 'message':'Handyman is not verified.'};
 
     if (handymanRecord[statusField] !== 'Pending') {
       throw {
