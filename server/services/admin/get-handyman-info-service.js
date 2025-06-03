@@ -152,7 +152,7 @@ const getHandymanInfoService = async (query) => {
       const parsedStatus = JSON.parse(query?.status); 
       parsedStatus.map((element) => {
         if (!validStatus.includes(element)) {
-          const invalidValueError = new Error('Only valid status like Pending, Approved and Rejected are allowed.');
+          const invalidValueError = new Error('Only valid status like Pending, Approved, Rejected and Reviewed are allowed.');
           invalidValueError.status = 400;
           invalidValueError.name = 'GetHandymanInfoServiceError';
           throw invalidValueError;
