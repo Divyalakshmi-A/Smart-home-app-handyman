@@ -1,3 +1,5 @@
+const {Op} = require('sequelize');
+
 const dbmodel = require('../../models/db-connection');
 const utils = require('../../utils/admin/create-service-category');
 const space = require('../../services/space/space-put-object');
@@ -23,12 +25,15 @@ const createServiceCategory = async (category, file) => {
   try {
     // Check if the category already exists
     const existingServiceCategory = await db.serviceCategory.findOne({
-      'where':{category},
+      'where':{'category':{
+        [Op.iLike]:category.trim() 
+      }
+      },
       'attributes':['category_id']
     });
 
     // If category exists, throw an error
-    if (existingServiceCategory) throw {'status':400, 'message':'Service category already exists'};
+    if (existingServiceCategory) throw new Error('Service category already exists');
 
     // Upload file to DigitalOcean Space
     const filePath = await utils.storeFileInSpace(file);
