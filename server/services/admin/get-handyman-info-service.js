@@ -1,4 +1,5 @@
-const {Op} = require('sequelize');
+const {Op, fn, col, where} = require('sequelize');
+
 const model = require('../../models/db-connection');
 
 /**
@@ -78,32 +79,27 @@ const getHandymanInfoService = async (query) => {
         /**
          * Using "like" method to check if the give value is available even if the value is partially give
          */
+        const search = query?.search.toLowerCase();
+
         whereClause[Op.or].push(
-          {
-            'email_id':{
-              [Op.like]:`%${query?.search}%`
-            }
-          },
-          {
-            'first_name':{
-              [Op.like]:`%${query?.search}%`
-            }
-          },
-          {
-            'last_name':{
-              [Op.like]:`%${query?.search}%`
-            }
-          },
-          {
-            'contact_number':{
-              [Op.like]:`%${query?.search}%`
-            }
-          },
-          {
-            'alternate_contact_number':{
-              [Op.like]:`%${query?.search}%`
-            }
-          }
+          where(fn('LOWER', col('email_id')), {
+            [Op.like]:`%${search}%`
+          }),
+          where(fn('LOWER', col('first_name')), {
+            [Op.like]:`%${search}%`
+          }),
+          where(fn('LOWER', col('last_name')), {
+            [Op.like]:`%${search}%`
+          }),
+          where(fn('LOWER', col('contact_number')), {
+            [Op.like]:`%${search}%`
+          }),
+          where(fn('LOWER', col('alternate_contact_number')), {
+            [Op.like]:`%${search}%`
+          }),
+          where(fn('LOWER', col('business_name')), {
+            [Op.like]:`%${search}%`
+          })
         );
       }
     }
