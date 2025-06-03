@@ -105,7 +105,7 @@ const getTotalUserStats = async (db) => {
  *    @property {string} month - The month in "Mon YYYY" format (e.g., "May 2025")
  *    @property {number} pendingHandyman - Number of handyman with pending or reviewed status
  *    @property {number} approvedHandyman - Number of approved handyman
- *    @property {number} unverifiedHandyman - Number of handyman yet unverified
+ *    @property {number} unverifiedHandyman - Number of unverified handyman
  */
 const getTotalHandymanStats = async (db) => {
   try {
@@ -115,7 +115,7 @@ const getTotalHandymanStats = async (db) => {
      * - DATE_TRUNC('month', "createdAt"): Gets the first day of the month for sorting purposes.
      * - COUNT(*) FILTER (WHERE status IN ('Pending', 'Reviewed')): Counts pending handyman.
      * - COUNT(*) FILTER (WHERE status = 'Approved'): Counts approved handyman.
-     * - COUNT(*) FILTER (WHERE is_verified = false): Counts handyman unverified.
+     * - COUNT(*) FILTER (WHERE is_verified = false): Counts unverified handyman.
      * - Groups results by month and orders by month_start.
      * The purpose of jsonb_agg and jsonb_build_object 
      * - Build each month's data as a JSON object with specific fields (e.g., month, counts)
