@@ -94,7 +94,7 @@ const getHandymanInfoAPIDocs = {
       {
         'in':'query',
         'name':'status',
-        'description':'You can add status which uses enum value Pending, Approved, Rejected, Reviewed',
+        'description':'You can add status which uses enum value Pending, Approved, Rejected and Reviewed',
         'schema':{
           'type':'array',
           'items':{
@@ -150,7 +150,7 @@ const getHandymanInfoAPIDocs = {
                   },
                   'status':{
                     'type':'string',
-                    'enum':['Pending', 'Approved', 'Rejected']
+                    'enum':['Pending', 'Approved', 'Rejected', 'Reviewed']
                   },
                   'comment':{
                     'type':'string',
@@ -216,7 +216,7 @@ const getHandymanInfoAPIDocs = {
               'example':`Top values must be in number.||
               limit[0] || limit[1] must be number.||
               Only true/false is allowed.||
-              Only valid status like Pending, Approved and Rejected are allowed.||
+              Only valid status like Pending, Approved Rejected and Reviewed are allowed.||
               Only handymanInfo elements are allowed.||
               Invalid element has been given.`
             }
