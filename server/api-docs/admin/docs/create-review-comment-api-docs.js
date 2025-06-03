@@ -67,11 +67,11 @@ const createReviewCommentAPIDocs = {
       '400':{
         'description':'Bad Request – Invalid input or type not pending',
         'schema':{
-          'type':'object',
+          'type':'object',     
           'properties':{
             'error':{
               'type':'string',
-              'example':'Review is only allowed when the profile status is Pending || Review is only allowed when the certificate status is Pending || Review is only allowed when the license status is Pending || Invalid type || Failed to add review comment || Handyman certificate not found|| Handyman license not found|| Handyman profile not found'
+              'example':'Handyman is not verified. ||Review comment cannot be added as the {Profile || Certificate || License} is currently in {reviewed || rejected || approved} status so cannot add review comment. || Invalid type || Failed to add review comment || Handyman certificate not found|| Handyman license not found|| Handyman profile not found'
             }
           }
         }

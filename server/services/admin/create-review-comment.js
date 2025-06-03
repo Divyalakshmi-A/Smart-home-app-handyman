@@ -19,8 +19,17 @@ const createReviewComment = async (handymanId, comment, type) => {
     // Start a database transaction
     transaction = await db.sequelize.transaction();
 
+    // Initialize variables
     let entity;
     let statusField;
+    let include = [];
+
+    // Include handyman profile
+    const includesProfile = {
+      'model':db.handymanInfo,
+      'as':'handyman',
+      'attributes':['is_verified']
+    };
 
     /**
      * Determine the target entity and the corresponding status field based on the type.
@@ -29,10 +38,12 @@ const createReviewComment = async (handymanId, comment, type) => {
     case 'Certificate':
       entity = db.handymanCertificate;
       statusField = 'reviewed_status';
+      include = [includesProfile]; 
       break;
     case 'License':
       entity = db.handymanLicense;
       statusField = 'reviewed_status';
+      include = [includesProfile]; 
       break;
     case 'Profile':
       entity = db.handymanInfo;
@@ -45,19 +56,25 @@ const createReviewComment = async (handymanId, comment, type) => {
     /**
      * Fetch the handyman record to verify existence and status.
      * Ensure the status is "Pending" before proceeding.
+     * Ensure the handyman is verified.
      */
     const handymanRecord = await entity.findOne({
-      'where':{'handyman_id':handymanId}
+      'where':{'handyman_id':handymanId},
+      include
     });
 
     if (!handymanRecord) throw {'status':404, 'message':`Handyman ${type.toLowerCase()} not found.`};
 
-    if (handymanRecord[statusField] !== 'Pending') {
-      throw {
-        'status':400,
-        'message':`Review is only allowed when the ${type.toLowerCase()} status is Pending.`
-      };
-    }
+    // Check is_verified properly depending on the type
+    const isVerified = type === 'Profile'
+      ? handymanRecord.is_verified
+      : handymanRecord.handyman?.is_verified;
+
+    // If the handyman is not verified, throw an error
+    if (!isVerified) throw {'status':400, 'message':'Handyman is not verified.'};
+
+    // If the status is not "Pending", throw an error
+    if (handymanRecord[statusField] !== 'Pending') throw {'status':400, 'message':`Review comment cannot be added as the ${type} is currently in ${handymanRecord[statusField].toLowerCase()} status.`};
 
     /**
      * Create a review comment record in the database.
