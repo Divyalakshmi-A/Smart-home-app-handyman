@@ -60,7 +60,7 @@ const HandymanInfoProps = {
   'profile_picture_path':{
     'type':'string',
     'required':false,
-    'example':'/handyman/profile_pictures/user123.jpg'
+    'example':'/handyman/profile-pictures/user123.jpg'
   },
   'year_of_experience':{
     'type':'integer',
