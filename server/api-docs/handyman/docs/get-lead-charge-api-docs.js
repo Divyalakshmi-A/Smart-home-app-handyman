@@ -35,7 +35,7 @@ const getLeadChargeAPIDocs = {
         }
       },
       '404':{
-        'description':'When no lead charge is configured in the system.',
+        'description':'When no lead charge is configured by the admin',
         'schema':{
           'type':'object',
           'properties':{
