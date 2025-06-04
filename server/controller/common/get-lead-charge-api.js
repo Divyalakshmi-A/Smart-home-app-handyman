@@ -1,4 +1,4 @@
-const handyman = require('../../services/handyman/get-lead-charge');
+const handyman = require('../../services/common/get-lead-charge');
 
 /**
  * Get Lead Charge

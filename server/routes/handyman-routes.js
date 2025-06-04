@@ -42,7 +42,6 @@ const {verifyOtpForPaymentConfirmationAPI} = require('../controller/payment/veri
 const {resubmitReviewForVerificationAPI} = require('../controller/handyman/resubmit-review-for-verification-api');
 const {updateCreditCardFlag} = require('../controller/stripe/update-credit-card-flag-api');
 const {onboardHandymanToStripeAPI} = require('../controller/stripe/onboard-handyman-to-stripe-api');
-const {getLeadChargeAPI} = require('../controller/handyman/get-lead-charge-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -71,9 +70,6 @@ const handymanRoutes = (app) => {
 
   // Get All service request API
   app.get('/api/handyman/service-request', verifyApprovedHandyman, getAllServiceRequestAPI);
-
-  // Get lead charge API
-  app.get('/api/lead-charge', verifyApprovedHandyman, getLeadChargeAPI);
 
   // Update handyman preferred locations API
   app.put('/api/handyman/preferred-locations', verifyToken, updatePreferredLocationsAPI);

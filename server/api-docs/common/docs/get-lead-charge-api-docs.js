@@ -5,7 +5,7 @@ const {internalServerResponse} = require('../../common-responses');
  */
 const getLeadChargeAPIDocs = {
   'get':{
-    'tags':['Handyman'],
+    'tags':['Common'],
     'summary':'Get lead charge set by admin',
     'description':'Returns the current lead charge configured by the admin.',
     'produces':['application/json'],

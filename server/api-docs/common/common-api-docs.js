@@ -12,6 +12,7 @@ const {decodeTokenAPI} = require('./docs/decode-token-api-docs');
 const {forgotPasswordAPIDocs} = require('./docs/forgot-password-change-password-api-docs');
 const {validateOtpAPIDocs} = require('./docs/forgot-password-otp-validate-api-docs');
 const {validateEmailAPIDocs} = require('../common/docs/forgot-password-email-validate');
+const {getLeadChargeAPIDocs} = require('./docs/get-lead-charge-api-docs');
 
 /**
  * Handyman API documents lists
@@ -29,7 +30,8 @@ const commonAPIPaths = {
   '/space/image':serveSpaceImageFileAPIDocs,
   '/languages':getAllLanguagesAPIDocs,
   '/all-cities':getCitiesBasedStatesAPIDocs,
-  '/decode-token':decodeTokenAPI
+  '/decode-token':decodeTokenAPI,
+  '/lead-charge':getLeadChargeAPIDocs
 };
 
 module.exports = {
