@@ -35,13 +35,13 @@ const getLeadChargeAPIDocs = {
         }
       },
       '400':{
-        'description':'When no lead charge is configured by the admin',
+        'description':'Returned when the admin has not set any lead charge value.',
         'schema':{
           'type':'object',
           'properties':{
             'error':{
               'type':'string',
-              'example':'Lead charge not set yet.'
+              'example':'No lead charge has been assigned yet.'
             }
           }
         }

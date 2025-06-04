@@ -74,7 +74,6 @@ const handymanAPIPaths = {
   '/handyman/change-password':changePasswordAPIDocs,
   '/handyman/verify-otp/{invoice_id}':verifyOtpForPaymentConfirmationAPIDocs,
   '/handyman/resubmit-review':resubmitReviewForVerificationAPIDocs
-
 };
 
 module.exports = {

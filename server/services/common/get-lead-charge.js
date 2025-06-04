@@ -23,12 +23,13 @@ const getLeadCharge = async () => {
     // If not found, throw a 404 error
     if (!leadChargeDetails) throw {'status':400, 'error':'No lead charge has been assigned yet.'};
 
+    // Return the lead charge value with a "$" symbol prefixed to indicate currency
     return {
       'leadCharge':`$${leadChargeDetails.value}`
     };
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.log(error);
+    console.error('Error occurred while fetching lead charge:', error);
     throw error;
   }
 };
