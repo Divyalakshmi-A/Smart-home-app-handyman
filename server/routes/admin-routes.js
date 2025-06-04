@@ -10,6 +10,7 @@ const {createServiceCategoryAPI} = require('../controller/admin/create-service-c
 const {getAllCertificateDetailsAPI} = require('../controller/admin/get-all-certificate-details-api');
 const {updateServiceCategoryAPI} = require('../controller/admin/update-service-category-api');
 const {getBookingActivityStatsAPI} = require('../controller/admin/get-booking-activity-stats-api');
+const {getUserAndHandymanStatsAPI} = require('../controller/admin/get-user-and-handyman-stats-api');
 
 const adminRoutes = (app) => {
   app.get('/admin', (req, res) => res.json({'message':'Hello admin !'}));
@@ -46,6 +47,9 @@ const adminRoutes = (app) => {
 
   // Get booking activity stats API
   app.get('/api/admin/booking-activity-stats', verifyAdminToken, getBookingActivityStatsAPI);
+  
+  // Get User and Handyman Stats API
+  app.get('/api/admin/dashboard/user-handyman-stats', verifyAdminToken, getUserAndHandymanStatsAPI);
 
 };
 

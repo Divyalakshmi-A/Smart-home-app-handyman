@@ -21,7 +21,7 @@ const getHandymanInfoAPIDocs = {
       {
         'in':'query',
         'name':'search',
-        'description':'You can give handyman_info elements (handyman_id, email_id, first_name, last_name, contact_number, alternate_contact_number)',
+        'description':'You can give handyman_info elements (handyman_id, email_id, first_name, last_name, contact_number, alternate_contact_number and business_name)',
         'schema':{
           'type':'string',
           'example':'joe'
