@@ -1,8 +1,8 @@
 const model = require('../../models/db-connection');
 
 /**
- * Retrieves the lead charge amount set by the admin.
- * This function looks up the setting with the key "Lead Charge" and returns its value.
+ * This function Gets the lead charge value set by the admin from the database.
+ * Returns the amount if found, otherwise throws an error.
  * 
  * @returns {Object} - An object containing the lead charge value.
  * @throws {object} - Error with HTTP status code and message if not found.

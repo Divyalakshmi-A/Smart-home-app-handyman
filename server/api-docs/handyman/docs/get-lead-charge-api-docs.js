@@ -34,7 +34,7 @@ const getLeadChargeAPIDocs = {
           }
         }
       },
-      '404':{
+      '400':{
         'description':'When no lead charge is configured by the admin',
         'schema':{
           'type':'object',
