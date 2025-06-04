@@ -26,6 +26,8 @@ const getSpecificHandymanDetails = async (handyman_id) => {
       'contact_number':handymanInfo.contact_number,
       'alternate_contact_number':handymanInfo.alternate_contact_number,
       'status':handymanInfo.status,
+      'about_me':handymanInfo.about_me,
+      'referral_code':handymanInfo.referral_code,
       'profile_picture_path':handymanInfo.profile_picture_path,
       'year_of_experience':handymanInfo.year_of_experience,
       'type':handymanInfo.type,
