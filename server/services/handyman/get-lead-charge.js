@@ -1,10 +1,10 @@
 const model = require('../../models/db-connection');
 
 /**
- * Fetch the lead charge from admin_settings table.
- * This function retrieves the admin-defined "LeadCharge" value from the database.
+ * Retrieves the lead charge amount set by the admin.
+ * This function looks up the setting with the key "Lead Charge" and returns its value.
  * 
- * @returns {{ leadCharge: object }} - The raw Sequelize object representing the lead charge setting.
+ * @returns {Object} - An object containing the lead charge value.
  * @throws {object} - Error with HTTP status code and message if not found.
  */
 const getLeadCharge = async () => {
@@ -21,12 +21,14 @@ const getLeadCharge = async () => {
     });
 
     // If not found, throw a 404 error
-    if (!leadChargeDetails) throw {'status':404, 'error':'Lead charge not set yet.'};
+    if (!leadChargeDetails) throw {'status':400, 'error':'No lead charge has been assigned yet.'};
 
     return {
       'leadCharge':`$${leadChargeDetails.value}`
     };
   } catch (error) {
+    // eslint-disable-next-line no-console
+    console.log(error);
     throw error;
   }
 };

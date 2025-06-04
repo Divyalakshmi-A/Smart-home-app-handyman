@@ -9,7 +9,7 @@ const handyman = require('../../services/handyman/get-lead-charge');
  */
 const getLeadChargeAPI = async (req, res) => {
   try {
-    // Call the service to fetch the lead charge value set by the admin
+    // Call the function to fetch the lead charge value set by the admin
     const response = await handyman.getLeadCharge();
 
     return res.status(200).json({...response});
