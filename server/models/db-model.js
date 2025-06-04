@@ -43,6 +43,7 @@ const {handymanFcmIdModel} = require('../models/handyman/handyman-fcm-id');
 const {userFcmIdModel} = require('../models/user/user-fcm-id');
 const {adminSettingModel} = require('./admin/admin-settings');
 const {reviewCommentModel} = require('../models/admin/review-comments');
+const {checkoutDetailsModel} = require('../models/user/checkout-details');
 
 /**
  * Initializes and syncs all database models with Sequelize.
@@ -96,6 +97,7 @@ const dbModel = async (sequelize) => {
   const handymanFcmId = handymanFcmIdModel(sequelize, Sequelize.DataTypes);
   const userFcmId = userFcmIdModel(sequelize, Sequelize.DataTypes);
   const reviewComments = reviewCommentModel(sequelize, Sequelize.DataTypes);
+  const checkoutDetails = checkoutDetailsModel(sequelize, Sequelize.DataTypes);
 
   // ========= HANDYMAN =========
 
@@ -200,6 +202,9 @@ const dbModel = async (sequelize) => {
   user.hasMany(notification, {'foreignKey':'recipient_id', 'as':'notification'});
   notification.belongsTo(user, {'foreignKey':'recipient_id', 'as':'user'});
 
+  user.hasMany(checkoutDetails, {'foreignKey':'user_id', 'as':'checkoutDetails'});
+  checkoutDetails.belongsTo(user, {'foreignKey':'user_id', 'as':'users'});
+
   // ========= BOOKING =========
 
   booking.hasOne(invoiceDetails, {'foreignKey':'booking_id', 'as':'invoices'});
@@ -260,7 +265,8 @@ const dbModel = async (sequelize) => {
     licenseType, serviceCategory, serviceCompletionProof, serviceProof,
     booking, customerRating, invoiceDetails,
     paymentDetails, user, adminBankDetails, adminSettings,
-    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, priceQuote, portfolioMedia, address, handymanFcmId, userFcmId, reviewComments
+    adminLoginInfo, chat, message, notification, invoiceItem, creditCardDetails, handymanQuote, handymanQuoteItem, 
+    priceQuote, portfolioMedia, address, handymanFcmId, userFcmId, reviewComments, checkoutDetails
   };
 
   // Sync all models with the database
