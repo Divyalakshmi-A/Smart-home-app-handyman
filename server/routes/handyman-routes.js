@@ -87,7 +87,7 @@ const handymanRoutes = (app) => {
   app.delete('/api/handyman/portfolio/:portfolio_id', verifyApprovedHandyman, deletePortfolioAPI);
 
   // Delete the license details
-  app.delete('/api/handyman/license/:license_id', verifyToken, deleteLicenseDetailsAPI);
+  app.delete('/api/handyman/license/:license_id', verifyApprovedHandyman, deleteLicenseDetailsAPI);
 
   // Get Handyman Info.
   app.get('/api/handyman/info', verifyToken, getHandymanInfoAPI);
