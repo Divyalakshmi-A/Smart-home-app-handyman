@@ -87,7 +87,7 @@ const handymanRoutes = (app) => {
   app.delete('/api/handyman/portfolio/:portfolio_id', verifyApprovedHandyman, deletePortfolioAPI);
 
   // Delete the license details
-  app.delete('/api/handyman/license/:license_id', verifyToken, deleteLicenseDetailsAPI);
+  app.delete('/api/handyman/license/:license_id', verifyApprovedHandyman, deleteLicenseDetailsAPI);
 
   // Get Handyman Info.
   app.get('/api/handyman/info', verifyToken, getHandymanInfoAPI);
@@ -108,7 +108,7 @@ const handymanRoutes = (app) => {
   app.put('/api/handyman/languages', verifyToken, createOrDeleteLanguagesAPI);
 
   // Create or Update handyman license details.
-  app.put('/api/handyman/license', verifyToken, createOrUpdateLicenseDetailsAPI);
+  app.put('/api/handyman/license', verifyApprovedHandyman, createOrUpdateLicenseDetailsAPI);
 
   // Create or Update handyman availability API.
   app.put('/api/handyman/availability', verifyApprovedHandyman, createOrUpdateAvailabilityAPI);
