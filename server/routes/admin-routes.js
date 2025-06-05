@@ -46,7 +46,7 @@ const adminRoutes = (app) => {
   app.patch('/api/admin/service-category/:category_id', verifyAdminToken, updateServiceCategoryAPI);
 
   // Get booking activity stats API
-  app.get('/api/admin/booking-activity-stats', verifyAdminToken, getBookingActivityStatsAPI);
+  app.get('/api/admin/dashboard/booking-activity-stats', verifyAdminToken, getBookingActivityStatsAPI);
   
   // Get User and Handyman Stats API
   app.get('/api/admin/dashboard/user-handyman-stats', verifyAdminToken, getUserAndHandymanStatsAPI);

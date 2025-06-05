@@ -25,7 +25,7 @@ const adminAPIPaths = {
   '/admin/service-category':createServiceCategoryAPIDocs,
   '/admin/handyman/certificates':getAllCertificateDetailsAPIDocs,
   '/admin/service-category/{category_id}':updateServiceCategoryAPIDocs,
-  '/admin/booking-activity-stats':getBookingActivityStatsAPIDocs,
+  '/admin/dashboard/booking-activity-stats':getBookingActivityStatsAPIDocs,
   '/admin/dashboard/user-handyman-stats':getUserAndHandymanStatsAPIDocs
 };
 
