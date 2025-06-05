@@ -8,6 +8,7 @@ const {getAllLicenseDetailsAPIDocs} = require('./docs/get-all-license-details-ap
 const {createServiceCategoryAPIDocs} = require('./docs/create-service-category-api-docs');
 const {getAllCertificateDetailsAPIDocs} = require('./docs/get-all-certificate-details-api-docs');
 const {updateServiceCategoryAPIDocs} = require('./docs/update-service-category-api-docs');
+const {getBookingActivityStatsAPIDocs} = require('./docs/get-booking-activity-api-docs');
 const {getUserAndHandymanStatsAPIDocs} = require('./docs/get-user-and-handyman-stats-api-docs');
 
 /**
@@ -24,6 +25,7 @@ const adminAPIPaths = {
   '/admin/service-category':createServiceCategoryAPIDocs,
   '/admin/handyman/certificates':getAllCertificateDetailsAPIDocs,
   '/admin/service-category/{category_id}':updateServiceCategoryAPIDocs,
+  '/admin/dashboard/booking-activity-stats':getBookingActivityStatsAPIDocs,
   '/admin/dashboard/user-handyman-stats':getUserAndHandymanStatsAPIDocs
 };
 
