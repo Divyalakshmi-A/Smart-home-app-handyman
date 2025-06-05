@@ -10,6 +10,8 @@ const {decodeTokenAPI} = require('../controller/common/decode-token-api');
 const {forgotPasswordAPI} = require('../controller/common/forgot-password-change-password-api');
 const {validateOtpAPI} = require('../controller/common/forgot-password-otp-validate-api');
 const {validateEmailAPI} = require('../controller/common/forgot-password-email-validate-api');
+const {getLeadChargeAPI} = require('../controller/common/get-lead-charge-api');
+const {verifyApprovedHandyman} = require('../middleware/verify-approved-handyman');
 
 const commonRoutes = (app) => {
   app.get('/', (req, res) => res.json({'message':'Hello World !'}));
@@ -50,6 +52,9 @@ const commonRoutes = (app) => {
   app.post('/api/forgot-password-email-validation', validateEmailAPI);
   
   app.get('/api/decode-token', decodeTokenAPI);
+
+  // Get lead charge API
+  app.get('/api/lead-charge', verifyApprovedHandyman, getLeadChargeAPI);
 };
 
 module.exports = {commonRoutes};
