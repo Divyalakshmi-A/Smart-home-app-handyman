@@ -12,7 +12,7 @@
  *    @property {string} month - The month in "Mon YYYY" format (e.g., "May 2025")
  *    @property {number} verifiedUsers - Number of verified users in that month
  *    @property {number} unverifiedUsers - Number of unverified users in that month
- *    @property {number} customers - Number of users who made paid bookings in that month
+ *    @property {number} customers - Number of users who made paid bookings in that month or ordered any products.
  */
 const getTotalUserStats = async (db) => {
   try {
@@ -42,30 +42,43 @@ const getTotalUserStats = async (db) => {
       FROM user_info u
       WHERE u."createdAt" >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
       GROUP BY month, month_start
-        ),
-      customer_stats_for_last_three_months AS (
-        SELECT
-          TO_CHAR(DATE_TRUNC('month', i."createdAt"), 'Mon YYYY') AS month,
-          COUNT(DISTINCT b.user_id) AS customers
-        FROM invoice_details i
-        INNER JOIN booking b ON b.booking_id = i.booking_id
-        WHERE i.payment_status = 'Paid'
-          AND i."createdAt" >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
-        GROUP BY month
-      )
+    ),
+    customer_payments AS (
       SELECT
-        jsonb_agg(
-          jsonb_build_object(
-            'month', v.month,
-            'verifiedUsers', v.verified_users,
-            'unverifiedUsers', v.un_verified_users,
-            'customers', COALESCE(c.customers, 0)
-          )
-          ORDER BY v.month_start
-        ) AS user_details_for_last_three_months
-      FROM user_verification_stats_for_last_three_months v
-      LEFT JOIN customer_stats_for_last_three_months c ON v.month = c.month;
-      `,
+        ui.user_id,
+        DATE_TRUNC('month', inv."createdAt") AS paid_month
+      FROM user_info ui
+      JOIN booking b ON b.user_id = ui.user_id
+      JOIN invoice_details inv ON inv.booking_id = b.booking_id
+      WHERE inv.payment_status = 'Paid'
+      UNION
+      SELECT
+        chk.user_id,
+        DATE_TRUNC('month', chk."createdAt") AS paid_month
+      FROM checkout_details chk
+      WHERE chk.payment_status = 'Paid'
+    ),
+    customer_stats_for_last_three_months AS (
+      SELECT
+        TO_CHAR(p.paid_month, 'Mon YYYY') AS month,
+        p.paid_month AS month_start,
+        COUNT(DISTINCT p.user_id) AS customers
+      FROM customer_payments p
+      WHERE p.paid_month >= DATE_TRUNC('month', CURRENT_DATE) - INTERVAL '3 months'
+      GROUP BY month, month_start
+    )
+    SELECT
+      jsonb_agg(
+        jsonb_build_object(
+          'month', v.month,
+          'verifiedUsers', v.verified_users,
+          'unverifiedUsers', v.un_verified_users,
+          'customers', COALESCE(c.customers, 0)
+        )
+        ORDER BY v.month_start
+      ) AS user_details_for_last_three_months
+    FROM user_verification_stats_for_last_three_months v
+    LEFT JOIN customer_stats_for_last_three_months c ON v.month = c.month;`,
       {
         'type':db.Sequelize.QueryTypes.SELECT,
         'raw':true
