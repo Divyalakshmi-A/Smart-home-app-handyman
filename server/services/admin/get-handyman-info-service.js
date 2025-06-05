@@ -186,7 +186,10 @@ const getHandymanInfoService = async (query) => {
 
     // Dynamic db query to get all handyman information from database
     const handymanData = await db.handymanInfo.findAll({
-      'where':whereClause,
+      'where':{
+        ...whereClause,
+        'is_verified':true  
+      },
       ...(attributes && {attributes}),
       'order':sort,
       'offset':offSetValue,
