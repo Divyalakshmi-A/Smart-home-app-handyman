@@ -10,7 +10,7 @@ const model = require('../../models/db-connection');
  * Each object contains:
  * @property {number} verifiedUsers - Number of verified users.
  * @property {number} unverifiedUsers - Number of unverified users.
- * @property {number} customers - Number of users with paid bookings or order any products (customers).
+ * @property {number} customers - Number of users with paid bookings or ordered any products (customers).
  *
  * @property {Array<object>} handymanStatsForLastThreeMonth - It contains handyman is in pending, approved and unverified stats for the last 3 months.
  * Each object contains:

@@ -12,7 +12,7 @@
  *    @property {string} month - The month in "Mon YYYY" format (e.g., "May 2025")
  *    @property {number} verifiedUsers - Number of verified users in that month
  *    @property {number} unverifiedUsers - Number of unverified users in that month
- *    @property {number} customers - Number of users who made paid bookings in that month or order any products.
+ *    @property {number} customers - Number of users who made paid bookings in that month or ordered any products.
  */
 const getTotalUserStats = async (db) => {
   try {
