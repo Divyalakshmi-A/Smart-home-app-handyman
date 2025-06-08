@@ -29,25 +29,42 @@ const getCreditCardDetailsAPIDocs = {
           'creditCardDetails':{
             'type':'object',
             'properties':{
-              'id':{'type':'string', 'example':'card_1R1lnYC87z2txC5eHEa7CZeU'},
-              'object':{'type':'string', 'example':'card'},
-              'address_country':{'type':'string', 'example':'US'},
-              'address_line1':{'type':'string', 'example':'123 Main Street'},
-              'address_line2':{'type':'string', 'example':'Suite 123'}, 
-              'address_state':{'type':'string', 'example':'CA'},
-              'address_zip':{'type':'string', 'example':'90001'},
-              'address_city':{'type':'string', 'example':'Los Angeles'},
-              'brand':{'type':'string', 'example':'Visa'},
+              'brand':{'type':'string', 'example':'visa'},
+              'display_brand':{'type':'string', 'example':'visa'},
               'country':{'type':'string', 'example':'US'},
-              'customer':{'type':'string', 'example':'cus_Rvd3AOnUUvT7pd'},
-              'cvc_check':{'type':'string', 'example':'pass'},
-              'exp_month':{'type':'integer', 'example':3},
-              'exp_year':{'type':'integer', 'example':2026},
+              'exp_month':{'type':'integer', 'example':5},
+              'exp_year':{'type':'integer', 'example':2025},
               'fingerprint':{'type':'string', 'example':'hik7mFcTOo1KCwI5'},
               'funding':{'type':'string', 'example':'credit'},
               'last4':{'type':'string', 'example':'4242'},
               'regulated_status':{'type':'string', 'example':'unregulated'},
-              'wallet':{'type':['string', 'null'], 'example':null}
+              'wallet':{'type':['string', 'null'], 'example':null},
+              'checks':{
+                'type':'object',
+                'properties':{
+                  'address_line1_check':{'type':['string', 'null'], 'example':null},
+                  'address_postal_code_check':{'type':['string', 'null'], 'example':null},
+                  'cvc_check':{'type':'string', 'example':'pass'}
+                }
+              },
+              'networks':{
+                'type':'object',
+                'properties':{
+                  'available':{
+                    'type':'array',
+                    'items':{'type':'string'},
+                    'example':['visa']
+                  },
+                  'preferred':{'type':['string', 'null'], 'example':null}
+                }
+              },
+              'three_d_secure_usage':{
+                'type':'object',
+                'properties':{
+                  'supported':{'type':'boolean', 'example':true}
+                }
+              },
+              'generated_from':{'type':['object', 'null'], 'example':null}
             }
           }
         }

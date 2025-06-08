@@ -24,13 +24,21 @@ const getCreditCardDetails = async (handymanId) => {
 
     /**
      * Fetch credit card details from Stripe
-     * Retrieve method returns the credit card details
+     * Retrieve method retrieves the customer details along with the default payment method
      * By using customer id
      */
-    const cards = await stripe.customers.retrieve(creditCardDetails.customer_id);
+    const customer = await stripe.customers.retrieve(creditCardDetails.customer_id);
 
-    // Return the credit card details
-    return {'creditCardDetails':cards? cards : null};
+    const defaultPaymentMethodId = customer.invoice_settings?.default_payment_method;
+
+    if (!defaultPaymentMethodId) return {'creditCardDetails':null};
+
+    // Retrieve the default payment method
+    const defaultPaymentMethod = await stripe.paymentMethods.retrieve(defaultPaymentMethodId);
+
+    const cardDetails = defaultPaymentMethod.card || null;
+
+    return {'creditCardDetails':cardDetails};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.log('Error getting credit card details: ', error);
