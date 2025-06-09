@@ -24,7 +24,7 @@ const getCreditCardDetails = async (handymanId) => {
 
     /**
      * Fetch credit card details from Stripe
-     * Retrieve method retrieves the customer details along with the default payment method
+     * Stripe's customer retrieve method retrieves the customer details along with the default payment method
      * By using customer id
      */
     const customer = await stripe.customers.retrieve(creditCardDetails.customer_id);
