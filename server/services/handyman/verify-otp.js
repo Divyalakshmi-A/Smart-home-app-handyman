@@ -30,7 +30,7 @@ const verifyEmailId = async (otp, token) => {
         const handymanDetails = await db.handymanInfo.findOne({'where':{'handyman_id':data.handyman_id}});
 
         // Create a JWT token with the OTP, user ID, and verification status
-        const tokenData = {'handyman_id':handymanDetails.handyman_id, 'is_verified':handymanDetails.is_verified, 'email_id':handymanDetails.email_id};
+        const tokenData = {'handyman_id':handymanDetails.handyman_id, 'is_verified':handymanDetails.is_verified, 'email_id':handymanDetails.email_id, 'role':'Handyman'};
         const token = jwt.sign(tokenData, process.env.JWT_SECRET);
 
         return {'message':'Email Id verified successfully', token};
