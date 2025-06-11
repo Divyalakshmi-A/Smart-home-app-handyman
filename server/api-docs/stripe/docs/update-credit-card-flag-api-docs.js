@@ -6,8 +6,8 @@ const {internalServerResponse} = require('../../common-responses');
 const updateCreditCardFlagAPIDocs = {
   'patch':{
     'tags':['Stripe'],
-    'summary':'Update credit card availability status',
-    'description':'Marks the handyman’s credit card as available once it’s added and not already available.',
+    'summary':'Update credit card availability status and set default payment method in Stripe.',
+    'description':'Marks the handyman\'s credit card as available once it\'s added and set default payment method in Stripe.',
     'produces':['application/json'],
     'consumes':['application/json'],
     'parameters':[
@@ -19,6 +19,16 @@ const updateCreditCardFlagAPIDocs = {
         'schema':{
           'type':'string',
           'example':'Bearer <token>'
+        }
+      },
+      {
+        'in':'path',
+        'name':'setup_intent_id',
+        'required':true,
+        'description':'Stripe\'s Setup Intent Id',
+        'schema':{
+          'type':'string',
+          'example':'seti_1RYk28C87z2txC5e239'
         }
       }
     ],

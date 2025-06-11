@@ -31,6 +31,8 @@ const verifyApprovedHandyman = async (req, res, next) => {
     // Check if the handyman exists and is verified
     const handymanDetail = await handyman.getHandymanInfoById(decodedData?.handyman_id, decodedData?.email_id);
     
+    if (!handymanDetail) return res.status(403).json({'error':'Unauthorized access'});
+    
     // Check if handyman is verified
     if (!handymanDetail.is_verified) return res.status(403).json({'error':'Your account is not verified yet'});
 
