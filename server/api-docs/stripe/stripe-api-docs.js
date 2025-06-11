@@ -11,7 +11,7 @@ const stripeAPIPaths = {
   '/handyman/stripe/credit-card':creditCardAPIDocs,
   '/handyman/stripe/setup-intents':createSetupIntentsAPIDocs,
   '/handyman/stripe/onboard':onboardHandymanToStripeAPIDocs,
-  '/handyman/stripe/credit-card-flag':updateCreditCardFlagAPIDocs
+  '/handyman/stripe/credit-card-flag/{setup_intent_id}':updateCreditCardFlagAPIDocs
 };
 
 module.exports = {stripeAPIPaths};

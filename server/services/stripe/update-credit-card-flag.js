@@ -1,11 +1,21 @@
+const Stripe = require('stripe');
+
 const dbModel = require('../../models/db-connection');
 
 /**
- * Update the credit card availability
+ * Updates the Stripe customer’s default payment method using SetupIntent,
+ * and sets the credit card availability flag in the database.
+ * 
  * @param {number} handyman_id - The unique ID of the handyman
+ * @param {string} setup_intent_id - Stripe SetupIntent ID returned from frontend after confirmation.
+ * @returns {Promise<Object>} Result message indicating success or failure.
+ * @throws Will throw an error if update fails or if credit card is already available.
  */
-const updateCreditCardFlag = async (handyman_id) => {
+const updateCreditCardFlag = async (handyman_id, setup_intent_id) => {
   try {
+    // Initialize Stripe with the secret key
+    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+
     // Initialize database models
     const db = await dbModel.initializeModels();
 
@@ -17,6 +27,18 @@ const updateCreditCardFlag = async (handyman_id) => {
 
     // Throw error if credit card details already available
     if (handyman.is_available === true) throw {'message':'Credit card details already available', 'status':400};
+    
+    // Retrieve SetupIntent to get the payment method
+    const setupIntent = await stripe.setupIntents.retrieve(setup_intent_id);
+
+    if (!setupIntent) throw {'message':'Invalid setup intent Id', 'status':400};
+    
+    // Set the retrieved payment method as default for the customer
+    await stripe.customers.update(setupIntent.customer, {
+      'invoice_settings':{
+        'default_payment_method':setupIntent.payment_method
+      }
+    });
 
     // Update the credit card availability 
     const updateCreditCard = await db.creditCardDetails.update({'is_available':true}, {'where':{handyman_id}, 'validate':false});
