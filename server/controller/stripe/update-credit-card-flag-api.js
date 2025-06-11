@@ -29,7 +29,7 @@ const updateCreditCardFlag = async (req, res) => {
     const {setup_intent_id} = req?.params;
 
     // Validate request parameters against JSON schema
-    ajvMethod.ajvValidation({...req.params}, reqJSONSchema);
+    ajvMethod.ajvValidation(req.params, reqJSONSchema);
 
     // Passing the handyman id to the update credit card availability
     const response = await stripe.updateCreditCardFlag(req?.handyman?.handyman_id, setup_intent_id);
