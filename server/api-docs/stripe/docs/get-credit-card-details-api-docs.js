@@ -33,6 +33,7 @@ const getCreditCardDetailsAPIDocs = {
               'card_holder_name':{'type':'string', 'example':'Jhone Doe'},
               'display_brand':{'type':'string', 'example':'visa'},
               'country':{'type':'string', 'example':'US'},
+              'postal_code':{'type':'string', 'example':'90001'},
               'exp_month':{'type':'integer', 'example':5},
               'exp_year':{'type':'integer', 'example':2025},
               'fingerprint':{'type':'string', 'example':'hik7mFcTOo1KCwI5'},
