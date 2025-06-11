@@ -33,7 +33,7 @@ const createCustomerAndSetupIntent = async (handymanDetails) => {
     if (existingCard && existingCard?.customer_id) return await SetupIntents.createSetupIntents(stripe, existingCard.customer_id);
 
     // Set the customer's name using first and last name for individuals, or business name for businesses
-    const fullName = handymanDetails?.type === 'individual'
+    const fullName = handymanDetails?.type === 'Individual'
       ? `${handymanDetails?.first_name} ${handymanDetails?.last_name}`
       : handymanDetails?.business_name;
 

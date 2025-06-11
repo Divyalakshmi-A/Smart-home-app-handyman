@@ -30,6 +30,7 @@ const getCreditCardDetailsAPIDocs = {
             'type':'object',
             'properties':{
               'brand':{'type':'string', 'example':'visa'},
+              'card_holder_name':{'type':'string', 'example':'Jhone Doe'},
               'display_brand':{'type':'string', 'example':'visa'},
               'country':{'type':'string', 'example':'US'},
               'exp_month':{'type':'integer', 'example':5},
