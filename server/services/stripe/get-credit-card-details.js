@@ -40,7 +40,8 @@ const getCreditCardDetails = async (handymanId) => {
 
     return {'creditCardDetails':{
       ...cardDetails,
-      'card_holder_name': customer?.name || null,
+      'card_holder_name':customer?.name || null,
+      'postal_code':defaultPaymentMethod?.billing_details?.address?.postal_code || null
     }};
   } catch (error) {
     // eslint-disable-next-line no-console
