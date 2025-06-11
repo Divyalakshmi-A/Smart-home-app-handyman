@@ -38,7 +38,10 @@ const getCreditCardDetails = async (handymanId) => {
 
     const cardDetails = defaultPaymentMethod.card || null;
 
-    return {'creditCardDetails':cardDetails};
+    return {'creditCardDetails':{
+      ...cardDetails,
+      'card_holder_name': customer?.name || null,
+    }};
   } catch (error) {
     // eslint-disable-next-line no-console
     console.log('Error getting credit card details: ', error);
