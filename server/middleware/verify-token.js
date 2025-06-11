@@ -32,7 +32,7 @@ const verifyToken = async (req, res, next) => {
     // Check if the handyman exists in the database
     const handymanDetail = await handyman.getHandymanInfoById(decodedData?.handyman_id, decodedData?.email_id);
 
-    if (!handymanDetail) return res.status(404).json({'error':'Handyman not found'});
+    if (!handymanDetail) return res.status(403).json({'error':'Unauthorized access'});
 
     // Assign handyman details to the request
     req.handyman = handymanDetail;
