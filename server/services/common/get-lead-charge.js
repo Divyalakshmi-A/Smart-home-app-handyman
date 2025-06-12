@@ -20,8 +20,10 @@ const getLeadCharge = async () => {
       'where':{'key':'Lead Charge'}
     });
 
-    // If not found, throw a 404 error
-    if (!leadChargeDetails) throw {'status':400, 'error':'No lead charge has been assigned yet.'};
+    // If leadCharge not configured, return the default lead charge value of "10" with a "$" symbol prefixed to indicate currency
+    if (!leadChargeDetails) return {
+      'leadCharge':'$10'
+    };
 
     // Return the lead charge value with a "$" symbol prefixed to indicate currency
     return {

@@ -83,11 +83,22 @@ const verifyOtpForPaymentConfirmation = async (invoice_id, enteredOtp, handyman_
 
     if (updateInvoiceDetails === 0) throw {'status':400, 'message':'Please try again...something went wrong.'};
 
+    // Retrieve the payment details for the given invoice
+    const existingPaymentDetails = db.paymentDetails.findOne({'where':{invoice_id}});
+
+    /**
+     * Check payment details already exist,
+     * If exist, update the payment method to IN_HAND
+     * Otherwise, create a new record to store the payment details
+     */
+    if (existingPaymentDetails) existingPaymentDetails.update({'payment_method':'IN_HAND'}, {transaction});
+    else {
     // Store the payment details.
-    await db.paymentDetails.create({
-      'invoice_id':invoice_id,
-      'payment_method':'IN_HAND'
-    }, {transaction});
+      await db.paymentDetails.create({
+        'invoice_id':invoice_id,
+        'payment_method':'IN_HAND'
+      }, {transaction});
+    }
 
     // Send push notification
     notification.notificationEmitter(invoiceDetails?.booking?.user_id, 'Payment confirmed', 'Your cash payment has been confirmed. Thank you for choosing our service.');      

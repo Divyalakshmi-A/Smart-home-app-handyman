@@ -34,18 +34,6 @@ const getLeadChargeAPIDocs = {
           }
         }
       },
-      '400':{
-        'description':'Returned when the admin has not set any lead charge value.',
-        'schema':{
-          'type':'object',
-          'properties':{
-            'error':{
-              'type':'string',
-              'example':'No lead charge has been assigned yet.'
-            }
-          }
-        }
-      },
       '500':internalServerResponse
     }
   }
