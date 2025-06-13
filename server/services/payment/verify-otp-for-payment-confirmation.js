@@ -41,6 +41,11 @@ const verifyOtpForPaymentConfirmation = async (invoice_id, enteredOtp, handyman_
               'required':true,
               'where':{handyman_id}
             }]
+        },
+        {
+          'model':db.paymentDetails,
+          'as':'paymentDetails',
+          'attributes':['payment_id']
         }]
     });
      
@@ -83,19 +88,13 @@ const verifyOtpForPaymentConfirmation = async (invoice_id, enteredOtp, handyman_
 
     if (updateInvoiceDetails === 0) throw {'status':400, 'message':'Please try again...something went wrong.'};
 
-    // Retrieve the payment details for the given invoice
-    const existingPaymentDetails = await db.paymentDetails.findOne({
-      'where':{invoice_id}, 
-      'attributes':['payment_id']
-    });
-
     /**
      * Check payment details already exist,
      * If exist, update the payment method to IN_HAND
      * Otherwise, create a new record to store the payment details
      */
     await db.paymentDetails.upsert({
-      'payment_id':existingPaymentDetails?.payment_id,
+      'payment_id':invoiceDetails?.paymentDetails?.payment_id,
       'invoice_id':invoice_id,
       'payment_method':'IN_HAND'
     }, {transaction});
