@@ -59,6 +59,11 @@ const userModel = (sequelize, DataTypes) => {
     'fcm_id':{
       'type':DataTypes.STRING,
       'allowNull':true
+    },
+    'is_active':{
+      'type':DataTypes.BOOLEAN,
+      'allowNull':false,
+      'default':true
     }
   }, {'tableName':'user_info', 'timestamps':true});
 
