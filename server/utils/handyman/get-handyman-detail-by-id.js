@@ -17,7 +17,8 @@ const getHandymanInfoById = async (handyman_id, email_id) => {
     const handymanDetails = await db.handymanInfo.findOne({
       'where':{
         'handyman_id':handyman_id,
-        'email_id':email_id
+        'email_id':email_id,
+        'is_active':true
       }
     });
 
