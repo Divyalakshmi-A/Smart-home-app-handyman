@@ -88,8 +88,14 @@ const validateHandymanProfileDetails = async(handymanInfo, profilePicture, db) =
   try {
     // Check if a handyman with the provided email already exists
     const isHandymanExists = await db.handymanInfo.findOne({
+      'attribute':['is_active'],
       'where':{'email_id':handymanInfo?.emailId.toLowerCase()}
     });
+
+    const isActiveHandyman = isHandymanExists?.is_active;
+
+    if (isActiveHandyman === true) throw {'message':'Handyman already exists with this email Id.', 'status':409};
+    else if (isActiveHandyman === false) throw {'message':'Account with this email was already deleted. Please use a different email to sign up.', 'status':400};
 
     if (isHandymanExists) throw {'message':'Handyman already exists with this email Id.', 'status':409};
 

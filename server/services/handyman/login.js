@@ -26,7 +26,8 @@ const login = async (email_id, password, fcm_id=null) => {
     // Find the user by email (case-insensitive)
     const handymanDetails = await db.handymanInfo.findOne({
       'where':{
-        'email_id':email_id
+        'email_id':email_id,
+        'is_active':true
       }
     });
 
