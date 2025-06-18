@@ -42,6 +42,7 @@ const {verifyOtpForPaymentConfirmationAPI} = require('../controller/payment/veri
 const {resubmitReviewForVerificationAPI} = require('../controller/handyman/resubmit-review-for-verification-api');
 const {updateCreditCardFlag} = require('../controller/stripe/update-credit-card-flag-api');
 const {onboardHandymanToStripeAPI} = require('../controller/stripe/onboard-handyman-to-stripe-api');
+const {deleteAccountAPI} = require('../controller/handyman/delete-account-api');
 
 const handymanRoutes = (app) => {
   // login API
@@ -176,6 +177,9 @@ const handymanRoutes = (app) => {
 
   // Onboard handyman to stripe connect API
   app.post('/api/handyman/stripe/onboard', verifyApprovedHandyman, onboardHandymanToStripeAPI);
+
+  // Delete handyman account API
+  app.patch('/api/handyman/account', verifyToken, deleteAccountAPI);
 
   // Redirect handyman to mobile app after successful onboarding
   app.get('/handyman/stripe/onboard/success', (req, res) => {
